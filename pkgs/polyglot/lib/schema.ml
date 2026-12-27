@@ -86,7 +86,10 @@ let check_tokens at tokens =
   distinct (at ^ " token") tokens
 ;;
 
-let check_kind at = function
+let rec check_kind at = function
+  | Integer_expr { ranges; max_length } ->
+    check_kind at (Integer ranges);
+    check_kind at (Identifier { max_length })
   | Integer ranges ->
     let check prev (lo, hi) =
       if lo > hi || Option.fold ~none:false ~some:(fun p -> lo <= p) prev
@@ -104,7 +107,7 @@ let check_kind at = function
     if max_length < 1 then fail "%s has an empty identifier domain" at
   | Identifier { max_length } ->
     if max_length < 1 then fail "%s has an empty identifier domain" at
-  | Word | Ipv4 | Block _ | Parameters | Locals | Commands _ -> ()
+  | Word | Quoted | Ipv4 | Block _ | Parameters | Locals | Commands _ -> ()
 ;;
 
 let check_template id declared emit =

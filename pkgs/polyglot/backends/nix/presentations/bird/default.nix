@@ -1,4 +1,4 @@
-{ lib, values }:
+{ lib, schema, plan, values }:
 let
   inherit (builtins) attrNames;
 
@@ -14,7 +14,7 @@ let
   peers = values.protocol-bgp;
   functions = values.function;
   filters = values.filter;
-  names = lib.concatMap attrNames [ values.protocol-device functions filters peers ];
+  names = lib.concatMap attrNames [ values.define values.protocol-device functions filters peers ];
   references = kind: name: body:
     let locals = attrNames body.vars ++ map (p: p.name) (body.args or [ ]); in
     map
@@ -27,7 +27,22 @@ let
           || throw "${path} calls ${call.name} with the wrong number of arguments";
         { inherit (call) name; path = "${path}.call"; })
       (calls "${kind}.${name}.exec" body.exec);
+  constants = builtins.filter
+    (f: lib.any (arg: arg.kind == "integer_expr") f.args)
+    schema.scopes.bgp.forms;
+  reference = name: body: form:
+    let
+      path = plan.${form.id}.path;
+      at = "protocol.bgp.${name}.${lib.concatStringsSep "." path}";
+      input = lib.getAttrFromPath path body;
+      number = values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}");
+      inside = range: builtins.head range <= number && number <= builtins.elemAt range 1;
+    in
+    !builtins.isAttrs input || lib.any inside (builtins.head form.args).ranges
+    || throw "Constant ${input.symbol} is outside the range of ${at}";
+
   policies = name: body:
+    lib.all (reference name body) constants &&
     builtins.all
       (direction:
         let policy = body.ipv4.${direction} or null; in

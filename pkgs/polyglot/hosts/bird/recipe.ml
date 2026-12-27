@@ -1,17 +1,10 @@
 open Polyglot
 open Schema
 
-let uint32 = Integer [ 0L, 4294967295L ]
+let uint32 = Integer Scalars.uint32
 
 let bgp build ?action tail =
   Build.rule build ?action "bgp_proto" ("bgp_proto " ^ tail ^ " ';'")
-;;
-
-let hold_time build =
-  let action =
-    {|BGP_CFG->hold_time = $4; if (($4 && $4<3) || ($4>65535)) cf_error("Hold time must be in range 3-65535 or zero");|}
-  in
-  bgp build ~action "HOLD TIME expr", Integer [ 0L, 0L; 3L, 65535L ]
 ;;
 
 let error_wait_time build =
@@ -47,13 +40,14 @@ let program max_length =
   }
 ;;
 
-let project source build ~version manual (evidence : Evidence.t) =
+let project source build docs (evidence : Evidence.t) =
+  let manual = Manual.lookup docs in
   let max_length = evidence.max_length in
   let identifier = Identifier { max_length } in
   let program = program max_length in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
-  let number = [ rule "expr" "NUM"; evidence.number ] in
+  let number = [ Build.plain build "expr" "NUM"; evidence.number ] in
   let address = evidence.address in
   let make ?identity ?cardinality ?review name anchor tokens origins args body =
     let words, spellings = List.split (List.map keyword tokens) in
@@ -73,33 +67,9 @@ let project source build ~version manual (evidence : Evidence.t) =
       [ Argument "value"; Literal ";" ]
   in
   let bgp = bgp build in
-  let hold =
-    let production, kind = hold_time build in
-    scalar
-      "hold-time"
-      "bgp-hold-time"
-      [ "HOLD"; "TIME" ]
-      ~review:
-        "The hold_time action accepts zero and 3 through 65535. Use decimal literals."
-      (production :: number)
-      kind
-  in
-  let passive =
-    let yes, on = keyword "ON" in
-    let no, off = keyword "OFF" in
-    scalar
-      "passive"
-      "bgp-passive"
-      [ "PASSIVE" ]
-      ~review:"Use the explicit switch spellings with values 1 and 0."
-      [ bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;"
-      ; rule "bool" "ON" ~action:"$$ = 1;"
-      ; rule "bool" "OFF" ~action:"$$ = 0;"
-      ; on
-      ; off
-      ]
-      (Boolean { yes; no })
-  in
+  ignore (bgp "HOLD TIME expr");
+  ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
+  let scalars = Scalars.derive build evidence docs in
   let wait =
     make
       "error-wait-time"
@@ -183,6 +153,25 @@ let project source build ~version manual (evidence : Evidence.t) =
     ; rule "conf_entries" "conf_entries conf"
     ]
   in
+  let define =
+    make
+      "define"
+      "opt-define"
+      [ "DEFINE" ]
+      ~identity:"name"
+      ~cardinality:Many
+      ~review:"Define an unsigned integer constant before referring to it."
+      ([ Scalars.definition build
+       ; rule "conf" "definition"
+       ; rule "symbol" "CF_SYM_UNDEFINED"
+       ; evidence.number
+       ]
+       @ Functions.integer_constant build
+       @ evidence.bounds
+       @ root)
+      [ "name", identifier; "value", uint32 ]
+      [ Argument "name"; Literal " = "; Argument "value"; Literal ";" ]
+  in
   let router =
     scalar
       "router-id"
@@ -240,7 +229,7 @@ let project source build ~version manual (evidence : Evidence.t) =
   in
   let import = policy "import" "IMPORT" "this_channel->in_filter = $2;" in
   let export = policy "export" "EXPORT" "this_channel->out_filter = $2;" in
-  let functions, filters = Functions.read source build ~version ~evidence ~manual in
+  let functions, filters = Functions.read source build ~evidence ~manual in
   let definition name origins review fields header finish =
     form
       ~identity:"name"
@@ -275,8 +264,8 @@ let project source build ~version manual (evidence : Evidence.t) =
       Decision
   in
   ( program
-  , [ { id = "root"; forms = [ router; device; fn; filter; peer ] }
-    ; { id = "bgp"; forms = [ local; neighbor; hold; passive; wait; ipv4 ] }
+  , [ { id = "root"; forms = [ router; define; device; fn; filter; peer ] }
+    ; { id = "bgp"; forms = [ local; neighbor ] @ scalars @ [ wait; ipv4 ] }
     ; { id = "ipv4"; forms = [ import; export ] }
     ] )
 ;;
@@ -315,7 +304,8 @@ let exclusions (build : Build.t) scopes =
       | "conf" | "proto" | "rtrid" | "kif_proto" -> exclude "root" "outside recipe"
       | "bgp_proto" | "bgp_loc_opts" | "bgp_nbr_opts" | "bgp_afi" ->
         exclude "bgp" "outside recipe"
-      | "bool" | "expr" -> exclude "bgp" "outside canonical literal subset"
+      | "bool" | "expr" | "conf_expr" | "ipa" | "text" ->
+        exclude "bgp" "outside supported scalar alternatives"
       | "bgp_channel_item" | "channel_item_" | "imexport" ->
         exclude "ipv4" "outside recipe"
       | _ -> count "internal grammar")

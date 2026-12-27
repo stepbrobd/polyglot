@@ -13,13 +13,6 @@ let detect_version ?major source =
   version
 ;;
 
-let version ?major source =
-  let version = detect_version ?major source in
-  if not (List.mem version [ "2.20.1"; "3.4.1" ])
-  then Source.fail "unsupported BIRD release %S" version;
-  version
-;;
-
 (* the reviewed fragments are identical across releases but move between lines *)
 let section path text =
   let lines = Array.of_list (String.split_on_char '\n' text) in
@@ -59,6 +52,7 @@ let identifier source =
 type t =
   { word : origin list
   ; number : origin
+  ; quoted : origin
   ; address : origin
   ; max_length : int
   ; bounds : origin list
@@ -88,6 +82,8 @@ let read source =
         "{DIGIT}+ {"
         10
         "a0dcc21429d57a70db7f6ef014b1314768646e216e43bdcca94774c8f4c01048"
+  ; quoted =
+      lex {|["] {|} 15 "104690b349359279e3fd7c71d8357267dc8b5edcba6fc93df526e5255f576d45"
   ; address =
       lex
         {|{DIGIT}+\.{DIGIT}+\.{DIGIT}+\.{DIGIT}+ {|}

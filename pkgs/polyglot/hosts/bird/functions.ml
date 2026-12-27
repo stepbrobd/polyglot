@@ -27,13 +27,55 @@ let filter_ref build =
   @ if symbol = "symbol_known" then [ rule "symbol_known" "CF_SYM_KNOWN" ] else []
 ;;
 
-let read source build ~version ~(evidence : Evidence.t) ~manual =
-  let v2 =
-    match version with
-    | "2.20.1" -> true
-    | "3.4.1" -> false
-    | _ -> Source.fail "unsupported BIRD release %S" version
+let grammar_med build attrs =
+  let alternatives =
+    build.Build.rules
+    |> List.filter_map (function
+      | { Grammar.lhs = "dynamic_attr"; rhs = [ "BGP_MED" ]; _ }, true -> Some true
+      | _ -> None)
   in
+  let registrations =
+    Build.lines attrs
+    |> List.filter_map (fun line ->
+      if String.trim line = "bgp_register_attrs(void)" then Some false else None)
+  in
+  Build.unique "BGP MED grammar or registration" (alternatives @ registrations)
+;;
+
+let initialization source build =
+  let base = "conf/confbase.Y" in
+  let actions = Grammar.initial_actions (Source.read source base) in
+  if List.map snd actions <> List.map snd build.Build.initial_actions
+  then Source.fail "BIRD %%initial-action does not match %s" base;
+  match actions with
+  | [] -> []
+  | [ (line, "f_parse_init();") ] ->
+    let init path =
+      Evidence.section
+        path
+        (Source.read source path)
+        "f_parse_init(void)"
+        6
+        "8cf04af23b1902aaa90fd72bb339369fef42cb096239e3c2aa2acd27b6ba7f18"
+    in
+    [ Schema.origin base line; init "filter/config.Y"; init Build.grammar_path ]
+  | _ -> Source.fail "unreviewed BIRD %%initial-action"
+;;
+
+let integer_constant build =
+  let rule = Build.rule build in
+  [ rule "term" "constant" ~action:"$$ = $1;"
+  ; rule
+      "constant"
+      "NUM"
+      ~action:
+        "$$ = f_new_inst(FI_CONSTANT, (struct f_val) { .type = T_INT, .val.i = $1, });"
+  ]
+;;
+
+let read source build ~(evidence : Evidence.t) ~manual =
+  let grammar_med = grammar_med build (Source.read source "proto/bgp/attrs.c") in
+  let initial = initialization source build in
   let rule = Build.rule build in
   let word = keyword build in
   let review path = Evidence.section path (Source.read source path) in
@@ -41,9 +83,8 @@ let read source build ~version ~(evidence : Evidence.t) ~manual =
   let lex = review Build.lexer_path in
   let instruction = review "filter/f-inst.c" in
   let med : Schema.doc = manual "rta-bgp-med" in
-  (* BIRD 3 registers route attributes in the filter symbol scope *)
   let variables =
-    if v2
+    if grammar_med
     then
       [ rule "symbol_known" "CF_SYM_KNOWN"
       ; rule "symbol_value" "symbol_known"
@@ -111,9 +152,11 @@ let read source build ~version ~(evidence : Evidence.t) ~manual =
       ])
   in
   let punctuation =
-    if v2 then {|[={}:;,.()+*/%<>~\[\]?!\|-] {|} else {|[={}:;,.()+*/%<>~\[\]?!\|&-] {|}
+    if grammar_med
+    then {|[={}:;,.()+*/%<>~\[\]?!\|-] {|}
+    else {|[={}:;,.()+*/%<>~\[\]?!\|&-] {|}
   in
-  let symbol = if v2 then "symbol_known" else "CF_SYM_KNOWN" in
+  let symbol = if grammar_med then "symbol_known" else "CF_SYM_KNOWN" in
   let common =
     [ rule "symbol" "CF_SYM_UNDEFINED"
     ; word "INT"
@@ -147,12 +190,6 @@ let read source build ~version ~(evidence : Evidence.t) ~manual =
         "INST(FI_VAR_SET, 1, 0) {"
         15
         "b67d98f1c7cd55138ba98ed15f0005c7f890320ff7ccd99bb559e6d517bdb6a6"
-    ; rule "term" "constant" ~action:"$$ = $1;"
-    ; rule
-        "constant"
-        "NUM"
-        ~action:
-          "$$ = f_new_inst(FI_CONSTANT, (struct f_val) { .type = T_INT, .val.i = $1, });"
     ; rule "term" "'(' term ')'" ~action:"$$ = $2;"
     ; rule "term" "term '+' term" ~action:"$$ = f_new_inst(FI_ADD, $1, $3);"
     ; rule "term" "term '/' term" ~action:"$$ = f_new_inst(FI_DIVIDE, $1, $3);"
@@ -184,11 +221,13 @@ let read source build ~version ~(evidence : Evidence.t) ~manual =
     ; instruction
         "INST(FI_CALL, 0, 1) {"
         25
-        (if v2
+        (if grammar_med
          then "3c4192e3c47a5994b3e898efc410d7d9b5834a12ba3ea9025a8c3e00e7ab58d2"
          else "8ca6d112a3d99c6eea8ad10c99d281e62950c97618c3c9b36c8dd43208d5fc8d")
     ]
     @ variables
+    @ integer_constant build
+    @ initial
     @ evidence.word
     @ evidence.bounds
   in
@@ -199,13 +238,19 @@ let read source build ~version ~(evidence : Evidence.t) ~manual =
     ; rule "conf" "function_def"
     ; word "FUNCTION"
     ; word "RETURN"
-    ; (if v2
-       then
+    ; (match grammar_med, initial with
+       | true, [] -> Source.fail "missing BIRD filter initialization"
+       | true, _ ->
          parser
            "function_def:"
            30
            "eca39da0673996edbcbc04227a620963b5b6f3e1ef40c2a77323baa1649dbf6e"
-       else
+       | false, [] ->
+         parser
+           "function_def:"
+           31
+           "136a1e25dc0b5ca1215e2aa581c48996bf5ae1504efe77d1288122b8f5440e6d"
+       | false, _ ->
          parser
            "function_def:"
            32
@@ -233,7 +278,7 @@ let read source build ~version ~(evidence : Evidence.t) ~manual =
     ; word "FILTER"
     ; word "ACCEPT"
     ; word "REJECT"
-    ; (if v2
+    ; (if grammar_med
        then
          parser
            "filter_def:"

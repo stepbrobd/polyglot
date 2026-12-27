@@ -26,6 +26,7 @@ and value = private
       ; no : string
       }
   | Integer of int64
+  | Quoted of string
   | Token of string
   | Identifier of string
   | Reference of

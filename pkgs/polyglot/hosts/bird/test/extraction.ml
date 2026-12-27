@@ -25,6 +25,7 @@ let table rows =
 let fixture ?original ?(keywords = "") lines =
   let source = Option.value ~default:lines original in
   { Build.rules = List.map (fun r -> r, true) (parse lines)
+  ; initial_actions = []
   ; sources = [ "proto/bgp/config.Y", Array.of_list (String.split_on_char '\n' source) ]
   ; keywords = (table keywords).keywords
   }
@@ -155,18 +156,91 @@ let hold () =
       lower
     |> fixture
   in
-  let _, kind = Recipe.hold_time (build 3) in
-  let intervals =
-    match kind with
-    | Schema.Integer ranges -> ranges
-    | _ -> Alcotest.fail "expected ranges"
+  let ranges build =
+    let rule = Build.find build "bgp_proto" "bgp_proto HOLD TIME expr ';'" in
+    Scalars.ranges build rule [ "HOLD"; "TIME" ]
   in
+  let intervals = ranges (build 3) in
   let allowed n = List.exists (fun (lo, hi) -> lo <= n && n <= hi) intervals in
   Alcotest.(check (list bool))
     "boundaries"
     [ true; false; false; true; true; false ]
     (List.map allowed [ 0L; 1L; 2L; 3L; 65535L; 65536L ]);
-  rejects [ "stale"; "HOLD TIME" ] (fun () -> Recipe.hold_time (build 2))
+  rejects [ "stale"; "HOLD TIME" ] (fun () -> ranges (build 2))
+;;
+
+let scalar () =
+  let keywords =
+    {|{ "new", FIRST },
+{ "switch", SECOND },
+{ "on", ON },
+{ "off", OFF },|}
+  in
+  let build =
+    fixture
+      ~keywords
+      {|bool: ON { $$ = 1; } | OFF { $$ = 0; };
+bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
+ | bgp_proto FIRST SECOND expr ',' expr ';'
+ | bgp_proto FIRST other bool ';'
+ | bgp_proto bool ';'
+ | bgp_proto FIRST SECOND block ';'
+ ;|}
+  in
+  let at = Schema.origin "test" 1 in
+  let evidence =
+    Evidence.
+      { word = []
+      ; number = at
+      ; quoted = at
+      ; address = at
+      ; max_length = 64
+      ; bounds = []
+      ; device = at
+      }
+  in
+  let manual = Manual.parse ~version:"test" "<label id=\"bgp\">\nBGP settings." in
+  let derive build = Scalars.derive build evidence manual in
+  let f = Build.unique "new scalar" (derive build) in
+  Alcotest.(check string) "lexer spelling" "new-switch" f.name;
+  assert (f.emit = [ Literal "new switch "; Argument "value"; Literal ";" ]);
+  assert (f.args = [ "value", Boolean { yes = "on"; no = "off" } ]);
+  assert (Option.map (fun d -> d.Schema.relation) f.docs = Some Enclosing);
+  let without = { build with rules = List.map (fun (r, _) -> r, false) build.rules } in
+  assert (derive without = []);
+  let wrong = { build with keywords = ("SECOND", "other", at) :: build.keywords } in
+  rejects [ "ambiguous"; "SECOND" ] (fun () -> derive wrong);
+  let missing = { build with rules = List.tl build.rules } in
+  rejects [ "missing"; "bool -> ON" ] (fun () -> derive missing)
+;;
+
+let documentation () =
+  let manual =
+    Manual.parse
+      ~version:"test"
+      {|<label id="bgp-proto-config">
+<tag><label id="bgp-first">new switch <m/switch/</tag>
+Enable <cf/new switch/ (e.g. for <rfc id="4271">).
+<label id="bgp-channel-config">
+<tag><label id="bgp-second">new switch <m/switch/</tag>
+Channel scope.|}
+  in
+  let doc = Manual.bgp manual "new switch" in
+  Alcotest.(check string) "source text" "Enable new switch (e.g. for RFC 4271)." doc.text;
+  assert (doc.relation = Direct);
+  assert (String.ends_with ~suffix:"#bgp-first" doc.anchor);
+  let duplicate = { manual with labels = manual.labels @ manual.labels } in
+  rejects [ "ambiguous"; "new switch" ] (fun () -> Manual.bgp duplicate "new switch")
+;;
+
+let capabilities () =
+  let registration = "bgp_register_attrs(void)" in
+  let direct = fixture "dynamic_attr: BGP_MED;" in
+  let indirect = fixture "lvalue: CF_SYM_KNOWN;" in
+  assert (Functions.grammar_med direct "");
+  assert (not (Functions.grammar_med indirect registration));
+  rejects [ "missing"; "MED" ] (fun () -> Functions.grammar_med indirect "");
+  rejects [ "ambiguous"; "MED" ] (fun () -> Functions.grammar_med direct registration)
 ;;
 
 let keywords () =
@@ -198,11 +272,23 @@ let evidence () =
   rejects [ "ambiguous"; "lexer" ] (fun () -> review (reference ^ "\n" ^ reference))
 ;;
 
+let write path text =
+  Out_channel.with_open_bin (Filename.concat "fixture" path) (fun ch ->
+    output_string ch text)
+;;
+
+let initializer_action () =
+  let build = fixture "dynamic_attr: BGP_MED;" in
+  let read build = Functions.initialization (Source.create "fixture") build in
+  write "conf/confbase.Y" "%start config";
+  assert (read build = []);
+  write "conf/confbase.Y" "%initial-action { other(); }";
+  rejects [ "does not match"; "conf/confbase.Y" ] (fun () -> read build);
+  rejects [ "unreviewed"; "%initial-action" ] (fun () ->
+    read { build with initial_actions = [ 1, "other();" ] })
+;;
+
 let inventory () =
-  let write path text =
-    Out_channel.with_open_bin (Filename.concat "fixture" path) (fun ch ->
-      output_string ch text)
-  in
   let header =
     {|static const struct keyword keyword_list[] = {
 { "route", ROUTE },
@@ -267,9 +353,16 @@ let () =
       , [ case "actions and directives" scanner
         ; case "configured report" configured
         ; case "shared release evidence" evidence
+        ; case "MED evidence" capabilities
+        ; case "filter initialization" initializer_action
         ; case "keywords and dummy token" keywords
         ; case "pre-projection inventory" inventory
         ] )
-    ; "BGP", [ case "slot assignments" assignment; case "hold time boundaries" hold ]
+    ; ( "BGP"
+      , [ case "slot assignments" assignment
+        ; case "hold time boundaries" hold
+        ; case "new scalar" scalar
+        ; case "protocol documentation" documentation
+        ] )
     ]
 ;;

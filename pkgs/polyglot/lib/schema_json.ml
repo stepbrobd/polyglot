@@ -38,6 +38,9 @@ module Encode = struct
       match kind with
       | Boolean { yes; no } -> "boolean", [ token "yes" yes; token "no" no ]
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
+      | Integer_expr { ranges; max_length } ->
+        "integer_expr", [ "ranges", list range ranges; "max_length", `Int max_length ]
+      | Quoted -> "quoted", []
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
       | Named_choice { tokens; tag; prefix; max_length } ->
         ( "named_choice"
@@ -204,6 +207,12 @@ module Decode = struct
       match text r "kind" with
       | "boolean" -> [ "yes"; "no" ], Boolean { yes = text r "yes"; no = text r "no" }
       | "integer" -> [ "ranges" ], Integer (items at range (r "ranges"))
+      | "integer_expr" ->
+        ( [ "ranges"; "max_length" ]
+        , Integer_expr
+            { ranges = items at range (r "ranges"); max_length = int at (r "max_length") }
+        )
+      | "quoted" -> [], Quoted
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
       | "named_choice" ->
         ( [ "tokens"; "tag"; "prefix"; "max_length" ]

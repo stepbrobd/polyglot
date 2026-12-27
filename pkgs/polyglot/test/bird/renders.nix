@@ -14,6 +14,11 @@ let
   };
   example = (import ../../../../examples/bird/import-med.nix).services.bird;
   inherit (example.settings.function) adjusted_med;
+  symbolic = n: root.eval [
+    { settings = base; }
+    { settings.define.SESSION_HOLD = n; }
+    { settings.protocol.bgp.transit4 = session // { hold-time.symbol = "SESSION_HOLD"; }; }
+  ];
   invalid = exec: rejects (root.render { function.adjusted_med = adjusted_med // { inherit exec; }; });
   base = {
     router-id = "192.0.2.10";
@@ -61,6 +66,15 @@ assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }
 assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
 assert malformed { plan = lib.recursiveUpdate plan { "ipv4.export".path = [ "import" ]; }; };
 assert malformed { presentation = _: { protocol-device = [ ]; }; };
+assert rejects (symbolic 2);
+assert rejects (peer (session // { hold-time.symbol = "MISSING"; }));
+assert rejects (bgp.render { hold-time = "SESSION_HOLD"; });
+assert rejects (bgp.render { hold-time.symbol = "invalid;"; });
+assert rejects (bgp.render { interface = "uplink\"; passive on;"; });
+assert rejects (bgp.render { interface = "uplink\n"; });
+assert rejects (root.render { define.links = 30; protocol.device.links = { }; });
+assert if lib.versions.major schema.version == "3" then bgp.render { tx-size-warning = 2048; } == "tx size warning 2048;"
+else rejects (bgp.render { tx-size-warning = 2048; });
 assert peers.config.peers.transit4.neighbor == session.neighbor;
 assert named == root.eval [ transit routing ];
 assert named == root.eval [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
@@ -104,6 +118,7 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies;
+  symbolic = symbolic 30;
   adjusted_med = root.eval [ example ];
   adjustedMedInput = lib.importJSON ../../../../examples/bird/import-med.json;
   constant = root.render (base // {

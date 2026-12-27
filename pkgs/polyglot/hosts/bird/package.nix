@@ -78,11 +78,12 @@ prepared.overrideAttrs (old: {
       .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and
       .options["root.function"].origins[0].path == "filter/config.Y" and
       .program.attributes.bgp_med == {optional:true, writable:true} and
-      .coverage.bgp.direct == 5 and .coverage.bgp.enclosing == 1
+      .coverage.bgp.direct == ${if name == "bird3" then "67" else "66"} and .coverage.bgp.enclosing == 3
     ' "$out/docs/options.json"
     jq -e '
       .trace["bgp.local-as"].nixos.paths == [["services","bird","settings","protocol","bgp","<name>","local","as"]] and
-      .trace["bgp.hold-time"].typedness.value != null and
+      .trace["bgp.hold-time"].access == "restricted" and
+      .trace["bgp.hold-time"].typedness.value == "range_or_reference" and
       .trace["root.function"].verification == "Template.complete_spec"
     ' "$out/inventory.json"
     jq '.scopes.ipv4.forms[0].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json

@@ -21,6 +21,10 @@ let claims : Json.t =
 
 let access f =
   let restriction = function
+    | _, Integer_expr _ ->
+      Some "Integer literals and symbols are available. Compound expressions remain open."
+    | _, Quoted -> Some "Only single-line text without double quotes is represented."
+    | _, Ipv4 -> Some "Only dotted decimal IPv4 literals are represented."
     | _, Word -> Some "Only unquoted words are represented."
     | _, Commands _ -> Some "Only straight-line integer programs are represented."
     | _ -> None
@@ -41,7 +45,8 @@ let structure f =
 
 let typedness = function
   | Boolean _ | Enum _ | Ipv4 -> "semantic"
-  | Word | Identifier _ -> "lexical"
+  | Word | Quoted | Identifier _ -> "lexical"
+  | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"
   | Named_choice _ -> "enum_or_reference"
   | Block _ -> "child_scope"

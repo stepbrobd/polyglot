@@ -15,6 +15,11 @@ type kind =
       ; no : string
       }
   | Integer of (int64 * int64) list
+  | Integer_expr of
+      { ranges : (int64 * int64) list
+      ; max_length : int
+      }
+  | Quoted
   | Enum of string list
   | Named_choice of
       { tokens : string list

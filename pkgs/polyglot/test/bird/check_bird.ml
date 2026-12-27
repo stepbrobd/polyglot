@@ -141,6 +141,22 @@ let () =
     (doc "root" [ router; device "links"; peer ~import:"none" session ])
     (lines
        [ header; links; block ~policy:"none" [ remote; "hold time 30;"; "passive on;" ] ]);
+  let definition =
+    item "root.define" [ "name", `String "SESSION_HOLD"; "value", `Int 30 ]
+  in
+  let reference = value "bgp.hold-time" (`Assoc [ "symbol", `String "SESSION_HOLD" ]) in
+  check
+    "symbolic"
+    (doc "root" [ router; definition; device "links"; peer [ neighbor; reference ] ])
+    (lines
+       [ header
+       ; "define SESSION_HOLD = 30;"
+       ; links
+       ; block [ remote; "hold time SESSION_HOLD;" ]
+       ]);
+  List.iter
+    (fun s -> invalid (doc "bgp" [ value "bgp.interface" (`String s) ]))
+    [ "uplink\"; passive on;"; "line\nbreak"; "line\rbreak" ];
   dependencies Yojson.Safe.Util.(member "dependencies" renders |> to_string);
   let adjusted_med =
     {|
@@ -228,6 +244,6 @@ return (total_med / 2);
     ; file [ remote; "hold time 30;"; "passive on;"; "error wait time 60, 5;" ]
     ];
   print_endline
-    "BIRD passed ten cases per emitter, dependency ordering, six hold time boundaries, \
-     call arity and two mutations"
+    "BIRD passed eleven cases per emitter, dependency ordering, six hold time \
+     boundaries, call arity and two mutations"
 ;;

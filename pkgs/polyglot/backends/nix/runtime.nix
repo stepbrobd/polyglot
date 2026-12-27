@@ -22,12 +22,20 @@ let
     (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
     (s: builtins.stringLength s <= arg.max_length);
   octet = "(0|[1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-5])";
+  integer = arg: types.oneOf (map
+    (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
+    arg.ranges);
   kinds = {
     inherit identifier;
     boolean = _: types.bool;
-    integer = arg: types.oneOf (map
-      (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
-      arg.ranges);
+    inherit integer;
+    integer_expr = arg: types.either (integer arg) (types.attrTag {
+      symbol = mkOption {
+        type = identifier arg;
+        description = "Name of an integer constant.";
+      };
+    });
+    quoted = _: types.addCheck types.str (s: builtins.match "[^\"\n\r]*" s != null);
     enum = arg: types.enum arg.tokens;
     word = _: types.strMatching "[a-zA-Z0-9._-]+";
     named_choice = arg: types.either (types.enum arg.tokens) (types.attrTag {
@@ -102,6 +110,8 @@ let
     if arg.kind == "boolean" then (if value then arg.yes else arg.no)
     else if arg.kind == "block" then scopes.${arg.scope}.render value
     else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
+    else if arg.kind == "integer_expr" && builtins.isAttrs value then value.symbol
+    else if arg.kind == "quoted" then "\"${value}\""
     else toString value;
   emit = form: identity: value:
     let
@@ -139,7 +149,7 @@ let
       render = merged:
         let
           values = byName (form: lib.getAttrFromPath form.path merged) forms;
-          order = if id == scope && presentation != null then presentation { inherit lib values; } else { };
+          order = if id == scope && presentation != null then presentation { inherit lib schema plan values; } else { };
           items = form:
             let value = values.${form.name}; in
             if form.key != null then

@@ -22,6 +22,7 @@ and value =
       ; no : string
       }
   | Integer of int64
+  | Quoted of string
   | Token of string
   | Identifier of string
   | Reference of
@@ -77,6 +78,20 @@ let rec argument schema program at (kind : Schema.kind) value =
   match kind with
   | Boolean { yes; no } -> Boolean { value = Json.bool at value; yes; no }
   | Integer ranges -> integer at ranges value
+  | Integer_expr { ranges; max_length } ->
+    (match value with
+     | `Assoc _ -> reference at ~tag:"symbol" ~prefix:"" max_length value
+     | _ -> integer at ranges value)
+  | Quoted ->
+    let valid s =
+      not
+        (String.exists
+           (function
+             | '"' | '\n' | '\r' -> true
+             | _ -> false)
+           s)
+    in
+    Quoted (token at "single-line text without double quotes" valid value)
   | Enum tokens ->
     Token
       (token

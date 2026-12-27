@@ -13,6 +13,7 @@ let lexer_path = "conf/cf-lex.l"
 
 type t =
   { rules : (Grammar.rule * bool) list
+  ; initial_actions : (int * string) list
   ; keywords : (string * string * Schema.origin) list
   ; sources : (string * string array) list
   }
@@ -89,7 +90,7 @@ let discover dir source =
 ;;
 
 let read dir source =
-  let _, _, rules, table = discover dir source in
+  let _, grammar, rules, table = discover dir source in
   if not (has_bgp rules) then Source.fail "BGP is unavailable in this BIRD build";
   let sources =
     let path_pattern = Re.Perl.compile_pat {|^([a-z0-9_]+/)+[a-z0-9_]+\.Y$|} in
@@ -103,7 +104,11 @@ let read dir source =
     |> List.sort_uniq String.compare
     |> List.map read
   in
-  { rules; sources; keywords = table.keywords }
+  { rules
+  ; sources
+  ; keywords = table.keywords
+  ; initial_actions = Grammar.initial_actions grammar.prelude
+  }
 ;;
 
 let unique label = function
@@ -139,14 +144,7 @@ let verify_source sources (rule : Grammar.rule) expectation =
       expectation
 ;;
 
-let rule build ?action lhs shape =
-  let rhs = if shape = "" then [] else String.split_on_char ' ' shape in
-  let selected =
-    build.rules
-    |> List.filter_map (fun ((r : Grammar.rule), active) ->
-      if active && r.lhs = lhs && r.rhs = rhs then Some r else None)
-    |> unique (lhs ^ " -> " ^ shape)
-  in
+let check build ?action selected =
   let expectation =
     match action with
     | None -> ""
@@ -154,6 +152,26 @@ let rule build ?action lhs shape =
   in
   verify_source build.sources selected expectation;
   if Option.is_some action && action <> selected.action
-  then Source.fail "stale BIRD action for %s%s" (describe selected) expectation;
-  selected.origin
+  then Source.fail "stale BIRD action for %s%s" (describe selected) expectation
+;;
+
+let find build ?action lhs shape =
+  let rhs = if shape = "" then [] else String.split_on_char ' ' shape in
+  let selected =
+    build.rules
+    |> List.filter_map (fun ((r : Grammar.rule), active) ->
+      if active && r.lhs = lhs && r.rhs = rhs then Some r else None)
+    |> unique (lhs ^ " -> " ^ shape)
+  in
+  check build ?action selected;
+  selected
+;;
+
+let rule build ?action lhs shape = (find build ?action lhs shape).origin
+
+let plain build lhs shape =
+  let rule = find build lhs shape in
+  if Option.is_some rule.action
+  then Source.fail "unexpected BIRD action for %s" (describe rule);
+  rule.origin
 ;;

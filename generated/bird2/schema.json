@@ -4,7 +4,7 @@
   "version": "2.20.1",
   "build": {
     "compiler": "2026.1227.0",
-    "recipe": 2,
+    "recipe": 3,
     "profile": "Device, BGP, IPv4 and straight-line integer functions and filters",
     "source_url": "https://gitlab.nic.cz/labs/bird/-/blob/v2.20.1"
   },
@@ -26,6 +26,7 @@
     "proto/aggregator/config.Y": "d27086a344edd96f2e8df932db7b1d8f23c48bcdc04da9fac95d06389c2b0a0d",
     "proto/babel/config.Y": "40d9a00065e5a8922338adf5f0224c655f88bed304c4d4615026e4e87a1b9e6d",
     "proto/bfd/config.Y": "87785e2accbfe343d7a7431093076f02dd9a00404b0b9964140ecc1736ad1b13",
+    "proto/bgp/attrs.c": "6fcbf9381ed117e4f6f84854546eb75cbb97221e1c8b1dc146db8e5eecf8d2c7",
     "proto/bgp/config.Y": "ce3045c3062586549dc4306c35529c65b3e87356fa9eadda9263248a919c30d4",
     "proto/bmp/config.Y": "ea8f663f2ab5f3f570febf5647ea9cba7da680b25cbfff1bd31d8d3ffb462a3c",
     "proto/bridge/config.Y": "d3e510007fc9e61cf873e46bd86f47d896043fa5c7905ffc87a0011598ea1205",
@@ -171,6 +172,276 @@
           ]
         },
         {
+          "name": "interface",
+          "id": "bgp.interface",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [ { "name": "value", "kind": "quoted" } ],
+          "emit": [ "interface ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Define interface we should use for link-local BGP IPv6 sessions.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-iface",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3223, "last": 3224 }
+          },
+          "review": "Use a single-line string without double quotes. BIRD checks content and length.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 172,
+              "last": 172,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 523,
+              "last": 523,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+            { "path": "obj/conf/keywords.h", "line": 411, "last": 411 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "onlink",
+          "id": "bgp.onlink",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "onlink ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "For a direct neighbor, the BGP session starts immediately without waiting for the neighbor's address to appear on any interface.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-onlink",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3243, "last": 3245 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 174,
+              "last": 174,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 351, "last": 351 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "rr-client",
+          "id": "bgp.rr-client",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "rr client ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Be a route reflector and treat the neighbor as a route reflection client.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-rr-client",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3452, "last": 3454 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 176,
+              "last": 176,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 923, "last": 923 },
+            { "path": "obj/conf/keywords.h", "line": 927, "last": 927 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "rs-client",
+          "id": "bgp.rs-client",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "rs client ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Be a route server and treat the neighbor as a route server client.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-rs-client",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3464, "last": 3465 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 177,
+              "last": 177,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 925, "last": 925 },
+            { "path": "obj/conf/keywords.h", "line": 927, "last": 927 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "confederation",
+          "id": "bgp.confederation",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "confederation ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "BGP confederations (RFC 5065) are collections of autonomous systems that act as one entity to external systems, represented by one confederation identifier (instead of AS numbers).",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-confederation",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3437, "last": 3440 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 178,
+              "last": 178,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 983, "last": 983 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "confederation-member",
+          "id": "bgp.confederation-member",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "confederation member ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "When BGP confederations are used, this option allows to specify whether the BGP neighbor is a member of the same confederation as the local BGP speaker.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-confederation-member",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3446, "last": 3449 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 179,
+              "last": 179,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 983, "last": 983 },
+            { "path": "obj/conf/keywords.h", "line": 985, "last": 985 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
           "name": "hold-time",
           "id": "bgp.hold-time",
           "identity": null,
@@ -178,8 +449,9 @@
           "args": [
             {
               "name": "value",
-              "kind": "integer",
-              "ranges": [ [ 0, 0 ], [ 3, 65535 ] ]
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 0 ], [ 3, 65535 ] ],
+              "max_length": 64
             }
           ],
           "emit": [ "hold time ", { "arg": "value" }, ";" ],
@@ -189,7 +461,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3683, "last": 3685 }
           },
-          "review": "The hold_time action accepts zero and 3 through 65535. Use decimal literals.",
+          "review": "Use zero or 3 through 65535, as a decimal literal or a named integer constant.",
           "origins": [
             {
               "path": "proto/bgp/config.Y",
@@ -204,8 +476,1933 @@
               "column": 4
             },
             { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
             { "path": "obj/conf/keywords.h", "line": 883, "last": 883 },
             { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "min-hold-time",
+          "id": "bgp.min-hold-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "min hold time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Minimum value of the hold time that is accepted during session negotiation.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-hold-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3691, "last": 3692 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 181,
+              "last": 181,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 579, "last": 579 },
+            { "path": "obj/conf/keywords.h", "line": 883, "last": 883 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "startup-hold-time",
+          "id": "bgp.startup-hold-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "startup hold time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Value of the hold timer used before the routers have a chance to exchange open messages and agree on the real value.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-startup-hold-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3696, "last": 3698 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 182,
+              "last": 182,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 891, "last": 891 },
+            { "path": "obj/conf/keywords.h", "line": 883, "last": 883 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "multihop",
+          "id": "bgp.multihop",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 1, 255 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "multihop ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Configure multihop BGP session to a neighbor that isn't directly connected.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-multihop",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3269, "last": 3271 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 185,
+              "last": 185,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 811, "last": 811 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "dynamic-name",
+          "id": "bgp.dynamic-name",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [ { "name": "value", "kind": "quoted" } ],
+          "emit": [ "dynamic name ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Define common prefix of names used for new BGP instances spawned when dynamic BGP behavior is active.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-dynamic-name",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3286, "last": 3288 }
+          },
+          "review": "Use a single-line string without double quotes. BIRD rejects % and names longer than 48 bytes.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 186,
+              "last": 190,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 523,
+              "last": 523,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 779, "last": 779 },
+            { "path": "obj/conf/keywords.h", "line": 1005, "last": 1005 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "dynamic-name-digits",
+          "id": "bgp.dynamic-name-digits",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 10 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "dynamic name digits ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Define minimum number of digits for index in names of spawned dynamic BGP instances.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-dynamic-name-digits",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3291, "last": 3293 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 191,
+              "last": 191,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 779, "last": 779 },
+            { "path": "obj/conf/keywords.h", "line": 1005, "last": 1005 },
+            { "path": "obj/conf/keywords.h", "line": 1007, "last": 1007 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "strict-bind",
+          "id": "bgp.strict-bind",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "strict bind ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specify whether BGP listening socket should be bound to a specific local address (the same as the source address) and associated interface or to all addresses.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-strict-bind",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3296, "last": 3299 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 192,
+              "last": 192,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 823, "last": 823 },
+            { "path": "obj/conf/keywords.h", "line": 825, "last": 825 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "free-bind",
+          "id": "bgp.free-bind",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "free bind ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Use IP_FREEBIND socket option for the listening socket, which allows binding to an IP address not (yet) assigned to an interface.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-free-bind",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3313, "last": 3315 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 193,
+              "last": 193,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1019, "last": 1019 },
+            { "path": "obj/conf/keywords.h", "line": 825, "last": 825 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "path-metric",
+          "id": "bgp.path-metric",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "path metric ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enable comparison of path lengths when deciding which BGP route is the best one.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-path-metric",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3747, "last": 3749 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 194,
+              "last": 194,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 897, "last": 897 },
+            { "path": "obj/conf/keywords.h", "line": 837, "last": 837 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "med-metric",
+          "id": "bgp.med-metric",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "med metric ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enable comparison of MED attributes (during best route selection) even between routes received from different ASes.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-med-metric",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3751, "last": 3753 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 195,
+              "last": 195,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 965, "last": 965 },
+            { "path": "obj/conf/keywords.h", "line": 837, "last": 837 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "igp-metric",
+          "id": "bgp.igp-metric",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "igp metric ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enable comparison of internal distances to boundary routers during best route selection.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-igp-metric",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3774, "last": 3776 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 196,
+              "last": 196,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 959, "last": 959 },
+            { "path": "obj/conf/keywords.h", "line": 837, "last": 837 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "prefer-older",
+          "id": "bgp.prefer-older",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "prefer older ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Standard route selection algorithm breaks ties by comparing router IDs.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-prefer-older",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3778, "last": 3779 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 197,
+              "last": 197,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 879, "last": 879 },
+            { "path": "obj/conf/keywords.h", "line": 937, "last": 937 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "deterministic-med",
+          "id": "bgp.deterministic-med",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "deterministic med ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "BGP route selection algorithm is often viewed as a comparison between individual routes (e.g. if a new route appears and is better than the current best one, it is chosen as the new best one).",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-deterministic-med",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3759, "last": 3762 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 198,
+              "last": 198,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 971, "last": 971 },
+            { "path": "obj/conf/keywords.h", "line": 965, "last": 965 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "default-bgp_med",
+          "id": "bgp.default-bgp_med",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "default bgp_med ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Value of the Multiple Exit Discriminator to be used during route selection when the MED attribute is missing.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-default-med",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3783, "last": 3785 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 199,
+              "last": 199,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 421, "last": 421 },
+            { "path": "obj/conf/keywords.h", "line": 907, "last": 907 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "default-bgp_local_pref",
+          "id": "bgp.default-bgp_local_pref",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "default bgp_local_pref ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "A default value for the Local Preference attribute.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-default-local-pref",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3787, "last": 3788 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 200,
+              "last": 200,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 421, "last": 421 },
+            { "path": "obj/conf/keywords.h", "line": 905, "last": 905 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "source-address",
+          "id": "bgp.source-address",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [ { "name": "value", "kind": "ipv4" } ],
+          "emit": [ "source address ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Define local address we should use as a source address for the BGP session.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-source-address",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3281, "last": 3283 }
+          },
+          "review": "Only literal IPv4 addresses are supported. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 201,
+              "last": 201,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 286,
+              "last": 286,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 243, "last": 247 },
+            { "path": "obj/conf/keywords.h", "line": 335, "last": 335 },
+            { "path": "obj/conf/keywords.h", "line": 809, "last": 809 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "start-delay-time",
+          "id": "bgp.start-delay-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "start delay time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
+          },
+          "review": "BIRD deprecates this spelling. Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 781, "last": 781 },
+            { "path": "obj/conf/keywords.h", "line": 877, "last": 877 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "connect-delay-time",
+          "id": "bgp.connect-delay-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "connect delay time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Delay in seconds between protocol startup and the first attempt to connect.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-connect-delay-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3727, "last": 3729 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 203,
+              "last": 203,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 885, "last": 885 },
+            { "path": "obj/conf/keywords.h", "line": 877, "last": 877 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "connect-retry-time",
+          "id": "bgp.connect-retry-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "connect retry time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Time in seconds to wait before retrying a failed attempt to connect.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-connect-retry-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3731, "last": 3732 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 204,
+              "last": 204,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 885, "last": 885 },
+            { "path": "obj/conf/keywords.h", "line": 887, "last": 887 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "keepalive-time",
+          "id": "bgp.keepalive-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 1, 65535 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "keepalive time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Delay in seconds between sending of two consecutive Keepalive messages.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-keepalive-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3700, "last": 3701 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 205,
+              "last": 205,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 889, "last": 889 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "min-keepalive-time",
+          "id": "bgp.min-keepalive-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "min keepalive time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Minimum value of the keepalive time that is accepted during session negotiation.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-keepalive-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3706, "last": 3708 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 206,
+              "last": 206,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 579, "last": 579 },
+            { "path": "obj/conf/keywords.h", "line": 889, "last": 889 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "send-hold-time",
+          "id": "bgp.send-hold-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "send hold time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Maximum time in seconds betweeen successfull transmissions of BGP messages.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-send-hold-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3711, "last": 3712 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 207,
+              "last": 207,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 871, "last": 871 },
+            { "path": "obj/conf/keywords.h", "line": 883, "last": 883 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "error-forget-time",
+          "id": "bgp.error-forget-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "error forget time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Maximum time in seconds between two protocol failures to treat them as a error sequence which makes error wait time increase exponentially.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-error-forget-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3742, "last": 3744 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 208,
+              "last": 208,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 269, "last": 269 },
+            { "path": "obj/conf/keywords.h", "line": 899, "last": 899 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "disable-after-error",
+          "id": "bgp.disable-after-error",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "disable after error ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "When an error is encountered (either locally or by the other side), disable the instance automatically and wait for an administrator to fix the problem manually.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-disable-after-error",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3665, "last": 3668 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 463, "last": 463 },
+            { "path": "obj/conf/keywords.h", "line": 901, "last": 901 },
+            { "path": "obj/conf/keywords.h", "line": 269, "last": 269 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "enable-route-refresh",
+          "id": "bgp.enable-route-refresh",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "enable route refresh ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "After the initial route exchange, BGP protocol uses incremental updates to keep BGP speakers synchronized.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-enable-route-refresh",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3518, "last": 3520 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 771, "last": 771 },
+            { "path": "obj/conf/keywords.h", "line": 559, "last": 559 },
+            { "path": "obj/conf/keywords.h", "line": 949, "last": 949 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "enable-enhanced-route-refresh",
+          "id": "bgp.enable-enhanced-route-refresh",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [
+            "enable enhanced route refresh ", { "arg": "value" }, ";"
+          ],
+          "docs": {
+            "text": "BGP protocol extension Enhanced Route Refresh (RFC 7313) specifies explicit begin and end for Route Refresh (see previous option), therefore the receiver can remove stale routes that were not advertised during the exchange.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-enable-enhanced-route-refresh",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3535, "last": 3539 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 213,
+              "last": 213,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 771, "last": 771 },
+            { "path": "obj/conf/keywords.h", "line": 947, "last": 947 },
+            { "path": "obj/conf/keywords.h", "line": 559, "last": 559 },
+            { "path": "obj/conf/keywords.h", "line": 949, "last": 949 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "enable-as4",
+          "id": "bgp.enable-as4",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "enable as4 ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "BGP protocol was designed to use 2B AS numbers and was extended later to allow 4B AS number.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-enable-as4",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3627, "last": 3629 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 214,
+              "last": 214,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 771, "last": 771 },
+            { "path": "obj/conf/keywords.h", "line": 931, "last": 931 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "enable-extended-messages",
+          "id": "bgp.enable-extended-messages",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "enable extended messages ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The BGP protocol uses maximum message length of 4096 bytes.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-enable-extended-messages",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3640, "last": 3641 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 215,
+              "last": 215,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 771, "last": 771 },
+            { "path": "obj/conf/keywords.h", "line": 863, "last": 863 },
+            { "path": "obj/conf/keywords.h", "line": 541, "last": 541 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "advertise-hostname",
+          "id": "bgp.advertise-hostname",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "advertise hostname ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Advertise the hostname capability along with the hostname.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-advertise-hostname",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3658, "last": 3659 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 933, "last": 933 },
+            { "path": "obj/conf/keywords.h", "line": 397, "last": 397 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-route-refresh",
+          "id": "bgp.require-route-refresh",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "require route refresh ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "If enabled, the BGP Route Refresh capability (RFC 2918) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-route-refresh",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3530, "last": 3533 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 217,
+              "last": 217,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 559, "last": 559 },
+            { "path": "obj/conf/keywords.h", "line": 949, "last": 949 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-enhanced-route-refresh",
+          "id": "bgp.require-enhanced-route-refresh",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [
+            "require enhanced route refresh ", { "arg": "value" }, ";"
+          ],
+          "docs": {
+            "text": "If enabled, the BGP Enhanced Route Refresh capability (RFC 7313) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-enhanced-route-refresh",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3542, "last": 3545 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 218,
+              "last": 218,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 947, "last": 947 },
+            { "path": "obj/conf/keywords.h", "line": 559, "last": 559 },
+            { "path": "obj/conf/keywords.h", "line": 949, "last": 949 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-as4",
+          "id": "bgp.require-as4",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "require as4 ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "If enabled, the BGP 4B AS number capability (RFC 6793) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-as4",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3635, "last": 3638 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 931, "last": 931 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-extended-messages",
+          "id": "bgp.require-extended-messages",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "require extended messages ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "If enabled, the BGP Extended Message capability (RFC 8654) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-extended-messages",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3645, "last": 3648 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 220,
+              "last": 220,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 863, "last": 863 },
+            { "path": "obj/conf/keywords.h", "line": 541, "last": 541 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-hostname",
+          "id": "bgp.require-hostname",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "require hostname ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "If enabled, the hostname capability must be announced by the BGP neighbor, otherwise the BGP session negotiation fails.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-hostname",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3661, "last": 3663 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 221,
+              "last": 221,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 397, "last": 397 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-graceful-restart",
+          "id": "bgp.require-graceful-restart",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "require graceful restart ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "If enabled, the BGP Graceful Restart capability (RFC 4724) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-graceful-restart",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3577, "last": 3580 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 222,
+              "last": 222,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-long-lived-graceful-restart",
+          "id": "bgp.require-long-lived-graceful-restart",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [
+            "require long lived graceful restart ", { "arg": "value" }, ";"
+          ],
+          "docs": {
+            "text": "If enabled, the BGP Long-lived Graceful Restart capability (RFC 9494) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-long-lived-graceful-restart",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3611, "last": 3614 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 223,
+              "last": 223,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 557, "last": 557 },
+            { "path": "obj/conf/keywords.h", "line": 989, "last": 989 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "capabilities",
+          "id": "bgp.capabilities",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "capabilities ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Use capability advertisement to advertise optional capabilities.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-capabilities",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3650, "last": 3651 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 224,
+              "last": 224,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 935, "last": 935 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "password",
+          "id": "bgp.password",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [ { "name": "value", "kind": "quoted" } ],
+          "emit": [ "password ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Use this password for MD5 authentication of BGP sessions (RFC 2385).",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-password",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3368, "last": 3369 }
+          },
+          "review": "Use a single-line string without double quotes. BIRD checks content and length.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 227,
+              "last": 227,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 523,
+              "last": 523,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+            { "path": "obj/conf/keywords.h", "line": 471, "last": 471 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "setkey",
+          "id": "bgp.setkey",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "setkey ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "On BSD systems, keys for TCP MD5 authentication are stored in the global SA/SP database, which can be accessed by external utilities (e.g. setkey(8)).",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-setkey",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3373, "last": 3376 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 228,
+              "last": 228,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 981, "last": 981 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -226,7 +2423,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3432, "last": 3435 }
           },
-          "review": "Use the explicit switch spellings with values 1 and 0.",
+          "review": "Use an explicit switch. BIRD checks the peer context.",
           "origins": [
             {
               "path": "proto/bgp/config.Y",
@@ -249,6 +2446,985 @@
             { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
             { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
             { "path": "obj/conf/keywords.h", "line": 475, "last": 475 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "interpret-communities",
+          "id": "bgp.interpret-communities",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "interpret communities ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "RFC 1997 demands that BGP speaker should process well-known communities like no-export (65535, 65281) or no-advertise (65535, 65282).",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-interpret-communities",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3616, "last": 3619 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 230,
+              "last": 230,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 951, "last": 951 },
+            { "path": "obj/conf/keywords.h", "line": 953, "last": 953 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "allow-local-as",
+          "id": "bgp.allow-local-as",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "allow local as ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "BGP prevents routing loops by rejecting received routes with the local AS number in the AS path.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-allow-local-as",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3489, "last": 3491 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 232,
+              "last": 232,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 975, "last": 975 },
+            { "path": "obj/conf/keywords.h", "line": 815, "last": 815 },
+            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "allow-bgp_local_pref",
+          "id": "bgp.allow-bgp_local_pref",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "allow bgp_local_pref ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Standard BGP implementations do not send the Local Preference attribute to EBGP neighbors and ignore this attribute if received from EBGP neighbors, as per RFC 4271.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-allow-local-pref",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3474, "last": 3477 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 233,
+              "last": 233,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 975, "last": 975 },
+            { "path": "obj/conf/keywords.h", "line": 905, "last": 905 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "allow-bgp_med",
+          "id": "bgp.allow-bgp_med",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "allow bgp_med ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Standard BGP implementations do not propagate the MULTI_EXIT_DESC attribute unless it is configured locally.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-allow-med",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3482, "last": 3484 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 234,
+              "last": 234,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 975, "last": 975 },
+            { "path": "obj/conf/keywords.h", "line": 907, "last": 907 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "allow-as-sets",
+          "id": "bgp.allow-as-sets",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "allow as sets ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Historically, AS path attribute received with BGP routes may have contained not only sequences of AS numbers, but also sets of AS numbers.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-allow-as-sets",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3498, "last": 3500 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 235,
+              "last": 235,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 975, "last": 975 },
+            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
+            { "path": "obj/conf/keywords.h", "line": 1003, "last": 1003 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "graceful-restart",
+          "id": "bgp.graceful-restart",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "graceful restart ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "When a BGP speaker restarts or crashes, neighbors will discard all received paths from the speaker, which disrupts packet forwarding even when the forwarding plane of the speaker remains intact.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-graceful-restart",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3547, "last": 3550 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 236,
+              "last": 236,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "graceful-restart-time",
+          "id": "bgp.graceful-restart-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4095 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "graceful restart time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The restart time is announced in the BGP Graceful Restart capability and specifies how long the neighbor would wait for the BGP session to re-establish after a restart before deleting stale routes.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-graceful-restart-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3561, "last": 3564 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 238,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "min-graceful-restart-time",
+          "id": "bgp.min-graceful-restart-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4095 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "min graceful restart time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The lower bound for the graceful restart time to override the value received in the BGP Graceful Restart capability announced by the neighbor.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-graceful-restart-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3567, "last": 3570 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 239,
+              "last": 239,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 579, "last": 579 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "max-graceful-restart-time",
+          "id": "bgp.max-graceful-restart-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4095 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "max graceful restart time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The upper bound for the graceful restart time to override the value received in the BGP Graceful Restart capability announced by the neighbor.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-max-graceful-restart-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3572, "last": 3575 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 240,
+              "last": 240,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 185, "last": 185 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "long-lived-graceful-restart",
+          "id": "bgp.long-lived-graceful-restart",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "long lived graceful restart ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The long-lived graceful restart is an extension of the traditional BGP graceful restart, where stale routes are kept even after the restart time expires for additional long-lived stale time, but they are marked with the LLGR_STALE community, depreferenced, and withdrawn from routers not supporting LLGR.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-graceful-restart",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3582, "last": 3588 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 241,
+              "last": 241,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 557, "last": 557 },
+            { "path": "obj/conf/keywords.h", "line": 989, "last": 989 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "long-lived-stale-time",
+          "id": "bgp.long-lived-stale-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 16777215 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "long lived stale time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The long-lived stale time is announced in the BGP Long-lived Graceful Restart capability and specifies how long the neighbor would keep stale routes depreferenced during long-lived graceful restart until either the session is re-stablished and synchronized or the stale time expires and routes are removed.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-stale-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3594, "last": 3599 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 557, "last": 557 },
+            { "path": "obj/conf/keywords.h", "line": 989, "last": 989 },
+            { "path": "obj/conf/keywords.h", "line": 991, "last": 991 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "min-long-lived-stale-time",
+          "id": "bgp.min-long-lived-stale-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 16777215 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "min long lived stale time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The lower bound for the long-lived stale time to override the value received in the BGP Long-lived Graceful Restart capability announced by the neighbor.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-long-lived-stale-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3601, "last": 3604 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 244,
+              "last": 244,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 579, "last": 579 },
+            { "path": "obj/conf/keywords.h", "line": 557, "last": 557 },
+            { "path": "obj/conf/keywords.h", "line": 989, "last": 989 },
+            { "path": "obj/conf/keywords.h", "line": 991, "last": 991 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "max-long-lived-stale-time",
+          "id": "bgp.max-long-lived-stale-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 16777215 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "max long lived stale time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The upper bound for the long-lived stale time to override the value received in the BGP Long-lived Graceful Restart capability announced by the neighbor.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-max-long-lived-stale-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3606, "last": 3609 }
+          },
+          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 245,
+              "last": 245,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 185, "last": 185 },
+            { "path": "obj/conf/keywords.h", "line": 557, "last": 557 },
+            { "path": "obj/conf/keywords.h", "line": 989, "last": 989 },
+            { "path": "obj/conf/keywords.h", "line": 991, "last": 991 },
+            { "path": "obj/conf/keywords.h", "line": 583, "last": 583 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "ttl-security",
+          "id": "bgp.ttl-security",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "ttl security ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Use GTSM (RFC 5082 - the generalized TTL security mechanism).",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-ttl-security",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3346, "last": 3347 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 246,
+              "last": 246,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 967, "last": 967 },
+            { "path": "obj/conf/keywords.h", "line": 969, "last": 969 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "check-link",
+          "id": "bgp.check-link",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "check link ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "BGP could use hardware link state into consideration.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-check-link",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3326, "last": 3327 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 247,
+              "last": 247,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 569, "last": 569 },
+            { "path": "obj/conf/keywords.h", "line": 571, "last": 571 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "bfd",
+          "id": "bgp.bfd",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "bfd ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "BGP could use BFD protocol as an advisory mechanism for neighbor liveness and failure detection.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-bfd",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3333, "last": 3335 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 248,
+              "last": 248,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 797, "last": 797 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "enforce-first-as",
+          "id": "bgp.enforce-first-as",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "enforce first as ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Routes received from an EBGP neighbor are generally expected to have the first (leftmost) AS number in their AS path equal to the neighbor AS number.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-enforce-first-as",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3509, "last": 3512 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 251,
+              "last": 251,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1015, "last": 1015 },
+            { "path": "obj/conf/keywords.h", "line": 1017, "last": 1017 },
+            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "require-roles",
+          "id": "bgp.require-roles",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "require roles ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "If this option is set, the BGP roles must be defined on both sides, otherwise the session will not be established.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-roles",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3811, "last": 3813 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 253,
+              "last": 253,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 1035, "last": 1035 },
+            { "path": "obj/conf/keywords.h", "line": 1025, "last": 1025 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "disable-rx",
+          "id": "bgp.disable-rx",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "disable rx ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
+          },
+          "review": "Use an explicit switch. BIRD checks the peer context.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 254,
+              "last": 254,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 159, "last": 159 },
+            { "path": "obj/conf/keywords.h", "line": 161, "last": 161 },
+            { "path": "obj/conf/keywords.h", "line": 463, "last": 463 },
+            { "path": "obj/conf/keywords.h", "line": 801, "last": 801 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -610,6 +3786,87 @@
           ]
         },
         {
+          "name": "define",
+          "id": "root.define",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 },
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [
+            "define ", { "arg": "name" }, " = ", { "arg": "value" }, ";"
+          ],
+          "docs": {
+            "text": "Define a constant.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-define",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 759, "last": 760 }
+          },
+          "review": "Define an unsigned integer constant before referring to it.",
+          "origins": [
+            {
+              "path": "conf/confbase.Y",
+              "line": 227,
+              "last": 231,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 224,
+              "last": 224,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "filter/config.Y",
+              "line": 953,
+              "last": 953,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 817,
+              "last": 817,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 157, "last": 157 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
           "name": "protocol-device",
           "id": "root.protocol-device",
           "identity": "name",
@@ -857,18 +4114,6 @@
             { "path": "filter/f-inst.c", "line": 527, "last": 541 },
             {
               "path": "filter/config.Y",
-              "line": 953,
-              "last": 953,
-              "column": 4
-            },
-            {
-              "path": "filter/config.Y",
-              "line": 817,
-              "last": 817,
-              "column": 4
-            },
-            {
-              "path": "filter/config.Y",
               "line": 934,
               "last": 934,
               "column": 4
@@ -969,6 +4214,21 @@
               "last": 1064,
               "column": 4
             },
+            {
+              "path": "filter/config.Y",
+              "line": 953,
+              "last": 953,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 817,
+              "last": 817,
+              "column": 4
+            },
+            { "path": "conf/confbase.Y", "line": 173, "last": 173 },
+            { "path": "filter/config.Y", "line": 81, "last": 86 },
+            { "path": "obj/conf/cf-parse.y", "line": 160, "last": 165 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
@@ -1135,18 +4395,6 @@
             { "path": "filter/f-inst.c", "line": 527, "last": 541 },
             {
               "path": "filter/config.Y",
-              "line": 953,
-              "last": 953,
-              "column": 4
-            },
-            {
-              "path": "filter/config.Y",
-              "line": 817,
-              "last": 817,
-              "column": 4
-            },
-            {
-              "path": "filter/config.Y",
               "line": 934,
               "last": 934,
               "column": 4
@@ -1247,6 +4495,21 @@
               "last": 1064,
               "column": 4
             },
+            {
+              "path": "filter/config.Y",
+              "line": 953,
+              "last": 953,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 817,
+              "last": 817,
+              "column": 4
+            },
+            { "path": "conf/confbase.Y", "line": 173, "last": 173 },
+            { "path": "filter/config.Y", "line": 81, "last": 86 },
+            { "path": "obj/conf/cf-parse.y", "line": 160, "last": 165 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
@@ -1392,31 +4655,20 @@
       }
     },
     {
-      "scope": "root",
-      "name": "conf -> definition",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "conf/confbase.Y",
-        "line": 224,
-        "last": 224,
-        "column": 7
-      }
-    },
-    {
       "scope": "bgp",
-      "name": "expr -> conf_expr",
-      "reason": "outside canonical literal subset",
+      "name": "conf_expr -> '(' term ')'",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
-        "line": 250,
-        "last": 250,
+        "line": 239,
+        "last": 239,
         "column": 4
       }
     },
     {
       "scope": "bgp",
       "name": "bool -> YES",
-      "reason": "outside canonical literal subset",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 264,
@@ -1427,7 +4679,7 @@
     {
       "scope": "bgp",
       "name": "bool -> TRUE",
-      "reason": "outside canonical literal subset",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 265,
@@ -1438,7 +4690,7 @@
     {
       "scope": "bgp",
       "name": "bool -> NO",
-      "reason": "outside canonical literal subset",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 267,
@@ -1449,7 +4701,7 @@
     {
       "scope": "bgp",
       "name": "bool -> FALSE",
-      "reason": "outside canonical literal subset",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 268,
@@ -1460,7 +4712,7 @@
     {
       "scope": "bgp",
       "name": "bool -> ",
-      "reason": "outside canonical literal subset",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 269,
@@ -1471,7 +4723,7 @@
     {
       "scope": "bgp",
       "name": "bool -> NUM",
-      "reason": "outside canonical literal subset",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 270,
@@ -1482,11 +4734,44 @@
     {
       "scope": "bgp",
       "name": "bool -> conf_expr",
-      "reason": "outside canonical literal subset",
+      "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 271,
         "last": 279,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "ipa -> IP6",
+      "reason": "outside supported scalar alternatives",
+      "origin": {
+        "path": "conf/confbase.Y",
+        "line": 287,
+        "last": 287,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "ipa -> conf_expr",
+      "reason": "outside supported scalar alternatives",
+      "origin": {
+        "path": "conf/confbase.Y",
+        "line": 288,
+        "last": 288,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "text -> conf_expr",
+      "reason": "outside supported scalar alternatives",
+      "origin": {
+        "path": "conf/confbase.Y",
+        "line": 524,
+        "last": 524,
         "column": 4
       }
     },
@@ -1877,17 +5162,6 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto INTERFACE text ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 172,
-        "last": 172,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_proto -> bgp_proto INTERFACE RANGE iface_patt_init iface_patt_list_nopx ';'",
       "reason": "outside recipe",
       "origin": {
@@ -1899,89 +5173,12 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ONLINK bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 174,
-        "last": 174,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_proto -> bgp_proto RR CLUSTER ID idval ';'",
       "reason": "outside recipe",
       "origin": {
         "path": "proto/bgp/config.Y",
         "line": 175,
         "last": 175,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto RR CLIENT bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 176,
-        "last": 176,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto RS CLIENT bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 177,
-        "last": 177,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto CONFEDERATION expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 178,
-        "last": 178,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto CONFEDERATION MEMBER bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 179,
-        "last": 179,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MIN HOLD TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 181,
-        "last": 181,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto STARTUP HOLD TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 182,
-        "last": 182,
         "column": 4
       }
     },
@@ -2009,386 +5206,12 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MULTIHOP expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 185,
-        "last": 185,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DYNAMIC NAME text ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 186,
-        "last": 190,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DYNAMIC NAME DIGITS expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 191,
-        "last": 191,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto STRICT BIND bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 192,
-        "last": 192,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto FREE BIND bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 193,
-        "last": 193,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto PATH METRIC bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 194,
-        "last": 194,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MED METRIC bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 195,
-        "last": 195,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto IGP METRIC bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 196,
-        "last": 196,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto PREFER OLDER bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 197,
-        "last": 197,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DETERMINISTIC MED bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 198,
-        "last": 198,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DEFAULT BGP_MED expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 199,
-        "last": 199,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DEFAULT BGP_LOCAL_PREF expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 200,
-        "last": 200,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto SOURCE ADDRESS ipa ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 201,
-        "last": 201,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto START DELAY TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 202,
-        "last": 202,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto CONNECT DELAY TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 203,
-        "last": 203,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto CONNECT RETRY TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 204,
-        "last": 204,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto KEEPALIVE TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 205,
-        "last": 205,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MIN KEEPALIVE TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 206,
-        "last": 206,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto SEND HOLD TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 207,
-        "last": 207,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ERROR FORGET TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 208,
-        "last": 208,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DISABLE AFTER ERROR bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 210,
-        "last": 210,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_proto -> bgp_proto DISABLE AFTER CEASE bgp_cease_mask ';'",
       "reason": "outside recipe",
       "origin": {
         "path": "proto/bgp/config.Y",
         "line": 211,
         "last": 211,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ENABLE ROUTE REFRESH bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 212,
-        "last": 212,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ENABLE ENHANCED ROUTE REFRESH bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 213,
-        "last": 213,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ENABLE AS4 bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 214,
-        "last": 214,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ENABLE EXTENDED MESSAGES bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 215,
-        "last": 215,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ADVERTISE HOSTNAME bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 216,
-        "last": 216,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE ROUTE REFRESH bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 217,
-        "last": 217,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE ENHANCED ROUTE REFRESH bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 218,
-        "last": 218,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE AS4 bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 219,
-        "last": 219,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE EXTENDED MESSAGES bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 220,
-        "last": 220,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE HOSTNAME bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 221,
-        "last": 221,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE GRACEFUL RESTART bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 222,
-        "last": 222,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE LONG LIVED GRACEFUL RESTART bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 223,
-        "last": 223,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto CAPABILITIES bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 224,
-        "last": 224,
         "column": 4
       }
     },
@@ -2416,100 +5239,12 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto PASSWORD text ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 227,
-        "last": 227,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto SETKEY bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 228,
-        "last": 228,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto INTERPRET COMMUNITIES bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 230,
-        "last": 230,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_proto -> bgp_proto ALLOW LOCAL AS ';'",
       "reason": "outside recipe",
       "origin": {
         "path": "proto/bgp/config.Y",
         "line": 231,
         "last": 231,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ALLOW LOCAL AS expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 232,
-        "last": 232,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ALLOW BGP_LOCAL_PREF bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 233,
-        "last": 233,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ALLOW BGP_MED bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 234,
-        "last": 234,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ALLOW AS SETS bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 235,
-        "last": 235,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto GRACEFUL RESTART bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 236,
-        "last": 236,
         "column": 4
       }
     },
@@ -2526,122 +5261,12 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto GRACEFUL RESTART TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 238,
-        "last": 238,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MIN GRACEFUL RESTART TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 239,
-        "last": 239,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MAX GRACEFUL RESTART TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 240,
-        "last": 240,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto LONG LIVED GRACEFUL RESTART bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 241,
-        "last": 241,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_proto -> bgp_proto LONG LIVED GRACEFUL RESTART AWARE ';'",
       "reason": "outside recipe",
       "origin": {
         "path": "proto/bgp/config.Y",
         "line": 242,
         "last": 242,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto LONG LIVED STALE TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 243,
-        "last": 243,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MIN LONG LIVED STALE TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 244,
-        "last": 244,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MAX LONG LIVED STALE TIME expr ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 245,
-        "last": 245,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto TTL SECURITY bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 246,
-        "last": 246,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto CHECK LINK bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 247,
-        "last": 247,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto BFD bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 248,
-        "last": 248,
         "column": 4
       }
     },
@@ -2669,45 +5294,12 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ENFORCE FIRST AS bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 251,
-        "last": 251,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_proto -> bgp_proto LOCAL ROLE bgp_role_name ';'",
       "reason": "outside recipe",
       "origin": {
         "path": "proto/bgp/config.Y",
         "line": 252,
         "last": 252,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto REQUIRE ROLES bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 253,
-        "last": 253,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DISABLE RX bool ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 254,
-        "last": 254,
         "column": 4
       }
     },
@@ -3399,11 +5991,11 @@
       "reason": "internal grammar",
       "origin": {
         "path": "conf/confbase.Y",
-        "line": 227,
-        "last": 231,
-        "column": 4
+        "line": 242,
+        "last": 242,
+        "column": 28
       },
-      "count": 83
+      "count": 76
     },
     {
       "scope": "root",

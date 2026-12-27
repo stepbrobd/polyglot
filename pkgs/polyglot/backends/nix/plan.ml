@@ -74,6 +74,10 @@ let check_scheduler schema =
     if List.assoc_opt name f.args <> Some expected
     then Source.fail "unexpected BIRD scheduler slot %s.%s" f.name name
   in
+  let define = declaration "define" in
+  (match List.assoc_opt "value" define.args with
+   | Some (Integer _) -> ()
+   | _ -> Source.fail "expected an integer BIRD definition");
   ignore (declaration "protocol-device");
   slot (declaration "protocol-bgp") "body" (Block "bgp");
   slot (require "bgp" "ipv4") "value" (Block "ipv4");

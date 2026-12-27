@@ -9,6 +9,7 @@ let rec document doc =
 and argument = function
   | Boolean { value; yes; no } -> if value then yes else no
   | Integer n -> Int64.to_string n
+  | Quoted s -> "\"" ^ s ^ "\""
   | Token s | Identifier s -> s
   | Reference { prefix; name; _ } -> prefix ^ name
   | Block doc -> document doc
