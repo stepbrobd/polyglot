@@ -318,7 +318,7 @@ let exclusions (build : Build.t) scopes =
       (fun scope -> List.concat_map (fun form -> form.origins) scope.forms)
       scopes
   in
-  (* report each visible alternative and count the remaining rules by source *)
+  (* cited rules may still have unsupported alternatives *)
   let module Counts = Map.Make (String) in
   let add (entries, counts) ((r : Grammar.rule), active) =
     let origin = r.origin in
@@ -350,7 +350,7 @@ let exclusions (build : Build.t) scopes =
         exclude "bgp" "outside supported scalar alternatives"
       | "bgp_channel_item" | "channel_item_" | "imexport" ->
         exclude "channel" "outside recipe"
-      | _ -> count "internal grammar")
+      | _ -> count "grammar awaiting classification")
   in
   let entries, counts = List.fold_left add ([], Counts.empty) build.rules in
   let summaries =

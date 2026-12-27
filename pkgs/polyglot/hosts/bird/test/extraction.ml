@@ -263,6 +263,7 @@ let keywords () =
   let root = Schema.{ id = "root"; forms = [ selected ] } in
   (match Recipe.exclusions same_line [ root ] with
    | [ entry ] ->
+     Alcotest.(check string) "unknown role" "grammar awaiting classification" entry.reason;
      Alcotest.(check int) "two other alternatives on the same line" 2 entry.count
    | _ -> Alcotest.fail "missing alternatives");
   let build = fixture ~keywords:{|{ "on", ON },|} "bfd_opts: '{' INVALID_TOKEN '}';" in

@@ -9351,8 +9351,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in conf/confbase.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in conf/confbase.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "conf/confbase.Y",
         "line": 242,
@@ -9363,8 +9363,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in conf/flowspec.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in conf/flowspec.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "conf/flowspec.Y",
         "line": 37,
@@ -9375,8 +9375,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in conf/gen_parser.m4",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in conf/gen_parser.m4",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "conf/gen_parser.m4",
         "line": 61,
@@ -9387,8 +9387,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in filter/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in filter/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "filter/config.Y",
         "line": 427,
@@ -9399,8 +9399,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in nest/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in nest/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "nest/config.Y",
         "line": 177,
@@ -9411,8 +9411,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in nest/mpls.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in nest/mpls.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "nest/mpls.Y",
         "line": 33,
@@ -9423,8 +9423,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/aggregator/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/aggregator/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/aggregator/config.Y",
         "line": 31,
@@ -9435,8 +9435,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/babel/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/babel/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/babel/config.Y",
         "line": 36,
@@ -9447,8 +9447,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/bfd/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/bfd/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bfd/config.Y",
         "line": 38,
@@ -9459,8 +9459,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/bgp/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/bgp/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bgp/config.Y",
         "line": 112,
@@ -9471,8 +9471,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/bmp/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/bmp/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bmp/config.Y",
         "line": 26,
@@ -9483,8 +9483,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/bridge/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/bridge/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bridge/config.Y",
         "line": 31,
@@ -9495,8 +9495,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/evpn/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/evpn/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/evpn/config.Y",
         "line": 36,
@@ -9507,8 +9507,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/l3vpn/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/l3vpn/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/l3vpn/config.Y",
         "line": 52,
@@ -9519,8 +9519,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/mrt/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/mrt/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/mrt/config.Y",
         "line": 28,
@@ -9531,8 +9531,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/ospf/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/ospf/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/ospf/config.Y",
         "line": 215,
@@ -9543,8 +9543,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/perf/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/perf/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/perf/config.Y",
         "line": 26,
@@ -9555,8 +9555,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/pipe/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/pipe/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/pipe/config.Y",
         "line": 25,
@@ -9567,8 +9567,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/radv/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/radv/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/radv/config.Y",
         "line": 56,
@@ -9579,8 +9579,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/rip/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/rip/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/rip/config.Y",
         "line": 50,
@@ -9591,8 +9591,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/rpki/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/rpki/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/rpki/config.Y",
         "line": 45,
@@ -9603,8 +9603,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in proto/static/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in proto/static/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/static/config.Y",
         "line": 58,
@@ -9615,8 +9615,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in sysdep/linux/netlink.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in sysdep/linux/netlink.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "sysdep/linux/netlink.Y",
         "line": 31,
@@ -9627,8 +9627,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in sysdep/unix/config.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in sysdep/unix/config.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "sysdep/unix/config.Y",
         "line": 36,
@@ -9639,8 +9639,8 @@
     },
     {
       "scope": "root",
-      "name": "internal grammar in sysdep/unix/krt.Y",
-      "reason": "internal grammar",
+      "name": "grammar awaiting classification in sysdep/unix/krt.Y",
+      "reason": "grammar awaiting classification",
       "origin": {
         "path": "sysdep/unix/krt.Y",
         "line": 45,
