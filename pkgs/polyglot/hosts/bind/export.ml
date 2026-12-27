@@ -79,6 +79,13 @@ let lookup path label name rows =
 
 let find scope name = lookup (path scope) (id scope ^ "." ^ name) name
 
+let named source =
+  let file = path Options in
+  Lexer.read file source
+  |> rows file source
+  |> List.map (fun row -> { row with body = List.map shape row.body })
+;;
+
 let parse scope source =
   let file = path scope in
   let root =

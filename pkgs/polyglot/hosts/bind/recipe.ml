@@ -3,21 +3,39 @@ open Schema
 
 let version = "9.20.32"
 
-let check_version source =
+let source_version source =
   let path = "configure.ac" in
   let markers =
     Source.read source path
     |> String.split_on_char '\n'
     |> List.filter (String.starts_with ~prefix:"m4_define([bind_VERSION_")
   in
-  if
-    markers
-    <> [ "m4_define([bind_VERSION_MAJOR], 9)dnl"
-       ; "m4_define([bind_VERSION_MINOR], 20)dnl"
-       ; "m4_define([bind_VERSION_PATCH], 32)dnl"
-       ; "m4_define([bind_VERSION_EXTRA], )dnl"
-       ]
-  then Source.fail "%s: expected BIND %s release markers" path version
+  let component name line =
+    let prefix = "m4_define([bind_VERSION_" ^ name ^ "], " in
+    let suffix = ")dnl" in
+    if not (String.starts_with ~prefix line && String.ends_with ~suffix line)
+    then Source.fail "%s: expected BIND version component %s" path name;
+    let offset = String.length prefix in
+    let part =
+      String.sub line offset (String.length line - offset - String.length suffix)
+    in
+    if name <> "EXTRA" && (part = "" || not (String.for_all Char.Ascii.is_digit part))
+    then Source.fail "%s: invalid BIND version component %s" path name;
+    part
+  in
+  match markers with
+  | [ major; minor; patch; extra ] ->
+    String.concat
+      "."
+      [ component "MAJOR" major; component "MINOR" minor; component "PATCH" patch ]
+    ^ component "EXTRA" extra
+  | _ -> Source.fail "%s: expected four BIND version markers" path
+;;
+
+let check_version source =
+  let actual = source_version source in
+  if version <> actual
+  then Source.fail "configure.ac: expected BIND %s release markers, got %s" version actual
 ;;
 
 (* the digest covers both the inequality and its call under optlevel_options *)

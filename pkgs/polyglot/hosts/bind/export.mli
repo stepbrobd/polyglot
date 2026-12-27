@@ -18,5 +18,6 @@ type 'a row =
   ; origin : Polyglot.Schema.origin
   }
 
+val named : string -> shape row list
 val parse : scope -> string -> shape row list
 val find : scope -> string -> shape row list -> shape row
