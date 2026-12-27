@@ -1,6 +1,8 @@
 { lib, runtime, schema }:
 let
   evaluate = scope: (runtime { inherit lib schema scope; }).eval;
+  secondary = import ../../../../examples/bind/secondary.nix;
+  named = settings: evaluate "named" [{ inherit settings; }];
   staff = import ../../../../examples/bind/staff.nix;
   options = evaluate "options";
   pair = class: policy: { inherit class policy; };
@@ -9,6 +11,36 @@ in
 {
   staff = evaluate "named" [{ settings = staff; }];
   file = (builtins.head staff.view).zone.primary."example.test".file;
+  endpoints = named (secondary // {
+    options = {
+      notify = "explicit";
+      query-source = "*";
+      transfer-source-v6 = "2001:db8::1";
+      max-cache-ttl = "2h";
+      fetches-per-server = { fetches = 4; response = "fail"; };
+      dual-stack-servers.addresses = [
+        { host = { name = "ns.example.test"; port = 53; }; }
+        { server.address = "2001:db8::53"; }
+      ];
+    };
+    logging.channel.console.stderr = { };
+    logging.category = [{ name = "default"; destinations = [{ text = "console"; }]; }];
+    zone = secondary.zone // {
+      stub."branch.test".primaries.addresses = [{ server.address = "192.0.2.2"; }];
+      static-stub."static.test".server-addresses = [{ address = "192.0.2.4"; }];
+    };
+  });
+  roots = named {
+    zone.mirror."." = { };
+    zone.redirect.".".primaries.addresses = [{ server.address = "192.0.2.1"; }];
+  };
+  hints = named { zone.hint.".".file = "root.hints"; };
+  policies = named {
+    dnssec-policy.example = { };
+    key-store.local.directory = "/tmp";
+    options.listen-on = [{ port = 53; acl = [{ acl = "any"; }]; }];
+    options.notify = true;
+  };
   merged = options [
     {
       settings = {

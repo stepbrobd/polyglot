@@ -128,12 +128,12 @@ fromRelease {
       .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
       $o.docs.anchor == $z.docs.anchor and $o.source != $z.source and
       ($o.args | length) == 2 and ($z.args | length) == 1 and
-      .coverage.options.direct == 148 and .coverage["zone.primary"].direct == 37 and
+      .coverage.options.direct == 188 and .coverage["zone.primary"].direct == 47 and
       .options["options.forward"].trace.nixos.status == "delegated" and
       .options["zone.primary.check-names"].trace.nixos.status == "generated" and
       (.options["zone.primary.file"].trace.nixos.paths | length) == 2 and
       ([.excluded[] | select(.nixos.status == "delegated") | .name] | sort) ==
-      ["directory","forwarders","listen-on","listen-on-v6"]
+      ["directory"]
     ' "$out/docs/options.json"
 
     rejectPortEdit() {

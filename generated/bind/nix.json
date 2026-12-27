@@ -1,4 +1,22 @@
 {
+  "dual-stack.host": {
+    "path": [ "host" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "dual-stack.server": {
+    "path": [ "server" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "forwarder.server": {
+    "path": [ "server" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "match.acl": {
     "path": [ "acl" ],
     "key": null,
@@ -53,6 +71,12 @@
     "inline": "value",
     "delegated": null
   },
+  "named.dnssec-policy": {
+    "path": [ "dnssec-policy" ],
+    "key": "name",
+    "inline": "body",
+    "delegated": null
+  },
   "named.dnssec-policy.cdnskey": {
     "path": [ "cdnskey" ],
     "key": null,
@@ -61,6 +85,12 @@
   },
   "named.dnssec-policy.cds-digest-types": {
     "path": [ "cds-digest-types" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.dnskey-ttl": {
+    "path": [ "dnskey-ttl" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -77,8 +107,80 @@
     "inline": "value",
     "delegated": null
   },
+  "named.dnssec-policy.max-zone-ttl": {
+    "path": [ "max-zone-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.nsec3param": {
+    "path": [ "nsec3param" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "named.dnssec-policy.offline-ksk": {
     "path": [ "offline-ksk" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.parent-ds-ttl": {
+    "path": [ "parent-ds-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.parent-propagation-delay": {
+    "path": [ "parent-propagation-delay" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.publish-safety": {
+    "path": [ "publish-safety" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.purge-keys": {
+    "path": [ "purge-keys" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.retire-safety": {
+    "path": [ "retire-safety" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.signatures-jitter": {
+    "path": [ "signatures-jitter" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.signatures-refresh": {
+    "path": [ "signatures-refresh" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.signatures-validity": {
+    "path": [ "signatures-validity" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.signatures-validity-dnskey": {
+    "path": [ "signatures-validity-dnskey" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.dnssec-policy.zone-propagation-delay": {
+    "path": [ "zone-propagation-delay" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -107,6 +209,12 @@
     "inline": "value",
     "delegated": null
   },
+  "named.key-store": {
+    "path": [ "key-store" ],
+    "key": "name",
+    "inline": "body",
+    "delegated": null
+  },
   "named.key-store.directory": {
     "path": [ "directory" ],
     "key": null,
@@ -131,6 +239,12 @@
     "inline": "value",
     "delegated": null
   },
+  "named.logging.category": {
+    "path": [ "category" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "named.logging.channel": {
     "path": [ "channel" ],
     "key": "name",
@@ -141,6 +255,12 @@
     "path": [ "buffered" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "named.logging.channel.null": {
+    "path": [ "null" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "named.logging.channel.print-category": {
@@ -155,10 +275,34 @@
     "inline": "value",
     "delegated": null
   },
+  "named.logging.channel.print-time": {
+    "path": [ "print-time" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.logging.channel.severity": {
+    "path": [ "severity" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.logging.channel.stderr": {
+    "path": [ "stderr" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "named.options": {
     "path": [ "options" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "named.remote-servers": {
+    "path": [ "remote-servers" ],
+    "key": "name",
+    "inline": null,
     "delegated": null
   },
   "named.server": {
@@ -197,6 +341,18 @@
     "inline": "value",
     "delegated": null
   },
+  "named.server.notify-source": {
+    "path": [ "notify-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.server.notify-source-v6": {
+    "path": [ "notify-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "named.server.padding": {
     "path": [ "padding" ],
     "key": null,
@@ -205,6 +361,18 @@
   },
   "named.server.provide-ixfr": {
     "path": [ "provide-ixfr" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.server.query-source": {
+    "path": [ "query-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.server.query-source-v6": {
+    "path": [ "query-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -253,6 +421,18 @@
   },
   "named.server.transfer-format": {
     "path": [ "transfer-format" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.server.transfer-source": {
+    "path": [ "transfer-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "named.server.transfer-source-v6": {
+    "path": [ "transfer-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -383,6 +563,12 @@
     "inline": "body",
     "delegated": null
   },
+  "netaddr.address": {
+    "path": [ "address" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.allow-new-zones": {
     "path": [ "allow-new-zones" ],
     "key": null,
@@ -431,6 +617,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.allow-transfer": {
+    "path": [ "allow-transfer" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "options.allow-update": {
     "path": [ "allow-update" ],
     "key": null,
@@ -441,6 +633,12 @@
     "path": [ "allow-update-forwarding" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "options.also-notify": {
+    "path": [ "also-notify" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "options.answer-cookie": {
@@ -545,6 +743,18 @@
     "inline": "value",
     "delegated": null
   },
+  "options.disable-algorithms": {
+    "path": [ "disable-algorithms" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "options.disable-ds-digests": {
+    "path": [ "disable-ds-digests" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "options.disable-empty-zone": {
     "path": [ "disable-empty-zone" ],
     "key": null,
@@ -599,6 +809,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.dns64.suffix": {
+    "path": [ "suffix" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.dnssec-accept-expired": {
     "path": [ "dnssec-accept-expired" ],
     "key": null,
@@ -615,6 +831,18 @@
     "path": [ "dnssec-policy" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "options.dnssec-validation": {
+    "path": [ "dnssec-validation" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.dual-stack-servers": {
+    "path": [ "dual-stack-servers" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "options.dump-file": {
@@ -647,6 +875,18 @@
     "inline": "value",
     "delegated": null
   },
+  "options.fetches-per-server": {
+    "path": [ "fetches-per-server" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "options.fetches-per-zone": {
+    "path": [ "fetches-per-zone" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "options.flush-zones-on-shutdown": {
     "path": [ "flush-zones-on-shutdown" ],
     "key": null,
@@ -658,6 +898,12 @@
     "key": null,
     "inline": "value",
     "delegated": [ "services", "bind", "forward" ]
+  },
+  "options.forwarders": {
+    "path": [ "forwarders" ],
+    "key": null,
+    "inline": null,
+    "delegated": [ "services", "bind", "forwarders" ]
   },
   "options.fstrm-set-buffer-hint": {
     "path": [ "fstrm-set-buffer-hint" ],
@@ -695,6 +941,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.fstrm-set-reopen-interval": {
+    "path": [ "fstrm-set-reopen-interval" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.http-listener-clients": {
     "path": [ "http-listener-clients" ],
     "key": null,
@@ -719,6 +971,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.interface-interval": {
+    "path": [ "interface-interval" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.ipv4only-contact": {
     "path": [ "ipv4only-contact" ],
     "key": null,
@@ -737,11 +995,35 @@
     "inline": "value",
     "delegated": null
   },
+  "options.ixfr-from-differences": {
+    "path": [ "ixfr-from-differences" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.key-directory": {
     "path": [ "key-directory" ],
     "key": null,
     "inline": "value",
     "delegated": null
+  },
+  "options.lame-ttl": {
+    "path": [ "lame-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.listen-on": {
+    "path": [ "listen-on" ],
+    "key": null,
+    "inline": null,
+    "delegated": [ "services", "bind", "listenOn" ]
+  },
+  "options.listen-on-v6": {
+    "path": [ "listen-on-v6" ],
+    "key": null,
+    "inline": null,
+    "delegated": [ "services", "bind", "listenOnIpv6" ]
   },
   "options.managed-keys-directory": {
     "path": [ "managed-keys-directory" ],
@@ -767,8 +1049,20 @@
     "inline": "value",
     "delegated": null
   },
+  "options.max-cache-ttl": {
+    "path": [ "max-cache-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.max-clients-per-query": {
     "path": [ "max-clients-per-query" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.max-ncache-ttl": {
+    "path": [ "max-ncache-ttl" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -827,6 +1121,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.max-stale-ttl": {
+    "path": [ "max-stale-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.max-transfer-idle-in": {
     "path": [ "max-transfer-idle-in" ],
     "key": null,
@@ -881,6 +1181,18 @@
     "inline": "value",
     "delegated": null
   },
+  "options.min-cache-ttl": {
+    "path": [ "min-cache-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.min-ncache-ttl": {
+    "path": [ "min-ncache-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.min-refresh-time": {
     "path": [ "min-refresh-time" ],
     "key": null,
@@ -893,8 +1205,20 @@
     "inline": "value",
     "delegated": null
   },
+  "options.min-transfer-rate-in": {
+    "path": [ "min-transfer-rate-in" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "options.minimal-any": {
     "path": [ "minimal-any" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.minimal-responses": {
+    "path": [ "minimal-responses" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -923,6 +1247,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.notify": {
+    "path": [ "notify" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.notify-defer": {
     "path": [ "notify-defer" ],
     "key": null,
@@ -941,8 +1271,44 @@
     "inline": "value",
     "delegated": null
   },
+  "options.notify-source": {
+    "path": [ "notify-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.notify-source-v6": {
+    "path": [ "notify-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.notify-to-soa": {
     "path": [ "notify-to-soa" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.nta-lifetime": {
+    "path": [ "nta-lifetime" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.nta-recheck": {
+    "path": [ "nta-recheck" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.parental-source": {
+    "path": [ "parental-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.parental-source-v6": {
+    "path": [ "parental-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -959,6 +1325,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.prefetch": {
+    "path": [ "prefetch" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "options.provide-ixfr": {
     "path": [ "provide-ixfr" ],
     "key": null,
@@ -967,6 +1339,18 @@
   },
   "options.qname-minimization": {
     "path": [ "qname-minimization" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.query-source": {
+    "path": [ "query-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.query-source-v6": {
+    "path": [ "query-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1127,6 +1511,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.response-padding": {
+    "path": [ "response-padding" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "options.responselog": {
     "path": [ "responselog" ],
     "key": null,
@@ -1165,6 +1555,12 @@
   },
   "options.serial-update-method": {
     "path": [ "serial-update-method" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.servfail-ttl": {
+    "path": [ "servfail-ttl" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1211,14 +1607,32 @@
     "inline": "value",
     "delegated": null
   },
+  "options.stale-answer-client-timeout": {
+    "path": [ "stale-answer-client-timeout" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.stale-answer-enable": {
     "path": [ "stale-answer-enable" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "options.stale-answer-ttl": {
+    "path": [ "stale-answer-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.stale-cache-enable": {
     "path": [ "stale-cache-enable" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.stale-refresh-time": {
+    "path": [ "stale-refresh-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1319,6 +1733,18 @@
     "inline": "value",
     "delegated": null
   },
+  "options.transfer-source": {
+    "path": [ "transfer-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.transfer-source-v6": {
+    "path": [ "transfer-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.transfers-in": {
     "path": [ "transfers-in" ],
     "key": null,
@@ -1391,6 +1817,24 @@
     "inline": "value",
     "delegated": null
   },
+  "options.zone-statistics": {
+    "path": [ "zone-statistics" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "remote.group": {
+    "path": [ "group" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "remote.server": {
+    "path": [ "server" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "strings.text": {
     "path": [ "text" ],
     "key": null,
@@ -1445,6 +1889,12 @@
     "inline": "value",
     "delegated": null
   },
+  "view.allow-transfer": {
+    "path": [ "allow-transfer" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "view.allow-update": {
     "path": [ "allow-update" ],
     "key": null,
@@ -1455,6 +1905,12 @@
     "path": [ "allow-update-forwarding" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "view.also-notify": {
+    "path": [ "also-notify" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "view.attach-cache": {
@@ -1535,6 +1991,18 @@
     "inline": "value",
     "delegated": null
   },
+  "view.disable-algorithms": {
+    "path": [ "disable-algorithms" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "view.disable-ds-digests": {
+    "path": [ "disable-ds-digests" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "view.disable-empty-zone": {
     "path": [ "disable-empty-zone" ],
     "key": null,
@@ -1607,6 +2075,12 @@
     "inline": "value",
     "delegated": null
   },
+  "view.dns64.suffix": {
+    "path": [ "suffix" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.dnssec-accept-expired": {
     "path": [ "dnssec-accept-expired" ],
     "key": null,
@@ -1623,6 +2097,18 @@
     "path": [ "dnssec-policy" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "view.dnssec-validation": {
+    "path": [ "dnssec-validation" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.dual-stack-servers": {
+    "path": [ "dual-stack-servers" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "view.edns-udp-size": {
@@ -1649,10 +2135,28 @@
     "inline": "value",
     "delegated": null
   },
+  "view.fetches-per-server": {
+    "path": [ "fetches-per-server" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "view.fetches-per-zone": {
+    "path": [ "fetches-per-zone" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "view.forward": {
     "path": [ "forward" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "view.forwarders": {
+    "path": [ "forwarders" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "view.ipv4only-contact": {
@@ -1673,6 +2177,12 @@
     "inline": "value",
     "delegated": null
   },
+  "view.ixfr-from-differences": {
+    "path": [ "ixfr-from-differences" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.key-directory": {
     "path": [ "key-directory" ],
     "key": null,
@@ -1681,6 +2191,12 @@
   },
   "view.key.algorithm": {
     "path": [ "algorithm" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.lame-ttl": {
+    "path": [ "lame-ttl" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1715,8 +2231,20 @@
     "inline": "value",
     "delegated": null
   },
+  "view.max-cache-ttl": {
+    "path": [ "max-cache-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.max-clients-per-query": {
     "path": [ "max-clients-per-query" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.max-ncache-ttl": {
+    "path": [ "max-ncache-ttl" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1769,6 +2297,12 @@
     "inline": "value",
     "delegated": null
   },
+  "view.max-stale-ttl": {
+    "path": [ "max-stale-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.max-transfer-idle-in": {
     "path": [ "max-transfer-idle-in" ],
     "key": null,
@@ -1811,6 +2345,18 @@
     "inline": "value",
     "delegated": null
   },
+  "view.min-cache-ttl": {
+    "path": [ "min-cache-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.min-ncache-ttl": {
+    "path": [ "min-ncache-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.min-refresh-time": {
     "path": [ "min-refresh-time" ],
     "key": null,
@@ -1823,8 +2369,20 @@
     "inline": "value",
     "delegated": null
   },
+  "view.min-transfer-rate-in": {
+    "path": [ "min-transfer-rate-in" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "view.minimal-any": {
     "path": [ "minimal-any" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.minimal-responses": {
+    "path": [ "minimal-responses" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1853,6 +2411,12 @@
     "inline": "value",
     "delegated": null
   },
+  "view.notify": {
+    "path": [ "notify" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.notify-defer": {
     "path": [ "notify-defer" ],
     "key": null,
@@ -1865,8 +2429,44 @@
     "inline": "value",
     "delegated": null
   },
+  "view.notify-source": {
+    "path": [ "notify-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.notify-source-v6": {
+    "path": [ "notify-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.notify-to-soa": {
     "path": [ "notify-to-soa" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.nta-lifetime": {
+    "path": [ "nta-lifetime" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.nta-recheck": {
+    "path": [ "nta-recheck" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.parental-source": {
+    "path": [ "parental-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.parental-source-v6": {
+    "path": [ "parental-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1877,6 +2477,12 @@
     "inline": "value",
     "delegated": null
   },
+  "view.prefetch": {
+    "path": [ "prefetch" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "view.provide-ixfr": {
     "path": [ "provide-ixfr" ],
     "key": null,
@@ -1885,6 +2491,18 @@
   },
   "view.qname-minimization": {
     "path": [ "qname-minimization" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.query-source": {
+    "path": [ "query-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.query-source-v6": {
+    "path": [ "query-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2027,6 +2645,12 @@
     "inline": "value",
     "delegated": null
   },
+  "view.response-padding": {
+    "path": [ "response-padding" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "view.root-key-sentinel": {
     "path": [ "root-key-sentinel" ],
     "key": null,
@@ -2081,6 +2705,18 @@
     "inline": "value",
     "delegated": null
   },
+  "view.server.notify-source": {
+    "path": [ "notify-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.server.notify-source-v6": {
+    "path": [ "notify-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.server.padding": {
     "path": [ "padding" ],
     "key": null,
@@ -2089,6 +2725,18 @@
   },
   "view.server.provide-ixfr": {
     "path": [ "provide-ixfr" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.server.query-source": {
+    "path": [ "query-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.server.query-source-v6": {
+    "path": [ "query-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2141,8 +2789,26 @@
     "inline": "value",
     "delegated": null
   },
+  "view.server.transfer-source": {
+    "path": [ "transfer-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.server.transfer-source-v6": {
+    "path": [ "transfer-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.server.transfers": {
     "path": [ "transfers" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.servfail-ttl": {
+    "path": [ "servfail-ttl" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2177,14 +2843,32 @@
     "inline": "value",
     "delegated": null
   },
+  "view.stale-answer-client-timeout": {
+    "path": [ "stale-answer-client-timeout" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.stale-answer-enable": {
     "path": [ "stale-answer-enable" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "view.stale-answer-ttl": {
+    "path": [ "stale-answer-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.stale-cache-enable": {
     "path": [ "stale-cache-enable" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.stale-refresh-time": {
+    "path": [ "stale-refresh-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2197,6 +2881,18 @@
   },
   "view.transfer-format": {
     "path": [ "transfer-format" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.transfer-source": {
+    "path": [ "transfer-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "view.transfer-source-v6": {
+    "path": [ "transfer-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2285,6 +2981,12 @@
     "inline": "body",
     "delegated": null
   },
+  "view.zone-statistics": {
+    "path": [ "zone", "statistics" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "view.zone-stub": {
     "path": [ "zone", "stub" ],
     "key": "name",
@@ -2295,6 +2997,12 @@
     "path": [ "forward" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "zone.forward.forwarders": {
+    "path": [ "forwarders" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "zone.hint.check-names": {
@@ -2327,10 +3035,22 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.mirror.allow-transfer": {
+    "path": [ "allow-transfer" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.mirror.allow-update-forwarding": {
     "path": [ "allow-update-forwarding" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "zone.mirror.also-notify": {
+    "path": [ "also-notify" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "zone.mirror.check-names": {
@@ -2441,8 +3161,20 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.mirror.min-transfer-rate-in": {
+    "path": [ "min-transfer-rate-in" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.mirror.multi-master": {
     "path": [ "multi-master" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.mirror.notify": {
+    "path": [ "notify" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2459,6 +3191,24 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.mirror.notify-source": {
+    "path": [ "notify-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.mirror.notify-source-v6": {
+    "path": [ "notify-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.mirror.primaries": {
+    "path": [ "primaries" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.mirror.request-expire": {
     "path": [ "request-expire" ],
     "key": null,
@@ -2467,6 +3217,18 @@
   },
   "zone.mirror.request-ixfr": {
     "path": [ "request-ixfr" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.mirror.transfer-source": {
+    "path": [ "transfer-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.mirror.transfer-source-v6": {
+    "path": [ "transfer-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2483,6 +3245,12 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.mirror.zone-statistics": {
+    "path": [ "zone-statistics" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.primary.allow-query": {
     "path": [ "allow-query" ],
     "key": null,
@@ -2495,10 +3263,22 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.primary.allow-transfer": {
+    "path": [ "allow-transfer" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.primary.allow-update": {
     "path": [ "allow-update" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "zone.primary.also-notify": {
+    "path": [ "also-notify" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "zone.primary.check-dup-records": {
@@ -2561,6 +3341,12 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.primary.checkds": {
+    "path": [ "checkds" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.primary.database": {
     "path": [ "database" ],
     "key": null,
@@ -2595,6 +3381,12 @@
     "path": [ "forward" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "zone.primary.forwarders": {
+    "path": [ "forwarders" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "zone.primary.inline-signing": {
@@ -2663,6 +3455,12 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.primary.notify": {
+    "path": [ "notify" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.primary.notify-defer": {
     "path": [ "notify-defer" ],
     "key": null,
@@ -2675,8 +3473,38 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.primary.notify-source": {
+    "path": [ "notify-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.primary.notify-source-v6": {
+    "path": [ "notify-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.primary.notify-to-soa": {
     "path": [ "notify-to-soa" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.primary.parental-agents": {
+    "path": [ "parental-agents" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "zone.primary.parental-source": {
+    "path": [ "parental-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.primary.parental-source-v6": {
+    "path": [ "parental-source-v6" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2707,6 +3535,12 @@
   },
   "zone.primary.zero-no-soa-ttl": {
     "path": [ "zero-no-soa-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.primary.zone-statistics": {
+    "path": [ "zone-statistics" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2765,6 +3599,18 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.redirect.primaries": {
+    "path": [ "primaries" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "zone.redirect.zone-statistics": {
+    "path": [ "zone-statistics" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.secondary.allow-notify": {
     "path": [ "allow-notify" ],
     "key": null,
@@ -2783,14 +3629,32 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.secondary.allow-transfer": {
+    "path": [ "allow-transfer" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.secondary.allow-update-forwarding": {
     "path": [ "allow-update-forwarding" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "zone.secondary.also-notify": {
+    "path": [ "also-notify" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.secondary.check-names": {
     "path": [ "check-names" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.checkds": {
+    "path": [ "checkds" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2829,6 +3693,12 @@
     "path": [ "forward" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.forwarders": {
+    "path": [ "forwarders" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "zone.secondary.inline-signing": {
@@ -2933,8 +3803,20 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.secondary.min-transfer-rate-in": {
+    "path": [ "min-transfer-rate-in" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.secondary.multi-master": {
     "path": [ "multi-master" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.notify": {
+    "path": [ "notify" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -2951,10 +3833,46 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.secondary.notify-source": {
+    "path": [ "notify-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.notify-source-v6": {
+    "path": [ "notify-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.secondary.notify-to-soa": {
     "path": [ "notify-to-soa" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.parental-agents": {
+    "path": [ "parental-agents" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "zone.secondary.parental-source": {
+    "path": [ "parental-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.parental-source-v6": {
+    "path": [ "parental-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.primaries": {
+    "path": [ "primaries" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "zone.secondary.request-expire": {
@@ -2987,6 +3905,18 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.secondary.transfer-source": {
+    "path": [ "transfer-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.transfer-source-v6": {
+    "path": [ "transfer-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.secondary.try-tcp-refresh": {
     "path": [ "try-tcp-refresh" ],
     "key": null,
@@ -2995,6 +3925,12 @@
   },
   "zone.secondary.zero-no-soa-ttl": {
     "path": [ "zero-no-soa-ttl" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.secondary.zone-statistics": {
+    "path": [ "zone-statistics" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -3017,6 +3953,12 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.static-stub.forwarders": {
+    "path": [ "forwarders" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.static-stub.max-records": {
     "path": [ "max-records" ],
     "key": null,
@@ -3035,8 +3977,20 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.static-stub.server-addresses": {
+    "path": [ "server-addresses" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "zone.static-stub.server-names": {
     "path": [ "server-names" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.static-stub.zone-statistics": {
+    "path": [ "zone-statistics" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -3075,6 +4029,12 @@
     "path": [ "forward" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "zone.stub.forwarders": {
+    "path": [ "forwarders" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "zone.stub.masterfile-format": {
@@ -3143,8 +4103,38 @@
     "inline": "value",
     "delegated": null
   },
+  "zone.stub.min-transfer-rate-in": {
+    "path": [ "min-transfer-rate-in" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "zone.stub.multi-master": {
     "path": [ "multi-master" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.stub.primaries": {
+    "path": [ "primaries" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "zone.stub.transfer-source": {
+    "path": [ "transfer-source" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.stub.transfer-source-v6": {
+    "path": [ "transfer-source-v6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.stub.zone-statistics": {
+    "path": [ "zone-statistics" ],
     "key": null,
     "inline": "value",
     "delegated": null

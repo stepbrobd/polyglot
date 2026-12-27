@@ -36,7 +36,7 @@ let select
   in
   let cardinality = if List.mem "multi" descriptor.flags then Many else Optional in
   let exported = List.filter (( <> ) "not configured") row.flags in
-  let make ?review ?identity ?(extra = []) args pieces =
+  let make ?(space = " ") ?review ?identity ?(extra = []) args pieces =
     let expected = if cardinality = Many then [ "may occur multiple times" ] else [] in
     if exported <> expected then stale "without additional export flags";
     Either.Left
@@ -48,7 +48,7 @@ let select
          ~origins:(row.origin :: extra)
          name
          args
-         ((Literal (name ^ " ") :: pieces) @ [ Literal ";" ]))
+         ((Literal (name ^ space) :: pieces) @ [ Literal ";" ]))
   in
   let scalar ?review ?extra kind =
     make ?review ?extra [ "value", kind ] [ Argument "value" ]
@@ -79,7 +79,11 @@ let select
     make [ "value", Block "options" ] [ Literal "{\n"; Argument "value"; Literal "\n}" ]
   | ( Named
     , "view"
-    , Tuple [ ("name", String); ("class", Other "optional_class"); ("options", Map) ]
+    , Tuple
+        [ ("name", String)
+        ; ("class", Other ("optional_class", "[ <class> ]"))
+        ; ("options", Map)
+        ]
     , [ "multi" ]
     , _ ) ->
     let args, body =
@@ -128,7 +132,10 @@ let select
         | Aml, [ Address_match_list ] -> collection Matches.list
         | String, [ Atom "<string>" ] | Quoted, [ Atom "<quoted_string>" ] ->
           scalar Matches.quoted
-        | List (String | Quoted), [ Complex ] -> collection (Matches.series "strings")
+        | List item, [ Complex ] ->
+          (match Fields.list_item item with
+           | Some name -> collection (Matches.series name)
+           | None -> exclude "unsupported list element")
         | Map, [ Complex ]
           when scope = Named && List.mem name [ "controls"; "statistics-channels" ] ->
           exclude "listener endpoints require a dedicated descriptor"
@@ -137,6 +144,7 @@ let select
             [ "value", Block (id ^ "." ^ name) ]
             [ Literal "{\n"; Argument "value"; Literal "\n}" ]
         | Named_map, _ when name = "key" -> exclude "keys require secret provisioning"
+        | Tuple [ ("name", String); ("options", Map) ], [ Atom "<string>"; Complex ]
         | Named_map, [ Atom "<string>"; Complex ] -> named (id ^ "." ^ name)
         | Prefix_map, [ Atom "<netprefix>"; Complex ] ->
           let args, body = clauses (id ^ "." ^ name) [ "prefix", Network ] in
@@ -149,7 +157,31 @@ let select
         | Enum values, [ Choices choices ]
           when List.sort compare values = List.sort compare choices ->
           scalar (Enum values)
-        | (Tuple _ | List _), _ -> exclude "unsupported syntax"
+        | Tuple fields, _ ->
+          let identity, prefix, fields =
+            match fields with
+            | ("name", String) :: rest when scope = Named && name = "remote-servers" ->
+              ( Some "name"
+              , [ [ "name", Word ], [ Literal " \""; Argument "name"; Literal "\"" ] ]
+              , rest )
+            | _ -> None, [], fields
+          in
+          (match Fields.tuple fields with
+           | Some part ->
+             let args, emit = Fields.join (prefix @ [ part ]) in
+             make ~space:"" ?identity args emit
+           | None -> exclude "unsupported tuple field")
+        | Other ("void", ""), [] -> make ~space:"" [] []
+        | Other ("duration", "<duration>"), _ ->
+          scalar ~review:"BIND checks the duration or TTL literal." Word
+        | Other ("netaddr6", "<ipv6_address>"), _ -> scalar Ipv6
+        | Other ("log_severity", "<log_severity>"), _ ->
+          scalar ~review:"The optional debug level is unavailable." Word
+        | Other _, [ Choices tokens ]
+        | Other (("querysource4" | "querysource6"), _), [ Complex; Choices tokens ] ->
+          (match Fields.alternatives tokens with
+           | Some kind -> scalar kind
+           | None -> exclude "unsupported alternative")
         | Other _, _ when List.mem Export.Complex body -> exclude "unsupported syntax"
         | (Other _ | String | Quoted), _ -> exclude "unsupported descriptor"
         | _ -> stale "to match its configured scalar descriptor"))

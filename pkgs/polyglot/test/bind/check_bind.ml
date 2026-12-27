@@ -105,7 +105,7 @@ let check_render source case text =
   then failwith (sprintf "%s fragment\nexpected %s\nreceived %s" source expected text)
 ;;
 
-let check_staff schema nix =
+let check_documents schema nix =
   let get k = Yojson.Safe.Util.(member k nix |> to_string) in
   let file = get "file" in
   let native args config =
@@ -134,6 +134,41 @@ let check_staff schema nix =
   let text = get "staff" in
   if String.trim cli <> text || native "-p" text <> native "-p" reference
   then failwith ("nested BIND configuration differs\n" ^ cli ^ text);
+  let expect name parts =
+    let output = native "-p" (get name) in
+    List.iter
+      (fun affix ->
+         if not (String.includes ~affix output)
+         then failwith (sprintf "%s lost %s:\n%s" name affix output))
+      parts
+  in
+  expect
+    "endpoints"
+    [ "max-cache-ttl 7200;"
+    ; "fetches-per-server 4 fail;"
+    ; "notify explicit;"
+    ; "transfer-source-v6 2001:db8::1;"
+    ; "\"ns.example.test\" port 53;"
+    ; "stderr"
+    ; "type secondary;"
+    ; "192.0.2.1 port 5353;"
+    ; "2001:db8::1;"
+    ; "allow-transfer port 53 transport \"tcp\""
+    ; "type forward;"
+    ; "forward only;"
+    ; "2001:db8::2 port 5353;"
+    ; "type stub;"
+    ; "type static-stub;"
+    ];
+  expect "roots" [ "type redirect;"; "type mirror;" ];
+  expect "hints" [ "type hint;" ];
+  expect
+    "policies"
+    [ "dnssec-policy \"example\""
+    ; "key-store \"local\""
+    ; "listen-on port 53"
+    ; "notify yes;"
+    ];
   if not (String.includes ~affix:"example.test/IN: loaded serial 1" (native "-z" text))
   then failwith "named-checkconf did not load the staff zone"
 ;;
@@ -147,7 +182,7 @@ let () =
   List.iter (fun case -> check "probe" case (body case.input)) (globals @ scopes);
   List.iter check_mutation mutations;
   let nix = Yojson.Safe.from_file file in
-  check_staff schema nix;
+  check_documents schema nix;
   List.iter
     (fun (name, case) ->
        let cli =

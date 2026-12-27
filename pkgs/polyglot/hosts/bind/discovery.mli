@@ -12,7 +12,7 @@ type codec =
   | Tuple of (string * codec) list
   | List of codec
   | Enum of string list
-  | Other of string
+  | Other of string * string
 
 type descriptor =
   { flags : string list

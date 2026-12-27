@@ -22,6 +22,7 @@ let
   composed = nested.config.services.bind;
   zone.settings.zone.primary."example.test".file = "${../../../../examples/bind/example.test.zone}";
   original.zones."public.test" = { master = true; file = "db.public"; };
+  upstream.settings = import ../../../../examples/bind/secondary.nix;
   secondary.settings.view = lib.mkAfter [{
     name = "public";
     match-clients = [{ acl = "any"; }];
@@ -52,6 +53,9 @@ assert rejects (get [ common handwritten ]).extraOptions;
 assert rejects (get [{ settings.options.forward = "first"; }]).extraOptions;
 assert rejects (get [{ settings.options.blackhole = [ ]; }]).extraOptions;
 assert rejects (get [{ settings.options.allow-query-cache = [ ]; }]).extraOptions;
+assert rejects (get [{ settings.options.forwarders.addresses = [ ]; }]).extraOptions;
+assert rejects (get [{ settings.zone.stub."example.test".primaries.addresses = [{ server = { address = "::1"; port = 65536; }; }]; }]).extraConfig;
+assert rejects (get [{ settings.options.transfer-source-v6 = "192.0.2.1"; }]).extraOptions;
 assert rejects (get [ staff custom ]).configFile;
 assert rejects (get [ staff { extraConfig = "view \"other\" { };"; } ]).extraConfig;
 assert rejects (get [ staff zone ]).extraConfig;
@@ -76,4 +80,4 @@ assert documents nested "acl.<name>.*.network" "match.network" "Match this IP ad
 assert !(documents nested "acl.<name>.*.network" "match.network" "Assigns a symbolic name");
 assert documents nested "view.*.zone.primary.<name>.file" "zone.primary.file" "doc/misc/primary.zoneopt";
 assert documents sys "options.check-names" "options.check-names" "doc/misc/options:98";
-[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile (get [ staff secondary ]).configFile ]
+[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile (get [ staff secondary ]).configFile (get [ upstream ]).configFile ]

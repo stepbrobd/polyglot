@@ -285,7 +285,7 @@ let zone () =
   let descriptors =
     [ descriptor (Enum [ "primary"; "secondary" ])
     ; descriptor (Enum [ "fail"; "ignore" ])
-    ; descriptor ~flags:[ "obsolete" ] (Other "string")
+    ; descriptor ~flags:[ "obsolete" ] (Other ("string", "<string>"))
     ]
   in
   let scope, excluded =
@@ -355,7 +355,11 @@ let scalars () =
     "not configured"
     (excluded (descriptor ~flags:[ "notconfigured" ] Boolean));
   check string "callback" "callback" (excluded (descriptor ~flags:[ "callback" ] Boolean));
-  check string "opaque" "unsupported descriptor" (excluded (descriptor (Other "boolean")));
+  check
+    string
+    "opaque"
+    "unsupported descriptor"
+    (excluded (descriptor (Other ("boolean", "<boolean>"))));
   List.iter
     (fun (syntax, d) ->
        reject "doc/misc/options:2: expected options." (fun () -> select syntax d))
@@ -368,6 +372,52 @@ let scalars () =
     ; "port <integer>; // obsolete", descriptor ~flags:[ "obsolete" ] Uint32
     ; "port <integer>; // may occur multiple times", descriptor ~flags:[ "multi" ] Uint32
     ]
+;;
+
+let tuples () =
+  let derive fields =
+    let row =
+      Export.parse Options "options { future <integer> [ attempts <integer> ]; };"
+      |> List.hd
+    in
+    Recipe.select ~docs:(docs "") ~ports Options (row, descriptor (Tuple fields))
+  in
+  let fields syntax =
+    [ "limit", Discovery.Uint32; "attempts", Other ("optional_count", syntax) ]
+  in
+  let form = selected (derive (fields "[ attempts <integer> ]")) in
+  check
+    bool
+    "new tuple"
+    true
+    (form.args
+     = [ "limit", Fields.uint32
+       ; "attempts", Optional_arg { prefix = " attempts "; item = Fields.uint32 }
+       ]);
+  check
+    bool
+    "changed optional keyword"
+    true
+    (Either.is_right (derive (fields "[ count <integer> ]")));
+  check
+    bool
+    "unrecognized placeholder"
+    true
+    (Option.is_none (Fields.alternatives [ "none"; "<future>" ]));
+  check
+    bool
+    "Boolean extended by keywords"
+    true
+    (Fields.alternatives [ "explicit"; "<boolean>" ]
+     = Some (Or_token { item = Fields.boolean; tokens = [ "explicit" ] }));
+  let endpoint ty =
+    Fields.list_item
+      (Other
+         ( "sockaddrtls"
+         , "( <ipv4_address> | <ipv6_address> ) [ port <integer> ] [ tls " ^ ty ^ " ]" ))
+  in
+  check (option string) "forwarder" (Some "forwarder") (endpoint "<string>");
+  check (option string) "unrecognized forwarder" None (endpoint "<new>")
 ;;
 
 let evidence () =
@@ -405,6 +455,7 @@ let () =
       , [ test_case "selectors and manual" `Quick projection
         ; test_case "primary zone" `Quick zone
         ; test_case "configured scalars" `Quick scalars
+        ; test_case "tuple fields and alternatives" `Quick tuples
         ; test_case "port evidence" `Quick evidence
         ] )
     ]

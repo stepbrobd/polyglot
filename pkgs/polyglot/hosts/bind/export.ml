@@ -71,8 +71,8 @@ let zones source =
 
 let shape token =
   let rec choices acc = function
-    | [ { kind = Text s; _ } ] when keyword s -> Choices (List.rev (s :: acc))
-    | { kind = Text s; _ } :: { kind = Text "|"; _ } :: rest when keyword s ->
+    | [ { kind = Text s; _ } ] when s <> "|" -> Choices (List.rev (s :: acc))
+    | { kind = Text s; _ } :: { kind = Text "|"; _ } :: rest when s <> "|" ->
       choices (s :: acc) rest
     | _ -> Complex
   in

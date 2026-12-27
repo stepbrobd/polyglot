@@ -86,13 +86,13 @@ let read ~descriptors root =
       | _ -> Recipe.project ~docs ~ports scope (rows scope)
     in
     let scopes, excluded = List.split (List.map project scopes) in
-    let scopes = scopes @ Matches.scopes source ~docs in
+    let scopes = scopes @ Matches.scopes source ~docs @ Fields.scopes source ~docs in
     Schema.
       { language = "bind"
       ; version
       ; build =
           build
-            3
+            4
             ~source_url:("https://github.com/isc-projects/bind9/blob/v" ^ version)
             ~profile:"Configured BIND maps, address match lists, views and zone kinds"
       ; files = ("descriptors.json", Source.digest bytes) :: Source.files source

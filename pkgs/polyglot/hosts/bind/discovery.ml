@@ -47,7 +47,7 @@ type codec =
   | Tuple of (string * codec) list
   | List of codec
   | Enum of string list
-  | Other of string
+  | Other of string * string
 
 type descriptor =
   { flags : string list
@@ -131,9 +131,9 @@ let rec decode ?(ancient = false) path get =
   | "list", [], [ ("item", (item, syntax)) ], "" -> List item, "{ " ^ syntax ^ "; ... }"
   | ( "aml"
     , []
-    , [ ("item", (Other "address_match_element", "<address_match_element>")) ]
+    , [ ("item", (Other ("address_match_element", _), "<address_match_element>")) ]
     , "" ) -> Aml, "{ <address_match_element>; ... }"
-  | "other", [], [], syntax -> Other (text "type"), syntax
+  | "other", [], [], syntax -> Other (text "type", Export.syntax syntax), syntax
   | _ -> invalid ()
 ;;
 
@@ -194,7 +194,8 @@ let validate scope (row : Export.shape Export.row) { descriptor = d; exported; s
       what
   in
   let header =
-    Tuple [ "name", String; "class", Other "optional_class"; "options", Map ]
+    Tuple
+      [ "name", String; "class", Other ("optional_class", "[ <class> ]"); "options", Map ]
   in
   let check expected = if d.codec <> expected then stale "descriptor fields" in
   let zone = Option.is_some (zone_kind scope) in
