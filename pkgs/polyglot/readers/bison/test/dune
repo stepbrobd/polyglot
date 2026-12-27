@@ -1,0 +1,10 @@
+(rule
+ (targets example.xml example.c)
+ (deps example.y)
+ (action
+  (run bison --xml=example.xml --output=example.c %{dep:example.y})))
+
+(test
+ (name test_report)
+ (libraries polyglot_bison re)
+ (deps example.xml))

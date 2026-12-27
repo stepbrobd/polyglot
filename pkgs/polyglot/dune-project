@@ -19,6 +19,8 @@
   rocq-core
   rocq-stdlib
   digestif
+  re
+  xmlm
   yojson
   (alcotest :with-test)
   (qcheck-core :with-test)

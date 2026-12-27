@@ -1,0 +1,3 @@
+(library
+ (name polyglot_bison)
+ (libraries xmlm))

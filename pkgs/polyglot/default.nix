@@ -1,8 +1,11 @@
 { lib
+, pkgsFinal
 , buildDunePackage
 , rocq-core
 , rocqPackages
 , digestif
+, re
+, xmlm
 , yojson
 , alcotest
 , qcheck-core
@@ -26,6 +29,7 @@ buildDunePackage {
       ./bin
       ./hosts
       ./lib
+      ./readers
       ./theories
       ./test
     ];
@@ -33,7 +37,8 @@ buildDunePackage {
 
   env.DUNE_CACHE = "disabled";
   nativeBuildInputs = [ rocq-core ];
-  buildInputs = [ rocq-core rocqPackages.stdlib digestif yojson ];
+  buildInputs = [ rocq-core rocqPackages.stdlib digestif re xmlm yojson ];
+  nativeCheckInputs = [ pkgsFinal.bison ];
   checkInputs = [ alcotest qcheck-core qcheck-alcotest ];
   doCheck = true;
   meta = {
