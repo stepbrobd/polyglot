@@ -32,11 +32,12 @@ buildDunePackage {
       ./backends
       ./bin
       ./bindings
-      ./hosts
+      # upstream probes and Nix integration tests run outside Dune
+      (lib.fileset.fileFilter (f: !(f.hasExt "nix" || f.hasExt "c")) ./hosts)
       ./lib
       ./readers
       ./theories
-      ./test
+      (lib.fileset.fileFilter (f: !(f.hasExt "nix" || f.hasExt "c")) ./test)
     ];
   };
 
@@ -64,7 +65,6 @@ buildDunePackage {
       install -Dm755 "_build/default/$driver" "$tests/bin/check_$host"
     done
   '';
-
 
   doCheck = true;
 
