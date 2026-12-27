@@ -1,12 +1,8 @@
-(rocq.extraction
- (prelude Extract)
- (theories Polyglot Stdlib)
- (extracted_files grouping.ml grouping.mli))
-
 (rule
  (with-stdout-to
   version.ml
   (echo "let value = \"%{version:polyglot}\"")))
 
 (library
- (name polyglot))
+ (name polyglot)
+ (libraries polyglot_extracted))
