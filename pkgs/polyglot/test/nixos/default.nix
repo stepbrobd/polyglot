@@ -1,10 +1,10 @@
 { nixpkgs, system, modules }:
 let
   lib = import (nixpkgs + "/lib");
-  eval = host: definitions: import (nixpkgs + "/nixos/lib/eval-config.nix") {
+  eval = name: host: definitions: import (nixpkgs + "/nixos/lib/eval-config.nix") {
     inherit system;
     modules = [
-      modules.${host}
+      modules.${name}
       {
         system.stateVersion = "26.11";
         services.${host}.enable = true;
@@ -20,10 +20,12 @@ let
       field = lib.findFirst (o: o.name == "services.${host}.settings.${path}") null docs;
     in
     field != null && lib.hasInfix id field.description && lib.hasInfix origin field.description;
-  run = name: import (./. + "/${name}.nix") {
-    inherit lib rejects;
-    eval = eval name;
-    documents = sys: documents sys name;
-  };
+  run = name:
+    let host = if name == "bind" then name else "bird"; in
+    import (./. + "/${host}.nix") {
+      inherit lib name rejects;
+      eval = eval name host;
+      documents = sys: documents sys host;
+    };
 in
-lib.genAttrs [ "bind" "bird" ] run
+lib.mapAttrs (name: _: run name) modules

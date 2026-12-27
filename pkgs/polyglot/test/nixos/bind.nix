@@ -1,4 +1,4 @@
-{ lib, eval, rejects, documents }:
+{ lib, eval, rejects, documents, ... }:
 let
   common.settings = {
     check-mx = "warn";

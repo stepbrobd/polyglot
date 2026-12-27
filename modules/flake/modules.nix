@@ -2,11 +2,13 @@
 
 let
   runtime = import ../../pkgs/polyglot/backends/nix/runtime.nix;
-  module = host: import (../../pkgs/polyglot/bindings/nixos + "/${host}/binding.nix") {
-    inherit runtime;
-    schema = lib.importJSON (../../generated + "/${host}/schema.json");
-  };
+  module = name:
+    let
+      schema = lib.importJSON (../../generated + "/${name}/schema.json");
+      binding = import (../../pkgs/polyglot/bindings/nixos + "/${schema.language}/binding.nix");
+    in
+    binding { inherit runtime schema; };
 in
 {
-  flake.nixosModules = lib.genAttrs [ "bind" "bird" ] module;
+  flake.nixosModules = lib.genAttrs [ "bind" "bird2" "bird3" ] module;
 }

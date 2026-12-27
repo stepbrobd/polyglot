@@ -1,8 +1,8 @@
-{ lib, pkgsFinal, polyglot, host, scope }:
+{ lib, pkgsFinal, polyglot, host, scope, name ? host }:
 
 let
   runtime = import ../backends/nix/runtime.nix;
-  checked = ../../../generated + "/${host}/schema.json";
+  checked = ../../../generated + "/${name}/schema.json";
   schema = lib.importJSON checked;
   renders = import (./. + "/${host}/renders.nix") { inherit lib runtime schema; };
   platform = pkgsFinal.stdenv.hostPlatform;
@@ -17,7 +17,7 @@ assert import ./nix { inherit lib runtime; };
   nativeBuildInputs = [ polyglot polyglot.tests pkgsFinal.jq ];
   installPhase = ''
     runHook preInstall
-    polyglot generate --host ${host} --source . --target nixos --out "$TMPDIR/module"
+    polyglot generate --host ${name} --source . --target nixos --out "$TMPDIR/module"
     mkdir -p "$out"
     cp -R "$TMPDIR/module/." "$out/"
     diff -u ${checked} "$out/schema.json"
@@ -26,26 +26,27 @@ assert import ./nix { inherit lib runtime; };
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
     diff -u ${../bindings/nixos + "/${host}/binding.nix"} "$out/binding.nix"
 
-    polyglot generate --host ${host} --source . --scope ${scope} --target nix --out "$out/${scope}"
+    polyglot generate --host ${name} --source . --scope ${scope} --target nix --out "$out/${scope}"
     polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$TMPDIR/library"
     diff -r "$out/${scope}" "$TMPDIR/library"
     polyglot inspect --schema "$out/schema.json" > "$out/inventory.json"
-    polyglot generate --host ${host} --source . --target docs --out "$TMPDIR/manual"
+    polyglot generate --host ${name} --source . --target docs --out "$TMPDIR/manual"
     polyglot generate --schema "$out/schema.json" --target docs --out "$out/docs"
     diff -r "$out/docs" "$TMPDIR/manual"
 
     check_${host} "$out/schema.json" ${pkgsFinal.writeText "${host}-renders.json" (builtins.toJSON renders)}
     ${lib.optionalString platform.isLinux ''
-      test -s ${files.${host}}
+      test -s ${files.${name}}
     ''}
 
     # check stale evidence using edits inside the disposable build tree
     expectRejection() {
-      if polyglot inspect --host ${host} --source . > /dev/null 2> "$TMPDIR/rejected"; then
+      if polyglot inspect --host ${name} --source . > /dev/null 2> "$TMPDIR/rejected"; then
         echo "accepted stale evidence, expected $1" >&2
         exit 1
       fi
-      grep -F "$1" "$TMPDIR/rejected"
+      cat "$TMPDIR/rejected"
+      grep -qF "$1" "$TMPDIR/rejected"
     }
 
     runHook postInstall

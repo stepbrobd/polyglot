@@ -1,4 +1,4 @@
-{ lib, eval, rejects, documents }:
+{ lib, name, eval, rejects, documents }:
 let
   router.router-id = "192.0.2.10";
   device = name: { protocol-device = { inherit name; }; };
@@ -32,7 +32,10 @@ let
   ];
   get = defs: (eval defs).config.services.bird.config;
   handwritten.config = "router id 192.0.2.1;";
+  other.package = if name == "bird2" then sys.pkgs.bird3 else sys.pkgs.bird2;
 in
+assert cfg.package == sys.pkgs.${name};
+assert rejects (get [ first other ]);
 assert cfg.checkConfig;
 assert cfg.config == expected;
 assert (get [ handwritten ]) == handwritten.config;
