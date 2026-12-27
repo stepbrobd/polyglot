@@ -12,6 +12,7 @@ let
     [ (type // { name = "value"; }) ] [ "${name} " (slot "value") ";" ];
   switch = scalar "switch" "optional" { kind = "boolean"; yes = "on"; no = "off"; } // {
     docs.text = "Enable the switch.";
+    docs.anchor = "https://example.test/manual#switch";
     review = "Use on and off.";
   };
   word = scalar "item" "many" { kind = "word"; };
@@ -23,6 +24,7 @@ let
   schema = {
     format = 0;
     language = "test";
+    build.source_url = "https://example.test/release";
     root = "file";
     scopes.body = { view = "named"; forms = [ switch word pair ]; };
     scopes.file = {
@@ -75,6 +77,8 @@ assert lib.hasInfix "Enable the switch." switchDoc.description;
 assert lib.hasInfix "Use on and off." switchDoc.description;
 assert lib.hasInfix "body.switch" switchDoc.description;
 assert lib.hasInfix "grammar:8-9" switchDoc.description;
+assert lib.hasInfix "(https://example.test/manual#switch)" switchDoc.description;
+assert lib.hasInfix "(https://example.test/release/grammar#L8)" switchDoc.description;
 assert merged [ ] == null;
 assert (merged [{ settings.item = [ ]; }]).item == [ ];
 assert (merged [{ settings.item = null; }]).item == null;

@@ -5,7 +5,8 @@ let read ?major dir =
     let source = Source.create dir in
     let version = Evidence.version ?major source in
     let prepared = Build.read dir source in
-    let scopes = Recipe.project prepared (Manual.read source) (Evidence.read source) in
+    let manual = Manual.lookup ~version (Manual.read source) in
+    let scopes = Recipe.project prepared manual (Evidence.read source) in
     Schema.
       { language = "bird"
       ; version

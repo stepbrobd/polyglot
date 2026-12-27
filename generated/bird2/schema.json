@@ -62,7 +62,7 @@
           "emit": [ "local as ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Define which AS we are part of.",
-            "anchor": "bgp-local",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-local",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3186, "last": 3187 }
           },
@@ -97,7 +97,7 @@
           ],
           "docs": {
             "text": "Define neighboring router this instance will be talking to and what AS it is located in.",
-            "anchor": "bgp-neighbor",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-neighbor",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3198, "last": 3200 }
           },
@@ -132,7 +132,7 @@
           "emit": [ "hold time ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Time in seconds to wait for a Keepalive message from the other side before considering the connection stale.",
-            "anchor": "bgp-hold-time",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-hold-time",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3683, "last": 3685 }
           },
@@ -158,7 +158,7 @@
           "emit": [ "passive ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Standard BGP behavior is both initiating outgoing connections and accepting incoming connections. In passive mode, outgoing connections are not initiated.",
-            "anchor": "bgp-passive",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-passive",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3432, "last": 3435 }
           },
@@ -200,7 +200,7 @@
           ],
           "docs": {
             "text": "Minimum and maximum delay in seconds between a protocol failure (either local or reported by the peer) and automatic restart.",
-            "anchor": "bgp-error-wait-time",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-error-wait-time",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3735, "last": 3737 }
           },
@@ -225,7 +225,7 @@
           "emit": [ "ipv4 ", "{\n", { "arg": "value" }, "\n};" ],
           "docs": {
             "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
-            "anchor": "bgp-channel-config",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
             "relation": "enclosing",
             "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
           },
@@ -260,7 +260,7 @@
           "emit": [ "import ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table.",
-            "anchor": "proto-import",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1136 }
           },
@@ -289,7 +289,7 @@
           "emit": [ "export ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol.",
-            "anchor": "proto-export",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
           },
@@ -321,7 +321,7 @@
           "emit": [ "router id ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Set BIRD's router ID.",
-            "anchor": "opt-router-id",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-router-id",
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 771, "last": 772 }
           },
@@ -351,7 +351,7 @@
           "emit": [ "protocol device ", { "arg": "name" }, " { }" ],
           "docs": {
             "text": "The Device protocol is not a real routing protocol. It doesn't generate any routes and it only serves as a module for getting information about network interfaces from the kernel.",
-            "anchor": "device",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#device",
             "relation": "enclosing",
             "origin": { "path": "doc/bird.sgml", "line": 4600, "last": 4604 }
           },
@@ -394,7 +394,7 @@
           ],
           "docs": {
             "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
-            "anchor": "bgp",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp",
             "relation": "enclosing",
             "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
           },

@@ -8,7 +8,7 @@ let read source =
   |> List.mapi (fun n line -> n + 1, String.trim line)
 ;;
 
-let lookup lines anchor =
+let lookup ~version lines anchor =
   let label = Re.compile (Re.str (Printf.sprintf {|<label id="%s">|} anchor)) in
   let matches = List.filter (fun (_, line) -> Re.execp label line) lines in
   let first, _ = Build.unique ("manual label " ^ anchor) matches in
@@ -29,6 +29,9 @@ let lookup lines anchor =
            match anchor with
            | "bgp" | "device" | "bgp-channel-config" -> Schema.Enclosing
            | _ -> Direct
+         in
+         let anchor =
+           Printf.sprintf "https://bird.nic.cz/doc/bird-%s.html#%s" version anchor
          in
          { Schema.text; anchor; relation; origin = Schema.origin path first ~last })
   in

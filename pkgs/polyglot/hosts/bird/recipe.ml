@@ -29,7 +29,7 @@ let project build manual (evidence : Evidence.t) =
   let make ?cardinality ?review name anchor tokens origins args body =
     let words, spellings = List.split (List.map keyword tokens) in
     let origins = origins @ spellings @ evidence.word in
-    let docs = Manual.lookup manual anchor in
+    let docs = manual anchor in
     let prefix = Literal (String.concat " " words ^ " ") in
     form ?cardinality ?review ~docs ~origins name args (prefix :: body)
   in

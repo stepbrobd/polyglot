@@ -54,13 +54,18 @@ let
     let
       item = formType form;
       field = if form.cardinality == "many" then types.listOf item else item;
-      origins = lib.concatMapStringsSep ", " (o: "`${source o}`") form.origins;
+      grammar = builtins.head form.origins;
+      base = schema.build.source_url or null;
+      sources = lib.concatMapStringsSep ", " (o: "`${source o}`") form.origins;
+      links = lib.optional (form.docs != null && form.docs ? anchor) "[Manual](${form.docs.anchor})"
+        ++ lib.optional (base != null) "[Declaration](${base}/${grammar.path}#L${toString grammar.line})";
     in
     mkOption ({
       type = if ordered then item else types.nullOr field;
       description = lib.optionalString (form.docs != null) "${form.docs.text}\n\n"
         + lib.optionalString (form ? review && form.review != null) "${form.review}\n\n"
-        + "`${form.id}` from ${origins}.";
+        + "`${form.id}` from ${sources}."
+        + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
     } // lib.optionalAttrs (!ordered) { default = null; });
 
   emitArg = arg: value:
