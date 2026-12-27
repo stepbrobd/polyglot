@@ -129,7 +129,7 @@ let project ~docs ~port scope rows =
         | [] when List.mem Export.Complex row.body -> "unsupported syntax"
         | [] -> "outside recipe"
       in
-      Some { scope = id; name = row.name; origin = row.origin; reason })
+      Some { scope = id; name = row.name; origin = row.origin; reason; count = 1 })
   in
   { id; view = Named; forms }, List.filter_map exclude rows
 ;;

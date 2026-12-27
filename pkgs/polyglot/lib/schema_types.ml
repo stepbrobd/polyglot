@@ -2,6 +2,7 @@ type origin =
   { path : string
   ; line : int
   ; last : int
+  ; column : int option
   }
 
 type kind =
@@ -59,6 +60,7 @@ type exclusion =
   { scope : string
   ; name : string
   ; reason : string
+  ; count : int
   ; origin : origin
   }
 

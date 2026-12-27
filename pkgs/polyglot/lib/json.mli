@@ -9,6 +9,6 @@ val list : string -> t -> t list
 val fields : string -> t -> fields
 val get : string -> fields -> string -> t
 val exact : string -> string list -> fields -> unit
-val record : string -> string list -> t -> string -> t
+val record : ?defaults:fields -> string -> string list -> t -> string -> t
 val read : string -> (t, string) result
 val encode : t -> string

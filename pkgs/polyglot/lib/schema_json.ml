@@ -21,7 +21,12 @@ module Encode = struct
   ;;
 
   let origin o =
-    `Assoc [ "path", string o.path; "line", `Int o.line; "last", `Int o.last ]
+    let columns =
+      match o.column with
+      | None -> []
+      | Some c -> [ "column", `Int c ]
+    in
+    `Assoc ([ "path", string o.path; "line", `Int o.line; "last", `Int o.last ] @ columns)
   ;;
 
   let arg (name, kind) =
@@ -91,11 +96,12 @@ module Encode = struct
 
   let exclusion e =
     `Assoc
-      [ "scope", string e.scope
-      ; "name", string e.name
-      ; "reason", string e.reason
-      ; "origin", origin e.origin
-      ]
+      ([ "scope", string e.scope
+       ; "name", string e.name
+       ; "reason", string e.reason
+       ; "origin", origin e.origin
+       ]
+       @ if e.count = 1 then [] else [ "count", `Int e.count ])
   ;;
 end
 
@@ -136,8 +142,14 @@ module Decode = struct
   ;;
 
   let origin v =
-    let r = record "origin" [ "path"; "line"; "last" ] v in
-    { path = text r "path"; line = int "line" (r "line"); last = int "last" (r "last") }
+    let r =
+      record ~defaults:[ "column", `Null ] "origin" [ "path"; "line"; "last"; "column" ] v
+    in
+    { path = text r "path"
+    ; line = int "line" (r "line")
+    ; last = int "last" (r "last")
+    ; column = optional (int "column") (r "column")
+    }
   ;;
 
   let arg id obj =
@@ -225,10 +237,17 @@ module Decode = struct
   ;;
 
   let exclusion obj =
-    let r = record "exclusion" [ "scope"; "name"; "origin"; "reason" ] obj in
+    let r =
+      record
+        ~defaults:[ "count", `Int 1 ]
+        "exclusion"
+        [ "scope"; "name"; "origin"; "reason"; "count" ]
+        obj
+    in
     { scope = text r "scope"
     ; name = text r "name"
     ; reason = text r "reason"
+    ; count = int "count" (r "count")
     ; origin = origin (r "origin")
     }
   ;;

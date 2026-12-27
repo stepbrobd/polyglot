@@ -21,6 +21,7 @@ let coverage t =
     , `Assoc
         [ "forms", `Int (List.length s.forms)
         ; "exclusion_entries", `Int (List.length excluded)
+        ; "excluded_units", `Int (List.fold_left (fun n e -> n + e.count) 0 excluded)
         ; "direct", count (Some Direct)
         ; "enclosing", count (Some Enclosing)
         ; "missing", count None

@@ -2,7 +2,9 @@ include Schema_types
 
 type t = candidate
 
-let origin ?last path line = { path; line; last = Option.value ~default:line last }
+let origin ?column ?last path line =
+  { path; line; last = Option.value ~default:line last; column }
+;;
 
 let form ?(cardinality = Optional) ?docs ?review ~origins name args emit =
   { name; args; cardinality; emit; origins; docs; review }
@@ -60,7 +62,11 @@ let name what s =
 ;;
 
 let check_origin t at o =
-  if (not (List.mem_assoc o.path t.files)) || o.line <= 0 || o.last < o.line
+  if
+    (not (List.mem_assoc o.path t.files))
+    || o.line <= 0
+    || o.last < o.line
+    || Option.fold ~none:false ~some:(fun c -> c < 1) o.column
   then fail "%s has invalid source %s:%d-%d" at o.path o.line o.last
 ;;
 
@@ -183,6 +189,7 @@ let check t =
          let s = scope t e.scope in
          text "exclusion name" e.name;
          text "exclusion reason" e.reason;
+         if e.count <= 0 then fail "invalid exclusion count for %s" e.name;
          if List.exists (fun (f : form) -> f.name = e.name) s.forms
          then fail "%s.%s both selected and excluded" e.scope e.name;
          check_origin t e.name e.origin)

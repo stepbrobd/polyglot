@@ -55,8 +55,11 @@ let exact at names fields =
   List.iter (fun name -> ignore (get at fields name)) names
 ;;
 
-let record at names obj =
-  let fields = fields at obj in
+let record ?(defaults = []) at names obj =
+  let actual = fields at obj in
+  let fields =
+    actual @ List.filter (fun (key, _) -> not (List.mem_assoc key actual)) defaults
+  in
   exact at names fields;
   get at fields
 ;;

@@ -46,6 +46,12 @@ prepared.overrideAttrs (old: {
   inherit (integration) installPhase;
   postInstall = ''
     test -s ${withoutBgp}
+    # each named production is either cited or counted, including same-line alternatives
+    rules=$(grep -Ec '<lhs>[A-Za-z_]' obj/conf/cf-parse.xml)
+    jq -e --argjson rules "$rules" '
+      ([.scopes[].forms[].origins[] | select(.column)] | unique | length) +
+      ([.excluded[] | .count // 1] | add) == $rules
+    ' "$out/schema.json"
     jq -e '
       .options["bgp.hold-time"].args[0].ranges == [[0,0],[3,65535]] and
       .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and

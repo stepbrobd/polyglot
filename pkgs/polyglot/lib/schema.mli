@@ -3,7 +3,7 @@ include module type of Schema_types
 type t
 
 val build : ?source_url:string -> ?profile:string -> int -> build
-val origin : ?last:int -> string -> int -> origin
+val origin : ?column:int -> ?last:int -> string -> int -> origin
 
 val form
   :  ?cardinality:cardinality

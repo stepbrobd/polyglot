@@ -224,13 +224,13 @@ let exclusions (build : Build.t) scopes =
   let add (entries, counts) ((r : Grammar.rule), active) =
     let origin = r.origin in
     let exclude scope reason =
-      { scope; name = Build.describe r; reason; origin } :: entries, counts
+      { scope; name = Build.describe r; reason; origin; count = 1 } :: entries, counts
     in
     let count reason =
       let key = reason ^ " in " ^ origin.path in
       let increment = function
-        | None -> Some (1, origin)
-        | Some (n, first) -> Some (n + 1, first)
+        | None -> Some (1, origin, reason)
+        | Some (n, first, reason) -> Some (n + 1, first, reason)
       in
       entries, Counts.update key increment counts
     in
@@ -255,8 +255,8 @@ let exclusions (build : Build.t) scopes =
   let entries, counts = List.fold_left add ([], Counts.empty) build.rules in
   let summaries =
     Counts.bindings counts
-    |> List.map (fun (name, (n, origin)) ->
-      { scope = "root"; name; reason = Printf.sprintf "%d productions" n; origin })
+    |> List.map (fun (name, (count, origin, reason)) ->
+      { scope = "root"; name; reason; count; origin })
   in
   List.rev_append entries summaries
 ;;

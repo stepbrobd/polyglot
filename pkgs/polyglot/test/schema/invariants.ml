@@ -2,7 +2,7 @@ open Polyglot
 open Schema
 
 let path = "grammar.txt"
-let source = origin ~last:2 path 1
+let source = origin ~column:4 ~last:2 path 1
 let docs = { text = "Limits"; anchor = "limits"; origin = source; relation = Direct }
 
 let limits =
@@ -25,7 +25,13 @@ let candidate =
   ; root = root.id
   ; scopes = [ root ]
   ; excluded =
-      [ { scope = root.id; name = "other"; reason = "unknown syntax"; origin = source } ]
+      [ { scope = root.id
+        ; count = 1
+        ; name = "other"
+        ; reason = "unknown syntax"
+        ; origin = source
+        }
+      ]
   }
 ;;
 
@@ -54,13 +60,22 @@ let test_candidate () =
     (check
        { candidate with
          excluded =
-           [ { scope = root.id; name = "limits"; reason = "unknown"; origin = source } ]
+           [ { scope = root.id
+             ; count = 1
+             ; name = "limits"
+             ; reason = "unknown"
+             ; origin = source
+             }
+           ]
        });
   rejects "SHA-256" (check { candidate with files = [ path, "0" ] });
   rejects
     "relative source"
     (check { candidate with files = [ "../other", Source.digest "" ] });
   invalid "invalid source" { limits with origins = [ origin "missing" 10 ] };
+  invalid "invalid source" { limits with origins = [ origin ~column:0 path 1 ] };
+  let excluded = List.map (fun e -> { e with count = 0 }) candidate.excluded in
+  rejects "invalid exclusion count" (check { candidate with excluded });
   invalid
     "invalid source"
     { limits with docs = Some { docs with origin = origin path 0 } };

@@ -88,7 +88,8 @@ let read input =
   Re.all directives prelude
   |> List.iter (fun m -> set_filename lexbuf (Re.Group.get m 1));
   let finish lhs first last parts precedence =
-    let origin = Schema.origin first.pos_fname first.pos_lnum ~last:last.pos_lnum in
+    let column = first.pos_cnum - first.pos_bol + 1 in
+    let origin = Schema.origin ~column first.pos_fname first.pos_lnum ~last:last.pos_lnum in
     let lines =
       let stop = Option.value (String.index_from_opt text last.pos_bol '\n') ~default:(String.length text) in
       String.sub text first.pos_bol (stop - first.pos_bol)
