@@ -4,7 +4,7 @@
   "version": "3.4.1",
   "build": {
     "compiler": "2026.1227.0",
-    "recipe": 5,
+    "recipe": 6,
     "profile": "Tables, devices, BGP templates, peers, channels and straight-line integer functions and filters",
     "source_url": "https://gitlab.nic.cz/labs/bird/-/blob/v3.4.1"
   },
@@ -431,6 +431,56 @@
               "column": 4
             }
           ]
+        },
+        {
+          "name": "disabled",
+          "id": "bgp.disabled",
+          "identity": null,
+          "cardinality": "many",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "disabled ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Disables the protocol.",
+            "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-disabled",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 1015, "last": 1016 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 152,
+              "last": 152,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 339,
+              "last": 339,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 396, "last": 396 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 269,
+              "last": 269,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 272,
+              "last": 272,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 154, "last": 154 },
+            { "path": "obj/conf/keywords.h", "line": 156, "last": 156 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ],
+          "assigns": "disabled"
         },
         {
           "name": "interface",
@@ -7533,6 +7583,29 @@
             { "path": "nest/proto.c", "line": 1807, "last": 1843 },
             { "path": "proto/bgp/bgp.c", "line": 3869, "last": 3881 },
             { "path": "proto/bgp/bgp.c", "line": 3395, "last": 3396 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 58,
+              "last": 95,
+              "column": 18
+            },
+            { "path": "proto/bgp/config.Y", "line": 59, "last": 59 },
+            { "path": "conf/conf.h", "line": 159, "last": 159 },
+            { "path": "nest/proto.c", "line": 1769, "last": 1774 },
+            { "path": "proto/bgp/bgp.h", "line": 666, "last": 666 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 186,
+              "last": 186,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 187,
+              "last": 187,
+              "column": 4
+            },
+            { "path": "proto/bgp/bgp.c", "line": 3400, "last": 3408 },
             { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
             { "path": "conf/conf.h", "line": 218, "last": 218 },
             { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -7647,6 +7720,29 @@
             { "path": "nest/proto.c", "line": 1807, "last": 1843 },
             { "path": "proto/bgp/bgp.c", "line": 3869, "last": 3881 },
             { "path": "proto/bgp/bgp.c", "line": 3395, "last": 3396 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 58,
+              "last": 95,
+              "column": 18
+            },
+            { "path": "proto/bgp/config.Y", "line": 59, "last": 59 },
+            { "path": "conf/conf.h", "line": 159, "last": 159 },
+            { "path": "nest/proto.c", "line": 1769, "last": 1774 },
+            { "path": "proto/bgp/bgp.h", "line": 666, "last": 666 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 186,
+              "last": 186,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 187,
+              "last": 187,
+              "column": 4
+            },
+            { "path": "proto/bgp/bgp.c", "line": 3400, "last": 3408 },
             { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
             { "path": "conf/conf.h", "line": 218, "last": 218 },
             { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -7910,6 +8006,29 @@
             { "path": "nest/proto.c", "line": 1807, "last": 1843 },
             { "path": "proto/bgp/bgp.c", "line": 3869, "last": 3881 },
             { "path": "proto/bgp/bgp.c", "line": 3395, "last": 3396 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 58,
+              "last": 95,
+              "column": 18
+            },
+            { "path": "proto/bgp/config.Y", "line": 59, "last": 59 },
+            { "path": "conf/conf.h", "line": 159, "last": 159 },
+            { "path": "nest/proto.c", "line": 1769, "last": 1774 },
+            { "path": "proto/bgp/bgp.h", "line": 666, "last": 666 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 186,
+              "last": 186,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 187,
+              "last": 187,
+              "column": 4
+            },
+            { "path": "proto/bgp/bgp.c", "line": 3400, "last": 3408 },
             { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
             { "path": "conf/conf.h", "line": 218, "last": 218 },
             { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -8015,6 +8134,29 @@
             { "path": "nest/proto.c", "line": 1807, "last": 1843 },
             { "path": "proto/bgp/bgp.c", "line": 3869, "last": 3881 },
             { "path": "proto/bgp/bgp.c", "line": 3395, "last": 3396 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 58,
+              "last": 95,
+              "column": 18
+            },
+            { "path": "proto/bgp/config.Y", "line": 59, "last": 59 },
+            { "path": "conf/conf.h", "line": 159, "last": 159 },
+            { "path": "nest/proto.c", "line": 1769, "last": 1774 },
+            { "path": "proto/bgp/bgp.h", "line": 666, "last": 666 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 186,
+              "last": 186,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 187,
+              "last": 187,
+              "column": 4
+            },
+            { "path": "proto/bgp/bgp.c", "line": 3400, "last": 3408 },
             { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
             { "path": "conf/conf.h", "line": 218, "last": 218 },
             { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -8254,6 +8396,116 @@
       }
     },
     {
+      "scope": "bgp",
+      "name": "proto_item -> ",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 337,
+        "last": 337,
+        "column": 1
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> RESTART TIME expr_us",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 340,
+        "last": 340,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> DEBUG debug_mask",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 341,
+        "last": 341,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> MRTDUMP mrtdump_mask",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 342,
+        "last": 342,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> ROUTER ID idval",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 343,
+        "last": 343,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> HOSTNAME text",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 344,
+        "last": 344,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> DESCRIPTION text",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 345,
+        "last": 345,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> VRF text",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 346,
+        "last": 346,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> VRF DEFAULT",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 347,
+        "last": 347,
+        "column": 4
+      }
+    },
+    {
+      "scope": "bgp",
+      "name": "proto_item -> THREAD GROUP symbol",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "nest/config.Y",
+        "line": 348,
+        "last": 352,
+        "column": 4
+      }
+    },
+    {
       "scope": "channel",
       "name": "channel_item_ -> EXPORT IN net_any imexport",
       "reason": "outside recipe",
@@ -8437,17 +8689,6 @@
         "path": "proto/bgp/config.Y",
         "line": 110,
         "last": 110,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto proto_item ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 152,
-        "last": 152,
         "column": 4
       }
     },
@@ -9192,7 +9433,7 @@
         "last": 154,
         "column": 10
       },
-      "count": 279
+      "count": 268
     },
     {
       "scope": "root",

@@ -42,6 +42,62 @@ let name_rule build named =
   plain, copy
 ;;
 
+let initial_state source build =
+  let start = Build.find build "bgp_proto_start" "proto_start BGP" in
+  let observed =
+    Re.Perl.compile_pat
+      {|BGP_CFG->(?:local_as|local_ip|local_port|remote_as|remote_ip|remote_port|peer_type|multihop|hold_time|connect_delay_time)\b[^;]*;|}
+  in
+  let writes =
+    Re.all observed (Option.value ~default:"" start.action)
+    |> List.map (fun m -> Re.Group.get m 0)
+  in
+  if
+    writes
+    <> [ "BGP_CFG->local_port = BGP_PORT;"
+       ; "BGP_CFG->remote_port = BGP_PORT;"
+       ; "BGP_CFG->multihop = -1;"
+       ; "BGP_CFG->hold_time = 240;"
+       ; "BGP_CFG->connect_delay_time = 5;"
+       ]
+  then Source.fail "unexpected BGP initial state";
+  let config = Evidence.excerpt source "proto/bgp/config.Y" in
+  let bgp = Evidence.excerpt source "proto/bgp/bgp.c" in
+  [ start.origin
+  ; config "this_proto = proto_config_new(&proto_bgp, $1);"
+  ; Evidence.excerpt
+      source
+      "conf/conf.h"
+      "#define cfg_allocz(size) lp_allocz(cfg_mem, size)"
+  ; Evidence.excerpt
+      source
+      "nest/proto.c"
+      {|proto_config_new(struct protocol *pr, int class)
+{
+  struct proto_config *cf = cfg_allocz(pr->config_size);
+
+  if (class == SYM_PROTO)
+    add_tail(&new_config->protos, &cf->n);|}
+  ; Evidence.excerpt source "proto/bgp/bgp.h" "#define BGP_PORT 179"
+  ; Build.rule build "bgp_proto" "bgp_proto DIRECT ';'" ~action:"BGP_CFG->multihop = 0;"
+  ; Build.rule
+      build
+      "bgp_proto"
+      "bgp_proto MULTIHOP ';'"
+      ~action:"BGP_CFG->multihop = 64;"
+  ; bgp
+      {|if (!cf->remote_as && (cf->peer_type == BGP_PT_INTERNAL))
+    cf->remote_as = cf->local_as;
+
+  int internal = (cf->local_as == cf->remote_as);
+  int interior = internal || cf->confederation_member;
+
+  /* EBGP direct by default, IBGP multihop by default */
+  if (cf->multihop < 0)
+    cf->multihop = internal ? 64 : 0;|}
+  ]
+;;
+
 let copy_evidence source =
   let section path = Evidence.section path (Source.read source path) in
   let bgp = section "proto/bgp/bgp.c" in
@@ -66,7 +122,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let from, spelling = keyword "FROM" in
-  let copy = copy_evidence source in
+  let copy = copy_evidence source @ initial_state source build in
   let generated_name =
     Evidence.section
       Build.lexer_path

@@ -84,6 +84,22 @@ let project source build docs (evidence : Evidence.t) =
       [ Argument "lower"; Literal ", "; Argument "upper"; Literal ";" ]
   in
   let session = Peer.derive source build evidence ~manual in
+  let disabled =
+    let spelling, word = keyword "DISABLED" in
+    let kind, switches = Scalars.switch build in
+    let action = rule "proto_item" "DISABLED bool" ~action:"this_proto->disabled = $2;" in
+    form
+      ~docs:(manual "proto-disabled")
+      ~assigns:"disabled"
+      ~cardinality:Many
+      ~origins:
+        ([ Build.plain build "bgp_proto" "bgp_proto proto_item ';'"; action; word ]
+         @ switches
+         @ evidence.word)
+      "disabled"
+      [ "value", kind ]
+      [ Literal (spelling ^ " "); Argument "value"; Literal ";" ]
+  in
   let channel (name, tokens, afi, mapping) =
     make
       name
@@ -249,7 +265,9 @@ let project source build docs (evidence : Evidence.t) =
           @ device_defaults
           @ peer_defaults
       }
-    ; { id = "bgp"; forms = session @ scalars @ flags @ [ wait ] @ channels }
+    ; { id = "bgp"
+      ; forms = session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
+      }
     ; { id = "channel"; forms = [ table_ref; import; export ] }
     ] )
 ;;
@@ -286,7 +304,7 @@ let exclusions (build : Build.t) scopes =
     else (
       match r.lhs with
       | "conf" | "proto" | "rtrid" | "kif_proto" -> exclude "root" "outside recipe"
-      | "bgp_proto" | "bgp_loc_opts" | "bgp_nbr_opts" | "bgp_afi" ->
+      | "bgp_proto" | "proto_item" | "bgp_loc_opts" | "bgp_nbr_opts" | "bgp_afi" ->
         exclude "bgp" "outside recipe"
       | "bool" | "expr" | "conf_expr" | "ipa" | "text" ->
         exclude "bgp" "outside supported scalar alternatives"

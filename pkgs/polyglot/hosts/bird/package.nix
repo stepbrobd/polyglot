@@ -95,7 +95,12 @@ prepared.overrideAttrs (old: {
       .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and
       .options["root.function"].origins[0].path == "filter/config.Y" and
       .program.attributes.bgp_med == {optional:true, writable:true} and
-      .coverage.bgp.direct == ${if name == "bird3" then "71" else "70"} and .coverage.bgp.enclosing == 19
+      .options["bgp.disabled"].assigns == "disabled" and
+      .options["bgp.disabled"].docs.relation == "direct" and
+      (.coverage.bgp | .missing == 0 and (.direct + .enclosing == .forms)) and
+      ([.options[] | select(.scope == "bgp" and .docs.relation == "enclosing")
+         | select(all(.args[]; .kind != "block")) | .name] | sort)
+      == ["bfd-graceful","direct","disable-rx","graceful-restart-aware","long-lived-graceful-restart-aware","start-delay-time"]
     ' "$out/docs/options.json"
     jq -e '
       any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","protocol","bgp","<name>","local","as"]) and
@@ -173,6 +178,11 @@ prepared.overrideAttrs (old: {
     substituteInPlace nest/rt-table.c --replace-fail '"master4"' '"primary4"'
     expectRejection "nest/rt-table.c section"
     mv "$TMPDIR/rt-table.c" nest/rt-table.c
+
+    cp proto/bgp/bgp.c "$TMPDIR/bgp.c"
+    substituteInPlace proto/bgp/bgp.c --replace-fail 'internal ? 64 : 0' 'internal ? 32 : 0'
+    expectRejection "proto/bgp/bgp.c section if (!cf->remote_as"
+    mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
 
     cp nest/proto.c "$TMPDIR/proto.c"
     substituteInPlace nest/proto.c --replace-fail 'dest->protocol != src->protocol' 'dest->protocol == src->protocol'

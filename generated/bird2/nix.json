@@ -139,6 +139,13 @@
     "inline": "value",
     "delegated": null
   },
+  "bgp.disabled": {
+    "sequence": "updates",
+    "path": [ "disabled" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "bgp.dynamic-name": {
     "sequence": "updates",
     "path": [ "dynamic-name" ],
