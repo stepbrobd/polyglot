@@ -9,6 +9,11 @@ let
   families = import ./families { inherit lib runtime schema name; };
   renders = import (./. + "/${host}/renders.nix") { inherit lib runtime schema; };
   platform = pkgsFinal.stdenv.hostPlatform;
+  options = (lib.evalModules {
+    modules = [{ options.services.${host}.settings = (runtime { inherit lib schema; service = true; }).settings; }];
+  }).options;
+  docs = lib.listToAttrs (map (o: lib.nameValuePair o.name o.description)
+    (lib.optionAttrSetToDocList options));
   files = import ./nixos {
     nixpkgs = pkgsFinal.path;
     system = platform.system;
@@ -40,6 +45,14 @@ assert import ./nix { inherit lib; };
     polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$TMPDIR/library"
     diff -r "$out/${scope}" "$TMPDIR/library"
     polyglot inspect --schema "$out/schema.json" > "$out/inventory.json"
+    jq -e --slurpfile docs ${pkgsFinal.writeText "${name}-paths.json" (builtins.toJSON docs)} '
+      all(.trace[]; .id as $id |
+        if .nixos.status == "generated" then
+          (.nixos.paths | length) > 0 and
+          all(.nixos.paths[]; (join(".")) as $path |
+            ($docs[0][$path] // "") | contains("`" + $id + "`"))
+        else .nixos.paths == [] end)
+    ' "$out/inventory.json"
     polyglot generate ${source} --target docs --out "$TMPDIR/manual"
     polyglot generate --schema "$out/schema.json" --target docs --out "$out/docs"
     diff -r "$out/docs" "$TMPDIR/manual"
