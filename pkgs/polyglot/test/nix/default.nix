@@ -11,6 +11,7 @@ let
   scalar = name: cardinality: type: form "body" name cardinality
     [ (type // { name = "value"; }) ] [ "${name} " (slot "value") ";" ];
   switch = scalar "switch" "optional" { kind = "boolean"; yes = "on"; no = "off"; } // {
+    origins = [ origin (origin // { path = "lexer"; last = 8; column = 2; }) ];
     docs.text = "Enable the switch.";
     docs.anchor = "https://example.test/manual#switch";
     review = "Use on and off.";
@@ -77,6 +78,7 @@ assert lib.hasInfix "Enable the switch." switchDoc.description;
 assert lib.hasInfix "Use on and off." switchDoc.description;
 assert lib.hasInfix "body.switch" switchDoc.description;
 assert lib.hasInfix "grammar:8-9" switchDoc.description;
+assert lib.hasInfix "lexer:8:2" switchDoc.description;
 assert lib.hasInfix "(https://example.test/manual#switch)" switchDoc.description;
 assert lib.hasInfix "(https://example.test/release/grammar#L8)" switchDoc.description;
 assert merged [ ] == null;
@@ -118,4 +120,4 @@ assert lib.all (v: rejects (file.render [ v ])) [
   { empty.name = "four"; }
   { group = { name = "g"; body = pairs 1; }; }
 ];
-true
+import ./program.nix { inherit lib runtime form slot rejects; }

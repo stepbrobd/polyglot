@@ -24,6 +24,9 @@ assert import ./nix { inherit lib runtime; };
     polyglot generate --schema "$out/schema.json" --target nixos --out "$TMPDIR/reloaded"
     diff -r "$out" "$TMPDIR/reloaded"
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
+    ${lib.optionalString (schema ? program) ''
+      diff -u ${../backends/nix/program.nix} "$out/program.nix"
+    ''}
     diff -u ${../bindings/nixos + "/${host}/binding.nix"} "$out/binding.nix"
 
     polyglot generate --host ${name} --source . --scope ${scope} --target nix --out "$out/${scope}"

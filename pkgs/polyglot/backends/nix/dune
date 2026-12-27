@@ -4,4 +4,5 @@
  (preprocess
   (pps ppx_blob))
  (preprocessor_deps
+  (file program.nix)
   (file runtime.nix)))

@@ -4,52 +4,69 @@ let
 
   byName = f: entries: builtins.listToAttrs (map (x: lib.nameValuePair x.name (f x)) entries);
   scalar = form: map (arg: arg.name) form.args == [ "value" ];
+  template = parts: slots:
+    lib.concatMapStrings (p: if builtins.isString p then p else slots.${p.arg}) parts;
+  validTemplate = names: parts:
+    let
+      slots = map (p: p.arg) (builtins.filter builtins.isAttrs parts);
+      piece = p: builtins.isString p || (
+        builtins.isAttrs p && builtins.attrNames p == [ "arg" ] && builtins.elem p.arg names
+      );
+    in
+    builtins.isList parts && lib.all piece parts && lib.allUnique names
+    && builtins.sort builtins.lessThan names == builtins.sort builtins.lessThan slots;
+
+  program =
+    if (schema.program or null) == null then null
+    else import ./program.nix { inherit lib identifier template validTemplate; spec = schema.program; };
+  identifier = arg: types.addCheck
+    (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
+    (s: builtins.stringLength s <= arg.max_length);
   octet = "(0|[1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-5])";
   kinds = {
+    inherit identifier;
     boolean = _: types.bool;
     integer = arg: types.oneOf (map
       (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
       arg.ranges);
     enum = arg: types.enum arg.tokens;
     word = _: types.strMatching "[a-zA-Z0-9._-]+";
-    identifier = arg: types.addCheck
-      (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
-      (s: builtins.stringLength s <= arg.max_length);
+    named_choice = arg: types.either (types.enum arg.tokens) (types.attrTag {
+      ${arg.tag} = mkOption {
+        type = identifier arg;
+        description = "Name of the referenced `${arg.tag}`.";
+      };
+    });
     ipv4 = _: types.strMatching (lib.concatStringsSep "[.]" (lib.replicate 4 octet)) // {
       description = "IPv4 address in canonical dotted decimal";
     };
     block = arg: scopes.${arg.scope}.type;
-  };
+  } // lib.optionalAttrs (program != null) program.kinds;
   argType = arg: kinds.${arg.kind} arg;
   formType = form:
     if scalar form then argType (builtins.head form.args)
     else
       types.submodule {
         options = byName
-          (arg: mkOption {
+          (arg: mkOption ({
             type = argType arg;
             description = "Argument `${arg.name}` of `${form.id}`.";
-          })
+          } // (program.defaults.${arg.kind} or { })))
           form.args;
       };
 
   # reject unsupported operations even when the user omits the corresponding setting
   supported = form:
-    let
-      names = map (arg: arg.name) form.args;
-      slots = map (p: p.arg) (builtins.filter builtins.isAttrs form.emit);
-      piece = p: builtins.isString p || (
-        builtins.isAttrs p && builtins.attrNames p == [ "arg" ] && builtins.elem p.arg names
-      );
-    in
     builtins.elem form.cardinality [ "optional" "many" ]
     && lib.all (arg: kinds ? ${arg.kind} && (arg.kind != "block" || schema.scopes ? ${arg.scope})) form.args
-    && lib.all piece form.emit
-    && lib.allUnique names && builtins.sort builtins.lessThan names == builtins.sort builtins.lessThan slots
+    && (program == null || program.supports form.args)
+    && validTemplate (map (arg: arg.name) form.args) form.emit
     || throw "Polyglot cannot interpret form ${form.id}";
 
   source = o:
-    "${o.path}:${toString o.line}" + lib.optionalString (o.line != o.last) "-${toString o.last}";
+    "${o.path}:${toString o.line}"
+    + lib.optionalString ((o.column or null) != null) ":${toString o.column}"
+    + lib.optionalString (o.line != o.last) "-${toString o.last}";
   formOption = ordered: form:
     let
       item = formType form;
@@ -71,13 +88,15 @@ let
   emitArg = arg: value:
     if arg.kind == "boolean" then (if value then arg.yes else arg.no)
     else if arg.kind == "block" then scopes.${arg.scope}.render value
+    else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
     else toString value;
   emit = form: value:
     let
       args = if scalar form then { inherit value; } else value;
-      slots = byName (arg: emitArg arg args.${arg.name}) form.args;
+      code = if program == null then { } else program.render form.args args;
+      slots = byName (arg: code.${arg.kind} or (emitArg arg args.${arg.name})) form.args;
     in
-    lib.concatMapStrings (p: if builtins.isString p then p else slots.${p.arg}) form.emit;
+    template form.emit slots;
 
   # use the declared presentation order and drop absent fields only after merging
   namedItems = forms: values: lib.concatMap
