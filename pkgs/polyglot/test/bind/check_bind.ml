@@ -151,6 +151,7 @@ let check_documents schema nix =
     ; "\"ns.example.test\" port 53;"
     ; "stderr"
     ; "type secondary;"
+    ; "\"upstream\" tls \"ephemeral\";"
     ; "192.0.2.1 port 5353;"
     ; "2001:db8::1;"
     ; "allow-transfer port 53 transport \"tcp\""

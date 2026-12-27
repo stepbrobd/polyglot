@@ -125,7 +125,7 @@ let scopes source ~docs =
   ; { id = "remote"
     ; forms =
         [ choice "primaries" remote "server" address [ port; key; tls ]
-        ; choice "primaries" remote "group" ("value", Matches.quoted) []
+        ; choice "primaries" remote "group" ("name", Matches.quoted) [ key; tls ]
         ]
     }
   ; { id = "forwarder"

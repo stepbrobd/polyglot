@@ -5,7 +5,7 @@
   ];
 
   zone.secondary."mirror.test" = {
-    primaries.addresses = [{ group = "upstream"; }];
+    primaries.addresses = [{ group = { name = "upstream"; tls = "ephemeral"; }; }];
     allow-transfer = {
       port = 53;
       transport = "tcp";

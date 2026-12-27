@@ -8604,9 +8604,21 @@
           "identity": null,
           "cardinality": "optional",
           "args": [
-            { "name": "value", "kind": "quoted", "allow_backslash": false }
+            { "name": "name", "kind": "quoted", "allow_backslash": false },
+            {
+              "name": "key",
+              "kind": "quoted",
+              "optional_prefix": " key ",
+              "allow_backslash": false
+            },
+            {
+              "name": "tls",
+              "kind": "quoted",
+              "optional_prefix": " tls ",
+              "allow_backslash": false
+            }
           ],
-          "emit": [ { "arg": "value" } ],
+          "emit": [ { "arg": "name" }, { "arg": "key" }, { "arg": "tls" } ],
           "docs": {
             "text": "Defines one or more servers that zone transfer can be requested from.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-primaries",
