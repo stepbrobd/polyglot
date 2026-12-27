@@ -69,15 +69,42 @@ let ip s =
     | Failure _ -> false)
 ;;
 
+(* All host bits of a prefix must be zero. Split an IPv4 tail into two words. *)
+let aligned address prefix =
+  let octets s = String.split_on_char '.' s |> List.map int_of_string in
+  let v6 () =
+    let words = function
+      | "" -> []
+      | s when String.contains s '.' ->
+        (match octets s with
+         | [ a; b; c; d ] -> [ (a lsl 8) lor b; (c lsl 8) lor d ]
+         | _ -> assert false)
+      | s -> [ int_of_string ("0x" ^ s) ]
+    in
+    let fields = String.split_on_char ':' address in
+    let n = Option.value ~default:8 (List.find_index (( = ) "") fields) in
+    let left = List.concat_map words (List.take n fields) in
+    let right = List.concat_map words (List.drop n fields) in
+    left @ List.init (8 - List.length left - List.length right) (fun _ -> 0) @ right
+  in
+  let width, words =
+    if String.contains address ':' then 16, v6 () else 8, octets address
+  in
+  let rec check bits = function
+    | [] -> bits <= 0
+    | value :: rest ->
+      let host = Int.min width (Int.max 0 (width - bits)) in
+      value land ((1 lsl host) - 1) = 0 && check (bits - width) rest
+  in
+  check prefix words
+;;
+
 let network s =
   match String.split_on_char '/' s with
   | [ address ] -> ip address
   | [ address; prefix ] when ip address ->
     (match int_of_string_opt prefix with
-     | Some n ->
-       string_of_int n = prefix
-       && n >= 0
-       && n <= if String.contains address ':' then 128 else 32
+     | Some n -> string_of_int n = prefix && n >= 0 && n <= 128 && aligned address n
      | None -> false)
   | _ -> false
 ;;

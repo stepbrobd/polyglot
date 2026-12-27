@@ -34,6 +34,27 @@ let
     ((builtins.length parts == 1 && size == 8) || (builtins.length parts == 2 && size < 8))
     && lib.all (f: builtins.match "[0-9a-fA-F]{1,4}" f != null) fields;
   ip = s: builtins.match ipv4 s != null || ipv6 s;
+  # Locate the suffix in the expanded address, including mixed IPv6 literals.
+  aligned = address: prefix:
+    let
+      octets = s: map builtins.fromJSON (lib.splitString "." s);
+      mixed = builtins.match "(.*:)(${ipv4})" address;
+      tail = octets (builtins.elemAt mixed 1);
+      pair = i: lib.toHexString (builtins.elemAt tail i * 256 + builtins.elemAt tail (i + 1));
+      full = if mixed == null then address else builtins.head mixed + "${pair 0}:${pair 2}";
+      v6 = lib.hasInfix ":" address;
+      width = if v6 then 16 else 8;
+      words =
+        if v6 then map lib.fromHexString (lib.splitString ":" (lib.network.ipv6.fromString full).address)
+        else octets address;
+      check = i: value:
+        let
+          bits = lib.min width (lib.max 0 ((i + 1) * width - prefix));
+          mask = lib.foldl' (n: _: 2 * n + 1) 0 (lib.replicate bits null);
+        in
+        builtins.bitAnd value mask == 0;
+    in
+    prefix <= (if v6 then 128 else 32) && lib.all lib.id (lib.imap0 check words);
   network = s:
     let
       pieces = lib.splitString "/" s;
@@ -42,7 +63,7 @@ let
     in
     ip address && (builtins.length pieces == 1 || (
       builtins.length pieces == 2 && builtins.match "(0|[1-9][0-9]{0,2})" length != null
-      && builtins.fromJSON length <= (if lib.hasInfix ":" address then 128 else 32)
+      && aligned address (builtins.fromJSON length)
     ));
   integer = arg: types.oneOf (map
     (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))

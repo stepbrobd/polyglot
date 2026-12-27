@@ -167,6 +167,14 @@ let variants () =
   let tag name value = item ("match." ^ name) [ "value", value ] in
   let network ip = tag "network" (`String ip) in
   let render values = render "fields" [ field "accept" (`List values) ] in
+  List.iter
+    (fun s -> Alcotest.(check bool) s true (Result.is_ok (render [ network s ])))
+    [ "::/0"
+    ; "2001:db8:8000::/33"
+    ; "::ffff:192.0.2.0/120"
+    ; "192.0.2.128/25"
+    ; "0.0.0.0/0"
+    ];
   let group = tag "group" (`List [ network "::1/128" ]) in
   Alcotest.(check string)
     "recursive tags"
@@ -178,7 +186,11 @@ let variants () =
          "invalid nested variant"
          true
          (Result.is_error (render [ tag "negate" v ])))
-    [ network "::/129"
+    [ network "192.0.2.1/24"
+    ; network "2001:db8::1/32"
+    ; network "::ffff:192.0.2.1/120"
+    ; network "2001:db8:8080::/33"
+    ; network "::/129"
     ; network "192.0.2.0/33"
     ; network "192.0.2.1/01"
     ; field "peer" (`String "::")

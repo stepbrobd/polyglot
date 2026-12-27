@@ -127,11 +127,22 @@ assert file.render
   } == "accept { 192.0.2.3 port 53; !::1; };";
 assert file.render { accept = [{ negate.group = [{ network = "::1/128"; }]; } { network = "192.0.2.0/24"; }]; }
   == "accept { !{ ::1/128; }; 192.0.2.0/24; };";
+assert lib.all (network: file.render { accept = [{ inherit network; }]; } == "accept { ${network}; };") [
+  "::/0"
+  "2001:db8:8000::/33"
+  "::ffff:192.0.2.0/120"
+  "192.0.2.128/25"
+  "0.0.0.0/0"
+];
 assert file.render { accept = [ ]; } == "accept {  };";
 assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { endpoint = { inherit address; port = 65536; }; }
   { negate.group = [{ network = "::1/129"; }]; }
   { network = "192.0.2.0/033"; }
+  { network = "192.0.2.1/24"; }
+  { network = "2001:db8::1/32"; }
+  { network = "::ffff:192.0.2.1/120"; }
+  { network = "2001:db8:8080::/33"; }
   { network = "192.0.2.0/33"; }
   { negate.unknown = true; }
   { network = "192.0.2.1"; group = [ ]; }
