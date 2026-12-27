@@ -28,6 +28,14 @@ let schema =
     ; field "word" Word
     ; field "address" Ipv4
     ; field "tag" (Enum [ "a"; "b" ])
+    ; field
+        "import"
+        (Named_choice
+           { tokens = [ "all"; "none" ]
+           ; tag = "filter"
+           ; prefix = "filter "
+           ; max_length = 8
+           })
     ; field "enable" (Boolean { yes = "on"; no = "off" })
     ]
   in
@@ -57,10 +65,39 @@ let member label fields =
   item "root.member" [ "fields", `List fields; "label", `String label ]
 ;;
 
-let render scope items =
-  Polyglot_native.Render.document
-    schema
-    (`Assoc [ "scope", `String scope; "items", `List items ])
+let decode scope items =
+  Document.decode schema (`Assoc [ "scope", `String scope; "items", `List items ])
+;;
+
+let render scope items = Result.map Polyglot_native.Render.document (decode scope items)
+
+let structure () =
+  let policy = field "import" (`Assoc [ "filter", `String "edge" ]) in
+  let fields = [ field "port" (`Int 30); policy ] in
+  let doc = decode "root" [ member "a" []; member "b" fields ] |> ok in
+  match doc.items with
+  | [ { args = [ ("label", Identifier "a"); ("fields", Block { items = []; _ }) ]; _ }
+    ; { args =
+          [ ("label", Identifier "b")
+          ; ("fields", Block { scope; items = [ port; policy ]; _ })
+          ]
+      ; _
+      }
+    ] ->
+    Alcotest.(check string) "variant" "fields.port" (Schema.form_id scope port.form);
+    Alcotest.(check string)
+      "nested position"
+      "items[1].root.member.fields[1].fields.import"
+      policy.at;
+    (match port.args, policy.args with
+     | ( [ ("value", Integer 30L) ]
+       , [ ("value", Reference { tag = "filter"; name = "edge"; _ }) ] ) -> ()
+     | _ -> Alcotest.fail "lost literal or reference");
+    Alcotest.(check string)
+      "printer"
+      "member a {}\nmember b {port 30;\nimport filter edge;}"
+      (Polyglot_native.Render.document doc)
+  | _ -> Alcotest.fail "lost an occurrence or an empty block"
 ;;
 
 let order () =
@@ -94,6 +131,8 @@ let invalid () =
     (bad "fields")
     [ [ field "port" (`Float 3.) ]
     ; [ field "enable" (`String "true") ]
+    ; [ field "import" (`Assoc [ "filter", `String "bad name" ]) ]
+    ; [ field "import" (`Assoc [ "wrong", `String "edge" ]) ]
     ; [ field "port" (`Int 0); field "port" (`Int 0) ]
     ; [ item "fields.word" [ "value", `String "a"; "value", `String "b" ] ]
     ; [ item "fields.word" [ "value", `String "a"; "extra", `Int 0 ] ]
@@ -122,6 +161,7 @@ let () =
     "native"
     [ ( "values"
       , [ Alcotest.test_case "ordered occurrences" `Quick order
+        ; Alcotest.test_case "structured references and presence" `Quick structure
         ; Alcotest.test_case "invalid data" `Quick invalid
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) ranges
         ] )

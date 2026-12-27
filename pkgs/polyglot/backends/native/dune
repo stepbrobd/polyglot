@@ -1,3 +1,4 @@
 (library
  (name polyglot_native)
+ (private_modules syntax)
  (libraries polyglot))

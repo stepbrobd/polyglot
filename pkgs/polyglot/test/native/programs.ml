@@ -89,23 +89,30 @@ let invariants () =
   roles Parameters Locals (Commands Decision) { dialect with exits = [] }
 ;;
 
-let render ?visit s =
+let decode s =
   let args = Yojson.Safe.from_string s in
   let item = `Assoc [ "form", `String "config.fn"; "args", args ] in
-  Polyglot_native.Render.document
-    ?visit
-    schema
-    (`Assoc [ "scope", `String "config"; "items", `List [ item ] ])
+  Document.decode schema (`Assoc [ "scope", `String "config"; "items", `List [ item ] ])
+;;
+
+let defaults () =
+  let omitted = decode {|{"steps":[{"return":1}]}|} |> get in
+  let explicit = decode {|{"inputs":[],"scratch":{},"steps":[{"return":1}]}|} |> get in
+  let input doc = List.assoc "inputs" (List.hd doc.Document.items).args in
+  (match input omitted, input explicit with
+   | Document.Omitted, Parameters { body = { parameters = []; _ }; _ } -> ()
+   | _ -> Alcotest.fail "lost distinction between missing and empty arguments");
+  let print = Polyglot_native.Render.document in
+  Alcotest.(check string) "same default syntax" (print omitted) (print explicit)
 ;;
 
 let ordered () =
   let effects = ref [] in
   let visit _ _ spec (body : Program.t) =
-    effects := List.map (Program.accesses spec) body.commands
+    effects := List.map (Program.accesses spec) body.commands :: !effects
   in
-  let result =
-    render
-      ~visit
+  let document =
+    decode
       {|
     { "inputs": [{"name":"z","type":"num"},{"name":"a","type":"num"}],
       "scratch": {"d":"num","c":"num"},
@@ -116,24 +123,26 @@ let ordered () =
   |}
     |> get
   in
+  Document.iter_programs visit document;
   Alcotest.(check string)
     "render"
     "(num z, num a)\nnum c;\nnum d;\nc := a/z;\nmark := f(c; seen);\nyield mark/2;"
-    result;
+    (Polyglot_native.Render.document document);
   let open Program in
   Alcotest.(check bool)
     "direct reads, dynamic divisor and opaque call"
     true
     (!effects
-     = [ [ Load (Local "a"); Load (Local "z"); Check_nonzero "ratio" ]
-       ; [ Load (Local "c"); Load (Attribute "seen"); Invoke "f" ]
-       ; [ Load (Attribute "mark") ]
+     = [ [ [ Load (Local "a"); Load (Local "z"); Check_nonzero "ratio" ]
+         ; [ Load (Local "c"); Load (Attribute "seen"); Invoke "f" ]
+         ; [ Load (Attribute "mark") ]
+         ]
        ])
 ;;
 
 let invalid () =
   List.iter
-    (fun s -> rejects (render s))
+    (fun s -> rejects (decode s))
     [ {|{"steps":[{"return":"x"}]}|}
     ; {|{"steps":[{"assign":["x",2]},{"return":"x"}]}|}
     ; {|{"scratch":{"x":"num"},"steps":[{"assign":["x","x"]},{"return":"x"}]}|}
@@ -159,6 +168,7 @@ let () =
     [ ( "programs"
       , [ case "schema" invariants
         ; case "ordered effects" ordered
+        ; case "omitted defaults" defaults
         ; case "invalid bodies" invalid
         ] )
     ]

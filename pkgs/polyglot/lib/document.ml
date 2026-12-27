@@ -1,0 +1,155 @@
+type program =
+  { spec : Schema.program
+  ; body : Program.t
+  }
+
+type t =
+  { schema : Schema.t
+  ; scope : Schema.scope
+  ; items : occurrence list
+  }
+
+and occurrence =
+  { at : string
+  ; form : Schema.form
+  ; args : (string * value) list
+  }
+
+and value =
+  | Boolean of
+      { value : bool
+      ; yes : string
+      ; no : string
+      }
+  | Integer of int64
+  | Token of string
+  | Identifier of string
+  | Reference of
+      { tag : string
+      ; prefix : string
+      ; name : string
+      }
+  | Block of t
+  | Parameters of program
+  | Locals of program
+  | Commands of program
+  | Omitted
+
+let ipv4 s =
+  let octet s =
+    match int_of_string_opt s with
+    | Some n -> n >= 0 && n <= 255 && string_of_int n = s
+    | None -> false
+  in
+  let parts = String.split_on_char '.' s in
+  List.length parts = 4 && List.for_all octet parts
+;;
+
+let token at expected valid value =
+  let s = Json.string at value in
+  if not (valid s) then Json.mismatch at expected value;
+  s
+;;
+
+let identifier at max_length =
+  token
+    at
+    (Printf.sprintf "an identifier of at most %d characters" max_length)
+    (Schema.identifier ~max_length)
+;;
+
+let integer at ranges value =
+  let n = Json.int64 at value in
+  if not (List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges)
+  then (
+    let interval (lo, hi) = Printf.sprintf "[%Ld,%Ld]" lo hi in
+    Json.mismatch at (String.concat " or " (List.map interval ranges)) value);
+  Integer n
+;;
+
+let reference at ~tag ~prefix max_length value =
+  let get = Json.record at [ tag ] value in
+  let name = identifier (at ^ "." ^ tag) max_length (get tag) in
+  Reference { tag; prefix; name }
+;;
+
+let rec argument schema program at (kind : Schema.kind) value =
+  match kind with
+  | Boolean { yes; no } -> Boolean { value = Json.bool at value; yes; no }
+  | Integer ranges -> integer at ranges value
+  | Enum tokens ->
+    Token
+      (token
+         at
+         ("one of " ^ String.concat ", " tokens)
+         (fun s -> List.mem s tokens)
+         value)
+  | Word -> Token (token at "an unquoted word" Schema.word value)
+  | Identifier { max_length } -> Identifier (identifier at max_length value)
+  | Named_choice { tokens; tag; prefix; max_length } ->
+    (match value with
+     | `String _ -> argument schema program at (Enum tokens) value
+     | _ -> reference at ~tag ~prefix max_length value)
+  | Parameters -> Parameters (Lazy.force program)
+  | Locals -> Locals (Lazy.force program)
+  | Commands _ -> Commands (Lazy.force program)
+  | Ipv4 -> Token (token at "an IPv4 address in dotted decimal" ipv4 value)
+  | Block name -> Block (items schema (Schema.scope schema name) at value)
+
+and occurrence schema at (form : Schema.form) args =
+  let defaults = Program.defaults form.args in
+  let read = Json.record ~defaults at (List.map fst form.args) args in
+  (* parameters, locals and commands share one flow check *)
+  let program =
+    lazy
+      (match (Schema.data schema).program with
+       | None -> Source.fail "%s needs a program specification" at
+       | Some spec -> { spec; body = Program.parse spec at form.args read })
+  in
+  let slot (key, kind) =
+    match args with
+    | `Assoc fields when not (List.mem_assoc key fields) -> key, Omitted
+    | _ -> key, argument schema program (at ^ "." ^ key) kind (read key)
+  in
+  { at; form; args = List.map slot form.args }
+
+and items schema (scope : Schema.scope) at values =
+  let seen = Hashtbl.create (List.length scope.forms) in
+  let item i value =
+    let at = Printf.sprintf "%s[%d]" at i in
+    let read = Json.record at [ "form"; "args" ] value in
+    let id = Json.string at (read "form") in
+    match List.find_opt (fun form -> Schema.form_id scope form = id) scope.forms with
+    | None -> Source.fail "%s has unknown form %S in scope %s" at id scope.id
+    | Some form ->
+      if form.cardinality = Optional && Hashtbl.mem seen id
+      then Source.fail "%s repeats %s" at id;
+      Hashtbl.replace seen id ();
+      occurrence schema (at ^ "." ^ id) form (read "args")
+  in
+  { schema; scope; items = Json.list at values |> List.mapi item }
+;;
+
+let decode schema value =
+  Source.protect (fun () ->
+    let read = Json.record "values" [ "scope"; "items" ] value in
+    let scope = Schema.scope schema (Json.string "scope" (read "scope")) in
+    items schema scope "items" (read "items"))
+;;
+
+let rec iter_programs visit document =
+  let occurrence { at; args; _ } =
+    let field = function
+      | _, Block nested -> iter_programs visit nested
+      | _, Commands { spec; body } ->
+        let name = function
+          | key, Identifier s -> Some (key, `String s)
+          | _ -> None
+        in
+        visit at (List.filter_map name args) spec body
+      | _ -> ()
+    in
+    List.iter field args
+  in
+  List.iter occurrence document.items
+;;

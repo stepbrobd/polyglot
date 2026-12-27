@@ -139,7 +139,8 @@ let inspect input path =
       let visit at names spec body =
         programs := Polyglot_docs.Effects.program at names spec body :: !programs
       in
-      let* _ = Polyglot_native.Render.document ~visit schema values in
+      let* document = Document.decode schema values in
+      Document.iter_programs visit document;
       Ok (`Assoc [ "programs", `List (List.rev !programs) ])
   in
   print_report report
@@ -148,7 +149,8 @@ let inspect input path =
 let render input path =
   let* schema = load input in
   let* values = Json.read path in
-  let* fragment = Polyglot_native.Render.document schema values in
+  let* document = Document.decode schema values in
+  let fragment = Polyglot_native.Render.document document in
   if fragment <> "" then print_endline fragment;
   Ok ()
 ;;
