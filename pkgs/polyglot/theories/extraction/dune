@@ -1,7 +1,7 @@
 (rocq.extraction
  (prelude Extract)
  (theories Polyglot Stdlib)
- (extracted_files grouping.ml grouping.mli))
+ (extracted_files grouping.ml grouping.mli template.ml template.mli))
 
 (library
  (name polyglot_extracted))

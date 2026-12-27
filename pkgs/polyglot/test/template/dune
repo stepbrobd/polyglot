@@ -1,0 +1,3 @@
+(test
+ (name slots)
+ (libraries polyglot_extracted))
