@@ -14,10 +14,13 @@ let
     test "$version" = "${bind.version}"
     ./descriptors > clauses.tsv
     jq -Rn --arg version "$version" '
+      def descriptor:
+        split("\t") as $d |
+        {name: $d[1], type: $d[3], codec: $d[4], syntax: $d[6], choices: $d[7:],
+         fields: [range($d[5] | tonumber) | input | descriptor]};
       {version: $version, clauses: [
-        inputs | split("\t") |
-        {scope: .[0], name: .[1], type: .[2], codec: .[3],
-         flags: (.[4] | split(",")), choices: .[5:]}
+        inputs | split("\t") as $d |
+        {scope: $d[0], flags: ($d[2] | split(","))} + descriptor
       ]}
     ' clauses.tsv > "$out"
   '';
@@ -61,6 +64,11 @@ fromRelease {
         [.entries[] | select(.scope == $scope and .facts.discrepancy == $reason) | .name] | sort;
       def clause($scope; $name):
         .entries[] | select(.scope == $scope and .name == $name) | .facts.descriptor;
+      ([.entries[] | select(.scope | startswith("zone.")) | .scope] | unique | length) == 9 and
+      (clause("named"; "acl").fields | map(.codec)) == ["string", "aml"] and
+      (clause("view"; "zone").fields | map(.codec)) == ["string", "other", "zone-map"] and
+      clause("view"; "match-clients").codec == "aml" and
+      clause("zone.primary"; "file").codec == "quoted" and
       clause("options"; "port").codec == "uint32" and
       clause("options"; "recursion").codec == "boolean" and
       clause("options"; "check-names").flags == ["multi"] and

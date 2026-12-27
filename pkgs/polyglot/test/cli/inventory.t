@@ -10,7 +10,15 @@ Evidence is available before a release passes the schema recipe.
   > m4_define([bind_VERSION_PATCH], 31)dnl
   > m4_define([bind_VERSION_EXTRA], )dnl
   > EOF
-  $ echo 'options { recursion <boolean>; };' > doc/misc/options
+  $ echo 'OPTIONS_FILES = primary.zoneopt' > doc/misc/Makefile.am
+  $ write_options() {
+  >   cat > doc/misc/options <<EOF
+  > acl <string> { <address_match_element>; ... }; // may occur multiple times
+  > view <string> [ <class> ] { }; // may occur multiple times
+  > options { $1 };
+  > EOF
+  > }
+  $ write_options 'recursion <boolean>;'
   $ echo 'zone <string> [ <class> ] { type primary; };' > doc/misc/primary.zoneopt
   $ polyglot inventory --host bind --source . > before
   $ grep '"version"' before
@@ -21,7 +29,7 @@ Evidence is available before a release passes the schema recipe.
 
 A changed argument shape and a new clause are separate observations.
 
-  $ echo 'options { recursion ( yes | no ); port <integer>; };' > doc/misc/options
+  $ write_options 'recursion ( yes | no ); port <integer>;'
   $ polyglot inventory --host bind --source . > after
   $ polyglot diff before after > report
   $ grep '"name":' report
@@ -43,23 +51,33 @@ Reject incomplete or incompatible descriptors.
   $ polyglot inventory --host bind --source . --descriptors descriptors
   polyglot: BIND descriptor version 9.20.32 differs from source 9.20.31
   [1]
-  $ cat > descriptors <<'EOF'
+  $ name='{"name":"name","type":"string","codec":"string","choices":[],"fields":[],"syntax":""}'
+  $ class='{"name":"class","type":"optional_class","codec":"other","choices":[],"fields":[],"syntax":"[ <class> ]"}'
+  $ zone='{"name":"options","type":"zoneopts","codec":"zone-map","choices":[],"fields":[],"syntax":""}'
+  $ cat > descriptors <<EOF
   > {"version":"9.20.31","clauses":[
-  >   {"scope":"named","name":"options","type":"options","codec":"other","flags":[],"choices":[]},
-  >   {"scope":"options","name":"port","type":"uint32","codec":"uint32","flags":[],"choices":[]},
-  >   {"scope":"zone.primary","name":"type","type":"zonetype","codec":"enum","flags":[],"choices":["primary"]}
+  >   {"scope":"named","name":"options","type":"options","codec":"map","flags":[],"choices":[],"fields":[],"syntax":""},
+  >   {"scope":"named","name":"acl","type":"acl","codec":"tuple","flags":["multi"],"choices":[],"syntax":"","fields":[
+  >     $name,{"name":"value","type":"bracketed_aml","codec":"aml","choices":[],"syntax":"","fields":[
+  >       {"name":"item","type":"address_match_element","codec":"other","choices":[],"fields":[],"syntax":"<address_match_element>"}]}]},
+  >   {"scope":"named","name":"view","type":"view","codec":"tuple","flags":["multi"],"choices":[],"syntax":"","fields":[
+  >     $name,$class,{"name":"options","type":"view","codec":"map","choices":[],"fields":[],"syntax":""}]},
+  >   {"scope":"named","name":"zone","type":"zone","codec":"tuple","flags":["multi","nodoc"],"choices":[],"syntax":"","fields":[$name,$class,$zone]},
+  >   {"scope":"view","name":"zone","type":"zone","codec":"tuple","flags":["multi","nodoc"],"choices":[],"syntax":"","fields":[$name,$class,$zone]},
+  >   {"scope":"options","name":"port","type":"uint32","codec":"uint32","flags":[],"choices":[],"fields":[],"syntax":""},
+  >   {"scope":"zone.primary","name":"type","type":"zonetype","codec":"enum","flags":[],"choices":["primary"],"fields":[],"syntax":""}
   > ]}
   > EOF
   $ polyglot inventory --host bind --source . --descriptors descriptors
   polyglot: missing BIND descriptor for options.recursion
   [1]
-  $ echo 'options { port <integer>; };' > doc/misc/options
+  $ write_options 'port <integer>;'
   $ polyglot inventory --host bind --source . --descriptors descriptors > configured
   $ sed 's/\["primary"\]/[]/' descriptors > incomplete
   $ polyglot inventory --host bind --source . --descriptors incomplete
   polyglot: zone.primary.type: invalid BIND descriptor for enum
   [1]
-  $ echo 'options { };' > doc/misc/options
+  $ write_options ''
   $ polyglot inventory --host bind --source . --descriptors descriptors
   polyglot: missing BIND export for options.port
   [1]

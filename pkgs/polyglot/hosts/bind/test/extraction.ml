@@ -52,7 +52,153 @@ let malformed () =
     ; "options { port; }; // not configured"
     ];
   reject "doc/misc/primary.zoneopt:" (fun () ->
-    Export.parse Primary_zone "zone <string> [ <class> ] { type secondary; };")
+    Export.parse (Zone "primary") "zone <string> [ <class> ] { type secondary; };");
+  List.iter
+    (fun body ->
+       reject "doc/misc/in-view.zoneopt:" (fun () ->
+         Export.parse (Zone "in-view") ("zone <string> [ <class> ] { " ^ body ^ " };")))
+    [ "type in-view;"; "in-view <integer>;"; "in-view <string>; type primary;" ];
+  reject "doc/misc/options:1: invalid view" (fun () ->
+    Export.parse View "view <string> { }; // may occur multiple times")
+;;
+
+let fixture f =
+  let files =
+    [ ( "configure.ac"
+      , {|m4_define([bind_VERSION_MAJOR], 9)dnl
+m4_define([bind_VERSION_MINOR], 20)dnl
+m4_define([bind_VERSION_PATCH], 32)dnl
+m4_define([bind_VERSION_EXTRA], )dnl|}
+      )
+    ; "doc/misc/Makefile.am", "OPTIONS_FILES = primary.zoneopt in-view.zoneopt"
+    ; ( "doc/misc/options"
+      , {|acl <string> { <address_match_element>; ... }; // may occur multiple times
+options {
+  rate-limit {
+    future <integer>;
+  };
+};
+view <string> [ <class> ] {
+  match-clients { <address_match_element>; ... };
+}; // may occur multiple times|}
+      )
+    ; ( "doc/misc/primary.zoneopt"
+      , {|zone <string> [ <class> ] {
+  type primary;
+  file <quoted_string>;
+};|}
+      )
+    ; "doc/misc/in-view.zoneopt", "zone <string> [ <class> ] { in-view <string>; };"
+    ]
+  in
+  let dir = Filename.temp_dir "bind" "" in
+  let path = Filename.concat dir in
+  let dirs = [ path "doc"; path "doc/misc" ] in
+  List.iter (fun d -> Sys.mkdir d 0o700) dirs;
+  let write (file, text) =
+    Out_channel.with_open_bin (path file) (fun ch -> output_string ch text)
+  in
+  List.iter write files;
+  Fun.protect
+    ~finally:(fun () ->
+      List.iter (fun (file, _) -> Sys.remove (path file)) files;
+      List.iter Sys.rmdir (List.rev dirs);
+      Sys.rmdir dir)
+    (fun () -> f (Source.create dir))
+;;
+
+let discovery source =
+  let strings xs = `List (List.map (fun x -> `String x) xs) in
+  let node ?(fields = []) ?(choices = []) ?(ty = "t") ?(syntax = "") name codec =
+    [ "name", `String name
+    ; "type", `String ty
+    ; "codec", `String codec
+    ; "fields", `List (List.map (fun x -> `Assoc x) fields)
+    ; "choices", strings choices
+    ; "syntax", `String syntax
+    ]
+  in
+  let clause ?(flags = []) scope fields =
+    `Assoc (("scope", `String scope) :: ("flags", strings flags) :: fields)
+  in
+  let multi = clause ~flags:[ "multi" ] "named" in
+  let name = node "name" "string" in
+  let cls = node ~ty:"optional_class" ~syntax:"[ <class> ]" "class" "other" in
+  let map = node "options" "map" in
+  let zone = node "options" "zone-map" in
+  let item =
+    node ~ty:"address_match_element" ~syntax:"<address_match_element>" "item" "other"
+  in
+  let aml name = node ~fields:[ item ] name "aml" in
+  let future = clause "options.rate-limit" (node "future" "uint32") in
+  let read
+        ?(acl = [ name; aml "value" ])
+        ?(view = [ name; cls; map ])
+        ?(inner = [ name; cls; zone ])
+        ?(clients = aml "match-clients")
+        ?(limit = [ future ])
+        ?(file = node "file" "quoted")
+        ?(kinds = [ "primary"; "master" ])
+        ?(registration = true)
+        ()
+    =
+    let register scope fields =
+      clause ~flags:[ "multi"; "nodoc" ] scope (node ~fields "zone" "tuple")
+    in
+    let clauses =
+      [ multi (node ~fields:acl "acl" "tuple")
+      ; clause "named" map
+      ; multi (node ~fields:view "view" "tuple")
+      ; register "named" [ name; cls; zone ]
+      ; clause "options" (node "rate-limit" "map")
+      ; clause "view" clients
+      ; clause "zone.primary" (node ~choices:kinds "type" "enum")
+      ; clause "zone.primary" file
+      ; clause "zone.in-view" (node "in-view" "string")
+      ]
+      @ limit
+      @ if registration then [ register "view" inner ] else []
+    in
+    Discovery.configured
+      source
+      (`Assoc [ "version", `String "9.20.32"; "clauses", `List clauses ])
+    |> snd
+  in
+  let rows = read () in
+  let get scope name = List.find (fun (row, _) -> row.Export.name = name) (rows scope) in
+  let header, zone_desc = get View "zone" in
+  check (list string) "hidden registration" [ "multi"; "nodoc" ] zone_desc.flags;
+  check string "zone header" "doc/misc/primary.zoneopt" header.origin.path;
+  check (pair int int) "header span" (1, 1) (header.origin.line, header.origin.last);
+  let _, file = get (Zone "primary") "file" in
+  check bool "quoted file" true (file.codec = Quoted);
+  let _, clients = get View "match-clients" in
+  check bool "address match list" true (clients.codec = Aml);
+  let reject prefix f = reject prefix (fun () -> ignore (f ())) in
+  reject "doc/misc/options:1: named.acl" (read ~acl:[ aml "value"; name ]);
+  reject "doc/misc/options:7: named.view" (read ~view:[ name; map ]);
+  reject "named.view.options:" (read ~view:[ name; cls; zone ]);
+  reject "view.zone.options:" (read ~inner:[ name; cls; map ]);
+  reject "zone.primary.type: zone choices" (read ~kinds:[ "primary"; "future" ]);
+  reject
+    "view.match-clients:"
+    (read ~clients:(node ~fields:[ name ] "match-clients" "aml"));
+  reject
+    "doc/misc/options:8: view.match-clients"
+    (read ~clients:(node ~fields:[ item ] "match-clients" "list"));
+  reject
+    "doc/misc/primary.zoneopt:3: zone.primary.file"
+    (read ~file:(node "file" "string"));
+  reject "missing BIND descriptor for view.zone" (read ~registration:false);
+  reject "missing BIND descriptor for options.rate-limit.future" (read ~limit:[]);
+  reject
+    "options.rate-limit.future: unknown BIND clause flag"
+    (read
+       ~limit:[ clause ~flags:[ "new" ] "options.rate-limit" (node "future" "uint32") ]);
+  reject
+    "doc/misc/options:4: options.rate-limit.future"
+    (read ~limit:[ clause "options.rate-limit" (node "future" "boolean") ]);
+  reject "duplicate BIND descriptor" (read ~limit:[ future; future ])
 ;;
 
 let manual =
@@ -77,7 +223,12 @@ let project ?(reference = manual) source =
     ~docs:(docs reference)
     ~ports
     Options
-    (row, descriptor ~flags:[ "multi" ] (Other "checknames"))
+    ( row
+    , descriptor
+        ~flags:[ "multi" ]
+        (Tuple
+           [ "type", Enum [ "response"; "primary" ]; "mode", Enum [ "ignore"; "warn" ] ])
+    )
   |> selected
 ;;
 
@@ -116,7 +267,7 @@ let projection () =
 let zone () =
   let rows =
     Export.parse
-      Primary_zone
+      (Zone "primary")
       {|zone <string> [ <class> ] {
   type primary;
   check-names ( fail | ignore );
@@ -130,7 +281,11 @@ let zone () =
     ]
   in
   let scope, excluded =
-    Recipe.project ~docs:(docs manual) ~ports Primary_zone (List.combine rows descriptors)
+    Recipe.project
+      ~docs:(docs manual)
+      ~ports
+      (Zone "primary")
+      (List.combine rows descriptors)
   in
   check string "zone scope" "zone.primary" scope.id;
   check
@@ -233,6 +388,7 @@ let () =
     [ ( "export"
       , [ test_case "scope and flags" `Quick boundaries
         ; test_case "malformed export" `Quick malformed
+        ; test_case "configured maps and tuples" `Quick (fun () -> fixture discovery)
         ] )
     ; ( "recipe"
       , [ test_case "selectors and manual" `Quick projection

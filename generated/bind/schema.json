@@ -10,10 +10,19 @@
   },
   "files": {
     "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
-    "descriptors.json": "f2db1cf23eb201f4ea36e48928b17eaa7b81bdca8d180ca91093663166f17cf6",
+    "descriptors.json": "a4b9d521ad7e453c04077b8c5ef25d7f1e665796748ebd264be683e89ade5812",
     "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
+    "doc/misc/Makefile.am": "e1b37475c58fec3871d867b0d280c323ac82619b53f34b747e380cd5f6b038ed",
+    "doc/misc/forward.zoneopt": "0620ee3003e69ec7a88d8dbd7ed25a57b1b4f34669b7405327c9ba704f5efeee",
+    "doc/misc/hint.zoneopt": "7b597ae3cf0d15d2aa1e5c9915701b43c0ecbe1082680c01d13ac7f5db5f56e2",
+    "doc/misc/in-view.zoneopt": "9305930a867e6e0b63bc6832357da51b9066c14005be0026e71be1913ac0f85f",
+    "doc/misc/mirror.zoneopt": "a19ed35e7279bf1c70b01ae56a39b84592786d07dcf52330b30e1227afcf8e99",
     "doc/misc/options": "a1f6e871fbc7f382538d438a9e12d0fa5dacc0cd9bc60cab3549e297c5997937",
     "doc/misc/primary.zoneopt": "ccb226b86e21fb7393afdf4fe7fef444ab9f98be1da3014ee7c0246b84e1fa9e",
+    "doc/misc/redirect.zoneopt": "3c800ecb33829142c377125760676827c62234eaac2a819cb6360a85f8f80133",
+    "doc/misc/secondary.zoneopt": "2b46ce377407af13559963f50a2d15d3dedc7ef1b0bdb3f7d796fc9cfb73fb61",
+    "doc/misc/static-stub.zoneopt": "c1c652730c5ea70d9c7b2f901bd7343a5fbeb09c92e1a44b8c5213c1defaa8b8",
+    "doc/misc/stub.zoneopt": "c2e82ef0066e35bc06e1f31b4b6bd12ef8a325672054dfd4a826e03aac73f309",
     "lib/isc/lex.c": "2dd54783dabd9ae44e3ba66bb02ed69e91d9d994924f25468b477992a3fb6635",
     "lib/isc/parseint.c": "bb6a26b45b3bfe6a7c763dd7d570b6d7e39a9be0d2032293a0d1fbb476a88faf",
     "lib/isccfg/check.c": "35f70d2e50c17238701b346b9675685e97c74b91333eeca9779679ec04599c01",
@@ -4163,7 +4172,7 @@
     {
       "scope": "options",
       "name": "fetch-quota-params",
-      "reason": "unsupported descriptor",
+      "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 146, "last": 146 }
     },
     {
@@ -4349,7 +4358,7 @@
     {
       "scope": "options",
       "name": "min-transfer-rate-in",
-      "reason": "unsupported descriptor",
+      "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 213, "last": 213 }
     },
     {

@@ -54,26 +54,29 @@ let select
   in
   let open Discovery in
   match scope, name, descriptor.codec, descriptor.flags, row.body with
-  | Primary_zone, "type", Enum values, [], [ Atom "primary" ]
-    when List.mem "primary" values -> exclude "scope discriminator"
-  | Primary_zone, "type", _, _, _ -> stale "with a primary discriminator"
-  | ( Options
+  | Zone kind, "type", Enum values, [], [ Atom atom ]
+    when atom = kind && List.mem kind values -> exclude "scope discriminator"
+  | Zone _, "type", _, _, _ -> stale "with a zone discriminator"
+  | ( (Options | View)
     , "check-names"
-    , Other "checknames"
+    , Tuple [ ("type", Enum types); ("mode", Enum modes) ]
     , [ "multi" ]
     , [ Choices classes; Choices policies ] )
-    when List.mem "response" classes && List.mem "warn" policies ->
+    when types = classes
+         && modes = policies
+         && List.mem "response" classes
+         && List.mem "warn" policies ->
     make
       ~review:
         "The first choice is the class and the second is the policy. BIND checks class \
          combinations."
       [ "class", Enum classes; "policy", Enum policies ]
       [ Argument "class"; Literal " "; Argument "policy" ]
-  | Options, "check-names", _, _, _ ->
+  | (Options | View), "check-names", _, _, _ ->
     stale "with repeated class and policy choice groups in that order"
-  | Options, "disable-empty-zone", Other "string", [ "multi" ], [ Atom "<string>" ] ->
+  | (Options | View), "disable-empty-zone", String, [ "multi" ], [ Atom "<string>" ] ->
     scalar ~review:"Restrict each string to one unquoted word." Word
-  | Options, "disable-empty-zone", _, _, _ -> stale "with repeated strings"
+  | (Options | View), "disable-empty-zone", _, _, _ -> stale "with repeated strings"
   | _, _, codec, flags, body ->
     (match List.filter (( <> ) "multi") flags with
      | _ :: _ as flags -> exclude (String.concat ", " (List.map reason flags))
@@ -94,8 +97,9 @@ let select
         | Enum values, [ Choices choices ]
           when List.sort compare values = List.sort compare choices ->
           scalar (Enum values)
+        | (Tuple _ | Map | List _ | Aml), _ -> exclude "unsupported syntax"
         | Other _, _ when List.mem Export.Complex body -> exclude "unsupported syntax"
-        | Other _, _ -> exclude "unsupported descriptor"
+        | (Other _ | String | Quoted), _ -> exclude "unsupported descriptor"
         | _ -> stale "to match its configured scalar descriptor"))
 ;;
 

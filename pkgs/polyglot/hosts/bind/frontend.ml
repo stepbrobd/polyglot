@@ -11,7 +11,7 @@ let read ~descriptors root =
     let docs = Manual.find ~version (Manual.index (Source.read source Manual.path)) in
     let project scope = Recipe.project ~docs ~ports scope (rows scope) in
     let options, global = project Export.Options in
-    let primary, zone = project Export.Primary_zone in
+    let primary, zone = project (Export.Zone "primary") in
     Schema.
       { language = "bind"
       ; version

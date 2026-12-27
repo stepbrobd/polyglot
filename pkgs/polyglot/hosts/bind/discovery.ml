@@ -38,6 +38,12 @@ module Clauses = Map.Make (struct
 type codec =
   | Boolean
   | Uint32
+  | Quoted
+  | String
+  | Aml
+  | Map
+  | Tuple of (string * codec) list
+  | List of codec
   | Enum of string list
   | Other of string
 
@@ -46,111 +52,231 @@ type descriptor =
   ; codec : codec
   }
 
+type native =
+  { descriptor : descriptor
+  ; syntax : string
+  ; exported : string list
+  ; facts : Json.fields
+  }
+
 let insert label (scope, name) value entries =
   if Clauses.mem (scope, name) entries
   then Source.fail "duplicate BIND %s for %s.%s" label scope name;
   Clauses.add (scope, name) value entries
 ;;
 
-let descriptors version input =
+let strings path get field =
+  let values = Json.list path (get field) |> List.map (Json.string path) in
+  if
+    List.mem "" values
+    || List.length values <> List.length (List.sort_uniq String.compare values)
+  then Source.fail "%s: expected distinct nonempty %s" path field;
+  values
+;;
+
+let flag_names =
+  [ "multi", "may occur multiple times"
+  ; "testonly", "test only"
+  ; "experimental", "experimental"
+  ; "obsolete", "obsolete"
+  ; "deprecated", "deprecated"
+  ]
+;;
+
+(* cfg_print_clauseflags omits callbacks, build availability is checked separately *)
+let exported_flag path = function
+  | "callback" | "notconfigured" | "ancient" | "nodoc" -> None
+  | flag ->
+    (match List.assoc_opt flag flag_names with
+     | Some _ as name -> name
+     | None -> Source.fail "%s: unknown BIND clause flag %S" path flag)
+;;
+
+let attributes = [ "type"; "codec"; "choices"; "fields"; "syntax" ]
+let descriptor_fields = "name" :: attributes
+let word s = Schema.word s && not (String.contains s '.')
+
+(* derive syntax from the parser and its children, using cfg_print_grammar for opaque parsers *)
+let rec decode ?(ancient = false) path get =
+  let text k = Json.string path (get k) in
+  let code = text "codec" in
+  let invalid () = Source.fail "%s: invalid BIND descriptor for %s" path code in
+  let child value =
+    let f = Json.record path descriptor_fields value in
+    let name = Json.string path (f "name") in
+    if not (word name) then invalid ();
+    name, decode (path ^ "." ^ name) f
+  in
+  let fields = List.map child (Json.list path (get "fields")) in
+  let names = List.map fst fields in
+  if List.length names <> List.length (List.sort_uniq String.compare names)
+  then Source.fail "%s: duplicate BIND descriptor field" path;
+  let zone = List.mem path [ "named.zone.options"; "view.zone.options" ] in
+  if zone <> (code = "zone-map") || (text "type" = "" && not ancient) then invalid ();
+  match code, strings path get "choices", fields, text "syntax" with
+  | "boolean", [], [], "" -> Boolean, "<boolean>"
+  | "uint32", [], [], "" -> Uint32, "<integer>"
+  | "quoted", [], [], "" -> Quoted, "<quoted_string>"
+  | "string", [], [], "" -> String, "<string>"
+  | "enum", (_ :: _ as choices), [], "" when List.for_all word choices ->
+    Enum choices, "( " ^ String.concat " | " choices ^ " )"
+  | ("map" | "zone-map"), [], [], "" -> Map, "{}"
+  | "named-map", [], [], "" -> Map, "<string> {}"
+  | "netprefix-map", [], [], "" -> Map, "<netprefix> {}"
+  | "tuple", [], (_ :: _ as fields), "" ->
+    let codecs = List.map (fun (name, (codec, _)) -> name, codec) fields in
+    Tuple codecs, String.concat " " (List.map (fun (_, (_, syntax)) -> syntax) fields)
+  | "list", [], [ ("item", (item, syntax)) ], "" -> List item, "{ " ^ syntax ^ "; ... }"
+  | ( "aml"
+    , []
+    , [ ("item", (Other "address_match_element", "<address_match_element>")) ]
+    , "" ) -> Aml, "{ <address_match_element>; ... }"
+  | "other", [], [], syntax -> Other (text "type"), syntax
+  | _ -> invalid ()
+;;
+
+let zone_kind scope =
+  match String.split_on_char '.' scope with
+  | [ "zone"; kind ] -> Some kind
+  | _ -> None
+;;
+
+let descriptors scopes version input =
   let get = Json.record "BIND descriptors" [ "version"; "clauses" ] input in
   let built = Json.string "version" (get "version") in
   if built <> version
   then Source.fail "BIND descriptor version %s differs from source %s" built version;
+  let zones = List.filter_map zone_kind scopes |> List.filter (( <> ) "in-view") in
   let add map v =
-    let f =
-      Json.record "clause" [ "scope"; "name"; "type"; "codec"; "flags"; "choices" ] v
-    in
-    let text k = Json.string k (f k) in
-    let scope = text "scope"
-    and name = text "name" in
-    if not (List.mem scope [ "named"; "options"; "zone.primary" ])
+    let f = Json.record "clause" ("scope" :: "flags" :: descriptor_fields) v in
+    let scope = Json.string "scope" (f "scope") in
+    let name = Json.string "name" (f "name") in
+    let path = scope ^ "." ^ name in
+    if not (word name) then Source.fail "%s: invalid BIND clause name" path;
+    if not (List.mem scope scopes)
     then Source.fail "unknown BIND descriptor scope %S" scope;
-    let strings k =
-      let xs = Json.list k (f k) |> List.map (Json.string k) in
-      if
-        List.exists (( = ) "") xs
-        || List.length xs <> List.length (List.sort_uniq String.compare xs)
-      then Source.fail "%s.%s: expected distinct nonempty %s" scope name k;
-      xs
+    let flags = strings path f "flags" |> List.sort String.compare in
+    let exported =
+      List.filter_map (exported_flag path) flags |> List.sort String.compare
     in
-    let flags = strings "flags" |> List.sort String.compare in
-    let name_of_type = text "type" in
-    let invalid () =
-      Source.fail "%s.%s: invalid BIND descriptor for %s" scope name (text "codec")
-    in
-    if name_of_type = "" && not (List.mem "ancient" flags) then invalid ();
-    let codec =
-      match text "codec", strings "choices" with
-      | "boolean", [] -> Boolean
-      | "uint32", [] -> Uint32
-      | "enum", (_ :: _ as choices) -> Enum choices
-      | "other", [] -> Other name_of_type
-      | _ -> invalid ()
-    in
-    let fields =
-      [ "type", f "type"
-      ; "codec", f "codec"
-      ; "choices", f "choices"
-      ; "flags", `List (List.map (fun x -> `String x) flags)
-      ]
-    in
-    insert "descriptor" (scope, name) ({ flags; codec }, fields) map
+    let codec, syntax = decode ~ancient:(List.mem "ancient" flags) path f in
+    if Option.is_some (zone_kind scope) && name = "type"
+    then (
+      (* cfg_test accepts master and slave as aliases for two zone exports *)
+      let canonical s = s <> "master" && s <> "slave" in
+      match codec with
+      | Enum values when List.sort String.compare (List.filter canonical values) = zones
+        -> ()
+      | _ -> Source.fail "%s: zone choices disagree with the zone exports" path);
+    let fields = List.map (fun k -> k, f k) attributes in
+    let facts = ("flags", `List (List.map (fun x -> `String x) flags)) :: fields in
+    let syntax = Export.syntax syntax in
+    let native = { descriptor = { flags; codec }; exported; syntax; facts } in
+    insert "descriptor" (scope, name) native map
   in
   List.fold_left add Clauses.empty (Json.list "clauses" (get "clauses"))
 ;;
 
-let exports source =
-  let add scope rows initial =
-    List.fold_left
-      (fun map (row : Export.shape Export.row) ->
-         insert "export" (scope, row.name) row map)
-      initial
-      rows
+let zone_registration scope name = (scope = "named" || scope = "view") && name = "zone"
+
+let validate scope (row : Export.shape Export.row) { descriptor = d; exported; syntax; _ }
+  =
+  let name = row.name in
+  let stale what =
+    Source.fail
+      "%s:%d: %s.%s disagrees with configured %s"
+      row.origin.path
+      row.origin.line
+      scope
+      name
+      what
   in
-  let options = Source.read source (Export.path Options) in
-  let zone = Source.read source (Export.path Primary_zone) in
-  Clauses.empty
-  |> add "named" (Export.named options)
-  |> add "options" (Export.parse Options options)
-  |> add "zone.primary" (Export.parse Primary_zone zone)
+  let header =
+    Tuple [ "name", String; "class", Other "optional_class"; "options", Map ]
+  in
+  let check expected = if d.codec <> expected then stale "descriptor fields" in
+  let zone = Option.is_some (zone_kind scope) in
+  if row.body = [ Address_match_list ] then check Aml;
+  (match scope, name with
+   | "named", "options" -> check Map
+   | "named", "acl" -> check (Tuple [ "name", String; "value", Aml ])
+   | "named", "view" -> check header
+   | ("named" | "view"), "zone" ->
+     check header;
+     if d.flags <> [ "multi"; "nodoc" ] then stale "zone registration"
+   | ("options" | "view"), "check-names" ->
+     (match d.codec with
+      | Tuple [ ("type", Enum _); ("mode", Enum _) ] -> ()
+      | _ -> stale "check-names tuple")
+   | "zone.in-view", "in-view" -> check String
+   | _, "file" when zone -> check Quoted
+   | _, "check-names" when zone ->
+     (match d.codec with
+      | Enum _ -> ()
+      | _ -> stale "check-names policy")
+   | _ -> ());
+  if (not (zone && name = "type")) && row.syntax <> syntax then stale ("syntax " ^ syntax);
+  if not (zone_registration scope name)
+  then (
+    if List.mem "ancient" d.flags || List.mem "nodoc" d.flags then stale "visibility";
+    let flags =
+      List.filter (( <> ) "not configured") row.flags |> List.sort String.compare
+    in
+    if flags <> exported then stale "clause flags")
 ;;
 
 (* documentation flags describe the exporting build, which can differ
    from the configured library *)
 let clause ~configured (scope, name) (row : Export.shape Export.row option) descriptor =
   let discrepancy =
-    match row, Option.map fst descriptor with
-    | None, Some d when List.mem "ancient" d.flags -> `Null
-    | None, Some d when List.mem "nodoc" d.flags -> `String "hidden"
+    match row, descriptor with
+    | None, Some d when List.mem "ancient" d.descriptor.flags -> `Null
+    | None, Some d when List.mem "nodoc" d.descriptor.flags -> `String "hidden"
     | None, _ -> Source.fail "missing BIND export for %s.%s" scope name
     | Some _, None when configured ->
       Source.fail "missing BIND descriptor for %s.%s" scope name
     | Some _, None -> `Null
     | Some r, Some d ->
-      if List.mem "ancient" d.flags || List.mem "nodoc" d.flags
-      then Source.fail "unexpected BIND export for hidden %s.%s" scope name;
-      if List.mem "may occur multiple times" r.flags <> List.mem "multi" d.flags
-      then
-        Source.fail
-          "BIND export and descriptor disagree on repetition for %s.%s"
-          scope
-          name;
-      (match List.mem "not configured" r.flags, List.mem "notconfigured" d.flags with
-       | true, false -> `String "build-enabled"
-       | false, true -> `String "build-disabled"
-       | _ -> `Null)
+      validate scope r d;
+      if zone_registration scope name
+      then `String "hidden"
+      else (
+        match
+          List.mem "not configured" r.flags, List.mem "notconfigured" d.descriptor.flags
+        with
+        | true, false -> `String "build-enabled"
+        | false, true -> `String "build-disabled"
+        | _ -> `Null)
   in
   Some (row, descriptor, discrepancy)
 ;;
 
 let join source version configured =
-  let native =
-    match configured with
-    | None -> Clauses.empty
-    | Some json -> descriptors version json
+  let rows, header = Export.read source in
+  let known = "not configured" :: List.map snd flag_names in
+  let add map (scope, (row : Export.shape Export.row)) =
+    List.iter
+      (fun flag ->
+         if not (List.mem flag known)
+         then Source.fail "%s.%s: unknown BIND export flag %S" scope row.name flag)
+      row.flags;
+    if List.length row.flags <> List.length (List.sort_uniq String.compare row.flags)
+    then Source.fail "%s.%s: duplicate BIND export flag" scope row.name;
+    insert "export" (scope, row.name) row map
   in
-  Clauses.merge (clause ~configured:(Option.is_some configured)) (exports source) native
+  let exports = List.fold_left add Clauses.empty rows in
+  let exports, native =
+    match configured with
+    | None -> exports, Clauses.empty
+    | Some json ->
+      (* named and view hide zone, whose header comes from the zone exports *)
+      let scopes =
+        "options" :: "view" :: List.map fst rows |> List.sort_uniq String.compare
+      in
+      let registrations = [ "named", header; "view", header ] in
+      List.fold_left add exports registrations, descriptors scopes version json
+  in
+  Clauses.merge (clause ~configured:(Option.is_some configured)) exports native
   |> Clauses.bindings
 ;;
 
@@ -159,8 +285,8 @@ let configured source json =
   let clauses = join source version (Some json) in
   let rows scope =
     let collect = function
-      | (id, _), (Some row, Some (desc, _), _) when id = Export.id scope ->
-        Some (row, desc)
+      | (id, _), (Some row, Some native, _) when id = Export.id scope ->
+        Some (row, native.descriptor)
       | _ -> None
     in
     List.filter_map collect clauses
@@ -174,9 +300,12 @@ let entry
   let origins, export =
     match row with
     | None -> [], `Null
+    | Some r when discrepancy = `String "hidden" -> [ r.origin ], `Null
     | Some r ->
       let syntax =
-        if scope = "named" && name = "options" then "options { ... };" else r.text
+        if String.ends_with ~suffix:"{ ... }" r.syntax
+        then r.name ^ " " ^ r.syntax ^ ";"
+        else r.text
       in
       ( [ r.origin ]
       , `Assoc
@@ -187,7 +316,7 @@ let entry
   let native =
     match descriptor with
     | None -> `Null
-    | Some (_, fields) -> `Assoc fields
+    | Some d -> `Assoc d.facts
   in
   Inventory.entry
     ~origins

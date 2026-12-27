@@ -3,6 +3,12 @@ open Polyglot
 type codec =
   | Boolean
   | Uint32
+  | Quoted
+  | String
+  | Aml
+  | Map
+  | Tuple of (string * codec) list
+  | List of codec
   | Enum of string list
   | Other of string
 

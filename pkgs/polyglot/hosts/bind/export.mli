@@ -1,23 +1,29 @@
 type scope =
+  | Named
   | Options
-  | Primary_zone
+  | View
+  | Zone of string
 
 val id : scope -> string
 val path : scope -> string
+val zones : Polyglot.Source.t -> string list
 
 type shape =
   | Atom of string
   | Choices of string list
+  | Address_match_list
   | Complex
 
 type 'a row =
   { name : string
   ; body : 'a list
   ; text : string
+  ; syntax : string
   ; flags : string list
   ; origin : Polyglot.Schema.origin
   }
 
-val named : string -> shape row list
 val parse : scope -> string -> shape row list
 val find : scope -> string -> shape row list -> shape row
+val syntax : string -> string
+val read : Polyglot.Source.t -> (string * shape row) list * shape row
