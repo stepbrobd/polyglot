@@ -3,4 +3,4 @@
 (library
  (name polyglot_bind)
  (private_modules lexer)
- (libraries polyglot))
+ (libraries polyglot yojson))

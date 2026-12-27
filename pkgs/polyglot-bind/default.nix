@@ -52,6 +52,8 @@ fromRelease {
 
   postInstall = ''
     cp ${descriptors} "$out/descriptors.json"
+    digest=$(jq -er '.files["descriptors.json"]' "$out/schema.json")
+    echo "$digest  $out/descriptors.json" | sha256sum --check
     ${inventory} --descriptors "$out/descriptors.json" > "$out/evidence.json"
     diff -u ${evidence} "$out/evidence.json"
     jq -e '
@@ -110,9 +112,19 @@ fromRelease {
       .options["zone.primary.check-names"].trace.nixos.status == "missing"
     ' "$out/docs/options.json"
 
-    substituteInPlace lib/isccfg/check.c \
-      --replace-fail 'cfg_obj_asuint32(portobj) >= UINT16_MAX' 'cfg_obj_asuint32(portobj) > UINT16_MAX'
-    expectRejection "stale options.port"
+    rejectPortEdit() {
+      cp "$1" "$TMPDIR/original"
+      substituteInPlace "$1" --replace-fail "$2" "$3"
+      expectRejection "$1: stale options.port"
+      mv "$TMPDIR/original" "$1"
+    }
+    rejectPortEdit lib/isccfg/check.c \
+      'if (cfg_obj_asuint32(portobj) >= UINT16_MAX)' 'if (cfg_obj_asuint32(portobj) > UINT16_MAX)'
+    rejectPortEdit lib/isccfg/parser.c \
+      'pctx->line = isc_lex_getsourceline(pctx->lexer);' \
+      'pctx->line = isc_lex_getsourceline(pctx->lexer); pctx->token.value.as_ulong &= 255;'
+    rejectPortEdit lib/isc/lex.c 'tokenp->value.as_ulong =' 'tokenp->value.as_ulong = (uint8_t)'
+    rejectPortEdit lib/isc/parseint.c '*uip = r;' '*uip = (uint8_t)r;'
   '';
 
   meta = {

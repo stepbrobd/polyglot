@@ -205,19 +205,20 @@ let read ?configured dir =
       if Option.is_some configured then [ "exports"; "descriptors" ] else [ "exports" ]
     in
     let clauses = List.map entry (join source version configured) in
-    let file path =
+    let file scope path =
       let hash = Source.digest (Source.read source path) in
-      Inventory.entry ~kind:"source" ~scope:"isccfg" path [ "sha256", `String hash ]
+      Inventory.entry ~kind:"source" ~scope path [ "sha256", `String hash ]
     in
     let files =
       List.map
-        file
+        (file "isccfg")
         [ "lib/isccfg/check.c"
         ; "lib/isccfg/namedconf.c"
         ; "lib/isccfg/parser.c"
         ; "lib/isccfg/include/isccfg/check.h"
         ; "lib/isccfg/include/isccfg/grammar.h"
         ]
+      @ List.map (file "isc") [ "lib/isc/lex.c"; "lib/isc/parseint.c" ]
     in
     Inventory.make ~host:"bind" ~version ~features (files @ clauses))
 ;;

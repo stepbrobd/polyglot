@@ -31,9 +31,8 @@ let input host source schema descriptors =
 let load input =
   let* route = input in
   match route with
-  | Bind_tree (dir, metadata) ->
-    let* configured = Json.read metadata in
-    let* candidate = Polyglot_bind.Frontend.read ~configured dir in
+  | Bind_tree (dir, descriptors) ->
+    let* candidate = Polyglot_bind.Frontend.read ~descriptors dir in
     Schema.check candidate
   | Bird_tree (major, dir) ->
     let* candidate = Polyglot_bird.Frontend.read ?major dir in

@@ -1,5 +1,2 @@
 (** match the release exports against the configured library *)
-val read
-  :  configured:Polyglot.Json.t
-  -> string
-  -> (Polyglot.Schema.candidate, string) result
+val read : descriptors:string -> string -> (Polyglot.Schema.candidate, string) result

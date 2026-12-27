@@ -10,10 +10,12 @@
   },
   "files": {
     "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
-    "descriptors.json": "8fbbc9b9c06cfb472b34639950526ab60aeb9edf31aa180b4c060ac179f3056e",
+    "descriptors.json": "f2db1cf23eb201f4ea36e48928b17eaa7b81bdca8d180ca91093663166f17cf6",
     "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
     "doc/misc/options": "a1f6e871fbc7f382538d438a9e12d0fa5dacc0cd9bc60cab3549e297c5997937",
     "doc/misc/primary.zoneopt": "ccb226b86e21fb7393afdf4fe7fef444ab9f98be1da3014ee7c0246b84e1fa9e",
+    "lib/isc/lex.c": "2dd54783dabd9ae44e3ba66bb02ed69e91d9d994924f25468b477992a3fb6635",
+    "lib/isc/parseint.c": "bb6a26b45b3bfe6a7c763dd7d570b6d7e39a9be0d2032293a0d1fbb476a88faf",
     "lib/isccfg/check.c": "35f70d2e50c17238701b346b9675685e97c74b91333eeca9779679ec04599c01",
     "lib/isccfg/parser.c": "f78d572c386beaca52675658c4cc246e5781450732ab37e8ae092b51b10ed5fd"
   },
@@ -846,7 +848,10 @@
             { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
             { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
             { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
+            { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
+            { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
+            { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
           ]
         },
         {
@@ -907,7 +912,10 @@
             { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
             { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
             { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
+            { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
+            { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
+            { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
           ]
         },
         {
@@ -1776,7 +1784,10 @@
             { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
             { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
             { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
+            { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
+            { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
+            { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
           ]
         },
         {
@@ -2729,7 +2740,10 @@
             { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
             { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
             { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
+            { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
+            { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
+            { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
           ]
         },
         {

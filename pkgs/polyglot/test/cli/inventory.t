@@ -1,6 +1,7 @@
 Evidence is available before a release passes the schema recipe.
 
-  $ mkdir -p doc/misc lib/isccfg/include/isccfg
+  $ mkdir -p doc/misc lib/isccfg/include/isccfg lib/isc
+  $ touch lib/isc/lex.c lib/isc/parseint.c
   $ touch lib/isccfg/check.c lib/isccfg/namedconf.c lib/isccfg/parser.c
   $ touch lib/isccfg/include/isccfg/check.h lib/isccfg/include/isccfg/grammar.h
   $ cat > configure.ac <<'EOF'
@@ -28,6 +29,13 @@ A changed argument shape and a new clause are separate observations.
         "name": "recursion",
   $ polyglot diff after after | grep '"changed":'
     "changed": [],
+
+Changes to integer parsing are visible before publication.
+
+  $ echo '*uip = (uint8_t)r;' > lib/isc/parseint.c
+  $ polyglot inventory --host bind --source . > changed
+  $ polyglot diff after changed | grep '"name":'
+        "name": "lib/isc/parseint.c",
 
 Reject incomplete or incompatible descriptors.
 
