@@ -51,7 +51,7 @@ let
     ];
     scopes.file.forms = [
       (form "file" "accept" "optional" [ matches ] [ "accept { " (slot "value") " };" ])
-      (form "file" "source" "optional" [{ name = "value"; kind = "quoted"; allow_backslash = false; }] [ (slot "value") ])
+      (form "file" "source" "optional" [{ name = "value"; kind = "quoted"; allow_backslash = false; nonempty = true; }] [ (slot "value") ])
       (form "file" "listen" "optional" [
         { name = "address"; kind = "ip"; }
         (number // { name = "port"; optional_prefix = " port "; })
@@ -151,6 +151,7 @@ assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { negate.unknown = true; }
   { network = "192.0.2.1"; group = [ ]; }
 ];
+assert rejects (file.render { source = ""; });
 assert rejects (file.render { source = "a\\"; });
 assert (body.eval [ ]).declared == null;
 assert (body.eval [ ]).document == { scope = "body"; items = [ ]; };

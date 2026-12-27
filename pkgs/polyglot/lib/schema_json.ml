@@ -45,8 +45,8 @@ module Encode = struct
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Integer_expr { ranges; max_length } ->
         "integer_expr", [ "ranges", list range ranges; "max_length", `Int max_length ]
-      | Quoted { allow_backslash } ->
-        "quoted", [ "allow_backslash", `Bool allow_backslash ]
+      | Quoted { allow_backslash; nonempty } ->
+        "quoted", [ "allow_backslash", `Bool allow_backslash; "nonempty", `Bool nonempty ]
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
       | Named_choice { tokens; tag; prefix; max_length } ->
         ( "named_choice"
@@ -236,7 +236,11 @@ module Decode = struct
             { ranges = items at range (r "ranges"); max_length = int at (r "max_length") }
         )
       | "quoted" ->
-        [ "allow_backslash" ], Quoted { allow_backslash = bool at (r "allow_backslash") }
+        ( [ "allow_backslash"; "nonempty" ]
+        , Quoted
+            { allow_backslash = bool at (r "allow_backslash")
+            ; nonempty = bool at (r "nonempty")
+            } )
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
       | "named_choice" ->
         ( [ "tokens"; "tag"; "prefix"; "max_length" ]

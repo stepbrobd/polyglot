@@ -26,7 +26,7 @@ let access f =
       Some "Only the listed tokens and the declared scalar domain are represented."
     | _, Integer_expr _ ->
       Some "Integer literals and symbols are available. Compound expressions remain open."
-    | _, Quoted { allow_backslash = false } ->
+    | _, Quoted { allow_backslash = false; _ } ->
       Some "Only single-line text without double quotes or backslashes is represented."
     | _, Quoted _ -> Some "Only single-line text without double quotes is represented."
     | _, Network ->

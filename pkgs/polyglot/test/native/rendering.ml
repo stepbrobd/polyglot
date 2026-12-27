@@ -41,7 +41,7 @@ let schema =
         "accept"
         [ "value", matches ]
         [ Literal "accept { "; Argument "value"; Literal " };" ]
-    ; field "source" (Quoted { allow_backslash = false })
+    ; field "source" (Quoted { allow_backslash = false; nonempty = true })
     ; field "port" (Integer [ 0L, 0L; 3L, 65535L ])
     ; form
         "listen"
@@ -217,7 +217,7 @@ let invalid () =
     ; field "via" (`String "*"), "via *;"
     ; field "via" (`String "::1"), "via ::1;"
     ];
-  wrong "source" [ "a\\"; "a\"b"; "a\nb" ];
+  wrong "source" [ ""; "a\\"; "a\"b"; "a\nb" ];
   wrong "address" [ "01.1.1.1"; "0.0.0.256"; "127.0"; "127.0.0.-1"; "0x1.2.3.4" ];
   wrong
     "peer"

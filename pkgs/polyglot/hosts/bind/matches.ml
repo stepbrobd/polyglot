@@ -3,7 +3,7 @@ open Schema
 
 let series scope = Series { scope; separator = " "; terminator = ";" }
 let list = series "match"
-let quoted = Quoted { allow_backslash = false }
+let quoted = Quoted { allow_backslash = false; nonempty = false }
 
 (* The configured list descriptor ends at a handwritten element parser.
    Its branches choose an address, a name, a key, a nested list or negation. *)

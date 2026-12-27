@@ -488,7 +488,12 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            { "name": "value", "kind": "quoted", "allow_backslash": true }
+            {
+              "name": "value",
+              "kind": "quoted",
+              "allow_backslash": true,
+              "nonempty": false
+            }
           ],
           "emit": [ "interface ", { "arg": "value" }, ";" ],
           "docs": {
@@ -1019,7 +1024,12 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            { "name": "value", "kind": "quoted", "allow_backslash": true }
+            {
+              "name": "value",
+              "kind": "quoted",
+              "allow_backslash": true,
+              "nonempty": false
+            }
           ],
           "emit": [ "dynamic name ", { "arg": "value" }, ";" ],
           "docs": {
@@ -2704,7 +2714,12 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            { "name": "value", "kind": "quoted", "allow_backslash": true }
+            {
+              "name": "value",
+              "kind": "quoted",
+              "allow_backslash": true,
+              "nonempty": false
+            }
           ],
           "emit": [ "password ", { "arg": "value" }, ";" ],
           "docs": {

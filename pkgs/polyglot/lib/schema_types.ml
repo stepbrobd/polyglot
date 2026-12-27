@@ -27,7 +27,10 @@ type kind =
       { ranges : (int64 * int64) list
       ; max_length : int
       }
-  | Quoted of { allow_backslash : bool }
+  | Quoted of
+      { allow_backslash : bool
+      ; nonempty : bool
+      }
   | Enum of string list
   | Named_choice of
       { tokens : string list

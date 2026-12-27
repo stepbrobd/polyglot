@@ -80,7 +80,8 @@ let
       };
     });
     quoted = arg: types.addCheck types.str (s:
-      builtins.match "[^\"\n\r]*" s != null && (arg.allow_backslash || !lib.hasInfix "\\" s));
+      (!arg.nonempty || s != "") &&
+        builtins.match "[^\"\n\r]*" s != null && (arg.allow_backslash || !lib.hasInfix "\\" s));
     enum = arg: types.enum arg.tokens;
     word = _: types.strMatching "[a-zA-Z0-9._-]+";
     named_choice = arg: types.either (types.enum arg.tokens) (types.attrTag {

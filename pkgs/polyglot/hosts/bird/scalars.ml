@@ -71,7 +71,7 @@ let direct build (rule : Grammar.rule) tokens =
 
 let quoted build (evidence : Evidence.t) rule tokens =
   let origins = [ Build.plain build "text" "TEXT"; evidence.quoted ] in
-  let kind = Quoted { allow_backslash = true } in
+  let kind = Quoted { allow_backslash = true; nonempty = false } in
   let review = "Use a single-line string without double quotes." in
   match tokens with
   | [ "DYNAMIC"; "NAME" ] ->
