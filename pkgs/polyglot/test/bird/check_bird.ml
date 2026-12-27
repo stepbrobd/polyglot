@@ -32,11 +32,11 @@ let links = "protocol device links { }"
 let remote = "neighbor 192.0.2.11 as 64513;"
 let lines = String.concat "\n"
 
-let block fields =
+let block ?(policy = "all") fields =
   lines
     ([ "protocol bgp transit4 {"; "local as 64512;" ]
      @ fields
-     @ [ "ipv4 {"; "import all;"; "export none;"; "};"; "}" ])
+     @ [ "ipv4 {"; "import " ^ policy ^ ";"; "export none;"; "};"; "}" ])
 ;;
 
 let file fields = lines [ header; links; block fields ]
@@ -83,6 +83,53 @@ let () =
   let delay = "error wait time 5, 60;" in
   let full = file [ remote; "hold time 30;"; "passive on;"; delay ] in
   check "full" (root (neighbor :: timers true)) full;
+  let adjusted_med =
+    {|
+function adjusted_med(int base_med; int link_cost) -> int {
+int total_med;
+total_med = (base_med + link_cost);
+total_med = (total_med + bgp_med);
+return (total_med / 2);
+}
+|}
+    |> String.trim
+  in
+  let med = "filter set_med {\nbgp_med = adjusted_med(10, 4);\naccept;\n}" in
+  check
+    "adjusted_med"
+    Yojson.Safe.Util.(member "adjustedMedInput" renders)
+    (lines
+       [ header; links; adjusted_med; med; block ~policy:"filter set_med" [ remote ] ]);
+  let constant =
+    item
+      "root.function"
+      [ "name", `String "maxval"
+      ; "return", `String "int"
+      ; "exec", `List [ `Assoc [ "return", `Int 4294967295 ] ]
+      ]
+  in
+  let drop =
+    item
+      "root.filter"
+      [ "name", `String "drop_route"; "exec", `List [ `String "reject" ] ]
+  in
+  check
+    "constant"
+    (doc "root" [ router; device "links"; constant; drop ])
+    (lines
+       [ header
+       ; links
+       ; "function maxval() -> int {\nreturn 4294967295;\n}"
+       ; "filter drop_route {\nreject;\n}"
+       ]);
+  native
+    ~reject:"expects 2 arguments"
+    (lines
+       [ header
+       ; links
+       ; adjusted_med
+       ; "filter invalid_arity { bgp_med = adjusted_med(10); accept; }"
+       ]);
   check
     "omitted"
     (doc "root" [ router; peer [ neighbor ]; device "links" ])
@@ -120,5 +167,6 @@ let () =
     ; file [ remote; "hold time 30;"; "passive on;"; "error wait time 60, 5;" ]
     ];
   print_endline
-    "BIRD passed seven cases per emitter, six hold time boundaries and two mutations"
+    "BIRD passed nine cases per emitter, six hold time boundaries, call arity and two \
+     mutations"
 ;;

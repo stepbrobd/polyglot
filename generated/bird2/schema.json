@@ -4,8 +4,8 @@
   "version": "2.20.1",
   "build": {
     "compiler": "2026.1227.0",
-    "recipe": 1,
-    "profile": "Configured grammar with Device, BGP and IPv4",
+    "recipe": 2,
+    "profile": "Device, BGP, IPv4 and straight-line integer functions and filters",
     "source_url": "https://gitlab.nic.cz/labs/bird/-/blob/v2.20.1"
   },
   "files": {
@@ -18,6 +18,7 @@
     "conf/gen_parser.m4": "9276f94c827cdc9d0e37a61e033e905ba5ddd169f2baa445153ac6a412d59706",
     "doc/bird.sgml": "29209861869443dbe0ea297f635796e341caeacf6b80990a8eb532f108a5daf2",
     "filter/config.Y": "87d1198ff6fc8faa4c13f4b1d5768b44768a36d4345104c50d90175d5f47b072",
+    "filter/f-inst.c": "05fef54c8dd740b9c2fbd998ace1d4bd2012861affbe0eba0231be8ed2ae625b",
     "nest/config.Y": "264e5ecb3057c172267403ff11852695e8b7da637ad7c493f47a7594eecf1f43",
     "nest/mpls.Y": "732f1adabac611d50f38203e80efef803e51f09af8a1edf7ddfe270c81554ab1",
     "obj/conf/cf-parse.y": "f5fade91ed37b24e5029cfae823ba2d40b105d67c7fbbbb9e6dead5896c1cb36",
@@ -380,7 +381,14 @@
           "id": "ipv4.import",
           "cardinality": "optional",
           "args": [
-            { "name": "value", "kind": "enum", "tokens": [ "all", "none" ] }
+            {
+              "name": "value",
+              "kind": "named_choice",
+              "tokens": [ "all", "none" ],
+              "tag": "filter",
+              "prefix": "filter ",
+              "max_length": 64
+            }
           ],
           "emit": [ "import ", { "arg": "value" }, ";" ],
           "docs": {
@@ -423,6 +431,27 @@
             },
             { "path": "obj/conf/keywords.h", "line": 407, "last": 407 },
             { "path": "obj/conf/keywords.h", "line": 417, "last": 417 },
+            {
+              "path": "nest/config.Y",
+              "line": 359,
+              "last": 359,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 542,
+              "last": 545,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 373, "last": 373 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
             { "path": "obj/conf/keywords.h", "line": 413, "last": 413 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
@@ -434,7 +463,14 @@
           "id": "ipv4.export",
           "cardinality": "optional",
           "args": [
-            { "name": "value", "kind": "enum", "tokens": [ "all", "none" ] }
+            {
+              "name": "value",
+              "kind": "named_choice",
+              "tokens": [ "all", "none" ],
+              "tag": "filter",
+              "prefix": "filter ",
+              "max_length": 64
+            }
           ],
           "emit": [ "export ", { "arg": "value" }, ";" ],
           "docs": {
@@ -477,6 +513,27 @@
             },
             { "path": "obj/conf/keywords.h", "line": 407, "last": 407 },
             { "path": "obj/conf/keywords.h", "line": 417, "last": 417 },
+            {
+              "path": "nest/config.Y",
+              "line": 359,
+              "last": 359,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 542,
+              "last": 545,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 373, "last": 373 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
             { "path": "obj/conf/keywords.h", "line": 415, "last": 415 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
@@ -630,6 +687,580 @@
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "function",
+          "id": "root.function",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 },
+            { "name": "args", "kind": "parameters" },
+            { "name": "return", "kind": "enum", "tokens": [ "int" ] },
+            { "name": "vars", "kind": "locals" },
+            { "name": "exec", "kind": "commands", "finish": "return" }
+          ],
+          "emit": [
+            "function ",
+            { "arg": "name" },
+            "(",
+            { "arg": "args" },
+            ") -> ",
+            { "arg": "return" },
+            " {\n",
+            { "arg": "vars" },
+            { "arg": "exec" },
+            "\n}"
+          ],
+          "docs": {
+            "text": "Define a function.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-function",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 738, "last": 739 }
+          },
+          "review": "Parameters are positional. Initialize each local before reading it and end with return. Reading an absent bgp_med can fail at runtime.",
+          "origins": [
+            {
+              "path": "filter/config.Y",
+              "line": 575,
+              "last": 602,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 572,
+              "last": 572,
+              "column": 7
+            },
+            { "path": "obj/conf/keywords.h", "line": 255, "last": 255 },
+            { "path": "obj/conf/keywords.h", "line": 263, "last": 263 },
+            { "path": "filter/config.Y", "line": 574, "last": 603 },
+            {
+              "path": "filter/config.Y",
+              "line": 518,
+              "last": 518,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 519,
+              "last": 523,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 508,
+              "last": 508,
+              "column": 16
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 509,
+              "last": 514,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 536,
+              "last": 536,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 394, "last": 394 },
+            { "path": "filter/config.Y", "line": 507, "last": 537 },
+            {
+              "path": "filter/config.Y",
+              "line": 1046,
+              "last": 1061,
+              "column": 4
+            },
+            { "path": "filter/config.Y", "line": 1046, "last": 1061 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            { "path": "obj/conf/keywords.h", "line": 271, "last": 271 },
+            { "path": "obj/conf/keywords.h", "line": 907, "last": 907 },
+            { "path": "doc/bird.sgml", "line": 4253, "last": 4256 },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            { "path": "conf/cf-lex.l", "line": 342, "last": 344 },
+            {
+              "path": "filter/config.Y",
+              "line": 464,
+              "last": 464,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 566,
+              "last": 569,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 527,
+              "last": 527,
+              "column": 16
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 608,
+              "last": 608,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 623,
+              "last": 623,
+              "column": 11
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 624,
+              "last": 634,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 615,
+              "last": 620,
+              "column": 11
+            },
+            { "path": "filter/config.Y", "line": 615, "last": 634 },
+            {
+              "path": "filter/config.Y",
+              "line": 613,
+              "last": 613,
+              "column": 10
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 613,
+              "last": 613,
+              "column": 16
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 1000,
+              "last": 1003,
+              "column": 4
+            },
+            { "path": "filter/f-inst.c", "line": 527, "last": 541 },
+            {
+              "path": "filter/config.Y",
+              "line": 953,
+              "last": 953,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 817,
+              "last": 817,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 934,
+              "last": 934,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 935,
+              "last": 935,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 938,
+              "last": 938,
+              "column": 4
+            },
+            { "path": "filter/f-inst.c", "line": 286, "last": 290 },
+            { "path": "filter/f-inst.c", "line": 301, "last": 306 },
+            {
+              "path": "filter/config.Y",
+              "line": 982,
+              "last": 982,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 867,
+              "last": 873,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 851,
+              "last": 863,
+              "column": 11
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 846,
+              "last": 846,
+              "column": 16
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 847,
+              "last": 847,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 848,
+              "last": 848,
+              "column": 4
+            },
+            { "path": "filter/config.Y", "line": 845, "last": 864 },
+            { "path": "filter/f-inst.c", "line": 1302, "last": 1326 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 876,
+              "last": 891,
+              "column": 15
+            },
+            { "path": "filter/config.Y", "line": 876, "last": 892 },
+            {
+              "path": "filter/config.Y",
+              "line": 952,
+              "last": 952,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 1034,
+              "last": 1045,
+              "column": 4
+            },
+            { "path": "filter/config.Y", "line": 1034, "last": 1045 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 511,
+              "last": 512,
+              "column": 15
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 958,
+              "last": 958,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 1062,
+              "last": 1064,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            }
+          ]
+        },
+        {
+          "name": "filter",
+          "id": "root.filter",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 },
+            { "name": "vars", "kind": "locals" },
+            { "name": "exec", "kind": "commands", "finish": "decision" }
+          ],
+          "emit": [
+            "filter ",
+            { "arg": "name" },
+            " {\n",
+            { "arg": "vars" },
+            { "arg": "exec" },
+            "\n}"
+          ],
+          "docs": {
+            "text": "Define a filter.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-filter",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 734, "last": 735 }
+          },
+          "review": "Assignments to bgp_med modify the current route. End with accept or reject. BIRD resolves function names and checks call arity.",
+          "origins": [
+            {
+              "path": "filter/config.Y",
+              "line": 412,
+              "last": 422,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 410,
+              "last": 410,
+              "column": 7
+            },
+            { "path": "obj/conf/keywords.h", "line": 373, "last": 373 },
+            { "path": "obj/conf/keywords.h", "line": 265, "last": 265 },
+            { "path": "obj/conf/keywords.h", "line": 267, "last": 267 },
+            { "path": "filter/config.Y", "line": 411, "last": 423 },
+            {
+              "path": "filter/config.Y",
+              "line": 539,
+              "last": 539,
+              "column": 14
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 1082,
+              "last": 1084,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 990,
+              "last": 990,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 991,
+              "last": 991,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            { "path": "obj/conf/keywords.h", "line": 271, "last": 271 },
+            { "path": "obj/conf/keywords.h", "line": 907, "last": 907 },
+            { "path": "doc/bird.sgml", "line": 4253, "last": 4256 },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            { "path": "conf/cf-lex.l", "line": 342, "last": 344 },
+            {
+              "path": "filter/config.Y",
+              "line": 464,
+              "last": 464,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 566,
+              "last": 569,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 527,
+              "last": 527,
+              "column": 16
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 608,
+              "last": 608,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 623,
+              "last": 623,
+              "column": 11
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 624,
+              "last": 634,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 615,
+              "last": 620,
+              "column": 11
+            },
+            { "path": "filter/config.Y", "line": 615, "last": 634 },
+            {
+              "path": "filter/config.Y",
+              "line": 613,
+              "last": 613,
+              "column": 10
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 613,
+              "last": 613,
+              "column": 16
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 1000,
+              "last": 1003,
+              "column": 4
+            },
+            { "path": "filter/f-inst.c", "line": 527, "last": 541 },
+            {
+              "path": "filter/config.Y",
+              "line": 953,
+              "last": 953,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 817,
+              "last": 817,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 934,
+              "last": 934,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 935,
+              "last": 935,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 938,
+              "last": 938,
+              "column": 4
+            },
+            { "path": "filter/f-inst.c", "line": 286, "last": 290 },
+            { "path": "filter/f-inst.c", "line": 301, "last": 306 },
+            {
+              "path": "filter/config.Y",
+              "line": 982,
+              "last": 982,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 867,
+              "last": 873,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 851,
+              "last": 863,
+              "column": 11
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 846,
+              "last": 846,
+              "column": 16
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 847,
+              "last": 847,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 848,
+              "last": 848,
+              "column": 4
+            },
+            { "path": "filter/config.Y", "line": 845, "last": 864 },
+            { "path": "filter/f-inst.c", "line": 1302, "last": 1326 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 876,
+              "last": 891,
+              "column": 15
+            },
+            { "path": "filter/config.Y", "line": 876, "last": 892 },
+            {
+              "path": "filter/config.Y",
+              "line": 952,
+              "last": 952,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 1034,
+              "last": 1045,
+              "column": 4
+            },
+            { "path": "filter/config.Y", "line": 1034, "last": 1045 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 511,
+              "last": 512,
+              "column": 15
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 958,
+              "last": 958,
+              "column": 4
+            },
+            {
+              "path": "filter/config.Y",
+              "line": 1062,
+              "last": 1064,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            }
           ]
         },
         {
@@ -851,17 +1482,6 @@
     },
     {
       "scope": "root",
-      "name": "conf -> filter_def",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "filter/config.Y",
-        "line": 410,
-        "last": 410,
-        "column": 7
-      }
-    },
-    {
-      "scope": "root",
       "name": "conf -> filter_eval",
       "reason": "outside recipe",
       "origin": {
@@ -901,17 +1521,6 @@
         "path": "filter/config.Y",
         "line": 448,
         "last": 448,
-        "column": 7
-      }
-    },
-    {
-      "scope": "root",
-      "name": "conf -> function_def",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "filter/config.Y",
-        "line": 572,
-        "last": 572,
         "column": 7
       }
     },
@@ -1033,17 +1642,6 @@
         "path": "nest/config.Y",
         "line": 320,
         "last": 320,
-        "column": 4
-      }
-    },
-    {
-      "scope": "ipv4",
-      "name": "imexport -> FILTER filter",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "nest/config.Y",
-        "line": 359,
-        "last": 359,
         "column": 4
       }
     },
@@ -2795,7 +3393,7 @@
         "last": 231,
         "column": 4
       },
-      "count": 84
+      "count": 83
     },
     {
       "scope": "root",
@@ -2827,11 +3425,11 @@
       "reason": "internal grammar",
       "origin": {
         "path": "filter/config.Y",
-        "line": 412,
-        "last": 422,
+        "line": 427,
+        "last": 427,
         "column": 4
       },
-      "count": 232
+      "count": 193
     },
     {
       "scope": "root",
@@ -2903,7 +3501,7 @@
         "last": 112,
         "column": 4
       },
-      "count": 67
+      "count": 66
     },
     {
       "scope": "root",
@@ -3229,5 +3827,31 @@
       },
       "count": 21
     }
-  ]
+  ],
+  "program": {
+    "scalar": "int",
+    "max_length": 64,
+    "minimum": 0,
+    "maximum": 4294967295,
+    "operators": {
+      "divide": {
+        "emit": [ "(", { "arg": "left" }, " / ", { "arg": "right" }, ")" ],
+        "nonzero": true
+      },
+      "plus": {
+        "emit": [ "(", { "arg": "left" }, " + ", { "arg": "right" }, ")" ],
+        "nonzero": false
+      }
+    },
+    "attributes": { "bgp_med": { "optional": true, "writable": true } },
+    "parameter": [ { "arg": "type" }, " ", { "arg": "name" } ],
+    "parameter_sep": "; ",
+    "local": [ { "arg": "type" }, " ", { "arg": "name" }, ";\n" ],
+    "assign": [ { "arg": "target" }, " = ", { "arg": "value" }, ";" ],
+    "return_value": [ "return ", { "arg": "value" }, ";" ],
+    "exits": { "accept": "accept;", "reject": "reject;" },
+    "call": [ { "arg": "name" }, "(", { "arg": "args" }, ")" ],
+    "call_sep": ", ",
+    "statement_sep": "\n"
+  }
 }

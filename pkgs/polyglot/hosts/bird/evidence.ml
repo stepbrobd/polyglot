@@ -42,7 +42,7 @@ let identifier source =
       (fun groups ->
          let digits = Re.Group.get groups 1 in
          match int_of_string_opt digits with
-         | Some max_length -> Identifier { max_length }, origin path (n + 1)
+         | Some max_length -> max_length, origin path (n + 1)
          | None -> Source.fail "invalid SYM_MAX_LEN %s" digits)
       (Re.exec_opt pattern line))
   |> List.filter_map Fun.id
@@ -53,7 +53,7 @@ type t =
   { word : origin list
   ; number : origin
   ; address : origin
-  ; identifier : kind
+  ; max_length : int
   ; bounds : origin list
   ; device : origin
   }
@@ -61,7 +61,7 @@ type t =
 let read source =
   let review path = section path (Source.read source path) in
   let lex = review Build.lexer_path in
-  let identifier, limit = identifier source in
+  let max_length, limit = identifier source in
   { word =
       [ lex
           "ALPHA [a-zA-Z_]"
@@ -86,7 +86,7 @@ let read source =
         {|{DIGIT}+\.{DIGIT}+\.{DIGIT}+\.{DIGIT}+ {|}
         5
         "c4aa24f7606fab6020e38343ba5d084353aef31e1ade30dd1e3907627fcbd764"
-  ; identifier
+  ; max_length
   ; bounds =
       [ lex
           "uint l = strlen(c);"

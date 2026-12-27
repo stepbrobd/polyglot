@@ -1,0 +1,53 @@
+{
+  "scope": "root",
+  "items": [
+    { "form": "root.router-id", "args": { "value": "192.0.2.10" } },
+    { "form": "root.protocol-device", "args": { "name": "links" } },
+    {
+      "form": "root.function",
+      "args": {
+        "name": "adjusted_med",
+        "return": "int",
+        "args": [
+          { "name": "base_med", "type": "int" },
+          { "name": "link_cost", "type": "int" }
+        ],
+        "vars": { "total_med": "int" },
+        "exec": [
+          { "assign": ["total_med", { "plus": ["base_med", "link_cost"] }] },
+          { "assign": ["total_med", { "plus": ["total_med", { "attribute": "bgp_med" }] }] },
+          { "return": { "divide": ["total_med", 2] } }
+        ]
+      }
+    },
+    {
+      "form": "root.filter",
+      "args": {
+        "name": "set_med",
+        "exec": [
+          { "assign": [{ "attribute": "bgp_med" }, { "call": { "name": "adjusted_med", "args": [10, 4] } }] },
+          "accept"
+        ]
+      }
+    },
+    {
+      "form": "root.protocol-bgp",
+      "args": {
+        "name": "transit4",
+        "body": [
+          { "form": "bgp.local-as", "args": { "value": 64512 } },
+          { "form": "bgp.neighbor", "args": { "address": "192.0.2.11", "as": 64513 } },
+          {
+            "form": "bgp.ipv4",
+            "args": {
+              "value": [
+                { "form": "ipv4.import", "args": { "value": { "filter": "set_med" } } },
+                { "form": "ipv4.export", "args": { "value": "none" } }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

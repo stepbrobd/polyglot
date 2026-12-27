@@ -6,18 +6,20 @@ let read ?major dir =
     let version = Evidence.version ?major source in
     let prepared = Build.read dir source in
     let manual = Manual.lookup ~version (Manual.read source) in
-    let scopes = Recipe.project prepared manual (Evidence.read source) in
+    let program, scopes =
+      Recipe.project source prepared ~version manual (Evidence.read source)
+    in
     Schema.
       { language = "bird"
       ; version
       ; build =
           build
-            1
+            2
             ~source_url:("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
-            ~profile:"Configured grammar with Device, BGP and IPv4"
+            ~profile:"Device, BGP, IPv4 and straight-line integer functions and filters"
       ; files = Source.files source
       ; root = "root"
-      ; program = None
+      ; program = Some program
       ; scopes
       ; excluded = Recipe.exclusions prepared scopes
       })

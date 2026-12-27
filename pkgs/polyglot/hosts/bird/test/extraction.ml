@@ -156,6 +156,14 @@ let hold () =
 ;;
 
 let keywords () =
+  let same_line = fixture "symbol: CF_SYM_UNDEFINED | CF_SYM_KNOWN | KEYWORD ;" in
+  let first = Build.rule same_line "symbol" "CF_SYM_UNDEFINED" in
+  let selected = Schema.form ~origins:[ first ] "symbol" [] [ Literal "x" ] in
+  let root = Schema.{ id = "root"; view = Ordered; forms = [ selected ] } in
+  (match Recipe.exclusions same_line [ root ] with
+   | [ entry ] ->
+     Alcotest.(check int) "two other alternatives on the same line" 2 entry.count
+   | _ -> Alcotest.fail "missing alternatives");
   let build = fixture ~keywords:{|{ "on", ON },|} "bfd_opts: '{' INVALID_TOKEN '}';" in
   Alcotest.(check string) "spelling" "on" (fst (Build.keyword build "ON"));
   rejects [ "missing"; "OFF" ] (fun () -> Build.keyword build "OFF");

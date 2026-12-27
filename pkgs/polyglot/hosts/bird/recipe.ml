@@ -21,7 +21,36 @@ let error_wait_time build =
   bgp build ~action "ERROR WAIT TIME expr ',' expr"
 ;;
 
-let project build manual (evidence : Evidence.t) =
+let program max_length =
+  let infix symbol nonzero =
+    { emit =
+        [ Literal "("; Argument "left"; Literal symbol; Argument "right"; Literal ")" ]
+    ; nonzero
+    }
+  in
+  let parameter = [ Argument "type"; Literal " "; Argument "name" ] in
+  { scalar = "int"
+  ; max_length
+  ; minimum = 0L
+  ; maximum = 4294967295L
+  ; operators = [ "plus", infix " + " false; "divide", infix " / " true ]
+  ; attributes = [ "bgp_med", { optional = true; writable = true } ]
+  ; parameter
+  ; parameter_sep = "; "
+  ; local = parameter @ [ Literal ";\n" ]
+  ; assign = [ Argument "target"; Literal " = "; Argument "value"; Literal ";" ]
+  ; return_value = [ Literal "return "; Argument "value"; Literal ";" ]
+  ; exits = [ "accept", "accept;"; "reject", "reject;" ]
+  ; call = [ Argument "name"; Literal "("; Argument "args"; Literal ")" ]
+  ; call_sep = ", "
+  ; statement_sep = "\n"
+  }
+;;
+
+let project source build ~version manual (evidence : Evidence.t) =
+  let max_length = evidence.max_length in
+  let identifier = Identifier { max_length } in
+  let program = program max_length in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let number = [ rule "expr" "NUM"; evidence.number ] in
@@ -135,15 +164,18 @@ let project build manual (evidence : Evidence.t) =
       name
       ("proto-" ^ name)
       [ token ]
-      [ rule "channel_item_" (token ^ " imexport") ~action
-      ; rule "channel_item" "channel_item_"
-      ; rule "bgp_channel_item" "channel_item"
-      ; rule "imexport" "ALL" ~action:"$$ = FILTER_ACCEPT;"
-      ; rule "imexport" "NONE" ~action:"$$ = FILTER_REJECT;"
-      ; accept
-      ; reject
-      ]
-      (Enum [ all; none ])
+      ([ rule "channel_item_" (token ^ " imexport") ~action
+       ; rule "channel_item" "channel_item_"
+       ; rule "bgp_channel_item" "channel_item"
+       ; rule "imexport" "ALL" ~action:"$$ = FILTER_ACCEPT;"
+       ; rule "imexport" "NONE" ~action:"$$ = FILTER_REJECT;"
+       ; accept
+       ; reject
+       ]
+       @ Functions.filter_ref build
+       @ evidence.bounds)
+      (Named_choice
+         { tokens = [ all; none ]; tag = "filter"; prefix = "filter "; max_length })
   in
   let root =
     [ rule "config" "conf_entries END"
@@ -184,7 +216,7 @@ let project build manual (evidence : Evidence.t) =
        @ evidence.bounds
        @ extra
        @ root)
-      (("name", evidence.identifier) :: args)
+      (("name", identifier) :: args)
       (Argument "name" :: body)
   in
   let device =
@@ -207,10 +239,44 @@ let project build manual (evidence : Evidence.t) =
   in
   let import = policy "import" "IMPORT" "this_channel->in_filter = $2;" in
   let export = policy "export" "EXPORT" "this_channel->out_filter = $2;" in
-  [ { id = "root"; view = Ordered; forms = [ router; device; peer ] }
-  ; { id = "bgp"; view = Named; forms = [ local; neighbor; hold; passive; wait; ipv4 ] }
-  ; { id = "ipv4"; view = Named; forms = [ import; export ] }
-  ]
+  let functions, filters = Functions.read source build ~version ~evidence ~manual in
+  let definition name origins review fields header finish =
+    form
+      ~cardinality:Many
+      ~review
+      ~docs:(manual ("opt-" ^ name))
+      ~origins:(origins @ root)
+      name
+      ([ "name", identifier ] @ fields @ [ "vars", Locals; "exec", Commands finish ])
+      ([ Literal (name ^ " "); Argument "name" ]
+       @ header
+       @ [ Literal " {\n"; Argument "vars"; Argument "exec"; Literal "\n}" ])
+  in
+  let fn =
+    definition
+      "function"
+      functions
+      "Parameters are positional. Initialize each local before reading it and end with \
+       return. Reading an absent bgp_med can fail at runtime."
+      [ "args", Parameters; "return", Enum [ program.scalar ] ]
+      [ Literal "("; Argument "args"; Literal ") -> "; Argument "return" ]
+      Return
+  in
+  let filter =
+    definition
+      "filter"
+      filters
+      "Assignments to bgp_med modify the current route. End with accept or reject. BIRD \
+       resolves function names and checks call arity."
+      []
+      []
+      Decision
+  in
+  ( program
+  , [ { id = "root"; view = Ordered; forms = [ router; device; fn; filter; peer ] }
+    ; { id = "bgp"; view = Named; forms = [ local; neighbor; hold; passive; wait; ipv4 ] }
+    ; { id = "ipv4"; view = Named; forms = [ import; export ] }
+    ] )
 ;;
 
 let exclusions (build : Build.t) scopes =

@@ -55,8 +55,22 @@ prepared.overrideAttrs (old: {
     jq -e '
       .options["bgp.hold-time"].args[0].ranges == [[0,0],[3,65535]] and
       .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and
+      .options["root.function"].origins[0].path == "filter/config.Y" and
+      .program.attributes.bgp_med == {optional:true, writable:true} and
       .coverage.bgp.direct == 5 and .coverage.bgp.enclosing == 1
     ' "$out/docs/options.json"
+    polyglot inspect --schema "$out/schema.json" --values ${../../../../examples/bird/import-med.json} > effects.json
+    jq -e '
+      .programs[0].direct_effects as $fn | .programs[1].direct_effects as $filter |
+      $fn[0].write.local == "total_med" and
+      $fn[1].accesses == [{read:{local:"total_med"}},{read:{attribute:"bgp_med"},optional:true}] and
+      $fn[2].return == "int" and
+      $filter[0] == {accesses:[{call:"adjusted_med"}],write:{attribute:"bgp_med"}} and
+      $filter[1].decision == "accept"
+    ' effects.json
+    substituteInPlace filter/f-inst.c --replace-fail 'v1.val.i / v2.val.i' 'v2.val.i / v1.val.i'
+    expectRejection "filter/f-inst.c section INST(FI_DIVIDE"
+    substituteInPlace filter/f-inst.c --replace-fail 'v2.val.i / v1.val.i' 'v1.val.i / v2.val.i'
 
     # edit both the assembly and its source without changing the Bison report
     files=(proto/bgp/config.Y obj/conf/cf-parse.y)

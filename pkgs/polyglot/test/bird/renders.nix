@@ -2,6 +2,9 @@
 let
   root = runtime { inherit lib schema; };
   bgp = runtime { inherit lib schema; scope = "bgp"; };
+  example = (import ../../../../examples/bird/import-med.nix).services.bird;
+  adjusted_med = (builtins.elemAt example.settings 2).function;
+  invalid = exec: rejects (root.render [{ function = adjusted_med // { inherit exec; }; }]);
   router = { router-id = "192.0.2.10"; };
   device = { protocol-device.name = "links"; };
   peer = body: { protocol-bgp = { inherit body; name = "transit4"; }; };
@@ -27,7 +30,22 @@ assert lib.all (v: rejects (root.render [ v ])) [
   (peer { router-id = "192.0.2.10"; })
 ];
 assert rejects (root.render [ router router ]);
+assert lib.all invalid [
+  (lib.reverseList adjusted_med.exec)
+  [ (builtins.elemAt adjusted_med.exec 1) (lib.last adjusted_med.exec) ]
+  [{ return.divide = [ "base_med" 0 ]; }]
+  [{ return.attribute = "missing"; }]
+  [{ return = "base_med + link_cost"; }]
+];
 {
+  adjusted_med = root.eval [ example ];
+  adjustedMedInput = lib.importJSON ../../../../examples/bird/import-med.json;
+  constant = root.render [
+    router
+    device
+    { function = { name = "maxval"; return = "int"; exec = [{ return = 4294967295; }]; }; }
+    { filter = { name = "drop_route"; exec = [ "reject" ]; }; }
+  ];
   full = root.eval [
     { settings = lib.mkAfter [ (peer (session // timers)) ]; }
     { settings = lib.mkBefore [ router device ]; }
