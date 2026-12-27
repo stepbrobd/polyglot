@@ -9,7 +9,6 @@ module Shapes = Map.Make (struct
   end)
 
 let grammar_path = "obj/conf/cf-parse.y"
-let keyword_path = "obj/conf/keywords.h"
 let lexer_path = "conf/cf-lex.l"
 
 type t =
@@ -64,34 +63,34 @@ let join (report : Report.t) rules =
   let _, rules = List.fold_left_map associate index rules in
   if
     not
-      (List.exists
-         (fun ((r : Grammar.rule), active) -> active && r.lhs = "bgp_proto")
-         rules)
-  then Source.fail "BGP is unavailable in this BIRD build";
+      (List.exists (fun ((r : Grammar.rule), active) -> active && r.lhs = "config") rules)
+  then Source.fail "missing configuration root in %s" grammar_path;
   rules
 ;;
 
 let lines text = String.split_on_char '\n' text
 
-let keywords text =
-  let row = Re.Perl.compile_pat {|^\{ "([a-z0-9_]+)", ([A-Z0-9_]+) \},$|} in
-  lines text
-  |> List.mapi (fun i line ->
-    Option.map
-      (fun groups ->
-         Re.Group.get groups 2, Re.Group.get groups 1, Schema.origin keyword_path (i + 1))
-      (Re.exec_opt row line))
-  |> List.filter_map Fun.id
+let has_bgp =
+  List.exists (fun ((r : Grammar.rule), active) -> active && r.lhs = "bgp_proto")
 ;;
 
-let read dir source =
+let discover dir source =
   let report =
     match Report.read (Filename.concat dir "obj/conf/cf-parse.xml") with
     | Ok value -> value
     | Error err ->
       Source.fail "expected a prepared BIRD build with obj/conf/cf-parse.xml (%s)" err
   in
-  let rules = Source.read source grammar_path |> Grammar.read |> join report in
+  let grammar = Source.read source grammar_path |> Grammar.read in
+  let rules = join report grammar.rules in
+  let table = Source.read source Keywords.path |> Keywords.read in
+  Keywords.check report.terminals table;
+  report, grammar, rules, table
+;;
+
+let read dir source =
+  let _, _, rules, table = discover dir source in
+  if not (has_bgp rules) then Source.fail "BGP is unavailable in this BIRD build";
   let sources =
     let path_pattern = Re.Perl.compile_pat {|^([a-z0-9_]+/)+[a-z0-9_]+\.Y$|} in
     let read path =
@@ -104,7 +103,7 @@ let read dir source =
     |> List.sort_uniq String.compare
     |> List.map read
   in
-  { rules; sources; keywords = keywords (Source.read source keyword_path) }
+  { rules; sources; keywords = table.keywords }
 ;;
 
 let unique label = function

@@ -13,13 +13,20 @@ let rejects words f =
       words
 ;;
 
-let parse lines = Grammar.read ("%%\n#line 1 \"proto/bgp/config.Y\"\n" ^ lines ^ "\n%%")
+let parse lines =
+  (Grammar.read ("%%\n#line 1 \"proto/bgp/config.Y\"\n" ^ lines ^ "\n%%")).rules
+;;
+
+let table rows =
+  Keywords.read
+    ("static const struct keyword keyword_list[] = {\n" ^ rows ^ "\n{ NULL, -1 } };\n")
+;;
 
 let fixture ?original ?(keywords = "") lines =
   let source = Option.value ~default:lines original in
   { Build.rules = List.map (fun r -> r, true) (parse lines)
   ; sources = [ "proto/bgp/config.Y", Array.of_list (String.split_on_char '\n' source) ]
-  ; keywords = Build.keywords keywords
+  ; keywords = (table keywords).keywords
   }
 ;;
 
@@ -38,6 +45,10 @@ x: BEFORE { if (x) { f("}"); } /* } */ } AFTER %prec LOW
   match rules with
   | [ first; second ] ->
     Alcotest.(check (list string)) "slots" [ "BEFORE"; "$@"; "AFTER" ] first.rhs;
+    Alcotest.(check (list string))
+      "midrule action"
+      [ {|if (x) { f("}"); } /* } */|} ]
+      first.midrules;
     Alcotest.(check (option string)) "precedence" (Some "LOW") first.precedence;
     Alcotest.(check (pair int int)) "span" (2, 4) (first.origin.line, first.origin.last);
     Alcotest.(check int) "line directive" 22 second.origin.line;
@@ -108,10 +119,13 @@ let configured () =
   in
   rejects [ "cf-parse.xml"; "unused" ] (fun () -> Build.join duplicate reordered);
   let static = report (root @ [ "conf_entries", [ "STATIC" ] ]) in
-  rejects [ "BGP"; "unavailable" ] (fun () ->
+  let static_rules =
     Build.join
       static
-      (parse "config: conf_entries END | CLI_MARKER cli_cmd;\nconf_entries: STATIC;"))
+      (parse "config: conf_entries END | CLI_MARKER cli_cmd;\nconf_entries: STATIC;")
+  in
+  Alcotest.(check bool) "BGP" true (Build.has_bgp rules);
+  Alcotest.(check bool) "BGP unavailable" false (Build.has_bgp static_rules)
 ;;
 
 let wait first second =
@@ -184,6 +198,59 @@ let evidence () =
   rejects [ "ambiguous"; "lexer" ] (fun () -> review (reference ^ "\n" ^ reference))
 ;;
 
+let inventory () =
+  let write path text =
+    Out_channel.with_open_bin (Filename.concat "fixture" path) (fun ch ->
+      output_string ch text)
+  in
+  let header =
+    {|static const struct keyword keyword_list[] = {
+{ "route", ROUTE },
+{ "NET_IP4", -((T_ENUM_NET_TYPE<<16) | NET_IP4) },
+{ NULL, -1 } };|}
+  in
+  write "VERSION" "3.8.4";
+  write Keywords.path header;
+  write Build.lexer_path "%%";
+  let get = function
+    | Ok x -> x
+    | Error err -> Alcotest.fail err
+  in
+  let field key x = Json.get key (Json.fields key x) key in
+  let list key x = Json.list key (field key x) in
+  let read () = Discovery.read ~major:3 "fixture" |> get in
+  let base = read () in
+  let value = Inventory.encode base in
+  assert (list "features" value = []);
+  let production = "conf_entries -> ROUTE $@ END %prec LOW" in
+  let facts name =
+    list "entries" value
+    |> List.find (fun e -> field "name" e = `String name)
+    |> field "facts"
+  in
+  assert (field "token" (facts "route") = `String "ROUTE");
+  assert (field "type" (facts "NET_IP4") = `String "T_ENUM_NET_TYPE");
+  assert (field "count" (facts production) = `Int 2);
+  let grammar = Source.read (Source.create "fixture") Build.grammar_path in
+  let replace old by text = Re.replace_string (Re.compile (Re.str old)) ~by text in
+  let changed old by =
+    write Build.grammar_path (replace old by grammar);
+    Inventory.diff base (read ())
+    |> get
+    |> list "changed"
+    |> List.map (fun entry -> field "name" entry |> Json.string "name")
+    |> List.sort String.compare
+  in
+  let check = Alcotest.(check (list string)) in
+  check "moved lines" [] (changed "#line 20" "#line 25");
+  check "initializer" [ "%initial-action"; "prelude" ] (changed "prepare();" "reset();");
+  check "first midrule" [ production ] (changed "a();" "prepare();");
+  check "second final action" [ production ] (changed "close();" "finish();");
+  write Keywords.path (replace {|{ "route", ROUTE },|} "" header);
+  assert (Result.is_error (Discovery.read "fixture"));
+  rejects [ "keyword table entry" ] (fun () -> table {|{ "route", filter_name() },|})
+;;
+
 let () =
   let case name = Alcotest.test_case name `Quick in
   Alcotest.run
@@ -193,6 +260,7 @@ let () =
         ; case "configured report" configured
         ; case "shared release evidence" evidence
         ; case "keywords and dummy token" keywords
+        ; case "pre-projection inventory" inventory
         ] )
     ; "BGP", [ case "slot assignments" assignment; case "hold time boundaries" hold ]
     ]

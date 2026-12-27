@@ -1,15 +1,22 @@
 open Polyglot
 open Schema
 
-let version ?major source =
+let detect_version ?major source =
   let version = String.trim (Source.read source "VERSION") in
-  if not (List.mem version [ "2.20.1"; "3.4.1" ])
-  then Source.fail "unsupported BIRD release %S" version;
+  if not (Re.execp (Re.Perl.compile_pat {|^[0-9]+\.[0-9][a-zA-Z0-9.+_-]*$|}) version)
+  then Source.fail "invalid BIRD VERSION %S" version;
   Option.iter
     (fun expected ->
        if not (String.starts_with ~prefix:(string_of_int expected ^ ".") version)
        then Source.fail "expected BIRD %d, found %s" expected version)
     major;
+  version
+;;
+
+let version ?major source =
+  let version = detect_version ?major source in
+  if not (List.mem version [ "2.20.1"; "3.4.1" ])
+  then Source.fail "unsupported BIRD release %S" version;
   version
 ;;
 

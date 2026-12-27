@@ -1,3 +1,19 @@
 (test
  (name extraction)
- (libraries alcotest polyglot polyglot_bison polyglot_bird re))
+ (libraries alcotest polyglot polyglot_bison polyglot_bird re)
+ (deps release.y)
+ (action
+  (progn
+   (run mkdir -p fixture/obj/conf fixture/conf)
+   (no-infer
+    (with-stdout-to
+     fixture/obj/conf/cf-parse.y
+     (cat release.y)))
+   (chdir
+    fixture
+    (run
+     bison
+     --xml=obj/conf/cf-parse.xml
+     --output=parser.c
+     obj/conf/cf-parse.y))
+   (run %{test}))))

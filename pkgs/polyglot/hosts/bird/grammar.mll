@@ -15,9 +15,16 @@ type rule =
   { lhs : string
   ; rhs : string list
   ; precedence : string option
+  ; midrules : string list
   ; action : string option
   ; origin : Schema.origin
   ; lines : string
+  }
+
+type t =
+  { prelude : string
+  ; rules : rule list
+  ; epilogue : string
   }
 
 let fail lexbuf message =
@@ -29,6 +36,7 @@ let space = [' ' '\t' '\r']
 let id = ['a'-'z' 'A'-'Z' '_'] ['a'-'z' 'A'-'Z' '0'-'9' '_']*
 let quoted = '\'' ([^ '\\' '\'' '\n'] | '\\' _) + '\''
 let filename = '"' ([^ '"' '\n']+ as file) '"'
+let string_literal = '"' ([^ '\\' '"' '\n'] | '\\' _)* '"'
 
 rule next text = parse
   | space+ | "//" [^'\n']* { next text lexbuf }
@@ -67,20 +75,48 @@ and comment = parse
 
 and action depth = parse
   | "/*" { comment lexbuf; action depth lexbuf }
-  | "//" [^'\n']* | quoted | '"' ([^ '\\' '"' '\n'] | '\\' _)* '"' { action depth lexbuf }
+  | "//" [^'\n']* | quoted | string_literal { action depth lexbuf }
   | '\n' { new_line lexbuf; action depth lexbuf }
   | '{' { action (depth + 1) lexbuf }
   | '}' { if depth = 0 then lexeme_start lexbuf else action (depth - 1) lexbuf }
   | eof | ['\'' '"'] { fail lexbuf "unfinished action or string" }
   | _ { action depth lexbuf }
 
+and initial text = parse
+  | "/*" { comment lexbuf; initial text lexbuf }
+  | "//" [^'\n']* | quoted | string_literal { initial text lexbuf }
+  | "%initial-action" {
+      let line = (lexeme_start_p lexbuf).pos_lnum in
+      let body = initial_body text lexbuf in
+      (line, body) :: initial text lexbuf
+    }
+  | '\n' { new_line lexbuf; initial text lexbuf }
+  | eof { [] }
+  | _ { initial text lexbuf }
+
+and initial_body text = parse
+  | space+ | "//" [^'\n']* { initial_body text lexbuf }
+  | '\n' { new_line lexbuf; initial_body text lexbuf }
+  | "/*" { comment lexbuf; initial_body text lexbuf }
+  | '{' {
+      let start = lexeme_end lexbuf in
+      let stop = action 0 lexbuf in
+      String.trim (String.sub text start (stop - start))
+    }
+  | eof | _ { fail lexbuf "expected a body for %initial-action" }
+
 {
+let initial_actions text = initial text (from_string text)
+
 let read input =
-  let prelude, text =
+  let prelude, text, epilogue =
     match Re.all Re.(compile (seq [bol; str "%%"; eol])) input with
     | [ a; b ] ->
       let start = Re.Group.stop a 0 in
-      String.sub input 0 start, String.sub input start (Re.Group.start b 0 - start)
+      let stop = Re.Group.stop b 0 in
+      String.sub input 0 start,
+      String.sub input start (Re.Group.start b 0 - start),
+      String.sub input stop (String.length input - stop)
     | _ -> Source.fail "expected two grammar delimiters in cf-parse.y"
   in
   let lexbuf = from_string text in
@@ -98,7 +134,8 @@ let read input =
       match parts with Action a :: rest -> Some a, rest | _ -> None, parts
     in
     let rhs = List.rev_map (function Symbol s -> s | _ -> "$@") parts in
-    { lhs; rhs; precedence; action; origin; lines }
+    let midrules = List.rev parts |> List.filter_map (function Action a -> Some a | _ -> None) in
+    { lhs; rhs; precedence; midrules; action; origin; lines }
   in
   let rec loop acc lhs start last parts prec =
     let token = next text lexbuf in
@@ -121,5 +158,6 @@ let read input =
         let lhs = match token with Head h -> h | Bar -> lhs | _ -> "" in
         loop acc lhs None here [] None
   in
-  loop [] "" None lexbuf.lex_curr_p [] None
+  let rules = loop [] "" None lexbuf.lex_curr_p [] None in
+  { prelude; rules; epilogue }
 }
