@@ -3,6 +3,7 @@
 , buildDunePackage
 , rocq-core
 , rocqPackages
+, cmdliner
 , digestif
 , ppx_blob
 , re
@@ -29,6 +30,7 @@ buildDunePackage {
       ./dune-project
       ./backends
       ./bin
+      ./bindings
       ./hosts
       ./lib
       ./readers
@@ -39,7 +41,7 @@ buildDunePackage {
 
   env.DUNE_CACHE = "disabled";
   nativeBuildInputs = [ rocq-core ];
-  buildInputs = [ rocq-core rocqPackages.stdlib digestif ppx_blob re xmlm yojson ];
+  buildInputs = [ rocq-core rocqPackages.stdlib cmdliner digestif ppx_blob re xmlm yojson ];
   nativeCheckInputs = [ pkgsFinal.bison ];
   checkInputs = [ alcotest qcheck-core qcheck-alcotest ];
   doCheck = true;

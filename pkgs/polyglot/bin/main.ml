@@ -1,8 +1,91 @@
+open Cmdliner
+
+let optional name parser docv doc =
+  Arg.(value & opt (some parser) None & info [ name ] ~docv ~doc)
+;;
+
+let required_arg name parser docv doc =
+  Arg.(required & opt (some parser) None & info [ name ] ~docv ~doc)
+;;
+
+let input =
+  let hosts = Arg.enum Compiler.[ "bind", Bind; "bird", Bird ] in
+  let host = optional "host" hosts "HOST" "Read $(b,bind) or $(b,bird) with --source." in
+  let source =
+    optional
+      "source"
+      Arg.dir
+      "DIR"
+      "Path to a BIND release or prepared BIRD build with Bison XML."
+  in
+  let schema =
+    optional
+      "schema"
+      Arg.file
+      "FILE"
+      "Read a saved schema instead of --host and --source."
+  in
+  Term.(const Compiler.input $ host $ source $ schema)
+;;
+
+let status = function
+  | Ok () -> 0
+  | Error message ->
+    Printf.eprintf "polyglot: %s\n%!" message;
+    1
+;;
+
+let command name doc term =
+  let exits =
+    Cmd.Exit.info 1 ~doc:"Input, schema or output error." :: Cmd.Exit.defaults
+  in
+  Cmd.v (Cmd.info name ~doc ~exits) Term.(const status $ term)
+;;
+
+let generate =
+  let targets =
+    Arg.enum Compiler.[ "schema", Schema; "nix", Nix; "nixos", Nixos; "docs", Docs ]
+  in
+  let scope = optional "scope" Arg.string "ID" "Use this scope as the generation root." in
+  let target =
+    required_arg
+      "target"
+      targets
+      "TARGET"
+      "Output $(b,schema), $(b,nix), $(b,nixos) or $(b,docs)."
+  in
+  let out =
+    required_arg "out" Arg.string "DIR" "Write files in a new or empty directory."
+  in
+  command
+    "generate"
+    "Generate an interface from source or a saved schema."
+    Term.(const Compiler.generate $ input $ scope $ target $ out)
+;;
+
+let render =
+  let values =
+    required_arg "values" Arg.file "FILE" "JSON document with scope and ordered items."
+  in
+  command
+    "render"
+    "Print a configuration fragment from ordered JSON values."
+    Term.(const Compiler.render $ input $ values)
+;;
+
+let inspect =
+  command
+    "inspect"
+    "Report selected forms, exclusions and documentation coverage as JSON."
+    Term.(const Compiler.inspect $ input)
+;;
+
 let () =
-  let usage = "Usage: polyglot [--version]" in
-  let version () = print_endline Polyglot.Version.value in
-  let options = [ "--version", Arg.Unit version, "Print the version" ] in
-  let unexpected arg = raise (Arg.Bad ("Unknown argument " ^ arg)) in
-  Arg.parse options unexpected usage;
-  if Array.length Sys.argv = 1 then Arg.usage options usage
+  let info =
+    Cmd.info
+      "polyglot"
+      ~version:Polyglot.Version.value
+      ~doc:"Derive configuration interfaces from program descriptions."
+  in
+  exit (Cmd.eval' (Cmd.group info [ generate; inspect; render ]))
 ;;

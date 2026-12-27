@@ -18,6 +18,7 @@
   ocaml
   rocq-core
   rocq-stdlib
+  cmdliner
   digestif
   ppx_blob
   re

@@ -1,0 +1,8 @@
+(library
+ (name polyglot_nixos)
+ (libraries polyglot)
+ (preprocess
+  (pps ppx_blob))
+ (preprocessor_deps
+  (file bind/binding.nix)
+  (file bird/binding.nix)))

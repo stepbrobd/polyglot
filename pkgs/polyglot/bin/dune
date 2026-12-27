@@ -1,4 +1,12 @@
 (executable
  (name main)
  (public_name polyglot)
- (libraries polyglot))
+ (libraries
+  cmdliner
+  polyglot
+  polyglot_bind
+  polyglot_bird
+  polyglot_docs
+  polyglot_native
+  polyglot_nix
+  polyglot_nixos))
