@@ -43,13 +43,13 @@ options {
 let malformed () =
   List.iter
     (fun s -> reject "doc/misc/options:" (fun () -> Export.parse Options s))
-    [ "options { foo ([)]; };"
-    ; "options { foo <integer>\nbar <boolean>; };"
-    ; "options { foo <integer>; }"
-    ; "options { foo \"unfinished; };"
-    ; "options { foo <string>;"
-    ; "options { foo; }; options { bar; };"
-    ; "options { foo; }; // not configured"
+    [ "options { port ([)]; };"
+    ; "options { port <integer>\nrecursion <boolean>; };"
+    ; "options { port <integer>; }"
+    ; "options { directory \"unfinished; };"
+    ; "options { directory <string>;"
+    ; "options { port; }; options { recursion; };"
+    ; "options { port; }; // not configured"
     ];
   reject "doc/misc/primary.zoneopt:" (fun () ->
     Export.parse Primary_zone "zone <string> [ <class> ] { type secondary; };")
