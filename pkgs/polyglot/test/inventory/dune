@@ -1,0 +1,3 @@
+(test
+ (name compare)
+ (libraries polyglot alcotest))

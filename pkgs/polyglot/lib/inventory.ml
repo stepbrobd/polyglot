@@ -1,0 +1,238 @@
+module Entries = Map.Make (struct
+    type t = string * string * string
+
+    let compare = compare
+  end)
+
+type entry =
+  { kind : string
+  ; scope : string
+  ; name : string
+  ; origins : Schema.origin list
+  ; facts : Json.t
+  }
+
+type t =
+  { host : string
+  ; version : string
+  ; features : string list
+  ; entries : entry Entries.t
+  }
+
+let label what s =
+  if String.trim s = "" || String.contains s '\000' || not (String.is_valid_utf_8 s)
+  then Source.fail "invalid inventory %s %S" what s;
+  s
+;;
+
+(* object field order is incidental. Array order, including repeated
+   arguments and actions, is observable unless normalized by a reader. *)
+let rec canonical at (v : Json.t) : Json.t =
+  match v with
+  | `Assoc _ ->
+    let field (name, value) = label "field" name, canonical at value in
+    `Assoc (List.map field (Json.fields at v) |> List.sort compare)
+  | `List xs -> `List (List.map (canonical at) xs)
+  | `String _ -> `String (Json.string at v)
+  | `Float _ -> Json.mismatch at "an integral or textual fact" v
+  | `Intlit s ->
+    (match int_of_string_opt s with
+     | Some n -> `Int n
+     | None -> v)
+  | `Null | `Int _ | `Bool _ -> v
+;;
+
+let entry ?(origins = []) ~kind ~scope name facts =
+  List.iter
+    (fun (o : Schema.origin) ->
+       Source.check_path o.path;
+       if
+         o.line < 1
+         || o.last < o.line
+         || Option.fold ~none:false ~some:(fun c -> c < 1) o.column
+       then Source.fail "%s has invalid origin %s:%d" name o.path o.line)
+    origins;
+  { kind = label "kind" kind
+  ; scope = label "scope" scope
+  ; name = label "name" name
+  ; origins = List.sort compare origins
+  ; facts = canonical name (`Assoc facts)
+  }
+;;
+
+let make ~host ~version ~features entries =
+  let add map e =
+    let id = e.kind, e.scope, e.name in
+    if Entries.mem id map
+    then Source.fail "duplicate inventory %s in %s: %s" e.kind e.scope e.name;
+    Entries.add id e map
+  in
+  let sorted = List.map (label "feature") features |> List.sort_uniq String.compare in
+  if List.length sorted <> List.length features
+  then Source.fail "duplicate inventory feature";
+  { host = label "host" host
+  ; version = label "version" version
+  ; features = sorted
+  ; entries = List.fold_left add Entries.empty entries
+  }
+;;
+
+(* compare published projections separately from upstream evidence. Line
+   shifts affect provenance, not the identity or meaning of a form. *)
+let of_schema schema =
+  let open Schema in
+  let data = data schema in
+  let of_scope scope =
+    let order = List.map (fun (f : form) -> `String f.name) scope.forms in
+    let view =
+      match scope.view with
+      | Named -> "named"
+      | Ordered -> "ordered"
+    in
+    let header =
+      entry
+        ~kind:"scope"
+        ~scope:scope.id
+        scope.id
+        [ "view", `String view; "order", `List order ]
+    in
+    let of_form (f : form) =
+      let origins =
+        f.origins @ List.map (fun (d : doc) -> d.origin) (Option.to_list f.docs)
+      in
+      let facts =
+        Schema_json.Encode.form scope f
+        |> List.remove_assoc "origins"
+        |> List.map (function
+          | "docs", `Assoc fields -> "docs", `Assoc (List.remove_assoc "origin" fields)
+          | other -> other)
+      in
+      entry ~kind:"form" ~scope:scope.id ~origins f.name facts
+    in
+    header :: List.map of_form scope.forms
+  in
+  let excluded e =
+    entry
+      ~kind:"excluded"
+      ~scope:e.scope
+      ~origins:[ e.origin ]
+      e.name
+      [ "reason", `String e.reason; "count", `Int e.count ]
+  in
+  let header =
+    entry
+      ~kind:"schema"
+      ~scope:"root"
+      data.language
+      ([ "root", `String data.root; "build", Schema_json.Encode.build data.build ]
+       @ Schema_json.Encode.program_fields data.program)
+  in
+  let file (path, hash) =
+    entry ~kind:"source" ~scope:"files" path [ "digest", `String hash ]
+  in
+  Source.protect (fun () ->
+    make
+      ~host:data.language
+      ~version:data.version
+      ~features:[]
+      (header
+       :: (List.concat_map of_scope data.scopes
+           @ List.map excluded data.excluded
+           @ List.map file data.files)))
+;;
+
+let identity e =
+  [ "kind", `String e.kind; "scope", `String e.scope; "name", `String e.name ]
+;;
+
+let encode_entry e =
+  `Assoc
+    (identity e
+     @ [ "origins", `List (List.map Schema_json.Encode.origin e.origins)
+       ; "facts", e.facts
+       ])
+;;
+
+let strings xs = `List (List.map (fun x -> `String x) xs)
+
+let encode t : Json.t =
+  `Assoc
+    [ "inventory", `Int 1
+    ; "host", `String t.host
+    ; "version", `String t.version
+    ; "features", strings t.features
+    ; ( "entries"
+      , `List (List.map (fun (_, e) -> encode_entry e) (Entries.bindings t.entries)) )
+    ]
+;;
+
+let decode value =
+  Source.protect (fun () ->
+    let read_entry v =
+      let f = Json.record "entry" [ "kind"; "scope"; "name"; "origins"; "facts" ] v in
+      let text k = Json.string k (f k) in
+      let origins =
+        List.map Schema_json.Decode.origin (Json.list "origins" (f "origins"))
+      in
+      entry
+        ~origins
+        ~kind:(text "kind")
+        ~scope:(text "scope")
+        (text "name")
+        (Json.fields "facts" (f "facts"))
+    in
+    let f =
+      Json.record
+        "inventory"
+        [ "inventory"; "host"; "version"; "features"; "entries" ]
+        value
+    in
+    let version = Json.int "inventory" (f "inventory") in
+    if version <> 1 then Source.fail "unsupported inventory format %d" version;
+    make
+      ~host:(Json.string "host" (f "host"))
+      ~version:(Json.string "version" (f "version"))
+      ~features:(List.map (Json.string "feature") (Json.list "features" (f "features")))
+      (List.map read_entry (Json.list "entries" (f "entries"))))
+;;
+
+let diff before after =
+  let only a b =
+    Entries.filter (fun id _ -> not (Entries.mem id b.entries)) a.entries
+    |> Entries.bindings
+    |> List.map (fun (_, e) -> encode_entry e)
+  in
+  let compare_entry id e (changed, moved, same) =
+    match Entries.find_opt id after.entries with
+    | None -> changed, moved, same
+    | Some f when e.facts <> f.facts ->
+      let side x =
+        `Assoc
+          [ "facts", x.facts
+          ; "origins", `List (List.map Schema_json.Encode.origin x.origins)
+          ]
+      in
+      let change = `Assoc (identity e @ [ "before", side e; "after", side f ]) in
+      change :: changed, moved, same
+    | Some f when e.origins <> f.origins -> changed, moved + 1, same
+    | Some _ -> changed, moved, same + 1
+  in
+  if before.host <> after.host
+  then Error (Printf.sprintf "cannot compare %s with %s" before.host after.host)
+  else (
+    let changed, moved, same = Entries.fold compare_entry before.entries ([], 0, 0) in
+    let profile t =
+      `Assoc [ "version", `String t.version; "features", strings t.features ]
+    in
+    Ok
+      (`Assoc
+          [ "host", `String before.host
+          ; "before", profile before
+          ; "after", profile after
+          ; "added", `List (only after before)
+          ; "removed", `List (only before after)
+          ; "changed", `List (List.rev changed)
+          ; "relocated", `Int moved
+          ; "unchanged", `Int same
+          ]))
+;;
