@@ -2,6 +2,9 @@
 , buildDunePackage
 , rocq-core
 , rocqPackages
+, alcotest
+, qcheck-core
+, qcheck-alcotest
 }:
 
 buildDunePackage {
@@ -28,6 +31,7 @@ buildDunePackage {
   env.DUNE_CACHE = "disabled";
   nativeBuildInputs = [ rocq-core ];
   buildInputs = [ rocq-core rocqPackages.stdlib ];
+  checkInputs = [ alcotest qcheck-core qcheck-alcotest ];
   doCheck = true;
   meta = {
     description = "Trying to speak many configuration languages";
