@@ -1,4 +1,4 @@
-{ lib, pkgsFinal, polyglot, host, scope, name ? host, descriptors ? null }:
+{ lib, pkgsFinal, polyglot, host, scope, evidence, name ? host, descriptors ? null }:
 
 let
   source = "--host ${name} --source ." + lib.optionalString (descriptors != null) " --descriptors ${descriptors}";
@@ -45,6 +45,12 @@ assert import ./nix { inherit lib; };
     polyglot generate ${source} --scope ${scope} --target nix --out "$out/${scope}"
     polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$TMPDIR/library"
     diff -r "$out/${scope}" "$TMPDIR/library"
+    cp ${evidence} "$out/evidence.json"
+    # the pre-generation inventory must also cover the C dependencies of the published schema
+    jq -e --slurpfile inventory "$out/evidence.json" '
+      ($inventory[0].entries | map(select(.kind == "source") | {key: .name, value: .facts.sha256}) | from_entries) as $files |
+      all(.files | to_entries[] | select(.key | (endswith(".c") or endswith(".h")) and (startswith("obj/") | not)); $files[.key] == .value)
+    ' "$out/schema.json"
     polyglot inspect --schema "$out/schema.json" > "$out/inventory.json"
     jq -e --slurpfile docs ${pkgsFinal.writeText "${name}-paths.json" (builtins.toJSON docs)} '
       all(.trace[]; .id as $id |

@@ -3,7 +3,7 @@
 let
   name = "bird${lib.versions.major bird.version}";
   integration = import ../../test/integration.nix {
-    inherit lib pkgsFinal polyglot name;
+    inherit lib pkgsFinal polyglot name evidence;
     host = "bird";
     scope = "bgp";
   };
@@ -76,7 +76,6 @@ prepared.overrideAttrs (old: {
   inherit (integration) installPhase;
   postInstall = ''
     test -s ${withoutBgp}
-    cp ${evidence} "$out/evidence.json"
     # each named production is either cited or counted, including same-line alternatives
     rules=$(grep -Ec '<lhs>[A-Za-z_]' obj/conf/cf-parse.xml)
     jq -e --argjson rules "$rules" '

@@ -41,7 +41,7 @@ let
     '';
   };
   integration = import ../polyglot/test/integration.nix {
-    inherit lib pkgsFinal polyglot descriptors;
+    inherit lib pkgsFinal polyglot descriptors evidence;
     host = "bind";
     scope = "zone.primary";
   };
@@ -57,8 +57,6 @@ fromRelease {
     cp ${descriptors} "$out/descriptors.json"
     digest=$(jq -er '.files["descriptors.json"]' "$out/schema.json")
     echo "$digest  $out/descriptors.json" | sha256sum --check
-    ${inventory} --descriptors "$out/descriptors.json" > "$out/evidence.json"
-    diff -u ${evidence} "$out/evidence.json"
     jq -e '
       def names($scope; $reason):
         [.entries[] | select(.scope == $scope and .facts.discrepancy == $reason) | .name] | sort;
