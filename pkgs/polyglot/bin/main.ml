@@ -8,16 +8,13 @@ let required_arg name parser docv doc =
   Arg.(required & opt (some parser) None & info [ name ] ~docv ~doc)
 ;;
 
+let hosts =
+  Arg.enum
+    Compiler.
+      [ "bind", Bind; "bird", Bird None; "bird2", Bird (Some 2); "bird3", Bird (Some 3) ]
+;;
+
 let input =
-  let hosts =
-    Arg.enum
-      Compiler.
-        [ "bind", Bind
-        ; "bird", Bird None
-        ; "bird2", Bird (Some 2)
-        ; "bird3", Bird (Some 3)
-        ]
-  in
   let host =
     optional
       "host"
@@ -102,6 +99,30 @@ let inspect =
     Term.(const Compiler.inspect $ input $ values)
 ;;
 
+let inventory =
+  let host = required_arg "host" hosts "HOST" "Use bind, bird, bird2 or bird3." in
+  let source = required_arg "source" Arg.dir "DIR" "Release or configured source tree." in
+  let descriptors =
+    optional
+      "descriptors"
+      Arg.file
+      "FILE"
+      "Compare BIND release exports with the descriptor dump of the matching library."
+  in
+  command
+    "inventory"
+    "List upstream evidence before applying a publishing recipe."
+    Term.(const Compiler.inventory $ host $ source $ descriptors)
+;;
+
+let diff =
+  let path i docv = Arg.(required & pos i (some file) None & info [] ~docv) in
+  command
+    "diff"
+    "Compare two inventories or two published schemas from one host."
+    Term.(const Compiler.diff $ path 0 "BEFORE" $ path 1 "AFTER")
+;;
+
 let () =
   let info =
     Cmd.info
@@ -109,5 +130,5 @@ let () =
       ~version:Polyglot.Version.value
       ~doc:"Derive configuration interfaces from program descriptions."
   in
-  exit (Cmd.eval' (Cmd.group info [ generate; inspect; render ]))
+  exit (Cmd.eval' (Cmd.group info [ generate; inspect; render; inventory; diff ]))
 ;;

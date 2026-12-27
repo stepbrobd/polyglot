@@ -89,6 +89,45 @@ let generate input scope target dir =
   publish dir files
 ;;
 
+let print_report report =
+  print_string (Json.encode report);
+  Ok ()
+;;
+
+let inventory host source descriptors =
+  let* evidence =
+    match host, descriptors with
+    | Bind, None -> Polyglot_bind.Discovery.read source
+    | Bind, Some path ->
+      let* configured = Json.read path in
+      Polyglot_bind.Discovery.read ~configured source
+    | Bird major, None -> Polyglot_bird.Discovery.read ?major source
+    | Bird _, Some _ -> Error "--descriptors requires --host bind"
+  in
+  print_report (Inventory.encode evidence)
+;;
+
+let diff left right =
+  let load path =
+    let* value = Json.read path in
+    match value with
+    | `Assoc fields when List.mem_assoc "inventory" fields ->
+      let* t = Inventory.decode value in
+      Ok (`Evidence, t)
+    | _ ->
+      let* schema = Schema_json.decode value in
+      let* t = Inventory.of_schema schema in
+      Ok (`Schema, t)
+  in
+  let* kind, before = load left in
+  let* other, after = load right in
+  if kind <> other
+  then Error "cannot compare an inventory with a schema"
+  else
+    let* report = Inventory.diff before after in
+    print_report report
+;;
+
 let inspect input path =
   let* schema = load input in
   let* report =
@@ -103,8 +142,7 @@ let inspect input path =
       let* _ = Polyglot_native.Render.document ~visit schema values in
       Ok (`Assoc [ "programs", `List (List.rev !programs) ])
   in
-  print_string (Json.encode report);
-  Ok ()
+  print_report report
 ;;
 
 let render input path =
