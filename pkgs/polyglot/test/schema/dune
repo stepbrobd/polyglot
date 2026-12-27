@@ -1,0 +1,3 @@
+(test
+ (name invariants)
+ (libraries polyglot alcotest yojson))

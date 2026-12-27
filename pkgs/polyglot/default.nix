@@ -2,6 +2,8 @@
 , buildDunePackage
 , rocq-core
 , rocqPackages
+, digestif
+, yojson
 , alcotest
 , qcheck-core
 , qcheck-alcotest
@@ -30,7 +32,7 @@ buildDunePackage {
 
   env.DUNE_CACHE = "disabled";
   nativeBuildInputs = [ rocq-core ];
-  buildInputs = [ rocq-core rocqPackages.stdlib ];
+  buildInputs = [ rocq-core rocqPackages.stdlib digestif yojson ];
   checkInputs = [ alcotest qcheck-core qcheck-alcotest ];
   doCheck = true;
   meta = {

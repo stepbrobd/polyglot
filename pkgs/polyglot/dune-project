@@ -18,6 +18,8 @@
   ocaml
   rocq-core
   rocq-stdlib
+  digestif
+  yojson
   (alcotest :with-test)
   (qcheck-core :with-test)
   (qcheck-alcotest :with-test)))

@@ -1,0 +1,144 @@
+open Polyglot
+open Schema
+
+let path = "grammar.txt"
+let source = origin ~last:2 path 1
+let docs = { text = "Limits"; anchor = "limits"; origin = source; relation = Direct }
+
+let limits =
+  form
+    ~origins:[ source ]
+    ~docs
+    ~review:"Use the literal subset."
+    "limits"
+    [ "min", Integer [ 0L, 0L; 3L, 65535L ]; "max", Integer [ 0L, Int64.max_int ] ]
+    [ Literal "limits "; Argument "max"; Literal " "; Argument "min"; Literal ";" ]
+;;
+
+let root = { id = "config"; view = Named; forms = [ limits ] }
+
+let candidate =
+  { language = "test"
+  ; version = "1"
+  ; build = build 1
+  ; files = [ path, Source.digest "example\n" ]
+  ; root = root.id
+  ; scopes = [ root ]
+  ; excluded =
+      [ { scope = root.id; name = "other"; reason = "unknown syntax"; origin = source } ]
+  }
+;;
+
+let ok = function
+  | Ok x -> x
+  | Error msg -> Alcotest.fail msg
+;;
+
+let rejects msg = function
+  | Error e when String.includes ~affix:msg e -> ()
+  | Error e -> Alcotest.failf "expected %S, got %S" msg e
+  | Ok _ -> Alcotest.failf "expected rejection for %S" msg
+;;
+
+let test_candidate () =
+  let invalid msg f =
+    rejects msg (check { candidate with scopes = [ { root with forms = [ f ] } ] })
+  in
+  rejects "duplicate scope" (check { candidate with scopes = [ root; root ] });
+  rejects
+    "duplicate config form"
+    (check { candidate with scopes = [ { root with forms = [ limits; limits ] } ] });
+  rejects "unknown scope" (check { candidate with root = "not-here" });
+  rejects
+    "both selected and excluded"
+    (check
+       { candidate with
+         excluded =
+           [ { scope = root.id; name = "limits"; reason = "unknown"; origin = source } ]
+       });
+  rejects "SHA-256" (check { candidate with files = [ path, "0" ] });
+  rejects
+    "relative source"
+    (check { candidate with files = [ "../other", Source.digest "" ] });
+  invalid "invalid source" { limits with origins = [ origin "missing" 10 ] };
+  invalid
+    "invalid source"
+    { limits with docs = Some { docs with origin = origin path 0 } };
+  invalid "duplicate" { limits with args = [ "a", Word; "a", Word ] };
+  List.iter
+    (fun emit -> invalid "each argument once" { limits with emit })
+    [ [ Argument "min" ]
+    ; [ Argument "max"; Argument "max" ]
+    ; [ Argument "max"; Argument "bad" ]
+    ];
+  let kind msg kind = invalid msg { limits with args = [ "min", kind; "max", Word ] } in
+  kind "duplicate" (Enum [ "one"; "one" ]);
+  kind "duplicate" (Boolean { yes = "a"; no = "a" });
+  kind "invalid tokens" (Enum [ ";" ]);
+  kind "no interval" (Integer []);
+  kind "reversed" (Integer [ 3L, 1L ]);
+  kind "overlapping" (Integer [ 1L, 5L; 5L, 7L ]);
+  kind "unknown scope" (Block "absent");
+  kind "cyclic" (Block root.id)
+;;
+
+let schema = ok (check candidate)
+let json = Schema_json.encode schema
+
+let round_trip () =
+  let rec shuffle : Json.t -> Json.t = function
+    | `Assoc xs -> `Assoc (List.rev_map (fun (k, v) -> k, shuffle v) xs)
+    | `List xs -> `List (List.map shuffle xs)
+    | v -> v
+  in
+  let bytes = Json.encode json in
+  let reloaded = Yojson.Safe.from_string bytes |> shuffle |> Schema_json.decode |> ok in
+  Alcotest.(check string)
+    "canonical field order"
+    bytes
+    (Json.encode (Schema_json.encode reloaded));
+  Alcotest.(check bool)
+    "same evidence, arguments and template"
+    true
+    (data reloaded = candidate)
+;;
+
+let test_wire () =
+  let rec change key f : Json.t -> Json.t = function
+    | `Assoc xs ->
+      `Assoc (List.map (fun (k, v) -> k, if k = key then f v else change key f v) xs)
+    | `List xs -> `List (List.map (change key f) xs)
+    | v -> v
+  in
+  let invalid msg v = rejects msg (Schema_json.decode v) in
+  let set name value = change name (Fun.const value) json in
+  invalid "unsupported schema format" (set "format" (`Int 1));
+  invalid "inconsistent" (set "id" (`String "config.other"));
+  invalid "argument reference" (set "emit" (`List [ `Assoc [ "call", `String "x" ] ]));
+  invalid "unknown kind" (set "kind" (`String "unknown"));
+  invalid "argument once" (set "arg" (`String "min"));
+  invalid
+    "signed 64-bit"
+    (set "ranges" (`List [ `List [ `Int 0; `Intlit "9223372036854775808" ] ]));
+  let extra field =
+    change
+      "docs"
+      (function
+        | `Assoc fields -> `Assoc ((field, `Null) :: fields)
+        | other -> other)
+      json
+  in
+  invalid "unknown field" (extra "other");
+  invalid "duplicate field" (extra "text")
+;;
+
+let () =
+  Alcotest.run
+    "schema"
+    [ "checks", [ Alcotest.test_case "evidence and forms" `Quick test_candidate ]
+    ; ( "wire"
+      , [ Alcotest.test_case "canonical round trip" `Quick round_trip
+        ; Alcotest.test_case "malformed artifact" `Quick test_wire
+        ] )
+    ]
+;;
