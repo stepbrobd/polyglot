@@ -1,0 +1,165 @@
+open Polyglot
+open Schema
+
+let dialect =
+  let pair = [ Argument "type"; Literal " "; Argument "name" ] in
+  { scalar = "num"
+  ; max_length = 4
+  ; minimum = 0L
+  ; maximum = 9L
+  ; operators =
+      [ ( "ratio"
+        , { emit = [ Argument "left"; Literal "/"; Argument "right" ]; nonzero = true } )
+      ]
+  ; attributes =
+      [ "mark", { optional = true; writable = true }
+      ; "seen", { optional = false; writable = false }
+      ]
+  ; parameter = pair
+  ; parameter_sep = ", "
+  ; local = pair @ [ Literal ";\n" ]
+  ; assign = [ Argument "target"; Literal " := "; Argument "value"; Literal ";" ]
+  ; return_value = [ Literal "yield "; Argument "value"; Literal ";" ]
+  ; exits = [ "yes", "ok;" ]
+  ; call = [ Argument "name"; Literal "("; Argument "args"; Literal ")" ]
+  ; call_sep = "; "
+  ; statement_sep = "\n"
+  }
+;;
+
+let args = [ "inputs", Parameters; "scratch", Locals; "steps", Commands Return ]
+
+let candidate ?(args = args) program =
+  let fn =
+    form
+      ~origins:[ origin "grammar" 1 ]
+      "fn"
+      args
+      [ Literal "("
+      ; Argument "inputs"
+      ; Literal ")\n"
+      ; Argument "scratch"
+      ; Argument "steps"
+      ]
+  in
+  { language = "demo"
+  ; version = "1"
+  ; build = build 0
+  ; files = [ "grammar", Source.digest "" ]
+  ; root = "config"
+  ; program
+  ; scopes = [ { id = "config"; view = Ordered; forms = [ fn ] } ]
+  ; excluded = []
+  }
+;;
+
+let get = function
+  | Ok x -> x
+  | Error msg -> Alcotest.fail msg
+;;
+
+let rejects = function
+  | Error _ -> ()
+  | Ok _ -> Alcotest.fail "expected rejection"
+;;
+
+let schema =
+  candidate (Some dialect)
+  |> check
+  |> get
+  |> Schema_json.encode
+  |> Schema_json.decode
+  |> get
+;;
+
+let invariants () =
+  Alcotest.(check bool) "wire round trip" true ((data schema).program = Some dialect);
+  let bad p = rejects (check (candidate (Some p))) in
+  bad { dialect with maximum = -1L };
+  bad { dialect with assign = [ Argument "target"; Argument "target" ] };
+  bad { dialect with attributes = [ "x!", snd (List.hd dialect.attributes) ] };
+  bad { dialect with operators = [ "call", snd (List.hd dialect.operators) ] };
+  bad { dialect with call = [ Argument "name" ] };
+  rejects (check (candidate None));
+  let roles x y z p =
+    rejects (check (candidate ~args:[ "inputs", x; "scratch", y; "steps", z ] (Some p)))
+  in
+  roles Parameters Parameters (Commands Return) dialect;
+  roles Parameters Locals Word dialect;
+  roles Parameters Locals (Commands Decision) { dialect with exits = [] }
+;;
+
+let render ?visit s =
+  let args = Yojson.Safe.from_string s in
+  let item = `Assoc [ "form", `String "config.fn"; "args", args ] in
+  Polyglot_native.Render.document
+    ?visit
+    schema
+    (`Assoc [ "scope", `String "config"; "items", `List [ item ] ])
+;;
+
+let ordered () =
+  let effects = ref [] in
+  let visit _ _ spec (body : Program.t) =
+    effects := List.map (Program.accesses spec) body.commands
+  in
+  let result =
+    render
+      ~visit
+      {|
+    { "inputs": [{"name":"z","type":"num"},{"name":"a","type":"num"}],
+      "scratch": {"d":"num","c":"num"},
+      "steps": [
+        {"assign":["c",{"ratio":["a","z"]}]},
+        {"assign":[{"attribute":"mark"},{"call":{"name":"f","args":["c",{"attribute":"seen"}]}}]},
+        {"return":{"ratio":[{"attribute":"mark"},2]}} ] }
+  |}
+    |> get
+  in
+  Alcotest.(check string)
+    "render"
+    "(num z, num a)\nnum c;\nnum d;\nc := a/z;\nmark := f(c; seen);\nyield mark/2;"
+    result;
+  let open Program in
+  Alcotest.(check bool)
+    "direct reads, dynamic divisor and opaque call"
+    true
+    (!effects
+     = [ [ Load (Local "a"); Load (Local "z"); Check_nonzero "ratio" ]
+       ; [ Load (Local "c"); Load (Attribute "seen"); Invoke "f" ]
+       ; [ Load (Attribute "mark") ]
+       ])
+;;
+
+let invalid () =
+  List.iter
+    (fun s -> rejects (render s))
+    [ {|{"steps":[{"return":"x"}]}|}
+    ; {|{"steps":[{"assign":["x",2]},{"return":"x"}]}|}
+    ; {|{"scratch":{"x":"num"},"steps":[{"assign":["x","x"]},{"return":"x"}]}|}
+    ; {|{"steps":[{"assign":[{"attribute":"seen"},1]},{"return":0}]}|}
+    ; {|{"steps":[{"return":{"ratio":[2,0]}}]}|}
+    ; {|{"steps":[{"return":10}]}|}
+    ; {|{"steps":[{"return":-1}]}|}
+    ; {|{"steps":[{"return":1},{"return":2}]}|}
+    ; {|{"steps":[{"return":1,"return":2}]}|}
+    ; {|{"steps":[{"return":{"call":{"name":"f","args":["x"]}}}]}|}
+    ; {|{"steps":[{"return":{"attribute":"x"}}]}|}
+    ; {|{"scratch":{"seen":"num"},"steps":[{"return":1}]}|}
+    ; {|{"inputs":[{"name":"x","type":"num"}],"scratch":{"x":"num"},"steps":[{"return":"x"}]}|}
+    ; {|{"steps":["yes"]}|}
+    ; {|{"steps":[]}|}
+    ]
+;;
+
+let () =
+  let case label = Alcotest.test_case label `Quick in
+  Alcotest.run
+    "programs"
+    [ ( "programs"
+      , [ case "schema" invariants
+        ; case "ordered effects" ordered
+        ; case "invalid bodies" invalid
+        ] )
+    ]
+;;

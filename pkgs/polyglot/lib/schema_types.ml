@@ -5,6 +5,10 @@ type origin =
   ; column : int option
   }
 
+type finish =
+  | Return
+  | Decision
+
 type kind =
   | Boolean of
       { yes : string
@@ -12,14 +16,52 @@ type kind =
       }
   | Integer of (int64 * int64) list
   | Enum of string list
+  | Named_choice of
+      { tokens : string list
+      ; tag : string
+      ; prefix : string
+      ; max_length : int
+      }
   | Word
   | Identifier of { max_length : int }
   | Ipv4
   | Block of string
+  | Parameters
+  | Locals
+  | Commands of finish
 
 type piece =
   | Literal of string
   | Argument of string
+
+type operator =
+  { emit : piece list
+  ; nonzero : bool
+  }
+
+type attribute =
+  { optional : bool
+  ; writable : bool
+  }
+
+(* straight-line programs with a single bounded integer type *)
+type program =
+  { scalar : string
+  ; max_length : int
+  ; minimum : int64
+  ; maximum : int64
+  ; operators : (string * operator) list
+  ; attributes : (string * attribute) list
+  ; parameter : piece list
+  ; parameter_sep : string
+  ; local : piece list
+  ; assign : piece list
+  ; return_value : piece list
+  ; exits : (string * string) list
+  ; call : piece list
+  ; call_sep : string
+  ; statement_sep : string
+  }
 
 type cardinality =
   | Optional
@@ -77,6 +119,7 @@ type candidate =
   ; build : build
   ; files : (string * string) list
   ; root : string
+  ; program : program option
   ; scopes : scope list
   ; excluded : exclusion list
   }

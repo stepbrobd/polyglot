@@ -37,6 +37,7 @@ let schema =
     ; build = build 0
     ; files = [ "example", Source.digest "example" ]
     ; root = "root"
+    ; program = None
     ; scopes =
         [ { id = "root"; view = Ordered; forms = [ member ] }
         ; { id = "fields"; view = Named; forms = fields }

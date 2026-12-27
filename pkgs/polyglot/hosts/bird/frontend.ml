@@ -17,6 +17,7 @@ let read ?major dir =
             ~profile:"Configured grammar with Device, BGP and IPv4"
       ; files = Source.files source
       ; root = "root"
+      ; program = None
       ; scopes
       ; excluded = Recipe.exclusions prepared scopes
       })

@@ -1,3 +1,9 @@
-(test
- (name rendering)
- (libraries polyglot polyglot_native alcotest qcheck-core qcheck-alcotest))
+(tests
+ (names rendering programs)
+ (libraries
+  polyglot
+  polyglot_native
+  alcotest
+  yojson
+  qcheck-core
+  qcheck-alcotest))

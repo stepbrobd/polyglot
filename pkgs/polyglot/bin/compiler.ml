@@ -89,9 +89,21 @@ let generate input scope target dir =
   publish dir files
 ;;
 
-let inspect input =
+let inspect input path =
   let* schema = load input in
-  print_string (Json.encode (Polyglot_docs.Index.inventory schema));
+  let* report =
+    match path with
+    | None -> Ok (Polyglot_docs.Index.inventory schema)
+    | Some path ->
+      let* values = Json.read path in
+      let programs = ref [] in
+      let visit at names spec body =
+        programs := Polyglot_docs.Effects.program at names spec body :: !programs
+      in
+      let* _ = Polyglot_native.Render.document ~visit schema values in
+      Ok (`Assoc [ "programs", `List (List.rev !programs) ])
+  in
+  print_string (Json.encode report);
   Ok ()
 ;;
 

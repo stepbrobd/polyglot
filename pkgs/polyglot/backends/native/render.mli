@@ -1,1 +1,7 @@
-val document : Polyglot.Schema.t -> Polyglot.Json.t -> (string, string) result
+open Polyglot
+
+val document
+  :  ?visit:(string -> Json.fields -> Schema.program -> Program.t -> unit)
+  -> Schema.t
+  -> Json.t
+  -> (string, string) result

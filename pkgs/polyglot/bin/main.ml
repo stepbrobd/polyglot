@@ -89,10 +89,17 @@ let render =
 ;;
 
 let inspect =
+  let values =
+    optional
+      "values"
+      Arg.file
+      "FILE"
+      "Show direct program effects for these JSON values. Calls are left opaque."
+  in
   command
     "inspect"
-    "Report selected forms, exclusions and documentation coverage as JSON."
-    Term.(const Compiler.inspect $ input)
+    "Report schema coverage or inspect the programs in a values document."
+    Term.(const Compiler.inspect $ input $ values)
 ;;
 
 let () =

@@ -15,6 +15,11 @@ let int at = function
   | value -> mismatch at "an integer" value
 ;;
 
+let bool at = function
+  | `Bool b -> b
+  | value -> mismatch at "a boolean" value
+;;
+
 let int64 at = function
   | `Int n -> Int64.of_int n
   | `Intlit s as value ->

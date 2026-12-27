@@ -5,6 +5,8 @@ let format = 0
 module Encode = struct
   let string s = `String s
   let list f xs = `List (List.map f xs)
+  let number n = `Intlit (Int64.to_string n)
+  let table f xs = `Assoc (List.map (fun (k, v) -> k, f v) xs)
 
   let option f = function
     | None -> `Null
@@ -31,15 +33,29 @@ module Encode = struct
 
   let arg (name, kind) =
     let token key value = key, string value in
-    let range (lo, hi) =
-      let number n = `Intlit (Int64.to_string n) in
-      `List [ number lo; number hi ]
-    in
+    let range (lo, hi) = `List [ number lo; number hi ] in
     let tag, params =
       match kind with
       | Boolean { yes; no } -> "boolean", [ token "yes" yes; token "no" no ]
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
+      | Named_choice { tokens; tag; prefix; max_length } ->
+        ( "named_choice"
+        , [ "tokens", list string tokens
+          ; token "tag" tag
+          ; token "prefix" prefix
+          ; "max_length", `Int max_length
+          ] )
+      | Parameters -> "parameters", []
+      | Locals -> "locals", []
+      | Commands finish ->
+        ( "commands"
+        , [ token
+              "finish"
+              (match finish with
+               | Return -> "return"
+               | Decision -> "decision")
+          ] )
       | Word -> "word", []
       | Identifier { max_length } -> "identifier", [ "max_length", `Int max_length ]
       | Ipv4 -> "ipv4", []
@@ -51,6 +67,37 @@ module Encode = struct
   let piece = function
     | Literal s -> string s
     | Argument arg -> `Assoc [ "arg", string arg ]
+  ;;
+
+  let program p =
+    let operator (op : operator) =
+      `Assoc [ "emit", list piece op.emit; "nonzero", `Bool op.nonzero ]
+    in
+    let attribute a =
+      `Assoc [ "optional", `Bool a.optional; "writable", `Bool a.writable ]
+    in
+    `Assoc
+      [ "scalar", string p.scalar
+      ; "max_length", `Int p.max_length
+      ; "minimum", number p.minimum
+      ; "maximum", number p.maximum
+      ; "operators", table operator p.operators
+      ; "attributes", table attribute p.attributes
+      ; "parameter", list piece p.parameter
+      ; "parameter_sep", string p.parameter_sep
+      ; "local", list piece p.local
+      ; "assign", list piece p.assign
+      ; "return_value", list piece p.return_value
+      ; "exits", table string p.exits
+      ; "call", list piece p.call
+      ; "call_sep", string p.call_sep
+      ; "statement_sep", string p.statement_sep
+      ]
+  ;;
+
+  let program_fields = function
+    | None -> []
+    | Some p -> [ "program", program p ]
   ;;
 
   let doc d =
@@ -109,15 +156,16 @@ let encode schema =
   let t = data schema in
   let open Encode in
   `Assoc
-    [ "format", `Int format
-    ; "language", string t.language
-    ; "version", string t.version
-    ; "build", build t.build
-    ; "files", `Assoc (List.map (fun (path, hash) -> path, string hash) t.files)
-    ; "root", string t.root
-    ; "scopes", `Assoc (List.map scope t.scopes)
-    ; "excluded", list exclusion t.excluded
-    ]
+    ([ "format", `Int format
+     ; "language", string t.language
+     ; "version", string t.version
+     ; "build", build t.build
+     ; "files", table string t.files
+     ; "root", string t.root
+     ; "scopes", `Assoc (List.map scope t.scopes)
+     ; "excluded", list exclusion t.excluded
+     ]
+     @ program_fields t.program)
 ;;
 
 module Decode = struct
@@ -166,6 +214,24 @@ module Decode = struct
       | "boolean" -> [ "yes"; "no" ], Boolean { yes = text r "yes"; no = text r "no" }
       | "integer" -> [ "ranges" ], Integer (items at range (r "ranges"))
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
+      | "named_choice" ->
+        ( [ "tokens"; "tag"; "prefix"; "max_length" ]
+        , Named_choice
+            { tokens = items at (string at) (r "tokens")
+            ; tag = text r "tag"
+            ; prefix = text r "prefix"
+            ; max_length = int at (r "max_length")
+            } )
+      | "parameters" -> [], Parameters
+      | "locals" -> [], Locals
+      | "commands" ->
+        let finish =
+          match text r "finish" with
+          | "return" -> Return
+          | "decision" -> Decision
+          | other -> Source.fail "%s has unknown finish %S" at other
+        in
+        [ "finish" ], Commands finish
       | "word" -> [], Word
       | "identifier" ->
         [ "max_length" ], Identifier { max_length = int at (r "max_length") }
@@ -181,6 +247,59 @@ module Decode = struct
     | `String s -> Literal s
     | `Assoc [ ("arg", arg) ] -> Argument (string id arg)
     | v -> mismatch id "a literal or one argument reference" v
+  ;;
+
+  let program v =
+    let r =
+      record
+        "program"
+        [ "scalar"
+        ; "max_length"
+        ; "minimum"
+        ; "maximum"
+        ; "operators"
+        ; "attributes"
+        ; "parameter"
+        ; "parameter_sep"
+        ; "local"
+        ; "assign"
+        ; "return_value"
+        ; "exits"
+        ; "call"
+        ; "call_sep"
+        ; "statement_sep"
+        ]
+        v
+    in
+    let template at v = items at (piece at) v in
+    let table key parse =
+      List.map (fun (name, v) -> name, parse name v) (fields key (r key))
+    in
+    let operator name v =
+      let r = record name [ "emit"; "nonzero" ] v in
+      { emit = template name (r "emit"); nonzero = bool name (r "nonzero") }
+    in
+    let attribute name v =
+      let r = record name [ "optional"; "writable" ] v in
+      { optional = bool name (r "optional"); writable = bool name (r "writable") }
+    in
+    let emit key = template key (r key) in
+    { scalar = text r "scalar"
+    ; max_length = int "max_length" (r "max_length")
+    ; minimum = int64 "minimum" (r "minimum")
+    ; maximum = int64 "maximum" (r "maximum")
+    ; operators = table "operators" operator
+    ; attributes = table "attributes" attribute
+    ; parameter = emit "parameter"
+    ; parameter_sep = text r "parameter_sep"
+    ; local = emit "local"
+    ; assign = emit "assign"
+    ; return_value = emit "return_value"
+    ; exits = table "exits" string
+    ; call = emit "call"
+    ; call_sep = text r "call_sep"
+    ; statement_sep = text r "statement_sep"
+    }
   ;;
 
   let doc v =
@@ -255,6 +374,7 @@ module Decode = struct
   let candidate obj =
     let r =
       record
+        ~defaults:[ "program", `Null ]
         "schema"
         [ "format"
         ; "language"
@@ -262,6 +382,7 @@ module Decode = struct
         ; "build"
         ; "files"
         ; "root"
+        ; "program"
         ; "scopes"
         ; "excluded"
         ]
@@ -275,6 +396,7 @@ module Decode = struct
     ; build = build (r "build")
     ; files = List.map file (fields "files" (r "files"))
     ; root = text r "root"
+    ; program = optional program (r "program")
     ; scopes = List.map scope (fields "scopes" (r "scopes"))
     ; excluded = items "excluded" exclusion (r "excluded")
     }

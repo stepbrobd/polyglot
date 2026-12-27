@@ -23,6 +23,7 @@ let read root =
             ~profile:"Release grammar exports for options and primary zones"
       ; files = Source.files source
       ; root = options.id
+      ; program = None
       ; scopes = [ options; primary ]
       ; excluded = global @ zone
       })

@@ -23,6 +23,7 @@ let candidate =
   ; build = build 1
   ; files = [ path, Source.digest "example\n" ]
   ; root = root.id
+  ; program = None
   ; scopes = [ root ]
   ; excluded =
       [ { scope = root.id

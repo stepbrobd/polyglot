@@ -56,6 +56,17 @@ let word s =
        s
 ;;
 
+let identifier ~max_length s =
+  let letter = function
+    | 'a' .. 'z' | 'A' .. 'Z' | '_' -> true
+    | _ -> false
+  in
+  s <> ""
+  && String.length s <= max_length
+  && letter s.[0]
+  && String.for_all (fun c -> letter c || Char.Ascii.is_digit c) s
+;;
+
 let name what s =
   if (not (word s)) || String.contains s '.' || s = "_module" || s = "_type"
   then fail "invalid %s %S" what s
@@ -86,9 +97,77 @@ let check_kind at = function
     ignore (List.fold_left check None ranges)
   | Boolean { yes; no } -> check_tokens at [ yes; no ]
   | Enum tokens -> check_tokens at tokens
+  | Named_choice { tokens; tag; prefix; max_length } ->
+    check_tokens at tokens;
+    name "reference tag" tag;
+    text "reference prefix" prefix;
+    if max_length < 1 then fail "%s has an empty identifier domain" at
   | Identifier { max_length } ->
     if max_length < 1 then fail "%s has an empty identifier domain" at
-  | Word | Ipv4 | Block _ -> ()
+  | Word | Ipv4 | Block _ | Parameters | Locals | Commands _ -> ()
+;;
+
+let check_template id declared emit =
+  let slots =
+    List.filter_map
+      (function
+        | Argument arg -> Some arg
+        | Literal s ->
+          if String.contains s '\000' || not (String.is_valid_utf_8 s)
+          then fail "%s has an invalid literal" id;
+          None)
+      emit
+  in
+  if
+    not
+      (List.exists
+         (function
+           | Literal s -> String.trim s <> ""
+           | _ -> true)
+         emit)
+  then fail "%s has an empty template" id;
+  if not (Polyglot_extracted.Template.complete String.equal declared slots)
+  then
+    fail
+      "%s must use each argument once, got [%s] for [%s]"
+      id
+      (String.concat ", " slots)
+      (String.concat ", " declared)
+;;
+
+let check_program p =
+  if p.minimum > p.maximum then fail "invalid program integer range";
+  if p.max_length < 1 then fail "empty program identifier domain";
+  if not (word p.scalar) then fail "invalid program scalar";
+  let keys label fields =
+    let keys = List.map fst fields in
+    distinct label keys;
+    List.iter (name label) keys
+  in
+  keys "operator" p.operators;
+  keys "attribute" p.attributes;
+  keys "exit" p.exits;
+  List.iter
+    (fun (key, (op : operator)) ->
+       if List.mem key [ "attribute"; "call" ] then fail "reserved operator %S" key;
+       check_template key [ "left"; "right" ] op.emit)
+    p.operators;
+  List.iter
+    (fun (key, _) ->
+       if not (identifier ~max_length:p.max_length key)
+       then fail "invalid attribute %S" key)
+    p.attributes;
+  List.iter (fun (key, code) -> text key code) p.exits;
+  List.iter
+    (fun sep ->
+       if String.contains sep '\000' || not (String.is_valid_utf_8 sep)
+       then fail "invalid program separator")
+    [ p.parameter_sep; p.statement_sep; p.call_sep ];
+  check_template "parameter" [ "type"; "name" ] p.parameter;
+  check_template "local" [ "type"; "name" ] p.local;
+  check_template "assign" [ "target"; "value" ] p.assign;
+  check_template "return_value" [ "value" ] p.return_value;
+  check_template "call" [ "name"; "args" ] p.call
 ;;
 
 let check_form t scope (f : form) =
@@ -110,31 +189,25 @@ let check_form t scope (f : form) =
        name "argument" arg;
        check_kind (id ^ "." ^ arg) kind)
     f.args;
-  let slots =
+  let roles =
     List.filter_map
       (function
-        | Argument arg -> Some arg
-        | Literal s ->
-          if String.contains s '\000' || not (String.is_valid_utf_8 s)
-          then fail "%s has an invalid literal" id;
-          None)
-      f.emit
+        | _, Parameters -> Some "parameters"
+        | _, Locals -> Some "locals"
+        | _, Commands finish ->
+          (match finish, t.program with
+           | Decision, Some { exits = []; _ } -> fail "%s has no decisions" id
+           | _ -> ());
+          Some "commands"
+        | _ -> None)
+      f.args
   in
-  if
-    not
-      (List.exists
-         (function
-           | Literal s -> String.trim s <> ""
-           | _ -> true)
-         f.emit)
-  then fail "%s has an empty template" id;
-  if not (Polyglot_extracted.Template.complete String.equal declared slots)
-  then
-    fail
-      "%s must use each argument once, got [%s] for [%s]"
-      id
-      (String.concat ", " slots)
-      (String.concat ", " declared)
+  if roles <> []
+  then (
+    distinct (id ^ " program role") roles;
+    if Option.is_none t.program then fail "%s needs a program specification" id;
+    if not (List.mem "commands" roles) then fail "%s has no commands" id);
+  check_template id declared f.emit
 ;;
 
 let check_scopes t =
@@ -183,6 +256,7 @@ let check t =
                    hash)
          then fail "invalid SHA-256 for %s" path)
       t.files;
+    Option.iter check_program t.program;
     check_scopes t;
     List.iter
       (fun e ->
@@ -196,6 +270,15 @@ let check t =
       t.excluded;
     { t with
       files = List.sort compare t.files
+    ; program =
+        Option.map
+          (fun p ->
+             { p with
+               operators = List.sort compare p.operators
+             ; attributes = List.sort compare p.attributes
+             ; exits = List.sort compare p.exits
+             })
+          t.program
     ; scopes = List.sort (fun a b -> String.compare a.id b.id) t.scopes
     })
 ;;

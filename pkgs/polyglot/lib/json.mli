@@ -4,6 +4,7 @@ type fields = (string * t) list
 val mismatch : string -> string -> t -> 'a
 val string : string -> t -> string
 val int : string -> t -> int
+val bool : string -> t -> bool
 val int64 : string -> t -> int64
 val list : string -> t -> t list
 val fields : string -> t -> fields

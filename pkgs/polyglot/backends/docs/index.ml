@@ -7,6 +7,7 @@ let header t =
   ; "build", Schema_json.Encode.build t.build
   ; "root", `String t.root
   ]
+  @ Schema_json.Encode.program_fields t.program
 ;;
 
 let coverage t =
