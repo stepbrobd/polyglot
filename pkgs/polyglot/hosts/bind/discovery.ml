@@ -42,10 +42,13 @@ let descriptors version input =
     let flags = strings "flags" |> List.sort String.compare in
     let codec = text "codec" in
     let choices = strings "choices" in
-    if
-      (not (List.mem codec [ "boolean"; "uint32"; "enum"; "other" ]))
-      || codec = "enum" <> (choices <> [])
-      || (text "type" = "" && not (List.mem "ancient" flags))
+    let valid_codec =
+      match codec with
+      | "enum" -> choices <> []
+      | "boolean" | "uint32" | "other" -> choices = []
+      | _ -> false
+    in
+    if (not valid_codec) || (text "type" = "" && not (List.mem "ancient" flags))
     then Source.fail "%s.%s: invalid BIND descriptor for %s" scope name codec;
     let fields =
       [ "type", f "type"

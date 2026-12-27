@@ -14,9 +14,10 @@ Evidence is available before a release passes the schema recipe.
   $ polyglot inventory --host bind --source . > before
   $ grep '"version"' before
     "version": "9.20.31",
-  $ polyglot inspect --host bind --source .
-  polyglot: configure.ac: expected BIND 9.20.32 release markers, got 9.20.31
+  $ polyglot inspect --host bind --source . 2> rejection
   [1]
+  $ sed 's/BIND [0-9.]* release/BIND release/' rejection
+  polyglot: configure.ac: expected BIND release markers, got 9.20.31
 
 A changed argument shape and a new clause are separate observations.
 
@@ -47,6 +48,10 @@ Reject incomplete or incompatible descriptors.
   [1]
   $ echo 'options { port <integer>; };' > doc/misc/options
   $ polyglot inventory --host bind --source . --descriptors descriptors > configured
+  $ sed 's/\["primary"\]/[]/' descriptors > incomplete
+  $ polyglot inventory --host bind --source . --descriptors incomplete
+  polyglot: zone.primary.type: invalid BIND descriptor for enum
+  [1]
   $ echo 'options { };' > doc/misc/options
   $ polyglot inventory --host bind --source . --descriptors descriptors
   polyglot: missing BIND export for options.port
