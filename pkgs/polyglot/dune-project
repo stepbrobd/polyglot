@@ -1,0 +1,20 @@
+(lang dune 3.23)
+
+(using rocq 0.13)
+(generate_opam_files false)
+(executables_implicit_empty_intf true)
+
+(name polyglot)
+(version 2026.1227.0)
+(license MIT)
+
+(source
+ (github stepbrobd/polyglot))
+
+(package
+ (name polyglot)
+ (synopsis "Trying to speak many configuration languages")
+ (depends
+  ocaml
+  rocq-core
+  rocq-stdlib))
