@@ -190,31 +190,61 @@ let decode value =
       (List.map read_entry (Json.list "entries" (f "entries"))))
 ;;
 
+(* Release manuals include their version in every link. A wording, role or
+   schema change stays visible in the main comparison even when links move. *)
+let link_only e f =
+  let split entry =
+    match entry.facts with
+    | `Assoc fields when entry.kind = "form" ->
+      (match List.assoc_opt "docs" fields with
+       | Some (`Assoc docs) ->
+         (match List.assoc_opt "anchor" docs with
+          | Some (`String _ as anchor) ->
+            Some
+              (anchor, (List.remove_assoc "anchor" docs, List.remove_assoc "docs" fields))
+          | _ -> None)
+       | _ -> None)
+    | _ -> None
+  in
+  match split e, split f with
+  | Some (a, x), Some (b, y) when x = y && a <> b ->
+    Some
+      (`Assoc
+          (identity e
+           @ [ "before", a; "after", b; "relocated", `Bool (e.origins <> f.origins) ]))
+  | _ -> None
+;;
+
 let diff before after =
   let only a b =
     Entries.filter (fun id _ -> not (Entries.mem id b.entries)) a.entries
     |> Entries.bindings
     |> List.map (fun (_, e) -> encode_entry e)
   in
-  let compare_entry id e (changed, moved, same) =
+  let compare_entry id e ((changed, links, moved, same) as acc) =
     match Entries.find_opt id after.entries with
-    | None -> changed, moved, same
+    | None -> acc
     | Some f when e.facts <> f.facts ->
-      let side x =
-        `Assoc
-          [ "facts", x.facts
-          ; "origins", `List (List.map Schema_json.Encode.origin x.origins)
-          ]
-      in
-      let change = `Assoc (identity e @ [ "before", side e; "after", side f ]) in
-      change :: changed, moved, same
-    | Some f when e.origins <> f.origins -> changed, moved + 1, same
-    | Some _ -> changed, moved, same + 1
+      (match link_only e f with
+       | Some entry -> changed, entry :: links, moved, same
+       | None ->
+         let side x =
+           `Assoc
+             [ "facts", x.facts
+             ; "origins", `List (List.map Schema_json.Encode.origin x.origins)
+             ]
+         in
+         let change = `Assoc (identity e @ [ "before", side e; "after", side f ]) in
+         change :: changed, links, moved, same)
+    | Some f when e.origins <> f.origins -> changed, links, moved + 1, same
+    | Some _ -> changed, links, moved, same + 1
   in
   if before.host <> after.host
   then Error (Printf.sprintf "cannot compare %s with %s" before.host after.host)
   else (
-    let changed, moved, same = Entries.fold compare_entry before.entries ([], 0, 0) in
+    let changed, links, moved, same =
+      Entries.fold compare_entry before.entries ([], [], 0, 0)
+    in
     let profile t =
       `Assoc [ "version", `String t.version; "features", strings t.features ]
     in
@@ -226,6 +256,7 @@ let diff before after =
           ; "added", `List (only after before)
           ; "removed", `List (only before after)
           ; "changed", `List (List.rev changed)
+          ; "links", `List (List.rev links)
           ; "relocated", `Int moved
           ; "unchanged", `Int same
           ]))

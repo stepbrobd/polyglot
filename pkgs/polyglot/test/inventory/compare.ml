@@ -50,6 +50,29 @@ let compare_entries () =
   check int "same" 1 (Json.int "unchanged" (field "unchanged" report))
 ;;
 
+let links () =
+  let form name anchor text version =
+    Inventory.entry
+      ~kind:"form"
+      ~scope:"options"
+      name
+      [ "docs", `Assoc [ "text", `String text; "anchor", `String anchor ]
+      ; "args", `Int version
+      ]
+  in
+  let build anchor text version =
+    inventory
+      [ form "port" anchor "Port" 0
+      ; form "query" anchor text 0
+      ; form "forward" anchor "Policy" version
+      ; clause "other" [ "docs", `Assoc [ "anchor", `String anchor ] ]
+      ]
+  in
+  let report = ok (Inventory.diff (build "v1" "Query" 0) (build "v2" "Query?" 1)) in
+  check (list string) "links" [ "port" ] (names "links" report);
+  check (list string) "meaning" [ "other"; "forward"; "query" ] (names "changed" report)
+;;
+
 let round_trip () =
   let pair = [ "codec", `String "boolean"; "flags", `List [] ] in
   let build facts = inventory [ clause "recursion" [ "descriptor", `Assoc facts ] ] in
@@ -82,6 +105,7 @@ let () =
     "inventory"
     [ ( "evidence"
       , [ test_case "same name, changed facts" `Quick compare_entries
+        ; test_case "manual links only" `Quick links
         ; test_case "canonical transport" `Quick round_trip
         ; test_case "malformed or incompatible" `Quick invalid
         ] )
