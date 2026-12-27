@@ -81,6 +81,32 @@ let configured () =
     [ true; false; true; true ]
     (List.map snd rules);
   rejects [ "cf-parse.xml"; "bgp_proto" ] (fun () -> Build.join (build "OSPF") grammar);
+  let reordered =
+    parse
+      "config: conf_entries END | CLI_MARKER cli_cmd;\n\
+       unused: OLD;\n\
+       conf_entries: bgp_proto;\n\
+       bgp_proto: BGP;"
+  in
+  let moved =
+    report
+      (root
+       @ [ "conf_entries", [ "bgp_proto" ]; "bgp_proto", [ "BGP" ]; "unused", [ "OLD" ] ]
+      )
+  in
+  Alcotest.(check (list bool))
+    "unused rule retains its source position"
+    [ true; false; false; true; true ]
+    (List.map snd (Build.join moved reordered));
+  let duplicate =
+    report
+      (root
+       @ [ "conf_entries", [ "bgp_proto" ]
+         ; "bgp_proto", [ "BGP" ]
+         ; "bgp_proto", [ "BGP" ]
+         ])
+  in
+  rejects [ "cf-parse.xml"; "unused" ] (fun () -> Build.join duplicate reordered);
   let static = report (root @ [ "conf_entries", [ "STATIC" ] ]) in
   rejects [ "BGP"; "unavailable" ] (fun () ->
     Build.join

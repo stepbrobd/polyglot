@@ -2,6 +2,12 @@ open Polyglot
 open Polyglot_bison
 module Int_set = Set.Make (Int)
 
+module Shapes = Map.Make (struct
+    type t = string * string list * string option
+
+    let compare = compare
+  end)
+
 let grammar_path = "obj/conf/cf-parse.y"
 let keyword_path = "obj/conf/keywords.h"
 let lexer_path = "conf/cf-lex.l"
@@ -35,20 +41,27 @@ let join (report : Report.t) rules =
   in
   if List.length rules <> List.length named
   then Source.fail "cf-parse.y and cf-parse.xml have different numbers of productions";
-  let associate (rule : Grammar.rule) (p : Report.production) =
+  (* Bison moves unused productions to the end of the report. Consume one
+     matching occurrence per source rule, including midrule action positions *)
+  let add index (p : Report.production) =
     let normalize s = if Report.is_action s then "$@" else s in
-    if
-      rule.lhs <> p.lhs
-      || rule.rhs <> List.map normalize p.rhs
-      || rule.precedence <> p.precedence
-    then
-      Source.fail
-        "cf-parse.xml rule %d does not match %s in cf-parse.y"
-        p.number
-        (describe rule);
-    rule, Int_set.mem p.number reachable
+    let key = p.lhs, List.map normalize p.rhs, p.precedence in
+    let active = Int_set.mem p.number reachable in
+    Shapes.update key (fun rest -> Some (active :: Option.value ~default:[] rest)) index
   in
-  let rules = List.map2 associate rules named in
+  let associate index (rule : Grammar.rule) =
+    let key = rule.lhs, rule.rhs, rule.precedence in
+    match Shapes.find_opt key index with
+    | Some (active :: rest) -> Shapes.add key rest index, (rule, active)
+    | _ ->
+      Source.fail
+        "cf-parse.xml has no match for %s at %s:%d in cf-parse.y"
+        (describe rule)
+        rule.origin.path
+        rule.origin.line
+  in
+  let index = List.fold_left add Shapes.empty named in
+  let _, rules = List.fold_left_map associate index rules in
   if
     not
       (List.exists
