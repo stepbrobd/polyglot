@@ -1,0 +1,1808 @@
+{
+  "format": 0,
+  "language": "bird",
+  "version": "3.4.1",
+  "build": {
+    "compiler": "2026.1227.0",
+    "recipe": 1,
+    "profile": "Configured grammar with Device, BGP and IPv4",
+    "source_url": "https://gitlab.nic.cz/labs/bird/-/blob/v3.4.1"
+  },
+  "files": {
+    "VERSION": "cc714f5e0224a78311f4835e9fbb88e69ba35f65e7dd5cb7d86cabb4a84bbd72",
+    "client/cmds.Y": "487910c3b00add5afa095e5aaa1f9d77e7888e3d164f2a302532fbb48c61cad8",
+    "conf/cf-lex.l": "45043937164889da9552303988f441b5c1863ea9fae438be4498eb831921ada9",
+    "conf/conf.h": "6306e6b63cf2ff0af60b4c64084d5cfea23cc1ece451ff8ec10bcf410d02b337",
+    "conf/confbase.Y": "b253535ee6626537acc00b3dcd429d3badf52aad368f52c07338986a6e1c5d43",
+    "conf/flowspec.Y": "5fc76e72c2e86db7aecba58300107b586a98fc13f82a32130951003a9c937cef",
+    "conf/gen_parser.m4": "5d27299bfd2c6cd750b381fe34158790c669c5b39360eb2ce6224e5095669c71",
+    "doc/bird.sgml": "7f4633a6ffb4d96d45d42fa3015a8f4691cee347083c645d51eb0b2bf2adcd7b",
+    "filter/config.Y": "c307d130f667821d21dee4c43c56503a0f2a7364857043b9c67db23ef60b9c11",
+    "nest/config.Y": "75d52c69ef83fae45cd6b41f4990a8a20003589401bc03cf58b6909c35a896da",
+    "nest/mpls.Y": "326912240b26a6b65872a39c78adde5f216cfe65b99770b73e8515fcb0e03f8c",
+    "obj/conf/cf-parse.y": "331a7fde0504fce244f813d11c8cbb3ed9ce864afc338c403007c04cbfed280f",
+    "obj/conf/keywords.h": "6b526e5acec85a1739ff7936abd80d7d60e0947b0a05fd9d5802fa7727bc36d0",
+    "proto/aggregator/config.Y": "2a8b1f3c5ec5b591612937cec57b9e606135471bd353b785276b530055a99ff8",
+    "proto/babel/config.Y": "4137da9f963b6234d5901bb8a223868d44edc362856d4bffa6eaaa6f83af1229",
+    "proto/bfd/config.Y": "3f60567836e4c24c329cab8557902431f89e8dac6bffc04e8a30cee3dd0d6fc4",
+    "proto/bgp/config.Y": "5b236324db615d335a69199a496a09a1e0e4a4344ea24baea5c9c218811f8e28",
+    "proto/bmp/config.Y": "962372c12fd9a90cebde8c546e4b6f8ac8c4d4fec036488a82eb73625b91d9c3",
+    "proto/bridge/config.Y": "7c21f8e21bd413b8c2b13862820a050783494f9715ead073eddd0ba42cd49167",
+    "proto/evpn/config.Y": "7c05c4682b6bc8c656de601d49e5354e15f54152e3d936ea1635c89ce3217e9c",
+    "proto/l3vpn/config.Y": "f9835e622896b2f7db3eb788e9f7a413456bd9e46e531c43848cd520164a13a9",
+    "proto/mrt/config.Y": "217ed3fedcb93521b9b667cf1464b96dbc608f7d80d1c9269a3c5058040b56b8",
+    "proto/ospf/config.Y": "e3d1f02e35b631b26a6eed8999f7f1ac31c81f5dfc8659ab098db858411a28de",
+    "proto/pipe/config.Y": "7c31ca92125fe7b58394cf1bbad904cec522bf9f9e38d26a9363cdc58fe3647a",
+    "proto/radv/config.Y": "8c9f5ab4ca1579f12e58e86ce3c6ee8c58544a1a14d6bb075db34a519b552c94",
+    "proto/rip/config.Y": "ec99c89af1b4f0cd691e5e4da88f6304ac7f44078fb8c03c26dce1349f592250",
+    "proto/rpki/config.Y": "935e308a876fea98141d51aeb07b6c3ae73dbcd017d392e954a9d262fa3efa97",
+    "proto/static/config.Y": "f76955cff37fd2b52760664146f242b5374e158916d503efba4f4902c8bf5ba6",
+    "sysdep/linux/netlink.Y": "58219cb7b3f3f7acb0f3f8330fd3cbb77cba339b84754901e174aac2d654af3b",
+    "sysdep/unix/config.Y": "03c4a5fa148d8c3fb5cbe4f0b65011b5bc92d6c46ec9ab984bbe79a8259c1919",
+    "sysdep/unix/krt.Y": "c0b7757f18bb58c565bfef7e0e5f39ddde6c66c17e8979132cadd47ae34d6e7d",
+    "sysdep/unix/krt.c": "206675af4f0a156dd0085a06704f43fa519bb51b7d96062aceff09ac15d3ef59"
+  },
+  "root": "root",
+  "scopes": {
+    "bgp": {
+      "view": "named",
+      "forms": [
+        {
+          "name": "local-as",
+          "id": "bgp.local-as",
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "local as ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Define which AS we are part of.",
+            "anchor": "bgp-local",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3319, "last": 3320 }
+          },
+          "review": null,
+          "origins": [
+            { "path": "proto/bgp/config.Y", "line": 156, "last": 156 },
+            { "path": "proto/bgp/config.Y", "line": 98, "last": 98 },
+            { "path": "proto/bgp/config.Y", "line": 101, "last": 101 },
+            { "path": "conf/confbase.Y", "line": 255, "last": 255 },
+            { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+            { "path": "obj/conf/keywords.h", "line": 814, "last": 814 },
+            { "path": "obj/conf/keywords.h", "line": 182, "last": 182 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "neighbor",
+          "id": "bgp.neighbor",
+          "cardinality": "optional",
+          "args": [
+            { "name": "address", "kind": "ipv4" },
+            {
+              "name": "as",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [
+            "neighbor ", { "arg": "address" }, " as ", { "arg": "as" }, ";"
+          ],
+          "docs": {
+            "text": "Define neighboring router this instance will be talking to and what AS it is located in.",
+            "anchor": "bgp-neighbor",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3331, "last": 3333 }
+          },
+          "review": null,
+          "origins": [
+            { "path": "proto/bgp/config.Y", "line": 162, "last": 167 },
+            { "path": "conf/confbase.Y", "line": 292, "last": 292 },
+            { "path": "conf/confbase.Y", "line": 298, "last": 298 },
+            { "path": "proto/bgp/config.Y", "line": 104, "last": 104 },
+            { "path": "proto/bgp/config.Y", "line": 107, "last": 107 },
+            { "path": "obj/conf/keywords.h", "line": 182, "last": 182 },
+            { "path": "conf/cf-lex.l", "line": 252, "last": 256 },
+            { "path": "conf/confbase.Y", "line": 255, "last": 255 },
+            { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+            { "path": "obj/conf/keywords.h", "line": 184, "last": 184 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "hold-time",
+          "id": "bgp.hold-time",
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 0 ], [ 3, 65535 ] ]
+            }
+          ],
+          "emit": [ "hold time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Time in seconds to wait for a Keepalive message from the other side before considering the connection stale.",
+            "anchor": "bgp-hold-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3816, "last": 3818 }
+          },
+          "review": "The hold_time action accepts zero and 3 through 65535. Use decimal literals.",
+          "origins": [
+            { "path": "proto/bgp/config.Y", "line": 183, "last": 183 },
+            { "path": "conf/confbase.Y", "line": 255, "last": 255 },
+            { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+            { "path": "obj/conf/keywords.h", "line": 880, "last": 880 },
+            { "path": "obj/conf/keywords.h", "line": 586, "last": 586 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "passive",
+          "id": "bgp.passive",
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+          ],
+          "emit": [ "passive ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Standard BGP behavior is both initiating outgoing connections and accepting incoming connections. In passive mode, outgoing connections are not initiated.",
+            "anchor": "bgp-passive",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3565, "last": 3568 }
+          },
+          "review": "Use the explicit switch spellings with values 1 and 0.",
+          "origins": [
+            { "path": "proto/bgp/config.Y", "line": 232, "last": 232 },
+            { "path": "conf/confbase.Y", "line": 269, "last": 269 },
+            { "path": "conf/confbase.Y", "line": 272, "last": 272 },
+            { "path": "obj/conf/keywords.h", "line": 154, "last": 154 },
+            { "path": "obj/conf/keywords.h", "line": 156, "last": 156 },
+            { "path": "obj/conf/keywords.h", "line": 470, "last": 470 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "error-wait-time",
+          "id": "bgp.error-wait-time",
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "lower",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            },
+            {
+              "name": "upper",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [
+            "error wait time ",
+            { "arg": "lower" },
+            ", ",
+            { "arg": "upper" },
+            ";"
+          ],
+          "docs": {
+            "text": "Minimum and maximum delay in seconds between a protocol failure (either local or reported by the peer) and automatic restart.",
+            "anchor": "bgp-error-wait-time",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3868, "last": 3870 }
+          },
+          "review": "The action assigns slot 5 to error_delay_time_min and slot 7 to error_delay_time_max.",
+          "origins": [
+            { "path": "proto/bgp/config.Y", "line": 212, "last": 212 },
+            { "path": "conf/confbase.Y", "line": 255, "last": 255 },
+            { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+            { "path": "obj/conf/keywords.h", "line": 264, "last": 264 },
+            { "path": "obj/conf/keywords.h", "line": 562, "last": 562 },
+            { "path": "obj/conf/keywords.h", "line": 586, "last": 586 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "ipv4",
+          "id": "bgp.ipv4",
+          "cardinality": "optional",
+          "args": [ { "name": "value", "kind": "block", "scope": "ipv4" } ],
+          "emit": [ "ipv4 ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3957, "last": 3960 }
+          },
+          "review": null,
+          "origins": [
+            { "path": "proto/bgp/config.Y", "line": 153, "last": 153 },
+            { "path": "proto/bgp/config.Y", "line": 511, "last": 511 },
+            { "path": "proto/bgp/config.Y", "line": 389, "last": 415 },
+            { "path": "proto/bgp/config.Y", "line": 262, "last": 262 },
+            { "path": "proto/bgp/config.Y", "line": 497, "last": 497 },
+            { "path": "proto/bgp/config.Y", "line": 490, "last": 490 },
+            { "path": "proto/bgp/config.Y", "line": 492, "last": 492 },
+            { "path": "proto/bgp/config.Y", "line": 501, "last": 509 },
+            { "path": "obj/conf/keywords.h", "line": 428, "last": 428 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        }
+      ]
+    },
+    "ipv4": {
+      "view": "named",
+      "forms": [
+        {
+          "name": "import",
+          "id": "ipv4.import",
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "enum", "tokens": [ "all", "none" ] }
+          ],
+          "emit": [ "import ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table.",
+            "anchor": "proto-import",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 1236, "last": 1238 }
+          },
+          "review": null,
+          "origins": [
+            { "path": "nest/config.Y", "line": 367, "last": 367 },
+            { "path": "nest/config.Y", "line": 392, "last": 392 },
+            { "path": "proto/bgp/config.Y", "line": 432, "last": 432 },
+            { "path": "nest/config.Y", "line": 432, "last": 432 },
+            { "path": "nest/config.Y", "line": 433, "last": 433 },
+            { "path": "obj/conf/keywords.h", "line": 400, "last": 400 },
+            { "path": "obj/conf/keywords.h", "line": 412, "last": 412 },
+            { "path": "obj/conf/keywords.h", "line": 408, "last": 408 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "export",
+          "id": "ipv4.export",
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "enum", "tokens": [ "all", "none" ] }
+          ],
+          "emit": [ "export ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol.",
+            "anchor": "proto-export",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1244 }
+          },
+          "review": null,
+          "origins": [
+            { "path": "nest/config.Y", "line": 374, "last": 374 },
+            { "path": "nest/config.Y", "line": 392, "last": 392 },
+            { "path": "proto/bgp/config.Y", "line": 432, "last": 432 },
+            { "path": "nest/config.Y", "line": 432, "last": 432 },
+            { "path": "nest/config.Y", "line": 433, "last": 433 },
+            { "path": "obj/conf/keywords.h", "line": 400, "last": 400 },
+            { "path": "obj/conf/keywords.h", "line": 412, "last": 412 },
+            { "path": "obj/conf/keywords.h", "line": 410, "last": 410 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        }
+      ]
+    },
+    "root": {
+      "view": "ordered",
+      "forms": [
+        {
+          "name": "router-id",
+          "id": "root.router-id",
+          "cardinality": "optional",
+          "args": [ { "name": "value", "kind": "ipv4" } ],
+          "emit": [ "router id ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Set BIRD's router ID.",
+            "anchor": "opt-router-id",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 773, "last": 774 }
+          },
+          "review": null,
+          "origins": [
+            { "path": "nest/config.Y", "line": 206, "last": 206 },
+            { "path": "nest/config.Y", "line": 209, "last": 209 },
+            { "path": "conf/confbase.Y", "line": 595, "last": 595 },
+            { "path": "conf/cf-lex.l", "line": 252, "last": 256 },
+            { "path": "conf/confbase.Y", "line": 217, "last": 217 },
+            { "path": "conf/confbase.Y", "line": 221, "last": 221 },
+            { "path": "conf/confbase.Y", "line": 223, "last": 223 },
+            { "path": "obj/conf/keywords.h", "line": 384, "last": 384 },
+            { "path": "obj/conf/keywords.h", "line": 386, "last": 386 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "protocol-device",
+          "id": "root.protocol-device",
+          "cardinality": "optional",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "protocol device ", { "arg": "name" }, " { }" ],
+          "docs": {
+            "text": "The Device protocol is not a real routing protocol. It doesn't generate any routes and it only serves as a module for getting information about network interfaces from the kernel.",
+            "anchor": "device",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 4738, "last": 4742 }
+          },
+          "review": "Use an unquoted identifier. BIRD resolves reserved and previously defined names.",
+          "origins": [
+            { "path": "sysdep/unix/krt.Y", "line": 96, "last": 96 },
+            { "path": "sysdep/unix/krt.Y", "line": 101, "last": 101 },
+            { "path": "sysdep/unix/krt.Y", "line": 98, "last": 98 },
+            { "path": "nest/config.Y", "line": 299, "last": 299 },
+            { "path": "nest/config.Y", "line": 302, "last": 302 },
+            { "path": "nest/config.Y", "line": 313, "last": 316 },
+            { "path": "conf/confbase.Y", "line": 248, "last": 248 },
+            { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+            { "path": "conf/conf.h", "line": 218, "last": 218 },
+            { "path": "sysdep/unix/krt.c", "line": 224, "last": 228 },
+            { "path": "conf/confbase.Y", "line": 217, "last": 217 },
+            { "path": "conf/confbase.Y", "line": 221, "last": 221 },
+            { "path": "conf/confbase.Y", "line": 223, "last": 223 },
+            { "path": "obj/conf/keywords.h", "line": 390, "last": 390 },
+            { "path": "obj/conf/keywords.h", "line": 1088, "last": 1088 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        },
+        {
+          "name": "protocol-bgp",
+          "id": "root.protocol-bgp",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 },
+            { "name": "body", "kind": "block", "scope": "bgp" }
+          ],
+          "emit": [
+            "protocol bgp ",
+            { "arg": "name" },
+            " {\n",
+            { "arg": "body" },
+            "\n}"
+          ],
+          "docs": {
+            "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+            "anchor": "bgp",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
+          },
+          "review": "Use an unquoted identifier. BIRD resolves reserved and previously defined names.",
+          "origins": [
+            { "path": "proto/bgp/config.Y", "line": 56, "last": 56 },
+            { "path": "proto/bgp/config.Y", "line": 151, "last": 151 },
+            { "path": "proto/bgp/config.Y", "line": 58, "last": 95 },
+            { "path": "nest/config.Y", "line": 299, "last": 299 },
+            { "path": "nest/config.Y", "line": 302, "last": 302 },
+            { "path": "nest/config.Y", "line": 313, "last": 316 },
+            { "path": "conf/confbase.Y", "line": 248, "last": 248 },
+            { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+            { "path": "conf/conf.h", "line": 218, "last": 218 },
+            { "path": "conf/confbase.Y", "line": 217, "last": 217 },
+            { "path": "conf/confbase.Y", "line": 221, "last": 221 },
+            { "path": "conf/confbase.Y", "line": 223, "last": 223 },
+            { "path": "obj/conf/keywords.h", "line": 390, "last": 390 },
+            { "path": "obj/conf/keywords.h", "line": 524, "last": 524 },
+            { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+            { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+            { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          ]
+        }
+      ]
+    }
+  },
+  "excluded": [
+    {
+      "scope": "root",
+      "name": "config -> CLI_MARKER cli_cmd",
+      "reason": "CLI branch",
+      "origin": { "path": "conf/confbase.Y", "line": 218, "last": 218 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "conf/confbase.Y", "line": 226, "last": 226 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> definition",
+      "reason": "outside recipe",
+      "origin": { "path": "conf/confbase.Y", "line": 231, "last": 231 }
+    },
+    {
+      "scope": "bgp",
+      "name": "expr -> conf_expr",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 256, "last": 256 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bool -> YES",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 270, "last": 270 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bool -> TRUE",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 271, "last": 271 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bool -> NO",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 273, "last": 273 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bool -> FALSE",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 274, "last": 274 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bool -> ",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 275, "last": 275 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bool -> NUM",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 276, "last": 276 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bool -> conf_expr",
+      "reason": "outside canonical literal subset",
+      "origin": { "path": "conf/confbase.Y", "line": 277, "last": 285 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> FILTER STACKS expr expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "filter/config.Y", "line": 414, "last": 420 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> filter_def",
+      "reason": "outside recipe",
+      "origin": { "path": "filter/config.Y", "line": 423, "last": 423 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> filter_eval",
+      "reason": "outside recipe",
+      "origin": { "path": "filter/config.Y", "line": 440, "last": 440 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> custom_attr",
+      "reason": "outside recipe",
+      "origin": { "path": "filter/config.Y", "line": 445, "last": 445 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> bt_test_suite",
+      "reason": "outside recipe",
+      "origin": { "path": "filter/config.Y", "line": 461, "last": 461 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> bt_test_same",
+      "reason": "outside recipe",
+      "origin": { "path": "filter/config.Y", "line": 474, "last": 474 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> function_def",
+      "reason": "outside recipe",
+      "origin": { "path": "filter/config.Y", "line": 609, "last": 609 }
+    },
+    {
+      "scope": "root",
+      "name": "rtrid -> ROUTER ID FROM iface_patt ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 210, "last": 210 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> hostname_override",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 213, "last": 213 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> gr_opts",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 217, "last": 217 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> table",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 248, "last": 248 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> TABLE rtable",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 362, "last": 366 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> EXPORT IN net_any imexport",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 368, "last": 373 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> RECEIVE LIMIT limit_spec",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 375, "last": 375 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> IMPORT LIMIT limit_spec",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 376, "last": 376 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> EXPORT LIMIT limit_spec",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 377, "last": 377 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> PREFERENCE expr",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 378, "last": 378 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> IMPORT KEEP FILTERED bool",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 379, "last": 386 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "channel_item_ -> RPKI RELOAD bool",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 387, "last": 387 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "imexport -> FILTER filter",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 430, "last": 430 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "imexport -> where_filter",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 431, "last": 431 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> debug_default",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 450, "last": 450 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> timeformat_base",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 462, "last": 462 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> dev_proto '}'",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/config.Y", "line": 550, "last": 550 }
+    },
+    {
+      "scope": "root",
+      "name": "bfd_opts -> '{' INVALID_TOKEN '}'",
+      "reason": "dummy rule without a lexer token",
+      "origin": { "path": "nest/config.Y", "line": 691, "last": 691 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> mpls_domain",
+      "reason": "outside recipe",
+      "origin": { "path": "nest/mpls.Y", "line": 31, "last": 31 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> aggregator_proto",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "proto/aggregator/config.Y",
+        "line": 28,
+        "last": 28
+      }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> bfd_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bfd/config.Y", "line": 36, "last": 36 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> babel_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/babel/config.Y", "line": 34, "last": 34 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_loc_opts -> bgp_loc_opts PORT expr",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 100, "last": 100 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_nbr_opts -> bgp_nbr_opts PORT expr",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 106, "last": 106 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_nbr_opts -> bgp_nbr_opts INTERNAL",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 108, "last": 108 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_nbr_opts -> bgp_nbr_opts EXTERNAL",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 109, "last": 109 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_nbr_opts -> bgp_nbr_opts ONLINK",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 110, "last": 110 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto proto_item ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 152, "last": 152 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto mpls_channel ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 154, "last": 154 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto nbrs_channel ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 155, "last": 155 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto LOCAL ipa ipa_scope bgp_loc_opts ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 157, "last": 160 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto NEIGHBOR bgp_nbr_opts ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 161, "last": 161 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto NEIGHBOR RANGE net_ip bgp_nbr_opts ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 168, "last": 174 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto INTERFACE text ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 175, "last": 175 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto INTERFACE RANGE iface_patt_init iface_patt_list_nopx ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 176, "last": 176 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ONLINK bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 177, "last": 177 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto RR CLUSTER ID idval ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 178, "last": 178 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto RR CLIENT bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 179, "last": 179 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto RS CLIENT bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 180, "last": 180 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto CONFEDERATION expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 181, "last": 181 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto CONFEDERATION MEMBER bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 182, "last": 182 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MIN HOLD TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 184, "last": 184 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto STARTUP HOLD TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 185, "last": 185 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DIRECT ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 186, "last": 186 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MULTIHOP ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 187, "last": 187 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MULTIHOP expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 188, "last": 188 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DYNAMIC NAME text ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 189, "last": 193 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DYNAMIC NAME DIGITS expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 194, "last": 194 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto STRICT BIND bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 195, "last": 195 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto FREE BIND bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 196, "last": 196 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto PATH METRIC bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 197, "last": 197 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MED METRIC bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 198, "last": 198 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto IGP METRIC bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 199, "last": 199 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto PREFER OLDER bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 200, "last": 200 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DETERMINISTIC MED bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 201, "last": 201 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DEFAULT BGP_MED expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 202, "last": 202 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DEFAULT BGP_LOCAL_PREF expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 203, "last": 203 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto SOURCE ADDRESS ipa ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 204, "last": 204 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto START DELAY TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 205, "last": 205 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto CONNECT DELAY TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 206, "last": 206 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto CONNECT RETRY TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 207, "last": 207 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto KEEPALIVE TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 208, "last": 208 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MIN KEEPALIVE TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 209, "last": 209 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto SEND HOLD TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 210, "last": 210 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ERROR FORGET TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 211, "last": 211 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DISABLE AFTER ERROR bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 213, "last": 213 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DISABLE AFTER CEASE bgp_cease_mask ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 214, "last": 214 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ENABLE ROUTE REFRESH bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 215, "last": 215 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ENABLE ENHANCED ROUTE REFRESH bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 216, "last": 216 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ENABLE AS4 bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 217, "last": 217 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ENABLE EXTENDED MESSAGES bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 218, "last": 218 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ADVERTISE HOSTNAME bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 219, "last": 219 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE ROUTE REFRESH bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 220, "last": 220 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE ENHANCED ROUTE REFRESH bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 221, "last": 221 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE AS4 bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 222, "last": 222 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE EXTENDED MESSAGES bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 223, "last": 223 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE HOSTNAME bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 224, "last": 224 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE GRACEFUL RESTART bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 225, "last": 225 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE LONG LIVED GRACEFUL RESTART bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 226, "last": 226 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto CAPABILITIES bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 227, "last": 227 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto AUTHENTICATION bgp_auth_type ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 228, "last": 228 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto KEYS tcp_ao_key_list ';' tcp_ao_end",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 229, "last": 229 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto PASSWORD text ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 230, "last": 230 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto SETKEY bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 231, "last": 231 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto INTERPRET COMMUNITIES bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 233, "last": 233 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ALLOW LOCAL AS ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 234, "last": 234 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ALLOW LOCAL AS expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 235, "last": 235 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ALLOW BGP_LOCAL_PREF bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 236, "last": 236 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ALLOW BGP_MED bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 237, "last": 237 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ALLOW AS SETS bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 238, "last": 238 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto GRACEFUL RESTART bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 239, "last": 239 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto GRACEFUL RESTART AWARE ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 240, "last": 240 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto GRACEFUL RESTART TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 241, "last": 241 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MIN GRACEFUL RESTART TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 242, "last": 242 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MAX GRACEFUL RESTART TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 243, "last": 243 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto LONG LIVED GRACEFUL RESTART bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 244, "last": 244 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto LONG LIVED GRACEFUL RESTART AWARE ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 245, "last": 245 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto LONG LIVED STALE TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 246, "last": 246 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MIN LONG LIVED STALE TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 247, "last": 247 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto MAX LONG LIVED STALE TIME expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 248, "last": 248 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto TTL SECURITY bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 249, "last": 249 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto CHECK LINK bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 250, "last": 250 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto BFD bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 251, "last": 251 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto BFD GRACEFUL ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 252, "last": 252 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto BFD $@ bfd_opts $@ ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 253, "last": 253 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto ENFORCE FIRST AS bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 254, "last": 254 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto LOCAL ROLE bgp_role_name ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 255, "last": 255 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto REQUIRE ROLES bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 256, "last": 256 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto DISABLE RX bool ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 257, "last": 257 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_proto -> bgp_proto TX SIZE WARNING expr ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 258, "last": 258 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> IPV6",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 263, "last": 263 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> IPV4 MULTICAST",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 264, "last": 264 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> IPV6 MULTICAST",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 265, "last": 265 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> IPV4 MPLS",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 266, "last": 266 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> IPV6 MPLS",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 267, "last": 267 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> VPN4 MPLS",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 268, "last": 268 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> VPN6 MPLS",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 269, "last": 269 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> VPN4 MULTICAST",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 270, "last": 270 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> VPN6 MULTICAST",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 271, "last": 271 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> FLOW4",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 272, "last": 272 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> FLOW6",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 273, "last": 273 }
+    },
+    {
+      "scope": "bgp",
+      "name": "bgp_afi -> EVPN",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 274, "last": 274 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> NEXT HOP ADDRESS ipa",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 433, "last": 433 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> NEXT HOP SELF bgp_nh",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 434, "last": 434 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> NEXT HOP KEEP bgp_nh",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 435, "last": 435 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> NEXT HOP PREFER GLOBAL",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 436, "last": 436 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> NEXT HOP PREFER LOCAL",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 437, "last": 437 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> LINK LOCAL NEXT HOP FORMAT bgp_llnh",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 438, "last": 438 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> MANDATORY bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 439, "last": 439 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> MISSING LLADDR bgp_lladdr",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 440, "last": 440 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> GATEWAY DIRECT",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 441, "last": 441 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> GATEWAY RECURSIVE",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 442, "last": 442 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> SECONDARY bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 443, "last": 443 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> VALIDATE bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 444, "last": 448 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> GRACEFUL RESTART bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 449, "last": 449 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> LONG LIVED GRACEFUL RESTART bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 450, "last": 450 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> LONG LIVED STALE TIME expr",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 451, "last": 451 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> MIN LONG LIVED STALE TIME expr",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 452, "last": 452 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> MAX LONG LIVED STALE TIME expr",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 453, "last": 453 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> EXTENDED NEXT HOP bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 454, "last": 454 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> REQUIRE EXTENDED NEXT HOP bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 455, "last": 455 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> ADD PATHS RX",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 456, "last": 456 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> ADD PATHS TX",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 457, "last": 457 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> ADD PATHS bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 458, "last": 458 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> REQUIRE ADD PATHS bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 459, "last": 459 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> IGNORE OTC bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 460, "last": 460 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> IMPORT TABLE bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 461, "last": 461 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> EXPORT TABLE bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 462, "last": 462 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> EXPORT SETTLE TIME settle",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 463, "last": 463 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> AIGP bool",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 464, "last": 464 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> AIGP ORIGINATE",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 465, "last": 465 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> COST expr",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 466, "last": 466 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> IGP TABLE rtable",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 467, "last": 477 }
+    },
+    {
+      "scope": "ipv4",
+      "name": "bgp_channel_item -> BASE TABLE rtable",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bgp/config.Y", "line": 478, "last": 487 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> bmp_proto '}'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bmp/config.Y", "line": 24, "last": 24 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> kbr_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/bridge/config.Y", "line": 28, "last": 28 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> evpn_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/evpn/config.Y", "line": 33, "last": 33 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> l3vpn_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/l3vpn/config.Y", "line": 49, "last": 49 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> mrt_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/mrt/config.Y", "line": 26, "last": 26 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> ospf_proto '}'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/ospf/config.Y", "line": 212, "last": 212 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> pipe_proto '}'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/pipe/config.Y", "line": 23, "last": 23 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> radv_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/radv/config.Y", "line": 53, "last": 53 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> rip_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/rip/config.Y", "line": 47, "last": 47 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> rpki_proto",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/rpki/config.Y", "line": 43, "last": 43 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> static_proto '}'",
+      "reason": "outside recipe",
+      "origin": { "path": "proto/static/config.Y", "line": 56, "last": 56 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> log_config",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 34, "last": 34 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> mrtdump_base",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 119, "last": 119 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> cli",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 133, "last": 133 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> THREADS expr",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 157, "last": 167 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> thread_group",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 169, "last": 169 }
+    },
+    {
+      "scope": "root",
+      "name": "conf -> debug_unix",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 229, "last": 229 }
+    },
+    {
+      "scope": "root",
+      "name": "proto -> kern_proto '}'",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/krt.Y", "line": 43, "last": 43 }
+    },
+    {
+      "scope": "root",
+      "name": "kif_proto -> kif_proto kif_item ';'",
+      "reason": "outside recipe",
+      "origin": { "path": "sysdep/unix/krt.Y", "line": 102, "last": 102 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in client/cmds.Y",
+      "reason": "3 productions",
+      "origin": { "path": "client/cmds.Y", "line": 9, "last": 9 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in conf/confbase.Y",
+      "reason": "106 productions",
+      "origin": { "path": "conf/confbase.Y", "line": 190, "last": 190 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in conf/flowspec.Y",
+      "reason": "88 productions",
+      "origin": { "path": "conf/flowspec.Y", "line": 27, "last": 27 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in conf/gen_parser.m4",
+      "reason": "12 productions",
+      "origin": { "path": "conf/gen_parser.m4", "line": 66, "last": 66 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in filter/config.Y",
+      "reason": "288 productions",
+      "origin": { "path": "filter/config.Y", "line": 373, "last": 373 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in nest/config.Y",
+      "reason": "303 productions",
+      "origin": { "path": "nest/config.Y", "line": 154, "last": 154 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in nest/mpls.Y",
+      "reason": "35 productions",
+      "origin": { "path": "nest/mpls.Y", "line": 33, "last": 33 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/aggregator/config.Y",
+      "reason": "17 productions",
+      "origin": {
+        "path": "proto/aggregator/config.Y",
+        "line": 22,
+        "last": 22
+      }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/babel/config.Y",
+      "reason": "145 productions",
+      "origin": { "path": "proto/babel/config.Y", "line": 25, "last": 25 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/bfd/config.Y",
+      "reason": "72 productions",
+      "origin": { "path": "proto/bfd/config.Y", "line": 24, "last": 24 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/bgp/config.Y",
+      "reason": "64 productions",
+      "origin": { "path": "proto/bgp/config.Y", "line": 48, "last": 48 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/bmp/config.Y",
+      "reason": "20 productions",
+      "origin": { "path": "proto/bmp/config.Y", "line": 19, "last": 19 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/bridge/config.Y",
+      "reason": "20 productions",
+      "origin": { "path": "proto/bridge/config.Y", "line": 22, "last": 22 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/evpn/config.Y",
+      "reason": "41 productions",
+      "origin": { "path": "proto/evpn/config.Y", "line": 36, "last": 47 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/l3vpn/config.Y",
+      "reason": "20 productions",
+      "origin": { "path": "proto/l3vpn/config.Y", "line": 42, "last": 42 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/mrt/config.Y",
+      "reason": "15 productions",
+      "origin": { "path": "proto/mrt/config.Y", "line": 20, "last": 20 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/ospf/config.Y",
+      "reason": "171 productions",
+      "origin": { "path": "proto/ospf/config.Y", "line": 194, "last": 194 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/pipe/config.Y",
+      "reason": "7 productions",
+      "origin": { "path": "proto/pipe/config.Y", "line": 25, "last": 39 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/radv/config.Y",
+      "reason": "117 productions",
+      "origin": { "path": "proto/radv/config.Y", "line": 40, "last": 40 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/rip/config.Y",
+      "reason": "71 productions",
+      "origin": { "path": "proto/rip/config.Y", "line": 36, "last": 36 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/rpki/config.Y",
+      "reason": "42 productions",
+      "origin": { "path": "proto/rpki/config.Y", "line": 45, "last": 53 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in proto/static/config.Y",
+      "reason": "41 productions",
+      "origin": { "path": "proto/static/config.Y", "line": 51, "last": 51 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in sysdep/linux/netlink.Y",
+      "reason": "55 productions",
+      "origin": { "path": "sysdep/linux/netlink.Y", "line": 13, "last": 13 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in sysdep/unix/config.Y",
+      "reason": "78 productions",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 24, "last": 24 }
+    },
+    {
+      "scope": "root",
+      "name": "internal grammar in sysdep/unix/krt.Y",
+      "reason": "26 productions",
+      "origin": { "path": "sysdep/unix/krt.Y", "line": 45, "last": 47 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in client/cmds.Y",
+      "reason": "6 productions",
+      "origin": { "path": "client/cmds.Y", "line": 9, "last": 9 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in conf/confbase.Y",
+      "reason": "2 productions",
+      "origin": { "path": "conf/confbase.Y", "line": 564, "last": 564 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in nest/config.Y",
+      "reason": "138 productions",
+      "origin": { "path": "nest/config.Y", "line": 697, "last": 697 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in nest/mpls.Y",
+      "reason": "6 productions",
+      "origin": { "path": "nest/mpls.Y", "line": 146, "last": 151 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/babel/config.Y",
+      "reason": "8 productions",
+      "origin": { "path": "proto/babel/config.Y", "line": 193, "last": 193 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/bfd/config.Y",
+      "reason": "12 productions",
+      "origin": { "path": "proto/bfd/config.Y", "line": 245, "last": 245 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/bgp/config.Y",
+      "reason": "6 productions",
+      "origin": { "path": "proto/bgp/config.Y", "line": 526, "last": 526 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/mrt/config.Y",
+      "reason": "8 productions",
+      "origin": { "path": "proto/mrt/config.Y", "line": 54, "last": 54 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/ospf/config.Y",
+      "reason": "25 productions",
+      "origin": { "path": "proto/ospf/config.Y", "line": 511, "last": 511 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/radv/config.Y",
+      "reason": "2 productions",
+      "origin": { "path": "proto/radv/config.Y", "line": 204, "last": 204 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/rip/config.Y",
+      "reason": "4 productions",
+      "origin": { "path": "proto/rip/config.Y", "line": 197, "last": 197 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in proto/static/config.Y",
+      "reason": "2 productions",
+      "origin": { "path": "proto/static/config.Y", "line": 206, "last": 206 }
+    },
+    {
+      "scope": "root",
+      "name": "outside configuration in sysdep/unix/config.Y",
+      "reason": "25 productions",
+      "origin": { "path": "sysdep/unix/config.Y", "line": 261, "last": 261 }
+    }
+  ]
+}

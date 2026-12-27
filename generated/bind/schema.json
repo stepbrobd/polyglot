@@ -1,0 +1,2184 @@
+{
+  "format": 0,
+  "language": "bind",
+  "version": "9.20.32",
+  "build": {
+    "compiler": "2026.1227.0",
+    "recipe": 1,
+    "profile": "Release grammar exports for options and primary zones",
+    "source_url": "https://github.com/isc-projects/bind9/blob/v9.20.32"
+  },
+  "files": {
+    "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
+    "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
+    "doc/misc/options": "a1f6e871fbc7f382538d438a9e12d0fa5dacc0cd9bc60cab3549e297c5997937",
+    "doc/misc/primary.zoneopt": "ccb226b86e21fb7393afdf4fe7fef444ab9f98be1da3014ee7c0246b84e1fa9e",
+    "lib/isccfg/check.c": "35f70d2e50c17238701b346b9675685e97c74b91333eeca9779679ec04599c01"
+  },
+  "root": "options",
+  "scopes": {
+    "options": {
+      "view": "named",
+      "forms": [
+        {
+          "name": "check-mx",
+          "id": "options.check-mx",
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-mx ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Checks whether an MX record appears to refer to an IP address.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-mx",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2653,
+              "last": 2655
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 96, "last": 96 }
+          ]
+        },
+        {
+          "name": "check-names",
+          "id": "options.check-names",
+          "cardinality": "many",
+          "args": [
+            {
+              "name": "class",
+              "kind": "enum",
+              "tokens": [
+                "primary", "master", "secondary", "slave", "response"
+              ]
+            },
+            {
+              "name": "policy",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [
+            "check-names ", { "arg": "class" }, " ", { "arg": "policy" }, ";"
+          ],
+          "docs": {
+            "text": "Restricts the character set and syntax of certain domain names in primary files and/or DNS responses received from the network.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-names",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2617,
+              "last": 2619
+            }
+          },
+          "review": "The first choice is the class and the second is the policy. BIND checks class combinations.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 98, "last": 98 }
+          ]
+        },
+        {
+          "name": "disable-empty-zone",
+          "id": "options.disable-empty-zone",
+          "cardinality": "many",
+          "args": [ { "name": "value", "kind": "word" } ],
+          "emit": [ "disable-empty-zone ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Disables individual empty zones.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-disable-empty-zone",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 5035,
+              "last": 5037
+            }
+          },
+          "review": "Restrict each string to one unquoted word.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 113, "last": 113 }
+          ]
+        },
+        {
+          "name": "port",
+          "id": "options.port",
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 65534 ] ]
+            }
+          ],
+          "emit": [ "port ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the UDP/TCP port number the server uses to receive and send DNS protocol traffic.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-port",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1557,
+              "last": 1559
+            }
+          },
+          "review": "check_port rejects values at or above UINT16_MAX in global options.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 234, "last": 234 },
+            { "path": "lib/isccfg/check.c", "line": 1234, "last": 1253 },
+            { "path": "lib/isccfg/check.c", "line": 1328, "last": 1332 }
+          ]
+        },
+        {
+          "name": "recursion",
+          "id": "options.recursion",
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "recursion ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Defines whether recursion and caching are allowed.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-recursion",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2192,
+              "last": 2194
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 260, "last": 260 }
+          ]
+        }
+      ]
+    },
+    "zone.primary": {
+      "view": "named",
+      "forms": [
+        {
+          "name": "check-names",
+          "id": "zone.primary.check-names",
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-names ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Restricts the character set and syntax of certain domain names in primary files and/or DNS responses received from the network.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-names",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2617,
+              "last": 2619
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 12, "last": 12 }
+          ]
+        }
+      ]
+    }
+  },
+  "excluded": [
+    {
+      "scope": "options",
+      "name": "allow-new-zones",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 71, "last": 71 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-notify",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 72, "last": 72 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-proxy",
+      "reason": "experimental",
+      "origin": { "path": "doc/misc/options", "line": 73, "last": 73 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-proxy-on",
+      "reason": "experimental",
+      "origin": { "path": "doc/misc/options", "line": 74, "last": 74 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-query",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 75, "last": 75 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-query-cache",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 76, "last": 76 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-query-cache-on",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 77, "last": 77 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-query-on",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 78, "last": 78 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-recursion",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 79, "last": 79 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-recursion-on",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 80, "last": 80 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-transfer",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 81, "last": 81 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-update",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 82, "last": 82 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-update-forwarding",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 83, "last": 83 }
+    },
+    {
+      "scope": "options",
+      "name": "also-notify",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 84, "last": 84 }
+    },
+    {
+      "scope": "options",
+      "name": "answer-cookie",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 85, "last": 85 }
+    },
+    {
+      "scope": "options",
+      "name": "attach-cache",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 86, "last": 86 }
+    },
+    {
+      "scope": "options",
+      "name": "auth-nxdomain",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 87, "last": 87 }
+    },
+    {
+      "scope": "options",
+      "name": "automatic-interface-scan",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 88, "last": 88 }
+    },
+    {
+      "scope": "options",
+      "name": "avoid-v4-udp-ports",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 89, "last": 89 }
+    },
+    {
+      "scope": "options",
+      "name": "avoid-v6-udp-ports",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 90, "last": 90 }
+    },
+    {
+      "scope": "options",
+      "name": "bindkeys-file",
+      "reason": "test only",
+      "origin": { "path": "doc/misc/options", "line": 91, "last": 91 }
+    },
+    {
+      "scope": "options",
+      "name": "blackhole",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 92, "last": 92 }
+    },
+    {
+      "scope": "options",
+      "name": "catalog-zones",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 93, "last": 93 }
+    },
+    {
+      "scope": "options",
+      "name": "check-dup-records",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 94, "last": 94 }
+    },
+    {
+      "scope": "options",
+      "name": "check-integrity",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 95, "last": 95 }
+    },
+    {
+      "scope": "options",
+      "name": "check-mx-cname",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 97, "last": 97 }
+    },
+    {
+      "scope": "options",
+      "name": "check-sibling",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 99, "last": 99 }
+    },
+    {
+      "scope": "options",
+      "name": "check-spf",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 100, "last": 100 }
+    },
+    {
+      "scope": "options",
+      "name": "check-srv-cname",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 101, "last": 101 }
+    },
+    {
+      "scope": "options",
+      "name": "check-svcb",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 102, "last": 102 }
+    },
+    {
+      "scope": "options",
+      "name": "check-wildcard",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 103, "last": 103 }
+    },
+    {
+      "scope": "options",
+      "name": "clients-per-query",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 104, "last": 104 }
+    },
+    {
+      "scope": "options",
+      "name": "cookie-algorithm",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 105, "last": 105 }
+    },
+    {
+      "scope": "options",
+      "name": "cookie-secret",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 106, "last": 106 }
+    },
+    {
+      "scope": "options",
+      "name": "deny-answer-addresses",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 107, "last": 107 }
+    },
+    {
+      "scope": "options",
+      "name": "deny-answer-aliases",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 108, "last": 108 }
+    },
+    {
+      "scope": "options",
+      "name": "dialup",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 109, "last": 109 }
+    },
+    {
+      "scope": "options",
+      "name": "directory",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 110, "last": 110 }
+    },
+    {
+      "scope": "options",
+      "name": "disable-algorithms",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 111, "last": 111 }
+    },
+    {
+      "scope": "options",
+      "name": "disable-ds-digests",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 112, "last": 112 }
+    },
+    {
+      "scope": "options",
+      "name": "dns64",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 114, "last": 121 }
+    },
+    {
+      "scope": "options",
+      "name": "dns64-contact",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 122, "last": 122 }
+    },
+    {
+      "scope": "options",
+      "name": "dns64-server",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 123, "last": 123 }
+    },
+    {
+      "scope": "options",
+      "name": "dnskey-sig-validity",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 124, "last": 124 }
+    },
+    {
+      "scope": "options",
+      "name": "dnsrps-enable",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 125, "last": 125 }
+    },
+    {
+      "scope": "options",
+      "name": "dnsrps-library",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 126, "last": 126 }
+    },
+    {
+      "scope": "options",
+      "name": "dnsrps-options",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 127, "last": 127 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-accept-expired",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 128, "last": 128 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-dnskey-kskonly",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 129, "last": 129 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-loadkeys-interval",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 130, "last": 130 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-must-be-secure",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 131, "last": 131 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-policy",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 132, "last": 132 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-secure-to-insecure",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 133, "last": 133 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-update-mode",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 134, "last": 134 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-validation",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 135, "last": 135 }
+    },
+    {
+      "scope": "options",
+      "name": "dnstap",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 136, "last": 136 }
+    },
+    {
+      "scope": "options",
+      "name": "dnstap-identity",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 137, "last": 137 }
+    },
+    {
+      "scope": "options",
+      "name": "dnstap-output",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 138, "last": 138 }
+    },
+    {
+      "scope": "options",
+      "name": "dnstap-version",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 139, "last": 139 }
+    },
+    {
+      "scope": "options",
+      "name": "dual-stack-servers",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 140, "last": 140 }
+    },
+    {
+      "scope": "options",
+      "name": "dump-file",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 141, "last": 141 }
+    },
+    {
+      "scope": "options",
+      "name": "edns-udp-size",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 142, "last": 142 }
+    },
+    {
+      "scope": "options",
+      "name": "empty-contact",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 143, "last": 143 }
+    },
+    {
+      "scope": "options",
+      "name": "empty-server",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 144, "last": 144 }
+    },
+    {
+      "scope": "options",
+      "name": "empty-zones-enable",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 145, "last": 145 }
+    },
+    {
+      "scope": "options",
+      "name": "fetch-quota-params",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 146, "last": 146 }
+    },
+    {
+      "scope": "options",
+      "name": "fetches-per-server",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 147, "last": 147 }
+    },
+    {
+      "scope": "options",
+      "name": "fetches-per-zone",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 148, "last": 148 }
+    },
+    {
+      "scope": "options",
+      "name": "flush-zones-on-shutdown",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 149, "last": 149 }
+    },
+    {
+      "scope": "options",
+      "name": "forward",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 150, "last": 150 }
+    },
+    {
+      "scope": "options",
+      "name": "forwarders",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 151, "last": 151 }
+    },
+    {
+      "scope": "options",
+      "name": "fstrm-set-buffer-hint",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 152, "last": 152 }
+    },
+    {
+      "scope": "options",
+      "name": "fstrm-set-flush-timeout",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 153, "last": 153 }
+    },
+    {
+      "scope": "options",
+      "name": "fstrm-set-input-queue-size",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 154, "last": 154 }
+    },
+    {
+      "scope": "options",
+      "name": "fstrm-set-output-notify-threshold",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 155, "last": 155 }
+    },
+    {
+      "scope": "options",
+      "name": "fstrm-set-output-queue-model",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 156, "last": 156 }
+    },
+    {
+      "scope": "options",
+      "name": "fstrm-set-output-queue-size",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 157, "last": 157 }
+    },
+    {
+      "scope": "options",
+      "name": "fstrm-set-reopen-interval",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 158, "last": 158 }
+    },
+    {
+      "scope": "options",
+      "name": "geoip-directory",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 159, "last": 159 }
+    },
+    {
+      "scope": "options",
+      "name": "heartbeat-interval",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 160, "last": 160 }
+    },
+    {
+      "scope": "options",
+      "name": "hostname",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 161, "last": 161 }
+    },
+    {
+      "scope": "options",
+      "name": "http-listener-clients",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 162, "last": 162 }
+    },
+    {
+      "scope": "options",
+      "name": "http-port",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 163, "last": 163 }
+    },
+    {
+      "scope": "options",
+      "name": "http-streams-per-connection",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 164, "last": 164 }
+    },
+    {
+      "scope": "options",
+      "name": "https-port",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 165, "last": 165 }
+    },
+    {
+      "scope": "options",
+      "name": "interface-interval",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 166, "last": 166 }
+    },
+    {
+      "scope": "options",
+      "name": "ipv4only-contact",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 167, "last": 167 }
+    },
+    {
+      "scope": "options",
+      "name": "ipv4only-enable",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 168, "last": 168 }
+    },
+    {
+      "scope": "options",
+      "name": "ipv4only-server",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 169, "last": 169 }
+    },
+    {
+      "scope": "options",
+      "name": "ixfr-from-differences",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 170, "last": 170 }
+    },
+    {
+      "scope": "options",
+      "name": "keep-response-order",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 171, "last": 171 }
+    },
+    {
+      "scope": "options",
+      "name": "key-directory",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 172, "last": 172 }
+    },
+    {
+      "scope": "options",
+      "name": "lame-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 173, "last": 173 }
+    },
+    {
+      "scope": "options",
+      "name": "listen-on",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 174, "last": 174 }
+    },
+    {
+      "scope": "options",
+      "name": "listen-on-v6",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 175, "last": 175 }
+    },
+    {
+      "scope": "options",
+      "name": "lmdb-mapsize",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 176, "last": 176 }
+    },
+    {
+      "scope": "options",
+      "name": "managed-keys-directory",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 177, "last": 177 }
+    },
+    {
+      "scope": "options",
+      "name": "masterfile-format",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 178, "last": 178 }
+    },
+    {
+      "scope": "options",
+      "name": "masterfile-style",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 179, "last": 179 }
+    },
+    {
+      "scope": "options",
+      "name": "match-mapped-addresses",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 180, "last": 180 }
+    },
+    {
+      "scope": "options",
+      "name": "max-cache-size",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 181, "last": 181 }
+    },
+    {
+      "scope": "options",
+      "name": "max-cache-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 182, "last": 182 }
+    },
+    {
+      "scope": "options",
+      "name": "max-clients-per-query",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 183, "last": 183 }
+    },
+    {
+      "scope": "options",
+      "name": "max-ixfr-ratio",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 184, "last": 184 }
+    },
+    {
+      "scope": "options",
+      "name": "max-journal-size",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 185, "last": 185 }
+    },
+    {
+      "scope": "options",
+      "name": "max-ncache-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 186, "last": 186 }
+    },
+    {
+      "scope": "options",
+      "name": "max-query-count",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 187, "last": 187 }
+    },
+    {
+      "scope": "options",
+      "name": "max-query-restarts",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 188, "last": 188 }
+    },
+    {
+      "scope": "options",
+      "name": "max-records",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 189, "last": 189 }
+    },
+    {
+      "scope": "options",
+      "name": "max-records-per-type",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 190, "last": 190 }
+    },
+    {
+      "scope": "options",
+      "name": "max-recursion-depth",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 191, "last": 191 }
+    },
+    {
+      "scope": "options",
+      "name": "max-recursion-queries",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 192, "last": 192 }
+    },
+    {
+      "scope": "options",
+      "name": "max-refresh-time",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 193, "last": 193 }
+    },
+    {
+      "scope": "options",
+      "name": "max-retry-time",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 194, "last": 194 }
+    },
+    {
+      "scope": "options",
+      "name": "max-rsa-exponent-size",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 195, "last": 195 }
+    },
+    {
+      "scope": "options",
+      "name": "max-stale-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 196, "last": 196 }
+    },
+    {
+      "scope": "options",
+      "name": "max-transfer-idle-in",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 197, "last": 197 }
+    },
+    {
+      "scope": "options",
+      "name": "max-transfer-idle-out",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 198, "last": 198 }
+    },
+    {
+      "scope": "options",
+      "name": "max-transfer-time-in",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 199, "last": 199 }
+    },
+    {
+      "scope": "options",
+      "name": "max-transfer-time-out",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 200, "last": 200 }
+    },
+    {
+      "scope": "options",
+      "name": "max-types-per-name",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 201, "last": 201 }
+    },
+    {
+      "scope": "options",
+      "name": "max-udp-size",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 202, "last": 202 }
+    },
+    {
+      "scope": "options",
+      "name": "max-validation-failures-per-fetch",
+      "reason": "experimental",
+      "origin": { "path": "doc/misc/options", "line": 203, "last": 203 }
+    },
+    {
+      "scope": "options",
+      "name": "max-validations-per-fetch",
+      "reason": "experimental",
+      "origin": { "path": "doc/misc/options", "line": 204, "last": 204 }
+    },
+    {
+      "scope": "options",
+      "name": "max-zone-ttl",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 205, "last": 205 }
+    },
+    {
+      "scope": "options",
+      "name": "memstatistics",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 206, "last": 206 }
+    },
+    {
+      "scope": "options",
+      "name": "memstatistics-file",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 207, "last": 207 }
+    },
+    {
+      "scope": "options",
+      "name": "message-compression",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 208, "last": 208 }
+    },
+    {
+      "scope": "options",
+      "name": "min-cache-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 209, "last": 209 }
+    },
+    {
+      "scope": "options",
+      "name": "min-ncache-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 210, "last": 210 }
+    },
+    {
+      "scope": "options",
+      "name": "min-refresh-time",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 211, "last": 211 }
+    },
+    {
+      "scope": "options",
+      "name": "min-retry-time",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 212, "last": 212 }
+    },
+    {
+      "scope": "options",
+      "name": "min-transfer-rate-in",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 213, "last": 213 }
+    },
+    {
+      "scope": "options",
+      "name": "minimal-any",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 214, "last": 214 }
+    },
+    {
+      "scope": "options",
+      "name": "minimal-responses",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 215, "last": 215 }
+    },
+    {
+      "scope": "options",
+      "name": "multi-master",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 216, "last": 216 }
+    },
+    {
+      "scope": "options",
+      "name": "new-zones-directory",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 217, "last": 217 }
+    },
+    {
+      "scope": "options",
+      "name": "no-case-compress",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 218, "last": 218 }
+    },
+    {
+      "scope": "options",
+      "name": "nocookie-udp-size",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 219, "last": 219 }
+    },
+    {
+      "scope": "options",
+      "name": "notify",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 220, "last": 220 }
+    },
+    {
+      "scope": "options",
+      "name": "notify-defer",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 221, "last": 221 }
+    },
+    {
+      "scope": "options",
+      "name": "notify-delay",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 222, "last": 222 }
+    },
+    {
+      "scope": "options",
+      "name": "notify-rate",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 223, "last": 223 }
+    },
+    {
+      "scope": "options",
+      "name": "notify-source",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 224, "last": 224 }
+    },
+    {
+      "scope": "options",
+      "name": "notify-source-v6",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 225, "last": 225 }
+    },
+    {
+      "scope": "options",
+      "name": "notify-to-soa",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 226, "last": 226 }
+    },
+    {
+      "scope": "options",
+      "name": "nsec3-test-zone",
+      "reason": "test only",
+      "origin": { "path": "doc/misc/options", "line": 227, "last": 227 }
+    },
+    {
+      "scope": "options",
+      "name": "nta-lifetime",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 228, "last": 228 }
+    },
+    {
+      "scope": "options",
+      "name": "nta-recheck",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 229, "last": 229 }
+    },
+    {
+      "scope": "options",
+      "name": "nxdomain-redirect",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 230, "last": 230 }
+    },
+    {
+      "scope": "options",
+      "name": "parental-source",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 231, "last": 231 }
+    },
+    {
+      "scope": "options",
+      "name": "parental-source-v6",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 232, "last": 232 }
+    },
+    {
+      "scope": "options",
+      "name": "pid-file",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 233, "last": 233 }
+    },
+    {
+      "scope": "options",
+      "name": "preferred-glue",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 235, "last": 235 }
+    },
+    {
+      "scope": "options",
+      "name": "prefetch",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 236, "last": 236 }
+    },
+    {
+      "scope": "options",
+      "name": "provide-ixfr",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 237, "last": 237 }
+    },
+    {
+      "scope": "options",
+      "name": "qname-minimization",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 238, "last": 238 }
+    },
+    {
+      "scope": "options",
+      "name": "query-source",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 239, "last": 239 }
+    },
+    {
+      "scope": "options",
+      "name": "query-source-v6",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 240, "last": 240 }
+    },
+    {
+      "scope": "options",
+      "name": "querylog",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 241, "last": 241 }
+    },
+    {
+      "scope": "options",
+      "name": "rate-limit",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 242, "last": 258 }
+    },
+    {
+      "scope": "options",
+      "name": "recursing-file",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 259, "last": 259 }
+    },
+    {
+      "scope": "options",
+      "name": "recursive-clients",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 261, "last": 261 }
+    },
+    {
+      "scope": "options",
+      "name": "request-expire",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 262, "last": 262 }
+    },
+    {
+      "scope": "options",
+      "name": "request-ixfr",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 263, "last": 263 }
+    },
+    {
+      "scope": "options",
+      "name": "request-nsid",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 264, "last": 264 }
+    },
+    {
+      "scope": "options",
+      "name": "require-server-cookie",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 265, "last": 265 }
+    },
+    {
+      "scope": "options",
+      "name": "resolver-query-timeout",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 266, "last": 266 }
+    },
+    {
+      "scope": "options",
+      "name": "resolver-use-dns64",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 267, "last": 267 }
+    },
+    {
+      "scope": "options",
+      "name": "response-padding",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 268, "last": 268 }
+    },
+    {
+      "scope": "options",
+      "name": "response-policy",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 269, "last": 269 }
+    },
+    {
+      "scope": "options",
+      "name": "responselog",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 270, "last": 270 }
+    },
+    {
+      "scope": "options",
+      "name": "reuseport",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 271, "last": 271 }
+    },
+    {
+      "scope": "options",
+      "name": "root-key-sentinel",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 272, "last": 272 }
+    },
+    {
+      "scope": "options",
+      "name": "rrset-order",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 273, "last": 273 }
+    },
+    {
+      "scope": "options",
+      "name": "secroots-file",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 274, "last": 274 }
+    },
+    {
+      "scope": "options",
+      "name": "send-cookie",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 275, "last": 275 }
+    },
+    {
+      "scope": "options",
+      "name": "serial-query-rate",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 276, "last": 276 }
+    },
+    {
+      "scope": "options",
+      "name": "serial-update-method",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 277, "last": 277 }
+    },
+    {
+      "scope": "options",
+      "name": "server-id",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 278, "last": 278 }
+    },
+    {
+      "scope": "options",
+      "name": "servfail-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 279, "last": 279 }
+    },
+    {
+      "scope": "options",
+      "name": "session-keyalg",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 280, "last": 280 }
+    },
+    {
+      "scope": "options",
+      "name": "session-keyfile",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 281, "last": 281 }
+    },
+    {
+      "scope": "options",
+      "name": "session-keyname",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 282, "last": 282 }
+    },
+    {
+      "scope": "options",
+      "name": "sig-signing-nodes",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 283, "last": 283 }
+    },
+    {
+      "scope": "options",
+      "name": "sig-signing-signatures",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 284, "last": 284 }
+    },
+    {
+      "scope": "options",
+      "name": "sig-signing-type",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 285, "last": 285 }
+    },
+    {
+      "scope": "options",
+      "name": "sig-validity-interval",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 286, "last": 286 }
+    },
+    {
+      "scope": "options",
+      "name": "sig0checks-quota",
+      "reason": "experimental",
+      "origin": { "path": "doc/misc/options", "line": 287, "last": 287 }
+    },
+    {
+      "scope": "options",
+      "name": "sig0checks-quota-exempt",
+      "reason": "experimental",
+      "origin": { "path": "doc/misc/options", "line": 288, "last": 288 }
+    },
+    {
+      "scope": "options",
+      "name": "sig0key-checks-limit",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 289, "last": 289 }
+    },
+    {
+      "scope": "options",
+      "name": "sig0message-checks-limit",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 290, "last": 290 }
+    },
+    {
+      "scope": "options",
+      "name": "sortlist",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 291, "last": 291 }
+    },
+    {
+      "scope": "options",
+      "name": "stale-answer-client-timeout",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 292, "last": 292 }
+    },
+    {
+      "scope": "options",
+      "name": "stale-answer-enable",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 293, "last": 293 }
+    },
+    {
+      "scope": "options",
+      "name": "stale-answer-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 294, "last": 294 }
+    },
+    {
+      "scope": "options",
+      "name": "stale-cache-enable",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 295, "last": 295 }
+    },
+    {
+      "scope": "options",
+      "name": "stale-refresh-time",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 296, "last": 296 }
+    },
+    {
+      "scope": "options",
+      "name": "startup-notify-rate",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 297, "last": 297 }
+    },
+    {
+      "scope": "options",
+      "name": "statistics-file",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 298, "last": 298 }
+    },
+    {
+      "scope": "options",
+      "name": "synth-from-dnssec",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 299, "last": 299 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-advertised-timeout",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 300, "last": 300 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-clients",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 301, "last": 301 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-idle-timeout",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 302, "last": 302 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-initial-timeout",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 303, "last": 303 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-keepalive-timeout",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 304, "last": 304 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-listen-queue",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 305, "last": 305 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-receive-buffer",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 306, "last": 306 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-reuse-timeout",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 307, "last": 307 }
+    },
+    {
+      "scope": "options",
+      "name": "tcp-send-buffer",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 308, "last": 308 }
+    },
+    {
+      "scope": "options",
+      "name": "tkey-domain",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 309, "last": 309 }
+    },
+    {
+      "scope": "options",
+      "name": "tkey-gssapi-credential",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 310, "last": 310 }
+    },
+    {
+      "scope": "options",
+      "name": "tkey-gssapi-keytab",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 311, "last": 311 }
+    },
+    {
+      "scope": "options",
+      "name": "tls-port",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 312, "last": 312 }
+    },
+    {
+      "scope": "options",
+      "name": "transfer-format",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 313, "last": 313 }
+    },
+    {
+      "scope": "options",
+      "name": "transfer-message-size",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 314, "last": 314 }
+    },
+    {
+      "scope": "options",
+      "name": "transfer-source",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 315, "last": 315 }
+    },
+    {
+      "scope": "options",
+      "name": "transfer-source-v6",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 316, "last": 316 }
+    },
+    {
+      "scope": "options",
+      "name": "transfers-in",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 317, "last": 317 }
+    },
+    {
+      "scope": "options",
+      "name": "transfers-out",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 318, "last": 318 }
+    },
+    {
+      "scope": "options",
+      "name": "transfers-per-ns",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 319, "last": 319 }
+    },
+    {
+      "scope": "options",
+      "name": "trust-anchor-telemetry",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 320, "last": 320 }
+    },
+    {
+      "scope": "options",
+      "name": "try-tcp-refresh",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 321, "last": 321 }
+    },
+    {
+      "scope": "options",
+      "name": "udp-receive-buffer",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 322, "last": 322 }
+    },
+    {
+      "scope": "options",
+      "name": "udp-send-buffer",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 323, "last": 323 }
+    },
+    {
+      "scope": "options",
+      "name": "update-check-ksk",
+      "reason": "obsolete",
+      "origin": { "path": "doc/misc/options", "line": 324, "last": 324 }
+    },
+    {
+      "scope": "options",
+      "name": "update-quota",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 325, "last": 325 }
+    },
+    {
+      "scope": "options",
+      "name": "use-v4-udp-ports",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 326, "last": 326 }
+    },
+    {
+      "scope": "options",
+      "name": "use-v6-udp-ports",
+      "reason": "deprecated",
+      "origin": { "path": "doc/misc/options", "line": 327, "last": 327 }
+    },
+    {
+      "scope": "options",
+      "name": "v6-bias",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 328, "last": 328 }
+    },
+    {
+      "scope": "options",
+      "name": "validate-except",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 329, "last": 329 }
+    },
+    {
+      "scope": "options",
+      "name": "version",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 330, "last": 330 }
+    },
+    {
+      "scope": "options",
+      "name": "zero-no-soa-ttl",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 331, "last": 331 }
+    },
+    {
+      "scope": "options",
+      "name": "zero-no-soa-ttl-cache",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/options", "line": 332, "last": 332 }
+    },
+    {
+      "scope": "options",
+      "name": "zone-statistics",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 333, "last": 333 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "type",
+      "reason": "scope discriminator",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 2, "last": 2 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "allow-query",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 3, "last": 3 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "allow-query-on",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 4, "last": 4 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "allow-transfer",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 5, "last": 5 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "allow-update",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 6, "last": 6 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "also-notify",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 7, "last": 7 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-dup-records",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 8, "last": 8 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-integrity",
+      "reason": "outside recipe",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 9, "last": 9 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-mx",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 10,
+        "last": 10
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-mx-cname",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 11,
+        "last": 11
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-sibling",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 13,
+        "last": 13
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-spf",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 14,
+        "last": 14
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-srv-cname",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 15,
+        "last": 15
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-svcb",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 16,
+        "last": 16
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "check-wildcard",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 17,
+        "last": 17
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "checkds",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 18,
+        "last": 18
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "database",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 19,
+        "last": 19
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dialup",
+      "reason": "deprecated",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 20,
+        "last": 20
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dlz",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 21,
+        "last": 21
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dnskey-sig-validity",
+      "reason": "obsolete",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 22,
+        "last": 22
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dnssec-dnskey-kskonly",
+      "reason": "obsolete",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 23,
+        "last": 23
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dnssec-loadkeys-interval",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 24,
+        "last": 24
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dnssec-policy",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 25,
+        "last": 25
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dnssec-secure-to-insecure",
+      "reason": "obsolete",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 26,
+        "last": 26
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "dnssec-update-mode",
+      "reason": "obsolete",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 27,
+        "last": 27
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "file",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 28,
+        "last": 28
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "forward",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 29,
+        "last": 29
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "forwarders",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 30,
+        "last": 30
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "inline-signing",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 31,
+        "last": 31
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "ixfr-from-differences",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 32,
+        "last": 32
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "journal",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 33,
+        "last": 33
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "key-directory",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 34,
+        "last": 34
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "masterfile-format",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 35,
+        "last": 35
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "masterfile-style",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 36,
+        "last": 36
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-ixfr-ratio",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 37,
+        "last": 37
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-journal-size",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 38,
+        "last": 38
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-records",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 39,
+        "last": 39
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-records-per-type",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 40,
+        "last": 40
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-transfer-idle-out",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 41,
+        "last": 41
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-transfer-time-out",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 42,
+        "last": 42
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-types-per-name",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 43,
+        "last": 43
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "max-zone-ttl",
+      "reason": "deprecated",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 44,
+        "last": 44
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "notify",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 45,
+        "last": 45
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "notify-defer",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 46,
+        "last": 46
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "notify-delay",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 47,
+        "last": 47
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "notify-source",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 48,
+        "last": 48
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "notify-source-v6",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 49,
+        "last": 49
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "notify-to-soa",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 50,
+        "last": 50
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "nsec3-test-zone",
+      "reason": "test only",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 51,
+        "last": 51
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "parental-agents",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 52,
+        "last": 52
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "parental-source",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 53,
+        "last": 53
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "parental-source-v6",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 54,
+        "last": 54
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "serial-update-method",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 55,
+        "last": 55
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "sig-signing-nodes",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 56,
+        "last": 56
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "sig-signing-signatures",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 57,
+        "last": 57
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "sig-signing-type",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 58,
+        "last": 58
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "sig-validity-interval",
+      "reason": "obsolete",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 59,
+        "last": 59
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "update-check-ksk",
+      "reason": "obsolete",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 60,
+        "last": 60
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "update-policy",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 61,
+        "last": 61
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "zero-no-soa-ttl",
+      "reason": "outside recipe",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 62,
+        "last": 62
+      }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "zone-statistics",
+      "reason": "unsupported syntax",
+      "origin": {
+        "path": "doc/misc/primary.zoneopt",
+        "line": 63,
+        "last": 63
+      }
+    }
+  ]
+}
