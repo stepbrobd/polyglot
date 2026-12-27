@@ -165,6 +165,17 @@ let keywords () =
   | _ -> Alcotest.fail "unclassified dummy rule"
 ;;
 
+let evidence () =
+  let reference = "option\n  guard" in
+  let review prefix =
+    Evidence.section "lexer" prefix "option" 2 (Source.digest reference)
+  in
+  let span = review ("more\n" ^ reference) in
+  Alcotest.(check (pair int int)) "moved lines" (2, 3) (span.line, span.last);
+  rejects [ "missing"; "lexer" ] (fun () -> review "option\n  edited");
+  rejects [ "ambiguous"; "lexer" ] (fun () -> review (reference ^ "\n" ^ reference))
+;;
+
 let () =
   let case name = Alcotest.test_case name `Quick in
   Alcotest.run
@@ -172,6 +183,7 @@ let () =
     [ ( "build"
       , [ case "actions and directives" scanner
         ; case "configured report" configured
+        ; case "shared release evidence" evidence
         ; case "keywords and dummy token" keywords
         ] )
     ; "BGP", [ case "slot assignments" assignment; case "hold time boundaries" hold ]

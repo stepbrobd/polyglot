@@ -1,20 +1,18 @@
 open Polyglot
 
-let read dir =
+let read ?major dir =
   Source.protect (fun () ->
     let source = Source.create dir in
+    let version = Evidence.version ?major source in
     let prepared = Build.read dir source in
-    Recipe.check_source source;
-    let scopes =
-      Recipe.project prepared (Manual.read source) (Recipe.identifier source)
-    in
+    let scopes = Recipe.project prepared (Manual.read source) (Evidence.read source) in
     Schema.
       { language = "bird"
-      ; version = Recipe.version
+      ; version
       ; build =
           build
             1
-            ~source_url:("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ Recipe.version)
+            ~source_url:("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
             ~profile:"Configured grammar with Device, BGP and IPv4"
       ; files = Source.files source
       ; root = "root"

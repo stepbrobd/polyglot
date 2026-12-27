@@ -1,23 +1,6 @@
 open Polyglot
 open Schema
 
-let version = "3.4.1"
-
-let check_source source =
-  if String.trim (Source.read source "VERSION") <> version
-  then Source.fail "expected BIRD %s" version;
-  let check path expected =
-    if Source.digest (Source.read source path) <> expected
-    then Source.fail "stale BIRD %s source assertion for %s" version path
-  in
-  check
-    Build.lexer_path
-    "45043937164889da9552303988f441b5c1863ea9fae438be4498eb831921ada9";
-  check
-    "sysdep/unix/krt.c"
-    "206675af4f0a156dd0085a06704f43fa519bb51b7d96062aceff09ac15d3ef59"
-;;
-
 let uint32 = Integer [ 0L, 4294967295L ]
 
 let bgp build ?action tail =
@@ -38,34 +21,14 @@ let error_wait_time build =
   bgp build ~action "ERROR WAIT TIME expr ',' expr"
 ;;
 
-let identifier source =
-  let path = "conf/conf.h" in
-  let pattern = Re.Perl.compile_pat {|^#define SYM_MAX_LEN ([0-9]+)$|} in
-  Source.read source path
-  |> String.split_on_char '\n'
-  |> List.mapi (fun n line ->
-    Option.map
-      (fun groups ->
-         let digits = Re.Group.get groups 1 in
-         match int_of_string_opt digits with
-         | Some max_length -> Identifier { max_length }, origin path (n + 1)
-         | None -> Source.fail "invalid SYM_MAX_LEN %s" digits)
-      (Re.exec_opt pattern line))
-  |> List.filter_map Fun.id
-  |> Build.unique "SYM_MAX_LEN"
-;;
-
-let project build manual (identifier, limit) =
+let project build manual (evidence : Evidence.t) =
   let rule = Build.rule build in
   let keyword = Build.keyword build in
-  (* lexical spans are relative to the reviewed flex input above *)
-  let lexer line last = origin Build.lexer_path line ~last in
-  let number = [ rule "expr" "NUM"; lexer 307 316 ] in
-  let address = lexer 252 256 in
-  let word = [ lexer 125 128; lexer 338 340; lexer 724 745 ] in
+  let number = [ rule "expr" "NUM"; evidence.number ] in
+  let address = evidence.address in
   let make ?cardinality ?review name anchor tokens origins args body =
     let words, spellings = List.split (List.map keyword tokens) in
-    let origins = origins @ spellings @ word in
+    let origins = origins @ spellings @ evidence.word in
     let docs = Manual.lookup manual anchor in
     let prefix = Literal (String.concat " " words ^ " ") in
     form ?cardinality ?review ~docs ~origins name args (prefix :: body)
@@ -217,17 +180,16 @@ let project build manual (identifier, limit) =
        ; rule "proto_start" "PROTOCOL"
        ; rule "proto_name" "symbol"
        ; rule "symbol" "CF_SYM_UNDEFINED"
-       ; lexer 592 594
-       ; limit
        ]
+       @ evidence.bounds
        @ extra
        @ root)
-      (("name", identifier) :: args)
+      (("name", evidence.identifier) :: args)
       (Argument "name" :: body)
   in
   let device =
     protocol
-      ~extra:[ origin "sysdep/unix/krt.c" 224 ~last:228 ]
+      ~extra:[ evidence.device ]
       "device"
       "DEVICE"
       "kif_proto"

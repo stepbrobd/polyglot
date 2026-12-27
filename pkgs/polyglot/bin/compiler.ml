@@ -2,7 +2,7 @@ open Polyglot
 
 type host =
   | Bind
-  | Bird
+  | Bird of int option
 
 type input =
   | Source_tree of host * string
@@ -30,7 +30,7 @@ let load input =
     let read =
       match host with
       | Bind -> Polyglot_bind.Frontend.read
-      | Bird -> Polyglot_bird.Frontend.read
+      | Bird major -> Polyglot_bird.Frontend.read ?major
     in
     let* candidate = read dir in
     Schema.check candidate

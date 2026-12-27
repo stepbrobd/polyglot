@@ -1,2 +1,2 @@
 (** Read a BIRD source tree after [make prepare] with a Bison XML report. *)
-val read : string -> (Polyglot.Schema.candidate, string) result
+val read : ?major:int -> string -> (Polyglot.Schema.candidate, string) result

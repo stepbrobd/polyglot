@@ -1,0 +1,104 @@
+open Polyglot
+open Schema
+
+let version ?major source =
+  let version = String.trim (Source.read source "VERSION") in
+  if not (List.mem version [ "2.20.1"; "3.4.1" ])
+  then Source.fail "unsupported BIRD release %S" version;
+  Option.iter
+    (fun expected ->
+       if not (String.starts_with ~prefix:(string_of_int expected ^ ".") version)
+       then Source.fail "expected BIRD %d, found %s" expected version)
+    major;
+  version
+;;
+
+(* the reviewed fragments are identical across releases but move between lines *)
+let section path text =
+  let lines = Array.of_list (String.split_on_char '\n' text) in
+  fun start size digest ->
+    let find i line =
+      if String.trim line <> start || i + size > Array.length lines
+      then None
+      else (
+        let excerpt = Array.sub lines i size |> Array.to_list |> String.concat "\n" in
+        if Source.digest excerpt = digest
+        then Some (origin path (i + 1) ~last:(i + size))
+        else None)
+    in
+    Array.mapi find lines
+    |> Array.to_list
+    |> List.filter_map Fun.id
+    |> Build.unique (path ^ " section " ^ start)
+;;
+
+let identifier source =
+  let path = "conf/conf.h" in
+  let pattern = Re.Perl.compile_pat {|^#define SYM_MAX_LEN ([0-9]+)$|} in
+  Source.read source path
+  |> String.split_on_char '\n'
+  |> List.mapi (fun n line ->
+    Option.map
+      (fun groups ->
+         let digits = Re.Group.get groups 1 in
+         match int_of_string_opt digits with
+         | Some max_length -> Identifier { max_length }, origin path (n + 1)
+         | None -> Source.fail "invalid SYM_MAX_LEN %s" digits)
+      (Re.exec_opt pattern line))
+  |> List.filter_map Fun.id
+  |> Build.unique "SYM_MAX_LEN"
+;;
+
+type t =
+  { word : origin list
+  ; number : origin
+  ; address : origin
+  ; identifier : kind
+  ; bounds : origin list
+  ; device : origin
+  }
+
+let read source =
+  let review path = section path (Source.read source path) in
+  let lex = review Build.lexer_path in
+  let identifier, limit = identifier source in
+  { word =
+      [ lex
+          "ALPHA [a-zA-Z_]"
+          4
+          "2eb5aed130be97c90211a8747331cea215e1c52a6a47fc63599c93a95f0db9f2"
+      ; lex
+          "({ALPHA}{ALNUM}*) {"
+          3
+          "dc916775bfa4a9556f36cb8cc2877345266a8f9b53812f792418ee10f8065f4c"
+      ; lex
+          "cf_lex_symbol(const char *data)"
+          22
+          "db82006276185ab9f95f35bf601acf6671d9e9f7a0d253c62e0798f4047f36b7"
+      ]
+  ; number =
+      lex
+        "{DIGIT}+ {"
+        10
+        "a0dcc21429d57a70db7f6ef014b1314768646e216e43bdcca94774c8f4c01048"
+  ; address =
+      lex
+        {|{DIGIT}+\.{DIGIT}+\.{DIGIT}+\.{DIGIT}+ {|}
+        5
+        "c4aa24f7606fab6020e38343ba5d084353aef31e1ade30dd1e3907627fcbd764"
+  ; identifier
+  ; bounds =
+      [ lex
+          "uint l = strlen(c);"
+          3
+          "ca8dd64368d2d5ced08ccaf6a47a3e201f076f130502272eb3c1819ffbceb1e9"
+      ; limit
+      ]
+  ; device =
+      review
+        "sysdep/unix/krt.c"
+        "kif_init_config(int class)"
+        5
+        "39c1bffbf3b12a76606594020b7787daeefc1fd8f378f660f7b5c28d53a8969b"
+  }
+;;

@@ -1,9 +1,10 @@
 { runtime, schema }:
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   cfg = config.services.bird;
   api = runtime { inherit lib schema; };
   active = cfg.settings != null;
+  major = lib.versions.major schema.version;
   names = lib.concatMap
     (item:
       if item ? protocol-device then [ item.protocol-device.name ]
@@ -11,18 +12,23 @@ let
       else [ ])
     cfg.settings;
 in
-assert schema.language == "bird" && schema.root == "root";
+assert schema.language == "bird" && schema.root == "root" && builtins.elem major [ "2" "3" ];
 {
   options.services.bird = {
     settings = api.settings;
     config = lib.mkOption {
       apply = raw:
         if !active then raw
+        else if lib.versions.major (lib.getVersion cfg.package) != major then
+          throw "services.bird.package must match the BIRD ${major} settings"
         else if raw != "" then throw "services.bird.settings conflicts with services.bird.config"
         else if !lib.allUnique names then throw "Repeated protocol name in services.bird.settings"
         else api.render cfg.settings;
     };
   };
 
-  config.services.bird.config = lib.mkIf active (lib.mkOptionDefault "");
+  config.services.bird = {
+    package = lib.mkDefault pkgs."bird${major}";
+    config = lib.mkIf active (lib.mkOptionDefault "");
+  };
 }

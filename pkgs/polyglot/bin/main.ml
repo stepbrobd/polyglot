@@ -9,8 +9,23 @@ let required_arg name parser docv doc =
 ;;
 
 let input =
-  let hosts = Arg.enum Compiler.[ "bind", Bind; "bird", Bird ] in
-  let host = optional "host" hosts "HOST" "Read $(b,bind) or $(b,bird) with --source." in
+  let hosts =
+    Arg.enum
+      Compiler.
+        [ "bind", Bind
+        ; "bird", Bird None
+        ; "bird2", Bird (Some 2)
+        ; "bird3", Bird (Some 3)
+        ]
+  in
+  let host =
+    optional
+      "host"
+      hosts
+      "HOST"
+      "Use $(b,bind), $(b,bird2) or $(b,bird3) with --source. $(b,bird) detects the \
+       major from VERSION."
+  in
   let source =
     optional
       "source"
