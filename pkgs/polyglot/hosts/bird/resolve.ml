@@ -203,7 +203,19 @@ let origin = function
       ]
 ;;
 
-let fields state =
+let canonical = function
+  | Known (value, site) ->
+    let ip = Unix.string_of_inet_addr (Unix.inet_addr_of_string value) in
+    let ip =
+      if String.starts_with ~prefix:"::ffff:" ip && String.contains ip '.'
+      then String.sub ip 7 (String.length ip - 7)
+      else ip
+    in
+    Known (ip, site)
+  | other -> other
+;;
+
+let fields ~parsed state =
   let fact encode = function
     | Absent -> `Assoc [ "state", `String "absent" ]
     | Known (v, site) ->
@@ -214,7 +226,10 @@ let fields state =
   let text = fact (fun s -> `String s) in
   let number = fact (fun n -> `Int (Int64.to_int n)) in
   let endpoint e =
-    [ "address", text e.address; "port", number e.port; "as", number e.asn ]
+    [ "address", text (if parsed then canonical e.address else e.address)
+    ; "port", number e.port
+    ; "as", number e.asn
+    ]
   in
   [ "local", `Assoc (endpoint state.local)
   ; "neighbor", `Assoc (("peer-type", text state.peer_type) :: endpoint state.neighbor)
@@ -283,8 +298,10 @@ let resolve declarations =
       let peer = Hashtbl.find peers name in
       ( name
       , `Assoc
-          ([ "anonymous", `Bool peer.anonymous; "parsed", `Assoc (fields peer.parsed) ]
-           @ fields peer.explicit) )
+          ([ "anonymous", `Bool peer.anonymous
+           ; "parsed", `Assoc (fields ~parsed:true peer.parsed)
+           ]
+           @ fields ~parsed:false peer.explicit) )
     in
     let protocols template =
       `Assoc

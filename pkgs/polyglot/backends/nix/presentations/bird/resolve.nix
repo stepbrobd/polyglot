@@ -1,8 +1,29 @@
-{ lib, document, byId }:
+{ lib, document, byId, ipv6Words }:
 let
   absent = { state = "absent"; };
   known = value: origin: { state = "known"; inherit value origin; };
   zero = ip: lib.hasInfix ":" ip && builtins.match "[0:.]+" ip != null;
+  # BIRD maps IPv4 to ::ffff: internally and prints it as dotted decimal
+  canonical = address:
+    let
+      words = ipv6Words address;
+      high = builtins.elemAt words 6;
+      dotted = lib.concatMapStringsSep "." toString
+        (lib.concatMap (n: [ (n / 256) (lib.mod n 256) ]) (lib.drop 6 words));
+      run = best: i:
+        let n = if builtins.elemAt words i == 0 then best.n + 1 else 0; in
+        if n > best.size then { inherit n; start = i + 1 - n; size = n; }
+        else best // { inherit n; };
+      longest = lib.foldl' run { n = 0; size = 1; } (lib.range 0 7);
+      hex = lib.concatMapStringsSep ":" (w: lib.toLower (lib.toHexString w));
+    in
+    if !lib.hasInfix ":" address then address
+    else if lib.take 6 words == [ 0 0 0 0 0 65535 ] then dotted
+    else if lib.take 6 words == [ 0 0 0 0 0 0 ] && high != 0 then "::" + dotted
+    else if longest.size == 1 then hex words
+    else hex (lib.take longest.start words) + "::" + hex (lib.drop (longest.start + longest.size) words);
+  normalized = fact:
+    if fact.state == "known" then fact // { value = canonical fact.value; } else fact;
   empty = lib.genAttrs [
     "local_ip"
     "local_as"
@@ -70,9 +91,9 @@ let
     // lib.optionalAttrs (v.multihop.state == "absent") { multihop = set (if same then 64 else 0); };
 
   # the public paths describe observed fields, independent of the last spelling
-  project = v: {
-    local = { address = v.local_ip; as = v.local_as; port = v.local_port; };
-    neighbor = { address = v.remote_ip; as = v.remote_as; port = v.remote_port; peer-type = v.peer_type; };
+  project = address: v: {
+    local = { address = address v.local_ip; as = v.local_as; port = v.local_port; };
+    neighbor = { address = address v.remote_ip; as = v.remote_as; port = v.remote_port; peer-type = v.peer_type; };
     inherit (v) disabled multihop;
     hold-time = v.hold_time;
     connect-delay-time = v.connect_delay_time;
@@ -113,7 +134,7 @@ let
       explicit = parent.explicit // writes;
       values = parent.parsed // writes;
       parsed = if template then values else postconfig name values;
-      result = project explicit // { inherit anonymous; parsed = project parsed; };
+      result = project lib.id explicit // { inherit anonymous; parsed = project normalized parsed; };
       group = if template then "template" else "protocol";
     in
     if !(bgp item.form) then
@@ -136,10 +157,11 @@ let
     }
     document.items;
 in
-if gaps != [ ] then {
+# check structured declarations even when the file has more unknown peers
+builtins.seq result (if gaps != [ ] then {
   membership = { state = "unknown"; reason = "unmodeled root effects"; forms = gaps; };
 } else {
   membership = { state = "known"; value = lib.reverseList result.names; };
   protocol.bgp = result.protocol;
   template.bgp = result.template;
-}
+})

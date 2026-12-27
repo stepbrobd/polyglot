@@ -34,19 +34,21 @@ let
     ((builtins.length parts == 1 && size == 8) || (builtins.length parts == 2 && size < 8))
     && lib.all (f: builtins.match "[0-9a-fA-F]{1,4}" f != null) fields;
   ip = s: builtins.match ipv4 s != null || ipv6 s;
-  # Locate the suffix in the expanded address, including mixed IPv6 literals.
-  aligned = address: prefix:
+  octets = s: map builtins.fromJSON (lib.splitString "." s);
+  ipv6Words = address:
     let
-      octets = s: map builtins.fromJSON (lib.splitString "." s);
       mixed = builtins.match "(.*:)(${ipv4})" address;
       tail = octets (builtins.elemAt mixed 1);
       pair = i: lib.toHexString (builtins.elemAt tail i * 256 + builtins.elemAt tail (i + 1));
       full = if mixed == null then address else builtins.head mixed + "${pair 0}:${pair 2}";
+    in
+    map lib.fromHexString (lib.splitString ":" (lib.network.ipv6.fromString full).address);
+  # count host bits in each word, including mixed IPv6 literals
+  aligned = address: prefix:
+    let
       v6 = lib.hasInfix ":" address;
       width = if v6 then 16 else 8;
-      words =
-        if v6 then map lib.fromHexString (lib.splitString ":" (lib.network.ipv6.fromString full).address)
-        else octets address;
+      words = if v6 then ipv6Words address else octets address;
       check = i: value:
         let
           bits = lib.min width (lib.max 0 ((i + 1) * width - prefix));
@@ -359,7 +361,7 @@ let
       document = { inherit scope; items = if declared == null then [ ] else selected.lower declared; };
     in
     { inherit declared document; text = emitItems document.items; }
-    // lib.optionalAttrs (resolver != null) { resolved = resolver { inherit lib document byId; }; };
+    // lib.optionalAttrs (resolver != null) { resolved = resolver { inherit lib document byId ipv6Words; }; };
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in

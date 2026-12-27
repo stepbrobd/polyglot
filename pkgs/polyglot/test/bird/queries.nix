@@ -39,6 +39,20 @@ let
       disabled = true;
     };
   };
+  wideTimer = run { protocol.bgp.transit4 = session // { connect-delay-time = 65536; }; };
+  addresses = run {
+    protocol.bgp = lib.mapAttrs
+      (_: address: session // { neighbor = session.neighbor // { inherit address; }; })
+      {
+        mapped = "::ffff:c000:20b";
+        similar = "::ffff:0:1:2";
+        v4 = "192.0.2.11";
+        v6 = "2001:0DB8:0000:0000:0000:0000:0000:0001";
+        compressed = "2001:db8::1";
+        mixed = "2001:db8::192.0.2.1";
+        equal = "2001:0:0:1234:0:0:f:1";
+      };
+  };
   external = run {
     protocol.bgp.route_server = {
       inherit (session) local ipv4;
@@ -52,10 +66,13 @@ let
     };
   };
   openFile = query [ upstream transit6 { settings.include = [ "peers.conf" ]; } ];
+  invalid = { protocol.bgp.transit4 = { }; };
   rejected = s: !(builtins.tryEval (builtins.deepSeq (root.resolve s) true)).success;
 in
 assert root.resolve { } == { membership = { state = "known"; value = [ ]; }; protocol.bgp = { }; template.bgp = { }; };
-assert rejected { protocol.bgp.invalid = { }; };
+assert rejected invalid;
+assert rejected (invalid // { include = [ "peers.conf" ]; });
+assert !(builtins.tryEval (root.resolve invalid).membership.state).success;
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { peer-type = "internal"; }; }; };
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { as = 64512; peer-type = "external"; }; }; };
 assert openFile.resolved.membership.state == "unknown" && !(openFile.resolved ? protocol);
@@ -63,6 +80,15 @@ assert direct.local.as.value == 64512 && direct.local.as.origin.declaration == "
 assert direct.hold-time.value == 30 && direct.neighbor.as.value == 64513;
 assert direct.multihop.state == "absent" && direct.parsed.multihop.value == 0;
 assert (peers inherited.resolved).sources == [ ];
+assert addresses.resolved.protocol.bgp.mapped.neighbor.address.value == "::ffff:c000:20b";
+assert addresses.resolved.protocol.bgp.mapped.parsed.neighbor.address.value == "192.0.2.11";
+assert (peers addresses.resolved).neighbors == [
+  "2001:db8::1"
+  "2001::1234:0:0:f:1"
+  "192.0.2.11"
+  "2001:db8::c000:201"
+  "::ffff:0:1:2"
+];
 assert template.resolved.protocol.bgp.transit6.parsed.multihop.value == 64;
 assert protocol.resolved.protocol.bgp.transit6.parsed.multihop.value == 0;
 assert internal.resolved.protocol.bgp.reflector.parsed.neighbor.as.value == 64512;
@@ -75,4 +101,4 @@ assert (peers ordered.resolved) == { neighbors = [ "192.0.2.11" ]; sources = [ "
 assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit anonymous external inherited internal ordered protocol template openFile; }
+{ inherit wideTimer addresses anonymous external inherited internal ordered protocol template openFile; }
