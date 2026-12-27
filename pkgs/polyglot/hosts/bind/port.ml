@@ -116,3 +116,88 @@ let read source =
   in
   names, origins
 ;;
+
+(* Tuple headers use different bounds from socket addresses. Some checks
+   run only when the daemon installs the list. *)
+let header_limits source =
+  let read path =
+    let lines = String.split_on_char '\n' (Source.read source path) |> Array.of_list in
+    fun key test bound ->
+      let invalid () = Source.fail "%s: stale port check after %s" path key in
+      let starts =
+        Array.to_list lines
+        |> List.filter_mapi (fun n line ->
+          if String.includes ~affix:key line then Some n else None)
+      in
+      match starts with
+      | [ first ] ->
+        let rec find n pattern =
+          if n >= Array.length lines || n > first + 18 || lines.(n) = "}" then invalid ();
+          if String.trim lines.(n) = pattern then n else find (n + 1) pattern
+        in
+        let last =
+          find
+            (find first test)
+            (if path = "lib/isccfg/check.c"
+             then "result = ISC_R_RANGE;"
+             else "return ISC_R_RANGE;")
+        in
+        bound, Schema.origin ~last:(last + 1) path (first + 1)
+      | _ -> invalid ()
+  in
+  let check = read "lib/isccfg/check.c" in
+  let remote =
+    read
+      "bin/named/config.c"
+      {|cfg_tuple_get(list, "port")|}
+      "if (val > UINT16_MAX) {"
+      65535L
+  in
+  let forward =
+    read
+      "bin/named/server.c"
+      {|cfg_tuple_get(forwarders, "port")|}
+      "if (val > UINT16_MAX) {"
+      65535L
+  in
+  let alternate =
+    check {|cfg_tuple_get(alternates, "port")|} "if (val > UINT16_MAX) {" 65535L
+  in
+  let listen =
+    check
+      {|cfg_tuple_get(ltup, "port")|}
+      "cfg_obj_asuint32(portobj) >= UINT16_MAX)"
+      65534L
+  in
+  let transfer =
+    check
+      {|cfg_tuple_get(aclobj, "port-transport"), "port")|}
+      "cfg_obj_asuint32(obj_port) >= UINT16_MAX)"
+      65534L
+  in
+  let select scope = function
+    | "remote-servers" | "primaries" | "parental-agents" | "also-notify" -> Some remote
+    | "forwarders" -> Some forward
+    | "dual-stack-servers" -> Some alternate
+    | "listen-on" | "listen-on-v6" -> Some listen
+    | "allow-transfer" when String.starts_with ~prefix:"zone." scope -> Some transfer
+    | _ -> None
+  in
+  let refine scope (f : Schema.form) =
+    match select scope f.name with
+    | None -> f
+    | Some (bound, source) ->
+      let arg = function
+        | ( "port"
+          , Schema.Optional_arg
+              { prefix = " port "; item = Integer [ (0L, 4294967295L) ] } ) ->
+          "port", Schema.Optional_arg { prefix = " port "; item = Integer [ 0L, bound ] }
+        | "port", _ -> Source.fail "unexpected port in %s.%s" scope f.name
+        | arg -> arg
+      in
+      if not (List.mem_assoc "port" f.args)
+      then Source.fail "missing port in %s.%s" scope f.name;
+      { f with args = List.map arg f.args; origins = f.origins @ [ source ] }
+  in
+  fun (s : Schema.scope) -> { s with forms = List.map (refine s.id) s.forms }
+;;

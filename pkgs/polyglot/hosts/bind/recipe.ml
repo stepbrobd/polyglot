@@ -65,6 +65,11 @@ let select
     in
     make ?identity ?review args ([ Literal "\""; Argument "name"; Literal "\" " ] @ body)
   in
+  let alternatives tokens =
+    match Fields.alternatives tokens with
+    | Some kind -> scalar kind
+    | None -> exclude "unsupported alternative"
+  in
   let collection entries =
     make [ "value", entries ] [ Literal "{ "; Argument "value"; Literal " }" ]
   in
@@ -177,11 +182,9 @@ let select
         | Other ("netaddr6", "<ipv6_address>"), _ -> scalar Ipv6
         | Other ("log_severity", "<log_severity>"), _ ->
           scalar ~review:"The optional debug level is unavailable." Word
-        | Other _, [ Choices tokens ]
-        | Other (("querysource4" | "querysource6"), _), [ Complex; Choices tokens ] ->
-          (match Fields.alternatives tokens with
-           | Some kind -> scalar kind
-           | None -> exclude "unsupported alternative")
+        | Other _, [ Choices tokens ] -> alternatives tokens
+        | Other (("querysource4" | "querysource6"), syntax), [ Complex; Choices tokens ]
+          when String.starts_with ~prefix:"[ address ] " syntax -> alternatives tokens
         | Other _, _ when List.mem Export.Complex body -> exclude "unsupported syntax"
         | (Other _ | String | Quoted), _ -> exclude "unsupported descriptor"
         | _ -> stale "to match its configured scalar descriptor"))

@@ -10,11 +10,20 @@ let suffix prefix s =
 ;;
 
 let index source =
+  let rec continuation indent last parts = function
+    | (n, line) :: rest
+      when String.starts_with ~prefix:indent line && String.trim line <> "" ->
+      continuation indent n (String.trim line :: parts) rest
+    | rest -> (last, String.concat " " (List.rev parts)), rest
+  in
   let rec fields indent = function
     | (line, s) :: rest when String.starts_with ~prefix:indent s && String.trim s <> "" ->
       let field = String.trim s in
       if String.starts_with ~prefix:short field
-      then (line, suffix short field) :: fields indent rest
+      then (
+        let deeper = String.make (String.index s ':' + 1) ' ' in
+        let text, tail = continuation deeper line [ suffix short field ] rest in
+        text :: fields indent tail)
       else fields indent rest
     | _ -> []
   in

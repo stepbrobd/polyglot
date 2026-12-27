@@ -234,6 +234,15 @@ let project ?(reference = manual) source =
 ;;
 
 let projection () =
+  let wrapped =
+    project
+      ~reference:
+        (manual |> String.trim |> fun s -> s ^ "\n       Across lines.\n   :tags: more\n")
+      repeated
+  in
+  let summary = Option.get wrapped.docs in
+  check string "continued description" "Check names. Across lines." summary.text;
+  check int "complete span" 4 summary.origin.last;
   let form = project repeated in
   check bool "repetition" true (form.cardinality = Many);
   let doc = Option.get form.docs in
@@ -341,6 +350,16 @@ let scalars () =
      && repeated.args = [ "value", Boolean { yes = "yes"; no = "no" } ]);
   let enum = select "future ( a | b );" (descriptor (Enum [ "b"; "a" ])) |> selected in
   check bool "configured order" true (enum.args = [ "value", Enum [ "b"; "a" ] ]);
+  let query group =
+    let syntax = group ^ " ( <ipv4_address> | * | none )" in
+    select ("query-source " ^ syntax ^ ";") (descriptor (Other ("querysource4", syntax)))
+  in
+  check bool "optional keyword" true (Either.is_left (query "[ address ]"));
+  check
+    bool
+    "mandatory prefix"
+    true
+    (Either.is_right (query "( automatic <integer> | explicit <integer> )"));
   let port = select "port <integer>;" (descriptor Uint32) |> selected in
   check bool "port refinement" true (port.args = [ "value", Integer [ 0L, 65534L ] ]);
   check int "port origins" 2 (List.length port.origins);

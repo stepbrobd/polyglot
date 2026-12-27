@@ -145,9 +145,16 @@ let
     else types.submodule { options = byName option args // children; };
 
   # reject unsupported operations even when the user omits the corresponding setting
+  validVariant = form:
+    let field = plan.${form.id}; in
+    field.path == [ form.name ] && field.delegated == null && field.key == null
+    && form.cardinality == "optional" && !(field ? sequence);
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
     && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
+    && lib.all
+      (arg: !builtins.elem arg.kind [ "variant" "series" ] || lib.all validVariant schema.scopes.${arg.scope}.forms)
+      form.args
     && lib.all
       (arg: !(arg ? optional_prefix) || (
         builtins.isString arg.optional_prefix && !builtins.elem arg.kind [ "block" "variant" "series" "parameters" "locals" "commands" ]

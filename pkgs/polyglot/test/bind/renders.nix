@@ -7,7 +7,12 @@ let
   options = evaluate "options";
   pair = class: policy: { inherit class policy; };
   checkNames = entries: options [{ settings.check-names = entries; }];
+  rejects = settings: !(builtins.tryEval (builtins.deepSeq (named settings) true)).success;
 in
+assert rejects { options.listen-on = [{ port = 65535; acl = [ ]; }]; };
+assert rejects { options.dual-stack-servers = { port = 65536; addresses = [ ]; }; };
+assert rejects { options.forwarders = { port = 70000; addresses = [ ]; }; };
+assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 65535; addresses = [ ]; }; });
 {
   staff = evaluate "named" [{ settings = staff; }];
   file = (builtins.head staff.view).zone.primary."example.test".file;

@@ -9,6 +9,8 @@
     "source_url": "https://github.com/isc-projects/bind9/blob/v9.20.32"
   },
   "files": {
+    "bin/named/config.c": "e18f5ae259ab0df12ceef5841a6a7fc99561523b1a51fb6f019b5329ece5ab8a",
+    "bin/named/server.c": "ff5c98b249ed2c20c5e3498cc6472089de44117f304eccc1a88b687d887f0114",
     "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
     "descriptors.json": "a4b9d521ad7e453c04077b8c5ef25d7f1e665796748ebd264be683e89ade5812",
     "doc/arm/dlz.inc.rst": "acce4f9d3b88fdb2f679206129779695bf2bffaad425c38dafbb194b20d1e320",
@@ -517,7 +519,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -564,7 +566,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 338, "last": 338 }
+            { "path": "doc/misc/options", "line": 338, "last": 338 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -2114,13 +2117,13 @@
           ],
           "emit": [ "query-source ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv4 address from which queries are issued. If",
+            "text": "Controls the IPv4 address from which queries are issued. If `none`, then no IPv4 address would be used to issue the query and therefore only IPv6 servers are queried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3303,
-              "last": 3305
+              "last": 3307
             }
           },
           "review": null,
@@ -2138,13 +2141,13 @@
           ],
           "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv6 address from which queries are issued. If",
+            "text": "Controls the IPv6 address from which queries are issued. If `none`, then no IPv6 address would be used to issue the query and therefore only IPv4 servers are quried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source-v6",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3309,
-              "last": 3311
+              "last": 3313
             }
           },
           "review": null,
@@ -3067,7 +3070,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -3111,7 +3114,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 84, "last": 84 }
+            { "path": "doc/misc/options", "line": 84, "last": 84 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -3864,7 +3868,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "addresses",
@@ -3894,7 +3898,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 140, "last": 140 }
+            { "path": "doc/misc/options", "line": 140, "last": 140 },
+            { "path": "lib/isccfg/check.c", "line": 242, "last": 249 }
           ]
         },
         {
@@ -4163,7 +4168,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "tls",
@@ -4200,7 +4205,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 151, "last": 151 }
+            { "path": "doc/misc/options", "line": 151, "last": 151 },
+            { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
           ]
         },
         {
@@ -4701,7 +4707,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65534 ] ]
             },
             {
               "name": "proxy",
@@ -4752,7 +4758,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 174, "last": 174 }
+            { "path": "doc/misc/options", "line": 174, "last": 174 },
+            { "path": "lib/isccfg/check.c", "line": 1160, "last": 1169 }
           ]
         },
         {
@@ -4765,7 +4772,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65534 ] ]
             },
             {
               "name": "proxy",
@@ -4816,7 +4823,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 175, "last": 175 }
+            { "path": "doc/misc/options", "line": 175, "last": 175 },
+            { "path": "lib/isccfg/check.c", "line": 1160, "last": 1169 }
           ]
         },
         {
@@ -6247,13 +6255,13 @@
           ],
           "emit": [ "query-source ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv4 address from which queries are issued. If",
+            "text": "Controls the IPv4 address from which queries are issued. If `none`, then no IPv4 address would be used to issue the query and therefore only IPv6 servers are queried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3303,
-              "last": 3305
+              "last": 3307
             }
           },
           "review": null,
@@ -6275,13 +6283,13 @@
           ],
           "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv6 address from which queries are issued. If",
+            "text": "Controls the IPv6 address from which queries are issued. If `none`, then no IPv6 address would be used to issue the query and therefore only IPv4 servers are quried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source-v6",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3309,
-              "last": 3311
+              "last": 3313
             }
           },
           "review": null,
@@ -9022,7 +9030,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -9066,7 +9074,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 401, "last": 401 }
+            { "path": "doc/misc/options", "line": 401, "last": 401 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -9751,7 +9760,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "addresses",
@@ -9781,7 +9790,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 448, "last": 448 }
+            { "path": "doc/misc/options", "line": 448, "last": 448 },
+            { "path": "lib/isccfg/check.c", "line": 242, "last": 249 }
           ]
         },
         {
@@ -10002,7 +10012,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "tls",
@@ -10039,7 +10049,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/options", "line": 458, "last": 458 }
+            { "path": "doc/misc/options", "line": 458, "last": 458 },
+            { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
           ]
         },
         {
@@ -11516,13 +11527,13 @@
           ],
           "emit": [ "query-source ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv4 address from which queries are issued. If",
+            "text": "Controls the IPv4 address from which queries are issued. If `none`, then no IPv4 address would be used to issue the query and therefore only IPv6 servers are queried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3303,
-              "last": 3305
+              "last": 3307
             }
           },
           "review": null,
@@ -11544,13 +11555,13 @@
           ],
           "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv6 address from which queries are issued. If",
+            "text": "Controls the IPv6 address from which queries are issued. If `none`, then no IPv6 address would be used to issue the query and therefore only IPv4 servers are quried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source-v6",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3309,
-              "last": 3311
+              "last": 3313
             }
           },
           "review": null,
@@ -13710,13 +13721,13 @@
           ],
           "emit": [ "query-source ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv4 address from which queries are issued. If",
+            "text": "Controls the IPv4 address from which queries are issued. If `none`, then no IPv4 address would be used to issue the query and therefore only IPv6 servers are queried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3303,
-              "last": 3305
+              "last": 3307
             }
           },
           "review": null,
@@ -13734,13 +13745,13 @@
           ],
           "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the IPv6 address from which queries are issued. If",
+            "text": "Controls the IPv6 address from which queries are issued. If `none`, then no IPv6 address would be used to issue the query and therefore only IPv4 servers are quried.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-query-source-v6",
             "relation": "direct",
             "origin": {
               "path": "doc/arm/reference.rst",
               "line": 3309,
-              "last": 3311
+              "last": 3313
             }
           },
           "review": null,
@@ -14062,7 +14073,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "tls",
@@ -14099,7 +14110,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/forward.zoneopt", "line": 4, "last": 4 }
+            { "path": "doc/misc/forward.zoneopt", "line": 4, "last": 4 },
+            { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
           ]
         }
       ]
@@ -14263,7 +14275,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65534 ] ]
             },
             {
               "name": "transport",
@@ -14300,7 +14312,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/mirror.zoneopt", "line": 6, "last": 6 }
+            { "path": "doc/misc/mirror.zoneopt", "line": 6, "last": 6 },
+            { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
           ]
         },
         {
@@ -14345,7 +14358,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -14389,7 +14402,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/mirror.zoneopt", "line": 8, "last": 8 }
+            { "path": "doc/misc/mirror.zoneopt", "line": 8, "last": 8 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -15084,7 +15098,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -15128,7 +15142,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/mirror.zoneopt", "line": 36, "last": 36 }
+            { "path": "doc/misc/mirror.zoneopt", "line": 36, "last": 36 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -15379,7 +15394,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65534 ] ]
             },
             {
               "name": "transport",
@@ -15416,7 +15431,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/primary.zoneopt", "line": 5, "last": 5 }
+            { "path": "doc/misc/primary.zoneopt", "line": 5, "last": 5 },
+            { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
           ]
         },
         {
@@ -15459,7 +15475,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -15503,7 +15519,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/primary.zoneopt", "line": 7, "last": 7 }
+            { "path": "doc/misc/primary.zoneopt", "line": 7, "last": 7 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -15953,7 +15970,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "tls",
@@ -15990,7 +16007,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/primary.zoneopt", "line": 30, "last": 30 }
+            { "path": "doc/misc/primary.zoneopt", "line": 30, "last": 30 },
+            { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
           ]
         },
         {
@@ -16449,7 +16467,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -16484,7 +16502,8 @@
           "docs": null,
           "review": null,
           "origins": [
-            { "path": "doc/misc/primary.zoneopt", "line": 52, "last": 52 }
+            { "path": "doc/misc/primary.zoneopt", "line": 52, "last": 52 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -16950,7 +16969,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -16994,7 +17013,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/redirect.zoneopt", "line": 13, "last": 13 }
+            { "path": "doc/misc/redirect.zoneopt", "line": 13, "last": 13 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -17131,7 +17151,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65534 ] ]
             },
             {
               "name": "transport",
@@ -17168,7 +17188,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/secondary.zoneopt", "line": 6, "last": 6 }
+            { "path": "doc/misc/secondary.zoneopt", "line": 6, "last": 6 },
+            { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
           ]
         },
         {
@@ -17213,7 +17234,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -17257,7 +17278,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/secondary.zoneopt", "line": 8, "last": 8 }
+            { "path": "doc/misc/secondary.zoneopt", "line": 8, "last": 8 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -17471,7 +17493,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "tls",
@@ -17508,7 +17530,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/secondary.zoneopt", "line": 21, "last": 21 }
+            { "path": "doc/misc/secondary.zoneopt", "line": 21, "last": 21 },
+            { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
           ]
         },
         {
@@ -18199,7 +18222,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -18234,7 +18257,8 @@
           "docs": null,
           "review": null,
           "origins": [
-            { "path": "doc/misc/secondary.zoneopt", "line": 50, "last": 50 }
+            { "path": "doc/misc/secondary.zoneopt", "line": 50, "last": 50 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -18295,7 +18319,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -18339,7 +18363,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/secondary.zoneopt", "line": 53, "last": 53 }
+            { "path": "doc/misc/secondary.zoneopt", "line": 53, "last": 53 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {
@@ -18702,7 +18727,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "tls",
@@ -18739,7 +18764,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/static-stub.zoneopt", "line": 6, "last": 6 }
+            { "path": "doc/misc/static-stub.zoneopt", "line": 6, "last": 6 },
+            { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
           ]
         },
         {
@@ -19108,7 +19134,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "tls",
@@ -19145,7 +19171,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/stub.zoneopt", "line": 10, "last": 10 }
+            { "path": "doc/misc/stub.zoneopt", "line": 10, "last": 10 },
+            { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
           ]
         },
         {
@@ -19526,7 +19553,7 @@
               "name": "port",
               "kind": "integer",
               "optional_prefix": " port ",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "ranges": [ [ 0, 65535 ] ]
             },
             {
               "name": "source",
@@ -19570,7 +19597,8 @@
           },
           "review": null,
           "origins": [
-            { "path": "doc/misc/stub.zoneopt", "line": 24, "last": 24 }
+            { "path": "doc/misc/stub.zoneopt", "line": 24, "last": 24 },
+            { "path": "bin/named/config.c", "line": 624, "last": 637 }
           ]
         },
         {

@@ -1,6 +1,7 @@
 Evidence is available before a release passes the schema recipe.
 
-  $ mkdir -p doc/misc lib/isccfg/include/isccfg lib/isc
+  $ mkdir -p bin/named doc/misc lib/isccfg/include/isccfg lib/isc
+  $ touch bin/named/server.c bin/named/config.c
   $ touch lib/isc/lex.c lib/isc/parseint.c
   $ touch lib/isccfg/check.c lib/isccfg/namedconf.c lib/isccfg/parser.c
   $ touch lib/isccfg/include/isccfg/check.h lib/isccfg/include/isccfg/grammar.h

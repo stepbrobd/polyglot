@@ -149,6 +149,8 @@ fromRelease {
       'pctx->line = isc_lex_getsourceline(pctx->lexer); pctx->token.value.as_ulong &= 255;'
     rejectPortEdit lib/isc/lex.c 'tokenp->value.as_ulong =' 'tokenp->value.as_ulong = (uint8_t)'
     rejectPortEdit lib/isc/parseint.c '*uip = r;' '*uip = (uint8_t)r;'
+    substituteInPlace bin/named/server.c --replace-fail 'if (val > UINT16_MAX)' 'if (val >= UINT16_MAX)'
+    expectRejection 'bin/named/server.c: stale port check'
   '';
 
   meta = {

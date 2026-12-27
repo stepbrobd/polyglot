@@ -86,6 +86,7 @@ let read ~descriptors root =
       | _ -> Recipe.project ~docs ~ports scope (rows scope)
     in
     let scopes, excluded = List.split (List.map project scopes) in
+    let scopes = List.map (Port.header_limits source) scopes in
     let scopes = scopes @ Matches.scopes source ~docs @ Fields.scopes source ~docs in
     Schema.
       { language = "bind"

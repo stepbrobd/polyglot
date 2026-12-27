@@ -35,6 +35,7 @@ let
   mutable.settings.zone.primary."example.test".file = "/var/lib/zones/db.test";
   prefix.settings.view = lib.mkBefore [{
     name = "blocked";
+    zone-statistics = "full";
     match-clients = [{ network = "192.0.2.9"; }];
   }];
   get = defs: (eval defs).config.services.bind;
@@ -55,6 +56,8 @@ assert rejects (get [{ settings.options.blackhole = [ ]; }]).extraOptions;
 assert rejects (get [{ settings.options.allow-query-cache = [ ]; }]).extraOptions;
 assert rejects (get [{ settings.options.forwarders.addresses = [ ]; }]).extraOptions;
 assert rejects (get [{ settings.zone.stub."example.test".primaries.addresses = [{ server = { address = "::1"; port = 65536; }; }]; }]).extraConfig;
+assert rejects (get [{ settings.zone.primary."example.test".allow-transfer = { port = 65535; aml = [ ]; }; }]).extraConfig;
+assert rejects (get [{ settings.zone.stub."example.test".primaries = { port = 70000; addresses = [ ]; }; }]).extraConfig;
 assert rejects (get [{ settings.options.transfer-source-v6 = "192.0.2.1"; }]).extraOptions;
 assert rejects (get [ staff custom ]).configFile;
 assert rejects (get [ staff { extraConfig = "view \"other\" { };"; } ]).extraConfig;
@@ -73,7 +76,7 @@ assert composed.checkConfig;
 assert builtins.hasContext composed.extraConfig;
 assert lib.hasInfix (builtins.unsafeDiscardStringContext composed.extraConfig) composed.configFile.text;
 assert lib.hasInfix composed.extraOptions composed.configFile.text;
-assert lib.hasInfix "view \"blocked\" {\nmatch-clients { 192.0.2.9; };\n};\nview \"staff\"" (get [ staff prefix ]).extraConfig;
+assert lib.hasInfix "view \"blocked\" {\nmatch-clients { 192.0.2.9; };\nzone-statistics full;\n};\nview \"staff\"" (get [ staff prefix ]).extraConfig;
 assert lib.hasPrefix "dlz \"zebra\"" (get [ dlz ]).extraConfig;
 assert !builtins.elem "-/var/lib/zones" (lib.flatten (eval [ mutable ]).config.systemd.services.bind.serviceConfig.ReadWritePaths);
 assert documents nested "acl.<name>.*.network" "match.network" "Match this IP address";

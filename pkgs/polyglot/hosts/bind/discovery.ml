@@ -387,6 +387,7 @@ let read ?configured dir =
         ; "lib/isccfg/include/isccfg/check.h"
         ; "lib/isccfg/include/isccfg/grammar.h"
         ]
+      @ List.map (file "named") [ "bin/named/config.c"; "bin/named/server.c" ]
       @ List.map (file "isc") [ "lib/isc/lex.c"; "lib/isc/parseint.c" ]
     in
     Inventory.make ~host:"bind" ~version ~features (files @ clauses))

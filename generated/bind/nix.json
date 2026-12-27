@@ -60,6 +60,7 @@
     "delegated": null
   },
   "named.dlz.database": {
+    "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs.",
     "path": [ "database" ],
     "key": null,
     "inline": "value",
@@ -222,6 +223,7 @@
     "delegated": null
   },
   "named.key-store.pkcs11-uri": {
+    "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs.",
     "path": [ "pkcs11-uri" ],
     "key": null,
     "inline": "value",
@@ -2016,6 +2018,7 @@
     "delegated": null
   },
   "view.dlz.database": {
+    "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs.",
     "path": [ "database" ],
     "key": null,
     "inline": "value",
@@ -2982,7 +2985,7 @@
     "delegated": null
   },
   "view.zone-statistics": {
-    "path": [ "zone", "statistics" ],
+    "path": [ "zone-statistics" ],
     "key": null,
     "inline": "value",
     "delegated": null

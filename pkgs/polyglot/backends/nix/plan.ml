@@ -53,6 +53,7 @@ let local language scope (form : form) =
       String.split_on_char '-' form.name
     | "bind", _
       when List.mem scope.id [ "named"; "view" ]
+           && form.identity = Some "name"
            && String.starts_with ~prefix:"zone-" form.name ->
       [ "zone"; String.sub form.name 5 (String.length form.name - 5) ]
     | _ -> [ form.name ]
@@ -72,6 +73,11 @@ let local language scope (form : form) =
   let delegated = delegated language id in
   let notice =
     match language, id with
+    | "bind", ("named.dlz.database" | "view.dlz.database" | "named.key-store.pkcs11-uri")
+      ->
+      Some
+        "Keep credentials out of BIND settings. Nix stores the configuration and may \
+         print it in build logs."
     | "bird", "bgp.password" ->
       Some
         "Use public test values only. BIRD settings enter the Nix store and can appear \

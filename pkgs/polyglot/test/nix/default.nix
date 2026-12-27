@@ -1,16 +1,15 @@
 { lib }:
 let
   # Synthetic forms use the default field layout.
-  runtime = args: import ../../backends/nix (args // {
-    plan = builtins.listToAttrs (map
-      (f: lib.nameValuePair f.id {
-        path = [ f.name ];
-        key = null;
-        inline = if map (a: a.name) f.args == [ "value" ] then "value" else null;
-        delegated = null;
-      })
-      (lib.concatMap (s: s.forms) (builtins.attrValues args.schema.scopes)));
-  });
+  plan = schema: builtins.listToAttrs (map
+    (f: lib.nameValuePair f.id {
+      path = [ f.name ];
+      key = null;
+      inline = if map (a: a.name) f.args == [ "value" ] then "value" else null;
+      delegated = null;
+    })
+    (lib.concatMap (s: s.forms) (builtins.attrValues schema.scopes)));
+  runtime = args: import ../../backends/nix ({ plan = plan args.schema; } // args);
   origin = { path = "grammar"; line = 8; last = 9; };
   form = scope: name: cardinality: args: emit: {
     inherit name cardinality args emit;
@@ -95,6 +94,10 @@ in
 assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings)
   [ 0 2 1.0 "1" ];
 assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings;
+assert rejects (runtime {
+  inherit lib schema;
+  plan = lib.recursiveUpdate (plan schema) { "match.network".path = [ "host" ]; };
+}).settings;
 assert !unsupported { };
 assert unsupported { cardinality = "required"; };
 assert unsupported { args = [{ name = "value"; kind = "raw"; }]; };
