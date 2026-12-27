@@ -682,6 +682,12 @@
     "inline": null,
     "delegated": null
   },
+  "root.include": {
+    "path": [ "include" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "root.protocol-bgp": {
     "path": [ "protocol", "bgp" ],
     "key": "name",

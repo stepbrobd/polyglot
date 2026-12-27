@@ -166,6 +166,55 @@ let copies () =
   native ~reject:"Multiple ipv6 channels" (config "template" "ipv6 {}; ipv6 {};")
 ;;
 
+let includes schema renders =
+  let include_file path = value "root.include" (`String path) in
+  let templates = "include \"templates.conf\";"
+  and peers = "include \"peers.conf\";" in
+  let prelude = lines [ templates; peers; header; links ] in
+  let render =
+    Probe.render
+      schema
+      (doc
+         "root"
+         [ include_file "templates.conf"
+         ; include_file "peers.conf"
+         ; router
+         ; device "links"
+         ])
+  in
+  if
+    Yojson.Safe.Util.(member "prelude" renders |> to_string) <> prelude
+    || render <> Ok (prelude ^ "\n")
+  then failwith "incorrect BIRD include order";
+  let parent =
+    "template bgp upstream { local as 64512; ipv6 { import none; export none; }; }"
+  in
+  let child = "protocol bgp transit6 from upstream { neighbor 2001:db8::1 as 64513; }" in
+  let dir = Filename.temp_dir "polyglot" ".includes" in
+  let path = Filename.concat dir in
+  let write file text =
+    Out_channel.with_open_bin (path file) (fun oc -> output_string oc (text ^ "\n"))
+  in
+  let check expect text =
+    write "bird.conf" text;
+    match expect, Probe.run "bird" [ "-p"; "-c"; path "bird.conf" ] with
+    | true, Ok _ -> ()
+    | false, Error (out, err) when String.includes ~affix:"CF_SYM_UNDEFINED" (out ^ err)
+      -> ()
+    | _ -> failwith ("unexpected BIRD include result for " ^ text)
+  in
+  Fun.protect
+    ~finally:(fun () ->
+      Array.iter (fun name -> Sys.remove (path name)) (Sys.readdir dir);
+      Sys.rmdir dir)
+    (fun () ->
+       write "templates.conf" parent;
+       write "peers.conf" child;
+       check true prelude;
+       check true (lines [ header; links; parent; peers ]);
+       check false (lines [ peers; header; links; parent ]))
+;;
+
 let dependencies rendered =
   let callee =
     "function transit_cost(int link_cost) -> int {\nreturn (link_cost + 1);\n}"
@@ -229,6 +278,7 @@ let () =
     | _ -> failwith "Usage: check_bird SCHEMA RENDERS_JSON"
   in
   copies ();
+  includes schema renders;
   channels schema Yojson.Safe.Util.(member "channels" renders);
   let check ?reject ?(wrap = Fun.id) name input expected =
     let compare source expected text =
@@ -247,6 +297,7 @@ let () =
     | Error ("", err) when String.trim err <> "" -> ()
     | _ -> failwith ("Expected a render error for " ^ Yojson.Safe.to_string input)
   in
+  invalid (doc "root" [ value "root.include" (`String "") ]);
   let bgp ?name ?parent kind body =
     let field key = function
       | None -> []

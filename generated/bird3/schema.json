@@ -5289,6 +5289,32 @@
     "root": {
       "forms": [
         {
+          "name": "include",
+          "id": "root.include",
+          "identity": null,
+          "cardinality": "many",
+          "args": [
+            {
+              "name": "value",
+              "kind": "quoted",
+              "allow_backslash": true,
+              "nonempty": true
+            }
+          ],
+          "emit": [ "include ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "This statement causes inclusion of a new file.",
+            "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-include",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 650, "last": 651 }
+          },
+          "review": "Include at this position on its own line. Relative paths start at the including file. Included declarations may change the peer set.",
+          "origins": [
+            { "path": "conf/cf-lex.l", "line": 132, "last": 153 },
+            { "path": "conf/cf-lex.l", "line": 511, "last": 511 }
+          ]
+        },
+        {
           "name": "router-id",
           "id": "root.router-id",
           "identity": null,

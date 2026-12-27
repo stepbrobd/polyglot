@@ -201,6 +201,46 @@ let project source build docs (evidence : Evidence.t) =
       [ "name", identifier; "value", uint32 ]
       [ Argument "name"; Literal " = "; Argument "value"; Literal ";" ]
   in
+  let include_file =
+    let lexer = Evidence.excerpt source Build.lexer_path in
+    let origins =
+      [ lexer
+          {|^{WHITE}*include{WHITE}*\" {
+  if (!ifs->depth)
+    cf_error("Include not allowed in CLI");
+
+  BEGIN(INCLUDE);
+}
+
+<INCLUDE>[^"\n]+["]{WHITE}*; {
+  char *start, *end;
+
+  start = yytext;
+
+  end = strchr(start, '"');
+  *end = 0;
+
+  if (start == end)
+    cf_error("Include with empty argument");
+
+  cf_include(start, end-start);
+
+  BEGIN(INITIAL);
+}|}
+      ; lexer {|sprintf(patt, "%s/%s", dirname(dir), arg);|}
+      ]
+    in
+    form
+      ~cardinality:Many
+      ~docs:(manual "opt-include")
+      ~origins
+      ~review:
+        "Include at this position on its own line. Relative paths start at the including \
+         file. Included declarations may change the peer set."
+      "include"
+      [ "value", Quoted { allow_backslash = true; nonempty = true } ]
+      [ Literal "include "; Argument "value"; Literal ";" ]
+  in
   let router =
     scalar
       "router-id"
@@ -257,7 +297,7 @@ let project source build docs (evidence : Evidence.t) =
   ( program
   , [ { id = "root"
       ; forms =
-          [ router; define ]
+          [ include_file; router; define ]
           @ tables
           @ devices
           @ [ fn; filter ]

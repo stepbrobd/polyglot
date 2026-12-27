@@ -172,6 +172,8 @@ assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_
   == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
 assert root.render { protocol.device.links = { }; } == "protocol device links { }";
 assert root.render { } == "";
+assert rejects (root.render { include = [ "" ]; });
+assert rejects (root.render { include = [ "invalid\nfile" ]; });
 assert root.render { protocol.bgp = { west = { }; east = { }; }; }
   == "protocol bgp east {\n\n}\nprotocol bgp west {\n\n}";
 assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD settings ${builtins.toJSON v}") [
@@ -237,6 +239,11 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies inherited;
+  prelude = evaluate root [
+    { settings = base; }
+    { settings.include = [ "peers.conf" ]; }
+    { settings.include = lib.mkBefore [ "templates.conf" ]; }
+  ];
   documents = {
     program = inspect [ example ];
     copy = inspect [ transit6 upstream ];

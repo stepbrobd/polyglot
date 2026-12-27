@@ -10,7 +10,12 @@ in
 assert schema.language == "bird" && schema.root == "root" && builtins.elem major [ "2" "3" ];
 {
   options.services.bird = {
-    settings = api.settings;
+    settings = api.settings // {
+      description = api.settings.description + ''
+        The include list precedes all declarations in the generated file.
+        Supply its files at check time and at runtime.
+      '';
+    };
     config = lib.mkOption {
       apply = raw:
         if !active then raw
