@@ -22,6 +22,17 @@ let
     (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
     (s: builtins.stringLength s <= arg.max_length);
   octet = "(0|[1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-5])";
+  ipv4 = lib.concatStringsSep "[.]" (lib.replicate 4 octet);
+  # a trailing dotted IPv4 address occupies two of the eight groups
+  ipv6 = s:
+    let
+      mixed = builtins.match "(.*:)(${ipv4})" s;
+      parts = lib.splitString "::" (if mixed == null then s else builtins.head mixed + "0:0");
+      fields = lib.concatMap (p: if p == "" then [ ] else lib.splitString ":" p) parts;
+      size = builtins.length fields;
+    in
+    ((builtins.length parts == 1 && size == 8) || (builtins.length parts == 2 && size < 8))
+    && lib.all (f: builtins.match "[0-9a-fA-F]{1,4}" f != null) fields;
   integer = arg: types.oneOf (map
     (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
     arg.ranges);
@@ -44,7 +55,10 @@ let
         description = "Name of the referenced `${arg.tag}`.";
       };
     });
-    ipv4 = _: types.strMatching (lib.concatStringsSep "[.]" (lib.replicate 4 octet)) // {
+    ip = _: types.addCheck types.str (s: builtins.match ipv4 s != null || ipv6 s) // {
+      description = "IPv4 or IPv6 address";
+    };
+    ipv4 = _: types.strMatching ipv4 // {
       description = "IPv4 address in canonical dotted decimal";
     };
     block = arg: scopes.${arg.scope}.type;

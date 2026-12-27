@@ -30,6 +30,7 @@ type kind =
   | Word
   | Identifier of { max_length : int }
   | Ipv4
+  | Ip
   | Block of string
   | Parameters
   | Locals

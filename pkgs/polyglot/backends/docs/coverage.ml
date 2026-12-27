@@ -24,6 +24,7 @@ let access f =
     | _, Integer_expr _ ->
       Some "Integer literals and symbols are available. Compound expressions remain open."
     | _, Quoted -> Some "Only single-line text without double quotes is represented."
+    | _, Ip -> Some "Only literal IPv4 and IPv6 addresses are represented."
     | _, Ipv4 -> Some "Only dotted decimal IPv4 literals are represented."
     | _, Word -> Some "Only unquoted words are represented."
     | _, Commands _ -> Some "Only straight-line integer programs are represented."
@@ -44,7 +45,7 @@ let structure f =
 ;;
 
 let typedness = function
-  | Boolean _ | Enum _ | Ipv4 -> "semantic"
+  | Boolean _ | Enum _ | Ipv4 | Ip -> "semantic"
   | Word | Quoted | Identifier _ -> "lexical"
   | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"

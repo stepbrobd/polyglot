@@ -62,6 +62,7 @@ module Encode = struct
       | Word -> "word", []
       | Identifier { max_length } -> "identifier", [ "max_length", `Int max_length ]
       | Ipv4 -> "ipv4", []
+      | Ip -> "ip", []
       | Block scope -> "block", [ token "scope" scope ]
     in
     `Assoc (token "name" name :: token "kind" tag :: params)
@@ -240,6 +241,7 @@ module Decode = struct
       | "identifier" ->
         [ "max_length" ], Identifier { max_length = int at (r "max_length") }
       | "ipv4" -> [], Ipv4
+      | "ip" -> [], Ip
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind
     in

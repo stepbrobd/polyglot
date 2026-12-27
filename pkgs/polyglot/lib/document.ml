@@ -46,6 +46,23 @@ let ipv4 s =
   List.length parts = 4 && List.for_all octet parts
 ;;
 
+let ip s =
+  if not (String.contains s ':')
+  then ipv4 s
+  else (
+    let pos = String.rindex s ':' + 1 in
+    let tail = String.sub s pos (String.length s - pos) in
+    (* system parsers may accept an interface suffix that needs its own slot *)
+    String.for_all (fun c -> Char.Ascii.is_hex_digit c || c = ':' || c = '.') s
+    && ((not (String.contains tail '.')) || ipv4 tail)
+    &&
+    try
+      ignore (Unix.inet_addr_of_string s);
+      true
+    with
+    | Failure _ -> false)
+;;
+
 let token at expected valid value =
   let s = Json.string at value in
   if not (valid s) then Json.mismatch at expected value;
@@ -108,6 +125,7 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Parameters -> Parameters (Lazy.force program)
   | Locals -> Locals (Lazy.force program)
   | Commands _ -> Commands (Lazy.force program)
+  | Ip -> Token (token at "an IPv4 or IPv6 address" ip value)
   | Ipv4 -> Token (token at "an IPv4 address in dotted decimal" ipv4 value)
   | Block name -> Block (items schema (Schema.scope schema name) at value)
 

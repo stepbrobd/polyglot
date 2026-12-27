@@ -6,4 +6,4 @@
 (library
  (name polyglot)
  (private_modules schema_types)
- (libraries polyglot_extracted yojson digestif))
+ (libraries polyglot_extracted yojson digestif unix))

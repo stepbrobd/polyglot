@@ -27,6 +27,7 @@ let schema =
     [ field "port" (Integer [ 0L, 0L; 3L, 65535L ])
     ; field "word" Word
     ; field "address" Ipv4
+    ; field "peer" Ip
     ; field "tag" (Enum [ "a"; "b" ])
     ; field
         "import"
@@ -121,6 +122,26 @@ let invalid () =
     List.iter (fun s -> bad "fields" [ field key (`String s) ]) strings
   in
   wrong "address" [ "01.1.1.1"; "0.0.0.256"; "127.0"; "127.0.0.-1"; "0x1.2.3.4" ];
+  wrong
+    "peer"
+    [ "001.2.3.4"
+    ; "1:2:3"
+    ; "1::2::3"
+    ; ":::1"
+    ; "1:2:3:4:5:6:7::8"
+    ; "1::12345"
+    ; "fe80::1%eth0"
+    ; "::ffff:192.0.2.300"
+    ; "::1/128"
+    ; "2001:db8::1;"
+    ];
+  List.iter
+    (fun ip ->
+       Alcotest.(check string)
+         "address"
+         ("peer " ^ ip ^ ";")
+         (ok (render "fields" [ field "peer" (`String ip) ])))
+    [ "192.0.2.1"; "::"; "::1"; "2001:DB8::"; "1:2:3:4:5:6:7:8"; "::ffff:192.0.2.1" ];
   wrong "word" [ ""; "two words"; "a\n"; "a;"; "\\n"; "a{" ];
   wrong "tag" [ "c"; "a " ];
   List.iter (fun s -> bad "root" [ member s [] ]) [ ""; "123"; "a\n"; "a:b"; "abcde" ];

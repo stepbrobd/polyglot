@@ -117,7 +117,7 @@ let rec check_kind at = function
     if max_length < 1 then fail "%s has an empty identifier domain" at
   | Identifier { max_length } ->
     if max_length < 1 then fail "%s has an empty identifier domain" at
-  | Word | Quoted | Ipv4 | Block _ | Parameters | Locals | Commands _ -> ()
+  | Word | Quoted | Ipv4 | Ip | Block _ | Parameters | Locals | Commands _ -> ()
 ;;
 
 let check_template id declared emit =
