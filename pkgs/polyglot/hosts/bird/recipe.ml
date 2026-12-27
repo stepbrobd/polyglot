@@ -69,7 +69,7 @@ let project source build docs (evidence : Evidence.t) =
   let bgp = bgp build in
   ignore (bgp "HOLD TIME expr");
   ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
-  let scalars = Scalars.derive build evidence docs in
+  let scalars = Scalars.derive source build evidence docs in
   let wait =
     make
       "error-wait-time"

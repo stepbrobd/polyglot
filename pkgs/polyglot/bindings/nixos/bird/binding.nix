@@ -2,7 +2,7 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.services.bird;
-  api = runtime { inherit lib schema; };
+  api = runtime { inherit lib schema; service = true; };
   rendered = if cfg.settings == null then "" else api.render cfg.settings;
   active = rendered != "";
   major = lib.versions.major schema.version;

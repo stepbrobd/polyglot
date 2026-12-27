@@ -90,7 +90,8 @@ let
     mkOption ({
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
-      description = lib.optionalString (form.docs != null) "${form.docs.text}\n\n"
+      description = lib.optionalString (form ? notice) "**${form.notice}**\n\n"
+        + lib.optionalString (form.docs != null) "${form.docs.text}\n\n"
         + lib.optionalString (form ? review && form.review != null) "${form.review}\n\n"
         + "`${form.id}` from ${sources}."
         + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
@@ -120,7 +121,7 @@ let
       code = if program == null then { } else program.render form.args args;
       slots = byName (arg: code.${arg.kind} or (emitArg arg args.${arg.name})) form.args;
     in
-    template form.emit slots;
+    lib.warnIf (service && form ? notice) "${form.id} ${form.notice}" (template form.emit slots);
 
   # A prefix collision would silently merge an option with its descendants.
   checkScope = spec:

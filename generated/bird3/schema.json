@@ -28,6 +28,8 @@
     "proto/babel/config.Y": "4137da9f963b6234d5901bb8a223868d44edc362856d4bffa6eaaa6f83af1229",
     "proto/bfd/config.Y": "3f60567836e4c24c329cab8557902431f89e8dac6bffc04e8a30cee3dd0d6fc4",
     "proto/bgp/attrs.c": "eb7dd1933aebc286b52de0fa233c46e54d1027ca96c58fee5ee6b601f5c06803",
+    "proto/bgp/bgp.c": "1b726c67f1935ce346a78d9eb186ee47b14000ccc09a44a701f1967e1ae5334b",
+    "proto/bgp/bgp.h": "688ab8d88cd6b9c8d966243e480a71152d71ee1047ab7338865651d63218a6bc",
     "proto/bgp/config.Y": "5b236324db615d335a69199a496a09a1e0e4a4344ea24baea5c9c218811f8e28",
     "proto/bmp/config.Y": "962372c12fd9a90cebde8c546e4b6f8ac8c4d4fec036488a82eb73625b91d9c3",
     "proto/bridge/config.Y": "7c21f8e21bd413b8c2b13862820a050783494f9715ead073eddd0ba42cd49167",
@@ -1580,7 +1582,7 @@
             {
               "name": "value",
               "kind": "integer_expr",
-              "ranges": [ [ 0, 4294967295 ] ],
+              "ranges": [ [ 0, 2147483647 ] ],
               "max_length": 64
             }
           ],
@@ -1591,7 +1593,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3844, "last": 3845 }
           },
-          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "review": "Polyglot limits the value to 2147483647 because BIRD stores it in a signed int.",
           "origins": [
             {
               "path": "proto/bgp/config.Y",
@@ -1599,6 +1601,7 @@
               "last": 210,
               "column": 4
             },
+            { "path": "proto/bgp/bgp.h", "line": 127, "last": 127 },
             {
               "path": "conf/confbase.Y",
               "line": 255,
@@ -2504,7 +2507,7 @@
             {
               "name": "value",
               "kind": "integer_expr",
-              "ranges": [ [ 0, 4294967295 ] ],
+              "ranges": [ [ 0, 2147483646 ] ],
               "max_length": 64
             }
           ],
@@ -2515,7 +2518,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3622, "last": 3624 }
           },
-          "review": "Use a decimal literal or a named integer constant. BIRD checks the peer context.",
+          "review": "Polyglot limits the value to 2147483646 because BIRD adds one to the signed int when checking the AS path.",
           "origins": [
             {
               "path": "proto/bgp/config.Y",
@@ -2523,6 +2526,8 @@
               "last": 235,
               "column": 4
             },
+            { "path": "proto/bgp/bgp.h", "line": 116, "last": 116 },
+            { "path": "proto/bgp/attrs.c", "line": 1622, "last": 1622 },
             {
               "path": "conf/confbase.Y",
               "line": 255,
@@ -4223,6 +4228,7 @@
             { "path": "filter/f-inst.c", "line": 1300, "last": 1324 },
             { "path": "proto/bgp/attrs.c", "line": 1168, "last": 1175 },
             { "path": "proto/bgp/attrs.c", "line": 1442, "last": 1459 },
+            { "path": "proto/bgp/bgp.c", "line": 4353, "last": 4356 },
             { "path": "nest/rt-attr.c", "line": 758, "last": 769 },
             { "path": "conf/cf-lex.l", "line": 749, "last": 754 },
             { "path": "conf/cf-lex.l", "line": 914, "last": 925 },
@@ -4485,6 +4491,7 @@
             { "path": "filter/f-inst.c", "line": 1300, "last": 1324 },
             { "path": "proto/bgp/attrs.c", "line": 1168, "last": 1175 },
             { "path": "proto/bgp/attrs.c", "line": 1442, "last": 1459 },
+            { "path": "proto/bgp/bgp.c", "line": 4353, "last": 4356 },
             { "path": "nest/rt-attr.c", "line": 758, "last": 769 },
             { "path": "conf/cf-lex.l", "line": 749, "last": 754 },
             { "path": "conf/cf-lex.l", "line": 914, "last": 925 },

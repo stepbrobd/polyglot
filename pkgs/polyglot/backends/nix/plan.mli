@@ -5,6 +5,7 @@ type field =
   ; key : string option
   ; inline : string option
   ; delegated : string list option
+  ; notice : string option
   ; paths : string list list
   ; service_paths : string list list
   }

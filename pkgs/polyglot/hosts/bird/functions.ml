@@ -126,6 +126,15 @@ let read source build ~(evidence : Evidence.t) ~manual =
           18
           "a385cfd0c2bce1bf01154b610b9acabe482c8acc8ece637c10ff5ec03ef86b0c"
       ; review
+          "proto/bgp/bgp.c"
+          "void bgp_build(void)"
+          4
+          (Source.digest
+             "void bgp_build(void)\n\
+              {\n\
+             \  proto_build(&proto_bgp);\n\
+             \  bgp_register_attrs();")
+      ; review
           "nest/rt-attr.c"
           "ea_register_init(struct ea_class *clp)"
           12

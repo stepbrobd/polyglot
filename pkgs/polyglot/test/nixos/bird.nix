@@ -37,6 +37,7 @@ assert rejects (get [ routing transit handwritten ]);
 assert rejects (get [ routing transit other ]);
 assert rejects (get [{ settings = [{ router-id = "192.0.2.10"; }]; }]);
 assert rejects (get [ routing transit { settings.protocol.device.transit4 = { }; } ]);
+assert documents named "protocol.bgp.<name>.password" "Nix store" "build logs";
 assert documents named "protocol.bgp.<name>.local.as" "bgp.local-as" "proto/bgp/config.Y:";
 assert documents named "protocol.bgp.<name>.hold-time" "bgp.hold-time" "proto/bgp/config.Y:";
 assert (get [ handwritten ]) == handwritten.config;

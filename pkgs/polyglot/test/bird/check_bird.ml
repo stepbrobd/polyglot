@@ -141,10 +141,29 @@ let () =
     (doc "root" [ router; device "links"; peer ~import:"none" session ])
     (lines
        [ header; links; block ~policy:"none" [ remote; "hold time 30;"; "passive on;" ] ]);
-  let definition =
-    item "root.define" [ "name", `String "SESSION_HOLD"; "value", `Int 30 ]
-  in
+  let define n = item "root.define" [ "name", `String "SESSION_HOLD"; "value", `Int n ] in
   let reference = value "bgp.hold-time" (`Assoc [ "symbol", `String "SESSION_HOLD" ]) in
+  let definition = define 30 in
+  let use = peer [ neighbor; reference ] in
+  List.iter
+    (fun body -> invalid (doc "root" body))
+    [ [ use ]
+    ; [ use; definition ]
+    ; [ define 2; use ]
+    ; [ definition; definition; use ]
+    ; [ device "SESSION_HOLD"; use ]
+    ];
+  (match Probe.render schema (doc "bgp" [ reference ]) with
+   | Ok "hold time SESSION_HOLD;\n" -> ()
+   | _ -> failwith "BGP fragments may use external definitions");
+  List.iter
+    (fun (field, maximum) ->
+       let sample n = doc "bgp" [ value ("bgp." ^ field) (`Int n) ] in
+       invalid (sample (maximum + 1));
+       match Probe.render schema (sample maximum) with
+       | Ok _ -> ()
+       | _ -> failwith ("Unexpected upper bound for " ^ field))
+    [ "send-hold-time", 2147483647; "allow-local-as", 2147483646 ];
   check
     "symbolic"
     (doc "root" [ router; definition; device "links"; peer [ neighbor; reference ] ])

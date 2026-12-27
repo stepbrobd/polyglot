@@ -144,6 +144,16 @@ let diff left right =
     print_report report
 ;;
 
+let document schema values =
+  let* doc = Document.decode schema values in
+  let* () =
+    match (Schema.data schema).language with
+    | "bird" -> Polyglot_bird.References.check doc
+    | _ -> Ok ()
+  in
+  Ok doc
+;;
+
 let inspect input path =
   let* schema = load input in
   let* report =
@@ -157,7 +167,7 @@ let inspect input path =
       let visit at names spec body =
         programs := Polyglot_docs.Effects.program at names spec body :: !programs
       in
-      let* document = Document.decode schema values in
+      let* document = document schema values in
       Document.iter_programs visit document;
       Ok (`Assoc [ "programs", `List (List.rev !programs) ])
   in
@@ -167,7 +177,7 @@ let inspect input path =
 let render input path =
   let* schema = load input in
   let* values = Json.read path in
-  let* document = Document.decode schema values in
+  let* document = document schema values in
   let fragment = Polyglot_native.Render.document document in
   if fragment <> "" then print_endline fragment;
   Ok ()

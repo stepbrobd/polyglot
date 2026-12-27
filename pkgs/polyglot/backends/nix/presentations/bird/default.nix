@@ -14,7 +14,8 @@ let
   peers = values.protocol-bgp;
   functions = values.function;
   filters = values.filter;
-  names = lib.concatMap attrNames [ values.define values.protocol-device functions filters peers ];
+  named = builtins.filter (form: form.identity != null) schema.scopes.root.forms;
+  names = lib.concatMap (form: attrNames values.${form.name}) named;
   references = kind: name: body:
     let locals = attrNames body.vars ++ map (p: p.name) (body.args or [ ]); in
     map

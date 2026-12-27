@@ -158,7 +158,7 @@ let hold () =
   in
   let ranges build =
     let rule = Build.find build "bgp_proto" "bgp_proto HOLD TIME expr ';'" in
-    Scalars.ranges build rule [ "HOLD"; "TIME" ]
+    fst (Scalars.ranges (Source.create "fixture") build rule [ "HOLD"; "TIME" ])
   in
   let intervals = ranges (build 3) in
   let allowed n = List.exists (fun (lo, hi) -> lo <= n && n <= hi) intervals in
@@ -200,7 +200,7 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
       }
   in
   let manual = Manual.parse ~version:"test" "<label id=\"bgp\">\nBGP settings." in
-  let derive build = Scalars.derive build evidence manual in
+  let derive build = Scalars.derive (Source.create "fixture") build evidence manual in
   let f = Build.unique "new scalar" (derive build) in
   Alcotest.(check string) "lexer spelling" "new-switch" f.name;
   assert (f.emit = [ Literal "new switch "; Argument "value"; Literal ";" ]);
@@ -211,7 +211,18 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
   let wrong = { build with keywords = ("SECOND", "other", at) :: build.keywords } in
   rejects [ "ambiguous"; "SECOND" ] (fun () -> derive wrong);
   let missing = { build with rules = List.tl build.rules } in
-  rejects [ "missing"; "bool -> ON" ] (fun () -> derive missing)
+  rejects [ "missing"; "bool -> ON" ] (fun () -> derive missing);
+  List.iter
+    (fun action ->
+       let lines = "bgp_proto: bgp_proto FIRST SECOND bool ';' " ^ action ^ ";" in
+       rejects [ "stale"; "FIRST SECOND"; "$4" ] (fun () ->
+         derive (fixture ~keywords lines)))
+    [ ""
+    ; "{ BGP_CFG->enabled = $3; }"
+    ; "{ BGP_CFG->enabled = !$4; }"
+    ; "{ BGP_CFG->enabled = $4; other(); }"
+    ; "{ OTHER_CFG->enabled = $4; }"
+    ]
 ;;
 
 let documentation () =

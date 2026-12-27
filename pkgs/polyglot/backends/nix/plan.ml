@@ -7,6 +7,7 @@ type field =
   ; key : string option
   ; inline : string option
   ; delegated : string list option
+  ; notice : string option
   ; paths : string list list
   ; service_paths : string list list
   }
@@ -37,7 +38,15 @@ let local language scope (form : form) =
     | "bind", "options.forward" -> Some [ "services"; "bind"; "forward" ]
     | _ -> None
   in
-  { path; key; inline; delegated; paths = []; service_paths = [] }
+  let notice =
+    match language, id with
+    | "bird", "bgp.password" ->
+      Some
+        "Use public test values only. BIRD settings enter the Nix store and can appear \
+         in build logs."
+    | _ -> None
+  in
+  { path; key; inline; delegated; notice; paths = []; service_paths = [] }
 ;;
 
 let rec prefix xs ys =
@@ -74,12 +83,25 @@ let check_scheduler schema =
     if List.assoc_opt name f.args <> Some expected
     then Source.fail "unexpected BIRD scheduler slot %s.%s" f.name name
   in
-  let define = declaration "define" in
-  (match List.assoc_opt "value" define.args with
-   | Some (Integer _) -> ()
-   | _ -> Source.fail "expected an integer BIRD definition");
   ignore (declaration "protocol-device");
   slot (declaration "protocol-bgp") "body" (Block "bgp");
+  let uses_constant (f : form) =
+    match f.args with
+    | [ ("value", Integer_expr _) ] -> true
+    | _ -> false
+  in
+  let root = (scope schema "root").forms in
+  if
+    List.exists uses_constant (scope schema "bgp").forms
+    || List.exists (fun (f : form) -> f.name = "define") root
+  then (
+    let define = declaration "define" in
+    (match List.assoc_opt "value" define.args with
+     | Some (Integer _) -> ()
+     | _ -> Source.fail "expected an integer BIRD definition");
+    let before_peer = List.take_while (fun (f : form) -> f.name <> "protocol-bgp") root in
+    if not (List.mem define before_peer)
+    then Source.fail "BIRD definitions must precede BGP declarations");
   slot (require "bgp" "ipv4") "value" (Block "ipv4");
   let fn = declaration "function" in
   slot fn "args" Parameters;
@@ -159,13 +181,19 @@ let encode plan : Json.t =
   let text v = `String v in
   let path xs = `List (List.map text xs) in
   let field (id, f) =
+    let notice =
+      match f.notice with
+      | Some message -> [ "notice", text message ]
+      | None -> []
+    in
     ( id
     , `Assoc
-        [ "path", path f.path
-        ; "key", option text f.key
-        ; "inline", option text f.inline
-        ; "delegated", option path f.delegated
-        ] )
+        (notice
+         @ [ "path", path f.path
+           ; "key", option text f.key
+           ; "inline", option text f.inline
+           ; "delegated", option path f.delegated
+           ]) )
   in
   `Assoc (List.map field (Fields.bindings plan))
 ;;

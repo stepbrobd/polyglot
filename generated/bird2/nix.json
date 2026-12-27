@@ -294,6 +294,7 @@
     "delegated": null
   },
   "bgp.password": {
+    "notice": "Use public test values only. BIRD settings enter the Nix store and can appear in build logs.",
     "path": [ "password" ],
     "key": null,
     "inline": "value",

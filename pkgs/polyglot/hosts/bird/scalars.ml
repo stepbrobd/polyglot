@@ -43,6 +43,23 @@ let switch build =
     ] )
 ;;
 
+let assignment =
+  Re.Perl.compile_pat {|^BGP_CFG->[A-Za-z_][A-Za-z0-9_]*[ \t]*=[ \t]*\$([0-9]+);$|}
+;;
+
+let direct build (rule : Grammar.rule) tokens =
+  Build.check build rule;
+  (* bgp_proto occupies slot 1, followed by one slot per keyword *)
+  let slot = List.length tokens + 2 in
+  match Option.bind rule.action (Re.exec_opt assignment) with
+  | Some groups when Re.Group.get groups 1 = string_of_int slot -> ()
+  | _ ->
+    Source.fail
+      "stale BIRD action for %s, expected a direct assignment of $%d to a BGP_CFG field"
+      (Build.describe rule)
+      slot
+;;
+
 let quoted build (evidence : Evidence.t) rule tokens =
   let origins = [ Build.plain build "text" "TEXT"; evidence.quoted ] in
   let review = "Use a single-line string without double quotes." in
@@ -61,14 +78,23 @@ let quoted build (evidence : Evidence.t) rule tokens =
         "%s BIRD rejects %% and names longer than %d bytes."
         review
         (evidence.max_length - 16) )
-  | _ -> Quoted, origins, review ^ " BIRD checks content and length."
+  | _ ->
+    (match tokens with
+     | [ "INTERFACE" ] ->
+       Build.check build rule ~action:"BGP_CFG->iface = if_get_by_name($3);"
+     | _ -> direct build rule tokens);
+    Quoted, origins, review ^ " BIRD checks content and length."
 ;;
 
-(* only a reviewed guard may narrow a literal or its referenced constant *)
-let ranges build rule tokens =
-  let check action ranges =
+(* guards and signed storage constrain literals and referenced constants alike *)
+let ranges source build rule tokens =
+  let check ?(origins = []) action ranges =
     Build.check build rule ~action;
-    ranges
+    ranges, origins
+  in
+  let declaration line =
+    let path = "proto/bgp/bgp.h" in
+    Evidence.section path (Source.read source path) line 1 (Source.digest ("  " ^ line))
   in
   match tokens with
   | [ "HOLD"; "TIME" ] ->
@@ -87,6 +113,32 @@ let ranges build rule tokens =
     check
       {|BGP_CFG->dynamic_name_digits = $5; if ($5>10) cf_error("Dynamic name digits must be at most 10");|}
       [ 0L, 10L ]
+  | [ "START"; "DELAY"; "TIME" ] ->
+    check
+      {|BGP_CFG->connect_delay_time = $5; cf_warn("%s: Start delay time option is deprecated, use connect delay time", this_proto->name);|}
+      uint32
+  | [ "SEND"; "HOLD"; "TIME" ] ->
+    check
+      ~origins:[ declaration "int send_hold_time;" ]
+      "BGP_CFG->send_hold_time = $5;"
+      [ 0L, 2147483647L ]
+  | [ "ALLOW"; "LOCAL"; "AS" ] ->
+    let path = "proto/bgp/attrs.c" in
+    let increment = "int num = p->cf->allow_local_as + 1;" in
+    check
+      ~origins:
+        [ declaration
+            "int allow_local_as;\t\t\t/* Allow that number of local ASNs in incoming \
+             AS_PATHs */"
+        ; Evidence.section
+            path
+            (Source.read source path)
+            increment
+            1
+            (Source.digest ("  " ^ increment))
+        ]
+      "BGP_CFG->allow_local_as = $5;"
+      [ 0L, 2147483646L ]
   | _ ->
     let prefix, timer =
       match tokens with
@@ -116,9 +168,8 @@ let ranges build rule tokens =
      | [ "LONG"; "LIVED"; "STALE"; "TIME" ] ->
        limit "llgr_time" "long-lived stale time" 24 "2^24"
      | _ ->
-       if Option.exists (String.includes ~affix:"cf_error") rule.action
-       then Source.fail "unreviewed BIRD guard for %s" (Build.describe rule);
-       uint32)
+       direct build rule tokens;
+       uint32, [])
 ;;
 
 type child =
@@ -144,7 +195,7 @@ let candidate build ((rule : Grammar.rule), active) =
   | _ -> None
 ;;
 
-let derive build (evidence : Evidence.t) manual =
+let derive source build (evidence : Evidence.t) manual =
   let reference = lazy (expression build evidence) in
   let boolean = lazy (switch build) in
   let field (rule, tokens, arg) =
@@ -152,27 +203,40 @@ let derive build (evidence : Evidence.t) manual =
     let prefix = String.concat " " words in
     let name = String.concat "-" words in
     let docs = Manual.bgp manual prefix in
-    Build.check build rule;
     let kind, children, review =
       match arg with
       | Switch ->
+        (match tokens with
+         | [ "BFD" ] ->
+           Build.check
+             build
+             rule
+             ~action:"if ($3) init_bfd_opts(&BGP_CFG->bfd); else BGP_CFG->bfd = NULL;"
+         | _ -> direct build rule tokens);
         let kind, children = Lazy.force boolean in
         kind, children, "Use an explicit switch. BIRD checks the peer context."
       | Expr ->
-        let ranges = ranges build rule tokens in
+        let ranges, origins = ranges source build rule tokens in
         let review =
           match tokens with
           | [ "HOLD"; "TIME" ] ->
             "Use zero or 3 through 65535, as a decimal literal or a named integer \
              constant."
+          | [ "SEND"; "HOLD"; "TIME" ] ->
+            "Polyglot limits the value to 2147483647 because BIRD stores it in a signed \
+             int."
+          | [ "ALLOW"; "LOCAL"; "AS" ] ->
+            "Polyglot limits the value to 2147483646 because BIRD adds one to the signed \
+             int when checking the AS path."
           | _ ->
             "Use a decimal literal or a named integer constant. BIRD checks the peer \
              context."
         in
         ( Integer_expr { ranges; max_length = evidence.max_length }
-        , Lazy.force reference
+        , origins @ Lazy.force reference
         , review )
       | Address ->
+        direct build rule tokens;
         ( Ipv4
         , [ Build.rule build "ipa" "IP4" ~action:"$$ = ipa_from_ip4($1);"
           ; evidence.address

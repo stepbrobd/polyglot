@@ -75,6 +75,8 @@ prepared.overrideAttrs (old: {
     ' "$out/schema.json"
     jq -e '
       .options["bgp.hold-time"].args[0].ranges == [[0,0],[3,65535]] and
+      .options["bgp.send-hold-time"].args[0].ranges == [[0,2147483647]] and
+      .options["bgp.allow-local-as"].args[0].ranges == [[0,2147483646]] and
       .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and
       .options["root.function"].origins[0].path == "filter/config.Y" and
       .program.attributes.bgp_med == {optional:true, writable:true} and
@@ -86,6 +88,18 @@ prepared.overrideAttrs (old: {
       .trace["bgp.hold-time"].typedness.value == "range_or_reference" and
       .trace["root.function"].verification == "Template.complete_spec"
     ' "$out/inventory.json"
+    # require the definition only when the schema offers symbolic numbers
+    jq 'del(.scopes.root.forms[] | select(.name == "define"))' "$out/schema.json" > missing.json
+    if polyglot inspect --schema missing.json > /dev/null 2> rejection; then
+      echo "accepted symbolic values without a definition" >&2
+      exit 1
+    fi
+    grep -F 'missing BIRD scheduler input root.define' rejection
+    jq '(.scopes.bgp.forms[].args[] | select(.kind == "integer_expr")) |=
+      (.kind = "integer" | del(.max_length))' missing.json > literal.json
+    polyglot diff literal.json "$out/schema.json" > additions.json
+    jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
+
     jq '.scopes.ipv4.forms[0].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
     if polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad" > /dev/null 2> rejection; then
       echo "accepted a function as a channel filter" >&2
@@ -105,8 +119,39 @@ prepared.overrideAttrs (old: {
     expectRejection "filter/f-inst.c section INST(FI_DIVIDE"
     substituteInPlace filter/f-inst.c --replace-fail 'v2.val.i / v1.val.i' 'v1.val.i / v2.val.i'
 
-    # edit both the assembly and its source without changing the Bison report
+    ${lib.optionalString (name == "bird3") ''
+      cp proto/bgp/bgp.c "$TMPDIR/bgp.c"
+      sed -i '/bgp_register_attrs();/d' proto/bgp/bgp.c
+      expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
+      mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
+    ''}
+    substituteInPlace proto/bgp/bgp.h --replace-fail 'int send_hold_time;' 'uint send_hold_time;'
+    expectRejection "proto/bgp/bgp.h section int send_hold_time;"
+    substituteInPlace proto/bgp/bgp.h --replace-fail 'uint send_hold_time;' 'int send_hold_time;'
+    substituteInPlace proto/bgp/attrs.c --replace-fail 'allow_local_as + 1' 'allow_local_as + 2'
+    expectRejection "proto/bgp/attrs.c section int num = p->cf->allow_local_as"
+    substituteInPlace proto/bgp/attrs.c --replace-fail 'allow_local_as + 2' 'allow_local_as + 1'
+
+    # a new production acquires a field and documentation without a recipe case
     files=(proto/bgp/config.Y obj/conf/cf-parse.y)
+    passive="bgp_proto PASSIVE bool ';' { BGP_CFG->passive = \$3; }"
+    extended="$passive | bgp_proto ENABLE PASSIVE bool ';' { BGP_CFG->passive = \$4; }"
+    substituteInPlace "''${files[@]}" --replace-fail "$passive" "$extended"
+    cp obj/conf/cf-parse.xml "$TMPDIR/original.xml"
+    bison --xml=obj/conf/cf-parse.xml --output=obj/conf/cf-parse.c obj/conf/cf-parse.y
+    polyglot generate --host ${name} --source . --target docs --out "$TMPDIR/extended"
+    jq -e '
+      .options["bgp.enable-passive"] |
+      .args[0].kind == "boolean" and .docs.relation == "enclosing" and
+      .trace.nixos.paths == [["services","bird","settings","protocol","bgp","<name>","enable-passive"]]
+    ' "$TMPDIR/extended/options.json"
+    mv "$TMPDIR/original.xml" obj/conf/cf-parse.xml
+    substituteInPlace "''${files[@]}" --replace-fail "$extended" "$passive"
+
+    # edit both the assembly and its source without changing the Bison report
+    substituteInPlace "''${files[@]}" --replace-fail 'rr_client = $4;' 'rr_client = !$4;'
+    expectRejection "stale BIRD action for bgp_proto -> bgp_proto RR CLIENT"
+    substituteInPlace "''${files[@]}" --replace-fail 'rr_client = !$4;' 'rr_client = $4;'
     substituteInPlace "''${files[@]}" --replace-fail '$4<3' '$4<4'
     expectRejection "stale BIRD action for bgp_proto -> bgp_proto HOLD TIME"
     polyglot inventory --host ${name} --source . > changed.json
