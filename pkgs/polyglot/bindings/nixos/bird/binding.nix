@@ -3,7 +3,7 @@
 let
   cfg = config.services.bird;
   api = runtime { inherit lib schema; service = true; };
-  rendered = if cfg.settings == null then "" else api.render cfg.settings;
+  rendered = (api.fromMerged cfg.settings).text;
   active = rendered != "";
   major = lib.versions.major schema.version;
 in

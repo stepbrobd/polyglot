@@ -1,6 +1,9 @@
 { lib, runtime, schema }:
 let
-  evaluate = scope: (runtime { inherit lib schema scope; }).eval;
+  evaluate = scope: modules: ((runtime { inherit lib schema scope; }).eval modules).text;
+  inspect = settings:
+    let sample = (runtime { inherit lib schema; }).eval [{ inherit settings; }]; in
+    { inherit (sample) document text; };
   secondary = import ../../../../examples/bind/secondary.nix;
   named = settings: evaluate "named" [{ inherit settings; }];
   staff = import ../../../../examples/bind/staff.nix;
@@ -14,6 +17,11 @@ assert rejects { options.dual-stack-servers = { port = 65536; addresses = [ ]; }
 assert rejects { options.forwarders = { port = 70000; addresses = [ ]; }; };
 assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 65535; addresses = [ ]; }; });
 {
+  documents = {
+    staff = inspect staff;
+    secondary = inspect secondary;
+    recursive = inspect { acl.nested = [{ negate.group = [{ network = "::1/128"; }]; }]; };
+  };
   staff = evaluate "named" [{ settings = staff; }];
   file = (builtins.head staff.view).zone.primary."example.test".file;
   endpoints = named (secondary // {

@@ -1,5 +1,6 @@
 { lib, runtime, form, slot, rejects }:
 let
+  evaluate = api: modules: (api.eval modules).text;
   binary = op: nonzero: { inherit nonzero; emit = [ "(" (slot "left") op (slot "right") ")" ]; };
   program = {
     scalar = "num";
@@ -85,12 +86,12 @@ let
   }).eval [ ]);
 in
 assert lib.any (o: lib.hasSuffix ".fn.steps" o.name && lib.hasInfix "return" o.type) docs;
-assert file.eval [ read (write lib.mkBefore) ] == "fn f(): num {\nnum x;\nx := 1;\nyield x;\n}";
-assert rejects (file.eval [ read (write lib.mkAfter) ]);
-assert rejects (file.eval [ read ]);
+assert evaluate file [ read (write lib.mkBefore) ] == "fn f(): num {\nnum x;\nx := 1;\nyield x;\n}";
+assert rejects (evaluate file [ read (write lib.mkAfter) ]);
+assert rejects (evaluate file [ read ]);
 assert file.render { fn = basic; } == "fn f(): num {\nyield 0;\n}";
 assert rejects (file.render { fn = builtins.removeAttrs basic [ "steps" ]; });
-assert file.eval [
+assert evaluate file [
   { settings.rule = [{ name = "r"; steps = [ (assign mark 4294967295) "no" ]; }]; }
   { settings = { fn = example; choice.use = "r"; }; }
 ] == ''

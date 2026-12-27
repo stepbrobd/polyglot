@@ -6,10 +6,10 @@ let
   named = api "named";
   global = api "options";
   settings = cfg.settings;
-  optionText = global.render (settings.options or null);
+  optionText = (global.fromMerged (settings.options or null)).text;
   declarations =
     if settings == null then ""
-    else named.render (settings // { options = null; });
+    else (named.fromMerged (settings // { options = null; })).text;
   active = optionText != "" || declarations != "";
   hasViews = (settings.view or null) != null && settings.view != [ ];
   hasZones = lib.any (zones: zones != { }) (builtins.attrValues (settings.zone or { }));

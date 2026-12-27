@@ -183,6 +183,7 @@ let () =
   List.iter (fun case -> check "probe" case (body case.input)) (globals @ scopes);
   List.iter check_mutation mutations;
   let nix = Yojson.Safe.from_file file in
+  Probe.check_documents schema nix;
   check_documents schema nix;
   List.iter
     (fun (name, case) ->

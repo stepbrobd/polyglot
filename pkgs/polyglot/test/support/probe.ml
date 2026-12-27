@@ -37,3 +37,17 @@ let render schema values =
   with_file (Yojson.Safe.to_string values) (fun path ->
     run "polyglot" [ "render"; "--schema"; schema; "--values"; path ])
 ;;
+
+(* Each Nix document must be consumable by the CLI without any target state. *)
+let check_documents schema cases =
+  let open Yojson.Safe.Util in
+  member "documents" cases
+  |> to_assoc
+  |> List.iter (fun (name, sample) ->
+    let doc = member "document" sample in
+    let text = member "text" sample |> to_string in
+    match render schema doc with
+    | Ok output when output = if text = "" then "" else text ^ "\n" -> ()
+    | Ok output -> failwith (sprintf "%s rendered differently\n%s\n%s" name output text)
+    | Error (out, err) -> failwith (sprintf "%s did not reload\n%s%s" name out err))
+;;

@@ -1,13 +1,17 @@
 { lib, runtime, schema }:
 let
+  evaluate = api: modules: (api.eval modules).text;
   root = runtime { inherit lib schema; };
   bgp = runtime { inherit lib schema; scope = "bgp"; };
   routing = (import ../../../../examples/bird/routing.nix { inherit lib; }).services.bird;
   transit = (import ../../../../examples/bird/transit.nix).services.bird;
   upstream = (import ../../../../examples/bird/upstream.nix { inherit lib; }).services.bird;
   transit6 = (import ../../../../examples/bird/transit6.nix).services.bird;
-  inherited = root.eval [ upstream transit6 ];
-  named = root.eval [ routing transit ];
+  inspect = modules:
+    let sample = root.eval modules; in
+    { inherit (sample) document text; };
+  inherited = evaluate root [ upstream transit6 ];
+  named = evaluate root [ routing transit ];
   peers = lib.evalModules {
     modules = [
       { options.peers = lib.mkOption { type = lib.types.attrsOf bgp.type; }; }
@@ -17,7 +21,7 @@ let
   };
   example = (import ../../../../examples/bird/import-med.nix).services.bird;
   inherit (example.settings.function) adjusted_med;
-  symbolic = n: root.eval [
+  symbolic = n: evaluate root [
     { settings = base; }
     { settings.define.SESSION_HOLD = n; }
     { settings.protocol.bgp.transit4 = session // { hold-time.symbol = "SESSION_HOLD"; }; }
@@ -27,7 +31,7 @@ let
     router-id = "192.0.2.10";
     protocol.device.links = { };
   };
-  peer = body: root.eval [{ settings = base; } { settings.protocol.bgp.transit4 = body; }];
+  peer = body: evaluate root [{ settings = base; } { settings.protocol.bgp.transit4 = body; }];
   channel = {
     local.as = 64512;
     ipv4 = { import = "all"; export = "none"; };
@@ -81,8 +85,8 @@ let
       };
     };
   });
-  dependencies = root.eval [{ settings = base; } policy functions];
-  copyAs = kind: root.eval [{ settings = base; }
+  dependencies = evaluate root [{ settings = base; } policy functions];
+  copyAs = kind: evaluate root [{ settings = base; }
     {
       settings.define.AS_INTERNAL = 64512;
       settings.${kind}.bgp.original = {
@@ -124,7 +128,7 @@ assert malformed { plan = lib.recursiveUpdate plan { "bgp.neighbor".path = [ "fr
 assert rejects (symbolic 2);
 assert bgp.render { start-delay-time = 10; } == "start delay time 10;";
 assert bgp.render { connect-delay-time = 20; } == "connect delay time 20;";
-assert rejects (bgp.eval [{ settings.start-delay-time = 10; } { settings.connect-delay-time = 20; }]);
+assert rejects (evaluate bgp [{ settings.start-delay-time = 10; } { settings.connect-delay-time = 20; }]);
 assert rejects (peer { start-delay-time = 10; connect-delay-time = 20; });
 assert rejects (peer { direct = { }; multihop = 2; });
 assert rejects (peer { direct = { }; updates = [{ multihop = 3; }]; });
@@ -132,7 +136,7 @@ assert rejects (peer { updates = [{ hold-time = 2; }]; });
 assert rejects (peer { updates = [{ hold-time.symbol = "MISSING"; }]; });
 assert rejects (peer { updates = [{ hold-time = 10; multihop = 3; }]; });
 assert rejects (peer { updates = [{ ipv4 = { }; }]; });
-assert bgp.eval [
+assert evaluate bgp [
   { settings.updates = [{ multihop = 3; }]; }
   { settings.updates = lib.mkBefore [{ direct = { }; }]; }
 ] == "direct;\nmultihop 3;";
@@ -157,13 +161,13 @@ assert bgp.render { neighbor.address = "2001:db8::1"; } == "neighbor 2001:db8::1
 assert bgp.render { neighbor = { port = 179; peer-type = "internal"; }; } == "neighbor port 179 internal;";
 assert bgp.render { local = { address = "2001:db8::2"; as = 64512; port = 179; }; }
   == "local 2001:db8::2;\nlocal port 179;\nlocal as 64512;";
-assert inherited == root.eval [ transit6 upstream ];
-assert inherited == root.eval [ transit6 upstream { settings.template.bgp.deactivated = lib.mkIf false { }; } ];
+assert inherited == evaluate root [ transit6 upstream ];
+assert inherited == evaluate root [ transit6 upstream { settings.template.bgp.deactivated = lib.mkIf false { }; } ];
 assert root.render { table = { ipv4.master4 = { }; ipv6.master6 = { }; }; }
   == "ipv4 table master4;\nipv6 table master6;";
-assert named == root.eval [ transit routing ];
-assert named == root.eval [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
-assert dependencies == root.eval [ functions policy { settings = base; } ];
+assert named == evaluate root [ transit routing ];
+assert named == evaluate root [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
+assert dependencies == evaluate root [ functions policy { settings = base; } ];
 assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_cost" ]); }
   == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
 assert root.render { protocol.device.links = { }; } == "protocol device links { }";
@@ -233,9 +237,16 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies inherited;
+  documents = {
+    program = inspect [ example ];
+    copy = inspect [ transit6 upstream ];
+    calls = inspect [{ settings = base; } policy functions];
+    ordered = inspect [{ settings = base; }
+      { settings.protocol.bgp.transit4 = session // { updates = changes; }; }];
+  };
   writes = updates changes;
   reverseWrites = updates (lib.reverseList changes);
-  keywords = root.eval [{ settings = base; }
+  keywords = evaluate root [{ settings = base; }
     {
       settings.template.bgp.edge_session.updates = [
         { direct = { }; }
@@ -248,7 +259,7 @@ assert lib.all invalid [
     }];
   copyTemplate = copyAs "template";
   copyProtocol = copyAs "protocol";
-  chain = root.eval [
+  chain = evaluate root [
     upstream
     transit6
     {
@@ -269,7 +280,7 @@ assert lib.all invalid [
   };
   channels = lib.genAttrs families routes;
   symbolic = symbolic 30;
-  adjusted_med = root.eval [ example ];
+  adjusted_med = evaluate root [ example ];
   adjustedMedInput = lib.importJSON ../../../../examples/bird/import-med.json;
   constant = root.render (base // {
     function.maxval = { return = "int"; exec = [{ return = 4294967295; }]; };
@@ -278,7 +289,7 @@ assert lib.all invalid [
   full = peer (session // timers);
   omitted = peer session;
   missing = peer channel;
-  disabled = bgp.eval [
+  disabled = evaluate bgp [
     { settings = timers; }
     { settings.passive = lib.mkForce false; }
   ];

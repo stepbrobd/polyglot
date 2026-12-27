@@ -379,6 +379,7 @@ let () =
   in
   check "chain" (doc "root" chain) chain_text;
   observe "backup" fields chain_text;
+  Probe.check_documents schema renders;
   let output name = Yojson.Safe.Util.(member name renders |> to_string) in
   let headers =
     String.split_on_char '\n' (output "chain")

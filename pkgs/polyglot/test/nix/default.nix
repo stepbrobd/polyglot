@@ -1,5 +1,6 @@
 { lib }:
 let
+  evaluate = api: modules: (api.eval modules).text;
   # Synthetic forms use the default field layout.
   plan = schema: builtins.listToAttrs (map
     (f: lib.nameValuePair f.id {
@@ -151,17 +152,24 @@ assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { network = "192.0.2.1"; group = [ ]; }
 ];
 assert rejects (file.render { source = "a\\"; });
-assert body.eval [ ] == "";
+assert (body.eval [ ]).declared == null;
+assert (body.eval [ ]).document == { scope = "body"; items = [ ]; };
+assert (body.eval [ common local extra ]).declared.item == [ "b" "a" "a" ];
+assert (file.eval [{ settings.listen.address = "::1"; }]).document == {
+  scope = "file";
+  items = [{ form = "file.listen"; args.address = "::1"; }];
+};
+assert evaluate body [ ] == "";
 assert body.render null == "";
-assert body.eval [ common local extra ] == "switch on;\nitem b;\nitem a;\nitem a;";
-assert body.eval [ common { settings.item = lib.mkForce [ ]; } ] == "switch off;";
-assert body.eval [ common { settings.switch = null; } ] == "item a;";
-assert body.eval [ local { settings.switch = true; } ] == "switch on;\nitem b;";
-assert rejects (body.eval [ local { settings.switch = false; } ]);
-assert rejects (body.eval [ local { settings.switch = null; } ]);
-assert rejects (body.eval [ local { settings.item = null; } ]);
+assert evaluate body [ common local extra ] == "switch on;\nitem b;\nitem a;\nitem a;";
+assert evaluate body [ common { settings.item = lib.mkForce [ ]; } ] == "switch off;";
+assert evaluate body [ common { settings.switch = null; } ] == "item a;";
+assert evaluate body [ local { settings.switch = true; } ] == "switch on;\nitem b;";
+assert rejects (evaluate body [ local { settings.switch = false; } ]);
+assert rejects (evaluate body [ local { settings.switch = null; } ]);
+assert rejects (evaluate body [ local { settings.item = null; } ]);
 assert body.render (merged [ common local ]) == "switch on;\nitem b;\nitem a;";
-assert rejects (body.eval (map finalize [ common local ]));
+assert rejects (evaluate body (map finalize [ common local ]));
 assert body.render { pair = [{ count = 0; policy = "a"; } { count = 65535; policy = "b"; }]; }
   == "pair 0, a;\npair 65535, b;";
 assert lib.all (n: rejects (body.render (pairs n))) [ (-1) 1 2 65536 "3" ];
@@ -176,14 +184,14 @@ assert lib.all (ip: file.render { peer = ip; } == "peer ${ip};")
 assert lib.all (ip: rejects (file.render { peer = ip; }))
   [ "001.2.3.4" "1:2:3" "1::2::3" ":::1" "1:2:3:4:5:6:7::8" "1::12345" "fe80::1%eth0" "::ffff:192.0.2.300" "::1/128" "2001:db8::1;" ];
 assert file.render { listen.address = "::1"; } == "listen ::1;";
-assert file.eval [{ settings.listen.address = "::1"; } { settings.listen.port = 0; }] == "listen ::1 port 0;";
+assert evaluate file [{ settings.listen.address = "::1"; } { settings.listen.port = 0; }] == "listen ::1 port 0;";
 assert rejects (file.render { listen = { address = "::1"; port = 65536; }; });
-assert file.eval [
+assert evaluate file [
   { settings = { empty = lib.mkAfter [{ name = "a"; }]; group = [ group ]; }; }
   { settings = { empty = lib.mkBefore [{ name = "b"; }]; inherit address; }; }
 ] == "empty b { }\nempty a { }\naddress 192.0.2.3;\ngroup g_1 {\npair 3, b;\n}";
-assert file.eval [{ settings.address = address; } { settings = lib.mkForce { }; }] == "";
-assert rejects (file.eval [{ settings.address = address; } { settings.address = "192.0.2.4"; }]);
+assert evaluate file [{ settings.address = address; } { settings = lib.mkForce { }; }] == "";
+assert rejects (evaluate file [{ settings.address = address; } { settings.address = "192.0.2.4"; }]);
 assert lib.all (s: rejects (file.render { address = s; })) [ "0.0.0.01" "256.0.0.0" "0.0.0" ];
 assert lib.all (v: rejects (file.render v)) [
   [{ inherit address; }]

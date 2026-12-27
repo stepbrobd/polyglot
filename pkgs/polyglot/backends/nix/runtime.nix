@@ -202,39 +202,53 @@ let
         instances;
     });
 
-  emitVariant = id: entry:
+  lowerChoice = id: entry:
+    let name = builtins.head (builtins.attrNames entry); in
+    lower scopes.${id}.tags.${name} null entry.${name};
+  lowerArg = arg: value:
+    if arg.kind == "block" then scopes.${arg.scope}.lower value
+    else if arg.kind == "variant" then lowerChoice arg.scope value
+    else if arg.kind == "series" then map (lowerChoice arg.scope) value
+    else value;
+  lower = form: identity: value:
     let
-      name = builtins.head (builtins.attrNames entry);
-      form = scopes.${id}.tags.${name};
+      get = arg:
+        if arg.name == form.key then identity
+        else if arg.name == form.inline then value
+        else value.${arg.name};
+      present = arg: !(arg ? optional_prefix) || get arg != null;
     in
-    emit form null entry.${name};
+    # force the submodule check even for an empty or identity-only payload
+    builtins.seq value {
+      form = form.id;
+      args = byName (arg: lowerArg arg (get arg)) (builtins.filter present form.args);
+    };
+
   emitScalar = arg: value:
     if arg ? alternatives && builtins.elem value arg.alternatives then value
     else if arg.kind == "boolean" then (if value then arg.yes else arg.no)
-    else if arg.kind == "variant" then emitVariant arg.scope value
+    else if arg.kind == "variant" then emit value
     else if arg.kind == "series" then
       lib.concatMapStringsSep arg.separator
-        (entry: emitVariant arg.scope entry + arg.terminator)
+        (entry: emit entry + arg.terminator)
         value
-    else if arg.kind == "block" then scopes.${arg.scope}.render value
+    else if arg.kind == "block" then emitItems value
     else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
     else if arg.kind == "integer_expr" && builtins.isAttrs value then value.symbol
     else if arg.kind == "quoted" then "\"${value}\""
     else toString value;
-  emitArg = arg: value:
-    if !(arg ? optional_prefix) then emitScalar arg value
-    else if value == null then ""
-    else arg.optional_prefix + emitScalar arg value;
-  emit = form: identity: value:
+  emit = item:
     let
-      payload =
-        if form.inline == null then value
-        else lib.optionalAttrs (builtins.isAttrs value) value // { ${form.inline} = value; };
-      args = payload // lib.optionalAttrs (form.key != null) { ${form.key} = identity; };
+      form = byId.${item.form};
+      inherit (item) args;
       code = if program == null then { } else program.render form.args args;
-      slots = byName (arg: code.${arg.kind} or (emitArg arg args.${arg.name})) form.args;
+      slot = arg:
+        if args ? ${arg.name} then
+          code.${arg.kind} or ((arg.optional_prefix or "") + emitScalar arg args.${arg.name})
+        else "";
     in
-    lib.warnIf (service && form ? notice) "${form.id} ${form.notice}" (template form.emit slots);
+    lib.warnIf (service && form ? notice) "${form.id} ${form.notice}" (template form.emit (byName slot form.args));
+  emitItems = lib.concatMapStringsSep "\n" emit;
 
   # A prefix collision would silently merge an option with its descendants.
   checkScope = spec:
@@ -282,7 +296,7 @@ let
       options = lib.foldl' lib.recursiveUpdate (lib.mapAttrs sequence groups)
         (map (form: lib.setAttrByPath form.path (formOption form)) forms);
       writes = builtins.filter (f: f ? assigns) forms;
-      render = merged:
+      occurrencesIn = merged:
         let
           values = byName (form: lib.getAttrFromPath form.path merged) forms;
           explicit = lib.concatLists (lib.mapAttrsToList
@@ -317,38 +331,42 @@ let
             else indices;
           valid = index: original:
             (builtins.elemAt items index).name != null || index == original;
-          emitAt = index:
+          lowerAt = index:
             let item = builtins.elemAt items index; in
-            emit item.form item.name item.value;
+            lower item.form item.name item.value;
         in
         assert conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
           && lib.all lib.id (lib.zipListsWith valid order indices)
           || throw "Invalid schedule for ${id}";
-        lib.concatMapStringsSep "\n" emitAt order;
+        map lowerAt order;
     in
-    { type = types.submodule { inherit options; }; inherit options render forms; tags = byName lib.id forms; };
+    { type = types.submodule { inherit options; }; inherit options forms; lower = occurrencesIn; tags = byName lib.id forms; };
   scopes = lib.mapAttrs makeScope schema.scopes;
 
+  byId = builtins.listToAttrs (map (f: lib.nameValuePair f.id f)
+    (lib.concatMap (s: s.forms) (builtins.attrValues scopes)));
   selected = scopes.${scope};
   settings = mkOption {
     type = types.nullOr selected.type;
     default = null;
     description = "Structured settings for `${schema.language}` scope `${scope}`.";
   };
-  eval = modules:
+  # service bindings already have values merged with this option type
+  fromMerged = declared:
     let
-      result = lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; };
-      values = result.config.settings;
+      document = { inherit scope; items = if declared == null then [ ] else selected.lower declared; };
     in
-    if values == null then "" else selected.render values;
+    { inherit declared document; text = emitItems document.items; };
+  eval = modules:
+    fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
 assert builtins.isInt schema.format && schema.format == 1 || throw "Polyglot requires schema format 1";
 assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";
 assert lib.all checkScope (builtins.attrValues schema.scopes) || throw "Invalid Nix plan";
 {
-  inherit settings eval;
+  inherit settings eval schema plan;
   inherit (selected) type;
   # check direct callers with the same option types as composed modules
-  render = value: eval [{ settings = value; }];
-}
+  render = value: (eval [{ settings = value; }]).text;
+} // lib.optionalAttrs service { inherit fromMerged; }
