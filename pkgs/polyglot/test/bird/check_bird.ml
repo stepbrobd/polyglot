@@ -16,10 +16,10 @@ let timers passive =
   ]
 ;;
 
-let peer fields =
+let peer ?(import = "all") fields =
   let policy name mode = value ("ipv4." ^ name) (`String mode) in
   let channel =
-    value "bgp.ipv4" (`List [ policy "import" "all"; policy "export" "none" ])
+    value "bgp.ipv4" (`List [ policy "import" import; policy "export" "none" ])
   in
   item
     "root.protocol-bgp"
@@ -83,6 +83,12 @@ let () =
   let delay = "error wait time 5, 60;" in
   let full = file [ remote; "hold time 30;"; "passive on;"; delay ] in
   check "full" (root (neighbor :: timers true)) full;
+  let session = [ neighbor; hold 30; value "bgp.passive" (`Bool true) ] in
+  check
+    "named"
+    (doc "root" [ router; device "links"; peer ~import:"none" session ])
+    (lines
+       [ header; links; block ~policy:"none" [ remote; "hold time 30;"; "passive on;" ] ]);
   let adjusted_med =
     {|
 function adjusted_med(int base_med; int link_cost) -> int {
@@ -167,6 +173,6 @@ return (total_med / 2);
     ; file [ remote; "hold time 30;"; "passive on;"; "error wait time 60, 5;" ]
     ];
   print_endline
-    "BIRD passed nine cases per emitter, six hold time boundaries, call arity and two \
+    "BIRD passed ten cases per emitter, six hold time boundaries, call arity and two \
      mutations"
 ;;

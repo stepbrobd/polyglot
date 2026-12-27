@@ -1,4 +1,4 @@
-{ lib, runtime ? import ../../backends/nix/runtime.nix }:
+{ lib, runtime ? import ../../backends/nix }:
 let
   origin = { path = "grammar"; line = 8; last = 9; };
   form = scope: name: cardinality: args: emit: {

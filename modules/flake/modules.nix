@@ -1,7 +1,7 @@
 { lib, ... }:
 
 let
-  runtime = import ../../pkgs/polyglot/backends/nix/runtime.nix;
+  runtime = import ../../pkgs/polyglot/backends/nix;
   module = name:
     let
       schema = lib.importJSON (../../generated + "/${name}/schema.json");

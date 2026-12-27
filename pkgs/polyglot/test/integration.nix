@@ -1,7 +1,7 @@
 { lib, pkgsFinal, polyglot, host, scope, name ? host }:
 
 let
-  runtime = import ../backends/nix/runtime.nix;
+  runtime = import ../backends/nix;
   checked = ../../../generated + "/${name}/schema.json";
   schema = lib.importJSON checked;
   renders = import (./. + "/${host}/renders.nix") { inherit lib runtime schema; };
@@ -24,6 +24,9 @@ assert import ./nix { inherit lib runtime; };
     polyglot generate --schema "$out/schema.json" --target nixos --out "$TMPDIR/reloaded"
     diff -r "$out" "$TMPDIR/reloaded"
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
+    ${lib.optionalString (host == "bird") ''
+      diff -u ${../backends/nix/presentations/bird/default.nix} "$out/bird.nix"
+    ''}
     ${lib.optionalString (schema ? program) ''
       diff -u ${../backends/nix/program.nix} "$out/program.nix"
     ''}
@@ -39,7 +42,7 @@ assert import ./nix { inherit lib runtime; };
 
     check_${host} "$out/schema.json" ${pkgsFinal.writeText "${host}-renders.json" (builtins.toJSON renders)}
     ${lib.optionalString platform.isLinux ''
-      test -s ${files.${name}}
+      ${lib.concatMapStringsSep "\n" (file: "test -s ${file}") (lib.toList files.${name})}
     ''}
 
     # check stale evidence using edits inside the disposable build tree

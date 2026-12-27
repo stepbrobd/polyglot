@@ -1,4 +1,4 @@
-{ lib, schema, scope ? schema.root }:
+{ lib, schema, scope ? schema.root, presentation ? null }:
 let
   inherit (lib) mkOption types;
 
@@ -127,13 +127,15 @@ let
         items = if ordered then orderedItems else namedItems;
       in
       {
+        inherit options;
         type = if ordered then types.listOf (types.attrTag options) else types.submodule { inherit options; };
         render = values: lib.concatStringsSep "\n" (items spec.forms values);
       })
     schema.scopes;
 
+  selected = if presentation == null then scopes.${scope} else presentation { inherit lib scopes; };
   settings = mkOption {
-    type = types.nullOr scopes.${scope}.type;
+    type = types.nullOr selected.type;
     default = null;
     description = "Structured settings for `${schema.language}` scope `${scope}`.";
   };
@@ -142,7 +144,7 @@ let
       result = lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; };
       values = result.config.settings;
     in
-    if values == null then "" else scopes.${scope}.render values;
+    if values == null then "" else selected.render values;
 in
 assert builtins.isInt schema.format && schema.format == 0 || throw "Polyglot requires schema format 0";
 assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";
@@ -153,6 +155,7 @@ assert lib.all
   (builtins.attrValues schema.scopes) || throw "Unsupported Polyglot scope view";
 {
   inherit settings eval;
+  inherit (selected) type;
   # check direct callers with the same option types as composed modules
   render = value: eval [{ settings = value; }];
 }
