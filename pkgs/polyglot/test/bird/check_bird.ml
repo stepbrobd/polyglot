@@ -279,6 +279,7 @@ let () =
   in
   copies ();
   includes schema renders;
+  Queries.check schema renders;
   channels schema Yojson.Safe.Util.(member "channels" renders);
   let check ?reject ?(wrap = Fun.id) name input expected =
     let compare source expected text =

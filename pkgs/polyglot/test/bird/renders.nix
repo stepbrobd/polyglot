@@ -86,7 +86,8 @@ let
     };
   });
   dependencies = evaluate root [{ settings = base; } policy functions];
-  copyAs = kind: evaluate root [{ settings = base; }
+  query = modules: let e = root.eval modules; in { inherit (e) document text resolved; };
+  copyAs = kind: query [{ settings = base; }
     {
       settings.define.AS_INTERNAL = 64512;
       settings.${kind}.bgp.original = {
@@ -102,6 +103,7 @@ let
         neighbor = { as.symbol = "AS_INTERNAL"; peer-type = "internal"; };
       };
     }];
+  queries = import ./queries.nix { inherit lib root query copyAs upstream transit6 base session; };
   changes = [
     { hold-time = 31; }
     { hold-time = 32; }
@@ -238,7 +240,7 @@ assert lib.all invalid [
   [{ return = "base_med + link_cost"; }]
 ];
 {
-  inherit named dependencies inherited;
+  inherit named dependencies inherited queries;
   prelude = evaluate root [
     { settings = base; }
     { settings.include = [ "peers.conf" ]; }
@@ -264,8 +266,8 @@ assert lib.all invalid [
         { bfd-graceful = { }; }
       ];
     }];
-  copyTemplate = copyAs "template";
-  copyProtocol = copyAs "protocol";
+  copyTemplate = (copyAs "template").text;
+  copyProtocol = (copyAs "protocol").text;
   chain = evaluate root [
     upstream
     transit6

@@ -1,4 +1,4 @@
-{ lib, schema, plan, scope ? schema.root, presentation ? null, service ? false }:
+{ lib, schema, plan, scope ? schema.root, presentation ? null, resolver ? null, service ? false }:
 let
   inherit (lib) mkOption types;
 
@@ -358,7 +358,8 @@ let
     let
       document = { inherit scope; items = if declared == null then [ ] else selected.lower declared; };
     in
-    { inherit declared document; text = emitItems document.items; };
+    { inherit declared document; text = emitItems document.items; }
+    // lib.optionalAttrs (resolver != null) { resolved = resolver { inherit lib document byId; }; };
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
@@ -371,3 +372,6 @@ assert lib.all checkScope (builtins.attrValues schema.scopes) || throw "Invalid 
   # check direct callers with the same option types as composed modules
   render = value: (eval [{ settings = value; }]).text;
 } // lib.optionalAttrs service { inherit fromMerged; }
+  // lib.optionalAttrs (resolver != null) {
+  resolve = value: (eval [{ settings = value; }]).resolved;
+}

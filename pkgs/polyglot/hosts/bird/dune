@@ -2,4 +2,4 @@
 
 (library
  (name polyglot_bird)
- (libraries polyglot polyglot_bison re))
+ (libraries polyglot polyglot_bison polyglot_extracted re))

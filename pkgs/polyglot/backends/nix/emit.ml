@@ -1,5 +1,6 @@
 let runtime = [%blob "runtime.nix"]
 let bird = [%blob "presentations/bird/default.nix"]
+let resolve = [%blob "presentations/bird/resolve.nix"]
 let program = [%blob "program.nix"]
 
 let library api =
@@ -28,7 +29,9 @@ let files ?binding plan schema =
   let data = Schema.data schema in
   let scheduler, assets =
     match data.language, data.root with
-    | "bird", "root" -> "presentation = import ./bird.nix; ", [ "bird.nix", bird ]
+    | "bird", "root" ->
+      ( "presentation = import ./bird.nix; resolver = import ./resolve.nix; "
+      , [ "bird.nix", bird; "resolve.nix", resolve ] )
     | _ -> "", []
   in
   let api =

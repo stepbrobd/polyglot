@@ -35,6 +35,7 @@ assert import ./nix { inherit lib; };
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
     ${lib.optionalString (host == "bird") ''
       diff -u ${../backends/nix/presentations/bird/default.nix} "$out/bird.nix"
+      diff -u ${../backends/nix/presentations/bird/resolve.nix} "$out/resolve.nix"
     ''}
     ${lib.optionalString (schema ? program) ''
       diff -u ${../backends/nix/program.nix} "$out/program.nix"

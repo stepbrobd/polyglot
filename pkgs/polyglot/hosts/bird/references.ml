@@ -25,8 +25,19 @@ let calls at lookup (body : Program.t) =
     body.commands
 ;;
 
+(* IPv4 uses mapped IPv6 addresses, so even 0.0.0.0 is nonzero *)
+let nonzero ip =
+  not
+    (String.contains ip ':'
+     && String.for_all
+          (function
+            | '0' | '.' | ':' -> true
+            | _ -> false)
+          ip)
+;;
+
 (* a fragment may refer to a definition supplied by its enclosing file *)
-let check doc =
+let declarations doc =
   let names = Hashtbl.create 16 in
   let device = ref false in
   let addresses = Hashtbl.create 16 in
@@ -100,16 +111,6 @@ let check doc =
     in
     if inherited && Option.is_some assigned
     then Source.fail "%s repeats an inherited neighbor address" item.at;
-    (* IPv4 uses mapped IPv6 addresses, so even 0.0.0.0 is nonzero *)
-    let nonzero ip =
-      not
-        (String.contains ip ':'
-         && String.for_all
-              (function
-                | '0' | '.' | ':' -> true
-                | _ -> false)
-              ip)
-    in
     if inherited || Option.fold ~none:false ~some:nonzero assigned
     then Option.iter (fun name -> Hashtbl.add addresses name ()) assigned_name
   in
@@ -152,7 +153,9 @@ let check doc =
     if recursive then bind ();
     check_arguments item;
     if String.ends_with ~suffix:"-bgp" item.form.name then check_copy assigned_name item;
-    if not recursive then bind ()
+    if not recursive then bind ();
+    assigned_name, item
   in
-  Source.protect (fun () -> if doc.scope.id = "root" then List.iter declaration doc.items)
+  Source.protect (fun () ->
+    if doc.scope.id = "root" then List.map declaration doc.items else [])
 ;;

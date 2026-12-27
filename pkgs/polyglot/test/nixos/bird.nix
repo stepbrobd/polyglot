@@ -12,6 +12,14 @@ let
   signature.settings.function.adjusted_med = removeAttrs example.settings.function.adjusted_med [ "exec" ];
   body.settings.function.adjusted_med = { inherit (example.settings.function.adjusted_med) exec; };
   cfg = named.config.services.bird;
+  peers = import ../../../../examples/bird/peers.nix { inherit lib; };
+  query = defs: (eval defs).config.services.bird.resolved;
+  fromTemplate = query [
+    upstream
+    transit6
+    { settings.template.bgp.upstream.source-address = "2001:db8::2"; }
+    { settings.protocol.bgp.standby = { from = "transit6"; disabled = true; }; }
+  ];
   expected = lib.concatStringsSep "\n" [
     "router id 192.0.2.10;"
     "protocol device links { }"
@@ -30,6 +38,12 @@ let
   handwritten.config = "router id 192.0.2.1;";
   other.package = if name == "bird2" then named.pkgs.bird3 else named.pkgs.bird2;
 in
+assert fromTemplate.protocol.bgp.transit6.local.as.value == 64512;
+assert fromTemplate.protocol.bgp.transit6.hold-time.value == 30;
+assert peers fromTemplate == { neighbors = [ "2001:db8::1" ]; sources = [ "2001:db8::2" ]; };
+assert (query [ handwritten ]).membership.state == "unknown";
+assert rejects (peers (query [ handwritten ]));
+assert rejects (peers (query [ upstream transit6 { settings.include = [ "peers.conf" ]; } ]));
 assert cfg.package == named.pkgs.${name};
 assert cfg.checkConfig;
 assert inherited.config.services.bird.config == get [ transit6 upstream ];

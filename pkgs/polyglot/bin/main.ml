@@ -84,10 +84,18 @@ let generate =
     Term.(const Compiler.generate $ input $ scope $ target $ out)
 ;;
 
+let values =
+  required_arg "values" Arg.file "FILE" "JSON document with scope and ordered items."
+;;
+
+let resolve =
+  command
+    "resolve"
+    "Show inherited BIRD peer fields and membership for an ordered document."
+    Term.(const Compiler.resolve $ input $ values)
+;;
+
 let render =
-  let values =
-    required_arg "values" Arg.file "FILE" "JSON document with scope and ordered items."
-  in
   command
     "render"
     "Print a configuration fragment from ordered JSON values."
@@ -132,5 +140,6 @@ let () =
       ~version:Polyglot.Version.value
       ~doc:"Derive configuration interfaces from program descriptions."
   in
-  exit (Cmd.eval' (Cmd.group info [ generate; inspect; render; inventory; diff ]))
+  exit
+    (Cmd.eval' (Cmd.group info [ generate; inspect; render; resolve; inventory; diff ]))
 ;;

@@ -3,7 +3,8 @@
 let
   cfg = config.services.bird;
   api = runtime { inherit lib schema; service = true; };
-  rendered = (api.fromMerged cfg.settings).text;
+  evaluation = api.fromMerged cfg.settings;
+  rendered = evaluation.text;
   active = rendered != "";
   major = lib.versions.major schema.version;
 in
@@ -14,6 +15,15 @@ assert schema.language == "bird" && schema.root == "root" && builtins.elem major
       description = api.settings.description + ''
         The include list precedes all declarations in the generated file.
         Supply its files at check time and at runtime.
+      '';
+    };
+    resolved = lib.mkOption {
+      type = lib.types.raw;
+      readOnly = true;
+      description = ''
+        Inherited BGP fields and expected parser defaults for the structured settings.
+        Membership is unknown for hand-written configurations and files with includes.
+        These observations describe declarations before protocol startup.
       '';
     };
     config = lib.mkOption {
@@ -27,6 +37,11 @@ assert schema.language == "bird" && schema.root == "root" && builtins.elem major
   };
 
   config.services.bird = {
+    # the raw service file may itself depend on settings
+    resolved =
+      if evaluation.document.items == [ ] then {
+        membership = { state = "unknown"; reason = "no structured BIRD configuration"; };
+      } else evaluation.resolved;
     package = lib.mkDefault pkgs."bird${major}";
     config = lib.mkIf active (lib.mkOptionDefault "");
   };

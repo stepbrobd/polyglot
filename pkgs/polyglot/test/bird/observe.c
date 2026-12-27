@@ -63,9 +63,29 @@ static void observe_med(const struct filter *filter, int input)
     puts("-");
 }
 
+static void peers(const struct config *cfg)
+{
+  const struct proto_config *proto;
+  WALK_LIST(proto, cfg->protos) {
+    if (proto->protocol != &proto_bgp)
+      continue;
+
+    const struct bgp_config *p = (const struct bgp_config *) proto;
+    char source[128], remote[128];
+    bsprintf(source, "%I", p->local_ip);
+    bsprintf(remote, "%I", p->remote_ip);
+    const char *mode = p->peer_type == BGP_PT_EXTERNAL ? "external" :
+                       p->peer_type == BGP_PT_INTERNAL ? "internal" : "-";
+    printf("%s %s %s %u %u %s %u %u %s %u %d %u\n", proto->name,
+           proto->disabled ? "true" : "false", ipa_zero(p->local_ip) ? "-" : source,
+           p->local_as, (uint) p->local_port, remote, p->remote_as, (uint) p->remote_port,
+           mode, p->hold_time, p->multihop, p->connect_delay_time);
+  }
+}
+
 int main(int argc, char **argv)
 {
-  if (argc != 3)
+  if (argc != 2 && argc != 3)
     return 2;
 
   bt_init(1, argv);
@@ -82,6 +102,11 @@ int main(int argc, char **argv)
   if (!ok) {
     fprintf(stderr, "line %d %s\n", cfg->err_lino, cfg->err_msg);
     return 1;
+  }
+
+  if (argc == 2) {
+    peers(cfg);
+    return 0;
   }
 
   struct symbol *sym = cf_find_symbol(cfg, argv[2]);

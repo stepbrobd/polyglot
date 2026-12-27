@@ -148,7 +148,7 @@ let document schema values =
   let* doc = Document.decode schema values in
   let* () =
     match (Schema.data schema).language with
-    | "bird" -> Polyglot_bird.References.check doc
+    | "bird" -> Result.map (Fun.const ()) (Polyglot_bird.References.declarations doc)
     | _ -> Ok ()
   in
   Ok doc
@@ -170,6 +170,19 @@ let inspect input path =
       let* document = document schema values in
       Document.iter_programs visit document;
       Ok (`Assoc [ "programs", `List (List.rev !programs) ])
+  in
+  print_report report
+;;
+
+let resolve input path =
+  let* schema = load input in
+  let* values = Json.read path in
+  let* doc = Document.decode schema values in
+  let* report =
+    match (Schema.data schema).language, doc.scope.id with
+    | "bird", "root" -> Polyglot_bird.Resolve.run doc
+    | language, scope ->
+      Error (Printf.sprintf "no resolution operation for %s.%s" language scope)
   in
   print_report report
 ;;
