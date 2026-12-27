@@ -35,6 +35,20 @@ let check doc =
     | Some item -> item
     | None -> Source.fail "%s requires a prior declaration of %s" at name
   in
+  let builtins = [ "master4", "table-ipv4"; "master6", "table-ipv6" ] in
+  let check_table channel item =
+    match item.form.name, List.assoc_opt "value" item.args with
+    | "table", Some (Identifier name) ->
+      let kind =
+        match List.assoc_opt name builtins with
+        | Some kind -> kind
+        | None -> (lookup item.at name).form.name
+      in
+      let network = List.hd (String.split_on_char '-' channel) in
+      if kind <> "table-" ^ network
+      then Source.fail "%s requires a %s table, got %s" item.at network name
+    | _ -> ()
+  in
   let rec check_argument item (slot, value) =
     let at = item.at ^ "." ^ slot in
     let rec check (kind : Schema.kind) =
@@ -42,7 +56,12 @@ let check doc =
       | _, Optional_arg { item; _ } -> check item
       | Identifier name, Symbol { targets; _ } ->
         let parent = lookup at name in
-        if not (List.mem (Schema.form_id doc.scope parent.form) targets)
+        let kind =
+          match String.split_on_char '-' parent.form.name with
+          | "anonymous" :: parts -> String.concat "-" parts
+          | _ -> parent.form.name
+        in
+        if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
         then Source.fail "%s cannot reference %s of kind %s" at name parent.form.name
       | Reference { name; _ }, Integer_expr { ranges; _ } ->
         let binding = lookup at name in
@@ -54,18 +73,16 @@ let check doc =
       | Reference { name; tag = "filter"; _ }, Named_choice _ ->
         if (lookup at name).form.name <> "filter"
         then Source.fail "%s requires a filter named %s" at name
-      | Identifier name, Identifier _ when item.form.name = "table" ->
-        if
-          (not (List.mem name [ "master4"; "master6" ]))
-          && not (String.starts_with ~prefix:"table-" (lookup at name).form.name)
-        then Source.fail "%s requires a table named %s" at name
-      | Block nested, _ -> List.iter check_arguments nested.items
+      | Block nested, _ ->
+        if nested.scope.id = "channel"
+        then List.iter (check_table item.form.name) nested.items;
+        List.iter check_arguments nested.items
       | Commands { body; _ }, _ -> calls at lookup body
       | _ -> ()
     in
     check (List.assoc slot item.form.args)
   and check_arguments item = List.iter (check_argument item) item.args in
-  let check_copy item =
+  let check_copy assigned_name item =
     let inherited =
       match List.assoc_opt "from" item.args with
       | Some (Identifier name) -> Hashtbl.mem addresses name
@@ -93,33 +110,48 @@ let check doc =
                 | _ -> false)
               ip)
     in
-    match List.assoc_opt "name" item.args with
-    | Some (Identifier name)
-      when inherited || Option.fold ~none:false ~some:nonzero assigned ->
-      Hashtbl.add addresses name ()
-    | _ -> ()
+    if inherited || Option.fold ~none:false ~some:nonzero assigned
+    then Option.iter (fun name -> Hashtbl.add addresses name ()) assigned_name
+  in
+  let counters = Hashtbl.create 2 in
+  let rec fresh prefix =
+    let n = 1 + Option.value ~default:0 (Hashtbl.find_opt counters prefix) in
+    Hashtbl.replace counters prefix n;
+    let name = prefix ^ string_of_int n in
+    if Hashtbl.mem names name then fresh prefix else name
   in
   let declaration item =
     if String.ends_with ~suffix:"-device" item.form.name
     then (
       if !device then Source.fail "%s repeats a device declaration" item.at;
       device := true);
+    let assigned_name =
+      match item.form.identity with
+      | Some key ->
+        (match List.assoc key item.args with
+         | Identifier name -> Some name
+         | _ -> Source.fail "%s expected an identifier for %s" item.at key)
+      | None when String.starts_with ~prefix:"anonymous-" item.form.name ->
+        Some (fresh (List.hd (List.rev (String.split_on_char '-' item.form.name))))
+      | None -> None
+    in
     let bind () =
       Option.iter
-        (fun key ->
-           match List.assoc key item.args with
-           | Identifier name ->
-             if Hashtbl.mem names name
-             then Source.fail "%s repeats BIRD name %s" item.at name;
-             Hashtbl.add names name item
-           | _ -> Source.fail "%s expected an identifier for %s" item.at key)
-        item.form.identity
+        (fun name ->
+           if Hashtbl.mem names name
+           then Source.fail "%s repeats BIRD name %s" item.at name;
+           (match List.assoc_opt name builtins with
+            | Some kind when kind <> item.form.name ->
+              Source.fail "%s conflicts with BIRD table %s" item.at name
+            | _ -> ());
+           Hashtbl.add names name item)
+        assigned_name
     in
     (* the function is in scope within its own body, a parent must already exist *)
     let recursive = item.form.name = "function" in
     if recursive then bind ();
     check_arguments item;
-    if String.ends_with ~suffix:"-bgp" item.form.name then check_copy item;
+    if String.ends_with ~suffix:"-bgp" item.form.name then check_copy assigned_name item;
     if not recursive then bind ()
   in
   Source.protect (fun () -> if doc.scope.id = "root" then List.iter declaration doc.items)

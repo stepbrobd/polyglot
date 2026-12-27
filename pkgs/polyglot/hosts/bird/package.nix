@@ -124,6 +124,22 @@ prepared.overrideAttrs (old: {
     fi
     grep -F 'unsupported BIRD integer reference in root.router-id' rejection
 
+    invalidPlan() {
+      jq "$1" "$out/schema.json" > invalid.json
+      if polyglot generate --schema invalid.json --target nix --out "$TMPDIR/invalid" > /dev/null 2> rejection; then
+        echo "accepted an invalid scheduler contract" >&2
+        exit 1
+      fi
+      grep -F "$2" rejection
+    }
+    invalidPlan '.scopes.root.forms |= sort_by(.name != "protocol-bgp")' 'invalid BIRD declaration order'
+    invalidPlan 'del(.scopes.channel.forms[] | select(.name == "table"))' 'missing BIRD scheduler input channel.table'
+    invalidPlan '(.scopes.bgp.forms[] | select(.name == "ipv6")).cardinality = "many"' 'single BIRD setting at bgp.ipv6'
+    invalidPlan '(.scopes.root.forms[] | select(.name == "protocol-bgp")) |=
+      (.args += [{name:"updates",kind:"word"}] | .emit += [{arg:"updates"}])' 'Nix option collision'
+    invalidPlan '(.scopes.bgp.forms[] | select(.name == "neighbor") | .args[0]) +=
+      {kind:"symbol",targets:["root.define"],max_length:64}' 'unsupported BIRD symbol reference'
+
     jq '.scopes.channel.forms[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
     if polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad" > /dev/null 2> rejection; then
       echo "accepted a function as a channel filter" >&2
@@ -149,6 +165,15 @@ prepared.overrideAttrs (old: {
       expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
       mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
     ''}
+    cp lib/ip.h "$TMPDIR/ip.h"
+    substituteInPlace lib/ip.h --replace-fail '#define ipa_nonzero(x) ip6_nonzero(x)' '#define ipa_nonzero(x) ipa_nonzero2(x)'
+    expectRejection "lib/ip.h section #define ipa_nonzero"
+    mv "$TMPDIR/ip.h" lib/ip.h
+    cp nest/rt-table.c "$TMPDIR/rt-table.c"
+    substituteInPlace nest/rt-table.c --replace-fail '"master4"' '"primary4"'
+    expectRejection "nest/rt-table.c section"
+    mv "$TMPDIR/rt-table.c" nest/rt-table.c
+
     cp nest/proto.c "$TMPDIR/proto.c"
     substituteInPlace nest/proto.c --replace-fail 'dest->protocol != src->protocol' 'dest->protocol == src->protocol'
     expectRejection "nest/proto.c section proto_copy_config"

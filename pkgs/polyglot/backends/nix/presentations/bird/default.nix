@@ -17,9 +17,8 @@ let
   devices = builtins.filter (item: lib.hasSuffix "-device" item.form.name) items;
   isPeer = item: lib.hasSuffix "-bgp" item.form.name;
   peers = builtins.filter isPeer items;
-  pathOf = item: lib.concatStringsSep "." (item.form.path ++ [
-    (if item.name == null then "[${toString item.index}]" else item.name)
-  ]);
+  pathOf = item: lib.concatStringsSep "." item.form.path
+    + (if item.name == null then "[${toString item.position}]" else ".${item.name}");
   functions = values.function;
   filters = values.filter;
   references = kind: name: body:
@@ -42,10 +41,11 @@ let
       field = plan.${form.id};
       check = path: input: checkNumber ("${pathPrefix}." + lib.concatStringsSep "." path) input arg;
       path = field.path ++ lib.optional (field.inline != arg.name) arg.name;
-      update = entry: !(entry ? ${form.name}) || check [ field.sequence form.name ] entry.${form.name};
+      update = i: entry: !(entry ? ${form.name})
+        || check [ "${field.sequence}[${toString i}]" form.name ] entry.${form.name};
     in
     check path (lib.attrByPath path null body)
-    && (!(field ? sequence) || lib.all update body.${field.sequence});
+    && (!(field ? sequence) || lib.all lib.id (lib.imap0 update body.${field.sequence}));
   checkNumber = at: input: arg:
     let
       number = values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}");
@@ -65,8 +65,10 @@ let
     || throw "${pathOf item}.neighbor.address repeats an inherited address";
 
   channels = builtins.filter (form: lib.any (arg: arg.kind == "block") form.args) schema.scopes.bgp.forms;
-  tables = [ "master4" "master6" ] ++ map (item: item.name)
-    (builtins.filter (item: lib.hasPrefix "table-" item.form.name) named);
+  masters = { master4 = "table-ipv4"; master6 = "table-ipv6"; };
+  validName = item: !(masters ? ${item.name}) || item.form.name == masters.${item.name}
+    || throw "${pathOf item} conflicts with BIRD table ${item.name}";
+  tableKind = name: masters.${name} or (declarations.${name}.form.name or null);
   policies = item:
     let
       body = item.value;
@@ -75,13 +77,15 @@ let
         let
           options = lib.getAttrFromPath plan.${form.id}.path body;
           at = "${pathPrefix}.${form.name}";
+          family = builtins.head (lib.splitString "-" form.name);
           check = direction:
             let policy = options.${direction} or null; in
             !builtins.isAttrs policy || ((policy ? filter) && filters ? ${policy.filter})
             || throw "${at}.${direction} requires a declared filter";
         in
         options == null || (
-          (options.table == null || builtins.elem options.table tables || throw "${at} references unknown table ${options.table}")
+          (options.table == null || tableKind options.table == "table-${family}"
+          || throw "${at} requires a ${family} table, got ${options.table}")
           && lib.all check [ "import" "export" ]
         );
     in
@@ -116,6 +120,7 @@ let
     (builtins.tail loop ++ [ back ]);
 in
 assert lib.allUnique names || throw "Repeated BIRD declaration name";
+assert lib.all validName named;
 assert builtins.length devices <= 1 || throw "Only one BIRD device declaration is allowed";
 assert builtins.deepSeq edges true;
 assert builtins.deepSeq (lib.mapAttrs (references "filter") filters) true;

@@ -122,7 +122,18 @@ let read ?major dir =
     let dependencies =
       let files =
         if bgp
-        then [ "proto/bgp/attrs.c"; "proto/bgp/bgp.c"; "proto/bgp/bgp.h"; "lib/ip.c" ]
+        then
+          [ "proto/bgp/attrs.c"
+          ; "proto/bgp/bgp.c"
+          ; "proto/bgp/bgp.h"
+          ; "lib/ip.c"
+          ; "lib/ip.h"
+          ; "nest/proto.c"
+          ; "nest/rt-table.c"
+          ; "proto/bgp/packets.c"
+          ; "sysdep/unix/krt.c"
+          ; "conf/conf.h"
+          ]
         else []
       in
       List.map

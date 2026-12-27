@@ -83,8 +83,8 @@ let project source build docs (evidence : Evidence.t) =
       [ "lower", uint32; "upper", uint32 ]
       [ Argument "lower"; Literal ", "; Argument "upper"; Literal ";" ]
   in
-  let session = Peer.derive build evidence ~manual in
-  let channel (name, tokens, afi) =
+  let session = Peer.derive source build evidence ~manual in
+  let channel (name, tokens, afi, mapping) =
     make
       name
       "bgp-channel-config"
@@ -93,6 +93,7 @@ let project source build docs (evidence : Evidence.t) =
       ; rule "bgp_proto_channel" "bgp_channel_start bgp_channel_opt_list bgp_channel_end"
       ; rule "bgp_channel_start" "bgp_afi"
       ; afi
+      ; mapping
       ; rule "bgp_channel_opt_list" "'{' bgp_channel_opts '}'"
       ; rule "bgp_channel_opts" ""
       ; rule "bgp_channel_opts" "bgp_channel_opts bgp_channel_item ';'"
@@ -131,7 +132,9 @@ let project source build docs (evidence : Evidence.t) =
     make
       ~identity:"name"
       ~cardinality:Many
-      ~review:"Declare a named routing table with its default options."
+      ~review:
+        "Declare a named routing table with its default options. Specify the channel \
+         table explicitly when several tables have the same type."
       ("table-" ^ name)
       "opt-table"
       (tokens @ [ "TABLE" ])
@@ -153,14 +156,14 @@ let project source build docs (evidence : Evidence.t) =
       [ Argument "name"; Literal ";" ]
   in
   let tables = List.map table (Families.tables build) in
-  let channels = List.map channel (Families.channels build) in
+  let channels = List.map channel (Families.channels source build) in
   let table_ref =
     scalar
       ~review:"BIRD checks the table type against the channel."
       "table"
       "proto-table"
       [ "TABLE" ]
-      (Families.table_reference build @ evidence.bounds)
+      (Families.table_reference source build @ evidence.bounds)
       identifier
   in
   let define =
@@ -196,6 +199,9 @@ let project source build docs (evidence : Evidence.t) =
       Ipv4
   in
   let devices, peers = Headers.derive source build evidence ~manual ~root in
+  let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
+  let devices, device_defaults = named devices in
+  let peers, peer_defaults = named peers in
   let import = policy "import" "IMPORT" "this_channel->in_filter = $2;" in
   let export = policy "export" "EXPORT" "this_channel->out_filter = $2;" in
   let functions, filters = Functions.read source build ~evidence ~manual in
@@ -234,7 +240,14 @@ let project source build docs (evidence : Evidence.t) =
   in
   ( program
   , [ { id = "root"
-      ; forms = [ router; define ] @ tables @ devices @ [ fn; filter ] @ peers
+      ; forms =
+          [ router; define ]
+          @ tables
+          @ devices
+          @ [ fn; filter ]
+          @ peers
+          @ device_defaults
+          @ peer_defaults
       }
     ; { id = "bgp"; forms = session @ scalars @ flags @ [ wait ] @ channels }
     ; { id = "channel"; forms = [ table_ref; import; export ] }

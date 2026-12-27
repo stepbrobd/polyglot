@@ -67,6 +67,14 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
   let keyword = Build.keyword build in
   let from, spelling = keyword "FROM" in
   let copy = copy_evidence source in
+  let generated_name =
+    Evidence.section
+      Build.lexer_path
+      (Source.read source Build.lexer_path)
+      "cf_default_name(struct config *conf, char *template, int *counter)"
+      17
+      "312d44027b7c46a9e42ed4a8d965aa7426e8be1e3bc80d0ff582e5faaf1eaa3c"
+  in
   let variants make =
     List.concat_map
       (fun named -> List.map (make named) [ Template; Protocol ])
@@ -104,7 +112,14 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
         , ("name", Identifier { max_length }) :: args
         , Literal " " :: Argument "name" :: body
         , (rule "symbol" "CF_SYM_UNDEFINED" :: evidence.bounds) @ origins )
-      else None, args, body, origins
+      else (
+        let file =
+          if protocol = "DEVICE" then "sysdep/unix/krt.c" else "proto/bgp/bgp.c"
+        in
+        let pattern =
+          Evidence.excerpt source file (Printf.sprintf {|.template = "%s%%d",|} word)
+        in
+        None, args, body, generated_name :: pattern :: origins)
     in
     form
       ?identity

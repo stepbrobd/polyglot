@@ -396,11 +396,29 @@ let () =
          headers)
   then failwith "Nix output changed BGP copy dependencies";
   let anonymous = item "root.anonymous-protocol-device" [] in
+  let implicit = bgp "template" [] in
+  let explicit = bgp ~name:"bgp1" "template" [] in
+  let prior =
+    bgp ~name:"transit6" ~parent:"bgp1" "protocol" [ local; neighbor; channel "ipv4" ]
+  in
+  let accepted items =
+    match Probe.render schema (doc "root" (router :: device "links" :: items)) with
+    | Ok output -> native output
+    | Error (_, err) -> failwith ("Unexpected rejection of BIRD symbols: " ^ err)
+  in
+  let table family name = item ("root.table-" ^ family) [ "name", `String name ] in
+  accepted [ table "ipv4" "master4"; table "ipv6" "master6" ];
+  accepted [ explicit; implicit ];
+  accepted [ implicit; prior ];
+  native
+    ~reject:"already defined"
+    (lines [ header; links; "template bgp {} template bgp bgp1 {}" ]);
+  native ~reject:"already defined" (lines [ header; links; "ipv6 table master4;" ]);
   let session = [ local; neighbor; channel ~import:"all" "ipv4" ] in
   let entries =
     [ router
-    ; anonymous
     ; bgp ~name:"upstream" "template" session
+    ; anonymous
     ; bgp "template" []
     ; bgp ~parent:"upstream" "template" []
     ; bgp ~parent:"upstream" "protocol" []
@@ -416,9 +434,9 @@ let () =
     (doc "root" entries)
     (lines
        [ header
-       ; "protocol device { }"
        ; "template bgp upstream {"
        ; body
+       ; "protocol device { }"
        ; "template bgp {\n\n}"
        ; "template bgp from upstream {\n\n}"
        ; "protocol bgp from upstream {\n\n}"
@@ -427,7 +445,16 @@ let () =
        ]);
   List.iter
     (fun items -> invalid (doc "root" items))
-    [ [ transit ]
+    [ [ implicit; explicit ]
+    ; [ explicit; implicit; bgp ~name:"bgp2" "template" [] ]
+    ; [ anonymous; bgp ~name:"device1" "template" [] ]
+    ; [ bgp ~name:"master4" "template" [] ]
+    ; [ table "ipv6" "master4" ]
+    ; [ bgp
+          "template"
+          [ value "bgp.ipv6" (`List [ value "channel.table" (`String "master4") ]) ]
+      ]
+    ; [ transit ]
     ; [ transit; upstream ]
     ; [ device "upstream"; transit ]
     ; [ anonymous; device "links" ]

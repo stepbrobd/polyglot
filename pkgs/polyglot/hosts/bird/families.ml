@@ -35,7 +35,7 @@ let tables build =
       (alternatives build "net_type" ~symbol)
 ;;
 
-let channels build =
+let channels source build =
   let symbol tokens =
     let token = function
       | "MULTICAST" -> "MC"
@@ -43,19 +43,38 @@ let channels build =
     in
     "BGP_AF_" ^ String.concat "_" (List.map token tokens)
   in
-  alternatives build "bgp_afi" ~symbol
+  let lookup (name, tokens, rule) =
+    let network =
+      match List.hd tokens with
+      | "IPV4" -> "IP4"
+      | "IPV6" -> "IP6"
+      | token -> token
+    in
+    let row = Printf.sprintf ".afi = %s,\n.net = NET_%s," (symbol tokens) network in
+    name, tokens, rule, Evidence.excerpt source "proto/bgp/packets.c" row
+  in
+  List.map lookup (alternatives build "bgp_afi" ~symbol)
 ;;
 
-let table_reference build =
+let table_reference source build =
   let ref_rule = Build.find build "rtable" "CF_SYM_KNOWN" in
-  (match ref_rule.action with
-   | Some
-       ( "cf_assert_symbol($1, SYM_TABLE); $$ = $1->table;"
-       | {|cf_assert_symbol($1, SYM_TABLE);
+  let masters =
+    let check = Evidence.excerpt source "nest/rt-table.c" in
+    match ref_rule.action with
+    | Some "cf_assert_symbol($1, SYM_TABLE); $$ = $1->table;" ->
+      check
+        {|rt_new_table(cf_get_symbol(c, "master4"), NET_IP4);
+rt_new_table(cf_get_symbol(c, "master6"), NET_IP6);|}
+    | Some
+        {|cf_assert_symbol($1, SYM_TABLE);
   if (!$1->table) rt_new_default_table($1);
   $$ = $1->table;|}
-         ) -> ()
-   | _ -> Source.fail "unreviewed table lookup in %s" (Build.describe ref_rule));
+      ->
+      check
+        {|c->def_tables[NET_IP4] = cf_implicit_symbol(c, "master4", SYM_TABLE, table, NULL);
+c->def_tables[NET_IP6] = cf_implicit_symbol(c, "master6", SYM_TABLE, table, NULL);|}
+    | _ -> Source.fail "unreviewed table lookup in %s" (Build.describe ref_rule)
+  in
   [ Build.rule
       build
       "channel_item_"
@@ -67,5 +86,6 @@ let table_reference build =
   ; Build.plain build "channel_item" "channel_item_"
   ; Build.plain build "bgp_channel_item" "channel_item"
   ; ref_rule.origin
+  ; masters
   ]
 ;;

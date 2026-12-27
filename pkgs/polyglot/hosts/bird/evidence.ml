@@ -32,6 +32,26 @@ let section path text =
     |> Build.unique (path ^ " section " ^ start)
 ;;
 
+let excerpt source path expected =
+  let normalize = Re.replace_string (Re.Perl.compile_pat {|[ \t]+|}) ~by:" " in
+  let lines text =
+    String.split_on_char '\n' text |> List.map (fun s -> normalize (String.trim s))
+  in
+  let expected = lines expected in
+  let size = List.length expected in
+  let rec search line spans = function
+    | [] -> Build.unique (path ^ " section " ^ List.hd expected) spans
+    | head :: tail as rest ->
+      let spans =
+        if head = List.hd expected && List.take size rest = expected
+        then origin path line ~last:(line + size - 1) :: spans
+        else spans
+      in
+      search (line + 1) spans tail
+  in
+  search 1 [] (lines (Source.read source path))
+;;
+
 let identifier source =
   let path = "conf/conf.h" in
   let pattern = Re.Perl.compile_pat {|^#define SYM_MAX_LEN ([0-9]+)$|} in
@@ -116,6 +136,16 @@ let read source =
         5
         "39c1bffbf3b12a76606594020b7787daeefc1fd8f378f660f7b5c28d53a8969b"
   }
+;;
+
+let nonzero source =
+  let check = excerpt source "lib/ip.h" in
+  [ check "#define ipa_from_ip4(x) _MI6(0,0,0xffff,_I(x))"
+  ; check "#define ipa_nonzero(x) ip6_nonzero(x)"
+  ; check
+      {|static inline int ip6_nonzero(ip6_addr a)
+{ return _I0(a) || _I1(a) || _I2(a) || _I3(a); }|}
+  ]
 ;;
 
 let addresses build evidence =

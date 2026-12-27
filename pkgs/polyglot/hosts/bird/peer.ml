@@ -3,7 +3,7 @@ open Schema
 
 (* The local options are independent writes. The address and trailing options
    on a neighbor share one declaration, including address-free overrides. *)
-let derive build (evidence : Evidence.t) ~manual =
+let derive source build (evidence : Evidence.t) ~manual =
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let statement tail = "bgp_proto " ^ tail ^ " ';'" in
@@ -102,6 +102,7 @@ let derive build (evidence : Evidence.t) ~manual =
       @ addresses
       @ numbers
       @ evidence.word
+      @ Evidence.nonzero source
       @ List.concat origins
     in
     form

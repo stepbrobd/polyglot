@@ -33,7 +33,25 @@ in
 assert cfg.package == named.pkgs.${name};
 assert cfg.checkConfig;
 assert inherited.config.services.bird.config == get [ transit6 upstream ];
-assert lib.hasInfix "template bgp upstream {\nlocal as 64512;\nhold time 30;\n}\nprotocol bgp transit6 from upstream {" inherited.config.services.bird.config;
+assert inherited.config.services.bird.config == lib.concatStringsSep "\n" [
+  "router id 192.0.2.10;"
+  "protocol device links { }"
+  "template bgp upstream {"
+  "local as 64512;"
+  "hold time 30;"
+  "}"
+  "protocol bgp transit6 from upstream {"
+  "neighbor 2001:db8::1 as 64513;"
+  "ipv4 {"
+  "import none;"
+  "export none;"
+  "};"
+  "ipv6 {"
+  "import none;"
+  "export none;"
+  "};"
+  "}"
+];
 assert rejects (get [ transit6 upstream { settings.template.bgp.upstream.from = "transit6"; } ]);
 assert documents inherited "template.bgp.<name>.hold-time" "bgp.hold-time" "proto/bgp/config.Y:";
 assert documents inherited "protocol.bgp.<name>.from" "from" "root.protocol-bgp";

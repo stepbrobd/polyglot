@@ -20,9 +20,11 @@
     "filter/config.Y": "87d1198ff6fc8faa4c13f4b1d5768b44768a36d4345104c50d90175d5f47b072",
     "filter/f-inst.c": "05fef54c8dd740b9c2fbd998ace1d4bd2012861affbe0eba0231be8ed2ae625b",
     "lib/ip.c": "ec4c701cc656ed2956c7b70fbb05d99c22a280ce7fcf766974ff690798bed5d7",
+    "lib/ip.h": "1e8e47793655a76dd2fa7674e8144d29e15f250d2a3886b6b62d9b219e3f44f2",
     "nest/config.Y": "264e5ecb3057c172267403ff11852695e8b7da637ad7c493f47a7594eecf1f43",
     "nest/mpls.Y": "732f1adabac611d50f38203e80efef803e51f09af8a1edf7ddfe270c81554ab1",
     "nest/proto.c": "b3f1c3dfe40ca07a64c5971cd31e610fcd929659cbd5f46888d7ef6a221f859c",
+    "nest/rt-table.c": "bd9ba21d52e99271e93e741859e596b127dfab3ef95c707c06fcd02599e44a4a",
     "obj/conf/cf-parse.y": "f5fade91ed37b24e5029cfae823ba2d40b105d67c7fbbbb9e6dead5896c1cb36",
     "obj/conf/keywords.h": "a023a7174656b96580be9b5543e2f89ab488b8ce619451b10ce72d72853e213a",
     "proto/aggregator/config.Y": "d27086a344edd96f2e8df932db7b1d8f23c48bcdc04da9fac95d06389c2b0a0d",
@@ -32,6 +34,7 @@
     "proto/bgp/bgp.c": "927ed8734bb8f63949ebbd876a801d70a28ee87eabecd8a39c9d2525ea98fc65",
     "proto/bgp/bgp.h": "9cf238d67e4f9cb60f11f6a96c35ad240d3d0db57b77d503d18dfb23f929a89d",
     "proto/bgp/config.Y": "ce3045c3062586549dc4306c35529c65b3e87356fa9eadda9263248a919c30d4",
+    "proto/bgp/packets.c": "926e7fab9218087c166fbe24c074c37fc1417709435e59ef1f04acb8a09b262e",
     "proto/bmp/config.Y": "ea8f663f2ab5f3f570febf5647ea9cba7da680b25cbfff1bd31d8d3ffb462a3c",
     "proto/bridge/config.Y": "d3e510007fc9e61cf873e46bd86f47d896043fa5c7905ffc87a0011598ea1205",
     "proto/evpn/config.Y": "7c05c4682b6bc8c656de601d49e5354e15f54152e3d936ea1635c89ce3217e9c",
@@ -410,6 +413,9 @@
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+            { "path": "lib/ip.h", "line": 94, "last": 94 },
+            { "path": "lib/ip.h", "line": 173, "last": 173 },
+            { "path": "lib/ip.h", "line": 155, "last": 156 },
             { "path": "obj/conf/keywords.h", "line": 999, "last": 999 },
             {
               "path": "proto/bgp/config.Y",
@@ -4032,6 +4038,7 @@
               "last": 258,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2716, "last": 2717 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4103,6 +4110,7 @@
               "last": 259,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2747, "last": 2748 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4174,6 +4182,7 @@
               "last": 260,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2726, "last": 2727 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4246,6 +4255,7 @@
               "last": 261,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2757, "last": 2758 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4318,6 +4328,7 @@
               "last": 262,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2736, "last": 2737 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4390,6 +4401,7 @@
               "last": 263,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2767, "last": 2768 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4462,6 +4474,7 @@
               "last": 264,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2778, "last": 2779 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4534,6 +4547,7 @@
               "last": 265,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2789, "last": 2790 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4606,6 +4620,7 @@
               "last": 266,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2800, "last": 2801 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4678,6 +4693,7 @@
               "last": 267,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2810, "last": 2811 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4750,6 +4766,7 @@
               "last": 268,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2820, "last": 2821 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4821,6 +4838,7 @@
               "last": 269,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2831, "last": 2832 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4892,6 +4910,7 @@
               "last": 270,
               "column": 4
             },
+            { "path": "proto/bgp/packets.c", "line": 2842, "last": 2843 },
             {
               "path": "proto/bgp/config.Y",
               "line": 491,
@@ -4967,6 +4986,7 @@
               "last": 356,
               "column": 9
             },
+            { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
             { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
             { "path": "conf/conf.h", "line": 164, "last": 164 },
             { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
@@ -5300,7 +5320,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -5398,7 +5418,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -5496,7 +5516,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -5595,7 +5615,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -5693,7 +5713,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -5791,7 +5811,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -5889,7 +5909,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -5987,7 +6007,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -6085,7 +6105,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -6183,7 +6203,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -6281,7 +6301,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -6379,7 +6399,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -6477,7 +6497,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -6569,7 +6589,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
           },
-          "review": "Declare a named routing table with its default options.",
+          "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type.",
           "origins": [
             {
               "path": "nest/config.Y",
@@ -6793,160 +6813,6 @@
               "line": 265,
               "last": 268,
               "column": 4
-            },
-            { "path": "obj/conf/keywords.h", "line": 399, "last": 399 },
-            { "path": "obj/conf/keywords.h", "line": 1109, "last": 1109 },
-            { "path": "sysdep/unix/krt.c", "line": 206, "last": 210 },
-            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-            { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
-            {
-              "path": "conf/confbase.Y",
-              "line": 210,
-              "last": 210,
-              "column": 9
-            },
-            {
-              "path": "conf/confbase.Y",
-              "line": 214,
-              "last": 214,
-              "column": 1
-            },
-            {
-              "path": "conf/confbase.Y",
-              "line": 216,
-              "last": 216,
-              "column": 4
-            }
-          ]
-        },
-        {
-          "name": "anonymous-template-device",
-          "id": "root.anonymous-template-device",
-          "identity": null,
-          "cardinality": "optional",
-          "args": [],
-          "emit": [ "template device", " { }" ],
-          "docs": {
-            "text": "The Device protocol is not a real routing protocol. It doesn't generate any routes and it only serves as a module for getting information about network interfaces from the kernel.",
-            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#device",
-            "relation": "enclosing",
-            "origin": { "path": "doc/bird.sgml", "line": 4600, "last": 4604 }
-          },
-          "review": "BIRD accepts at most one device declaration, including templates.",
-          "origins": [
-            {
-              "path": "sysdep/unix/krt.Y",
-              "line": 96,
-              "last": 96,
-              "column": 8
-            },
-            {
-              "path": "sysdep/unix/krt.Y",
-              "line": 101,
-              "last": 101,
-              "column": 12
-            },
-            {
-              "path": "sysdep/unix/krt.Y",
-              "line": 98,
-              "last": 98,
-              "column": 18
-            },
-            {
-              "path": "nest/config.Y",
-              "line": 251,
-              "last": 251,
-              "column": 7
-            },
-            {
-              "path": "nest/config.Y",
-              "line": 255,
-              "last": 255,
-              "column": 4
-            },
-            {
-              "path": "nest/config.Y",
-              "line": 259,
-              "last": 264,
-              "column": 16
-            },
-            { "path": "obj/conf/keywords.h", "line": 401, "last": 401 },
-            { "path": "obj/conf/keywords.h", "line": 1109, "last": 1109 },
-            { "path": "sysdep/unix/krt.c", "line": 206, "last": 210 },
-            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-            { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
-            {
-              "path": "conf/confbase.Y",
-              "line": 210,
-              "last": 210,
-              "column": 9
-            },
-            {
-              "path": "conf/confbase.Y",
-              "line": 214,
-              "last": 214,
-              "column": 1
-            },
-            {
-              "path": "conf/confbase.Y",
-              "line": 216,
-              "last": 216,
-              "column": 4
-            }
-          ]
-        },
-        {
-          "name": "anonymous-protocol-device",
-          "id": "root.anonymous-protocol-device",
-          "identity": null,
-          "cardinality": "optional",
-          "args": [],
-          "emit": [ "protocol device", " { }" ],
-          "docs": {
-            "text": "The Device protocol is not a real routing protocol. It doesn't generate any routes and it only serves as a module for getting information about network interfaces from the kernel.",
-            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#device",
-            "relation": "enclosing",
-            "origin": { "path": "doc/bird.sgml", "line": 4600, "last": 4604 }
-          },
-          "review": "BIRD accepts at most one device declaration, including templates.",
-          "origins": [
-            {
-              "path": "sysdep/unix/krt.Y",
-              "line": 96,
-              "last": 96,
-              "column": 8
-            },
-            {
-              "path": "sysdep/unix/krt.Y",
-              "line": 101,
-              "last": 101,
-              "column": 12
-            },
-            {
-              "path": "sysdep/unix/krt.Y",
-              "line": 98,
-              "last": 98,
-              "column": 18
-            },
-            {
-              "path": "nest/config.Y",
-              "line": 251,
-              "last": 251,
-              "column": 7
-            },
-            {
-              "path": "nest/config.Y",
-              "line": 254,
-              "last": 254,
-              "column": 4
-            },
-            {
-              "path": "nest/config.Y",
-              "line": 259,
-              "last": 264,
-              "column": 16
             },
             { "path": "obj/conf/keywords.h", "line": 399, "last": 399 },
             { "path": "obj/conf/keywords.h", "line": 1109, "last": 1109 },
@@ -7785,6 +7651,164 @@
           ]
         },
         {
+          "name": "anonymous-template-device",
+          "id": "root.anonymous-template-device",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [],
+          "emit": [ "template device", " { }" ],
+          "docs": {
+            "text": "The Device protocol is not a real routing protocol. It doesn't generate any routes and it only serves as a module for getting information about network interfaces from the kernel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#device",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 4600, "last": 4604 }
+          },
+          "review": "BIRD accepts at most one device declaration, including templates.",
+          "origins": [
+            { "path": "conf/cf-lex.l", "line": 673, "last": 689 },
+            { "path": "sysdep/unix/krt.c", "line": 234, "last": 234 },
+            {
+              "path": "sysdep/unix/krt.Y",
+              "line": 96,
+              "last": 96,
+              "column": 8
+            },
+            {
+              "path": "sysdep/unix/krt.Y",
+              "line": 101,
+              "last": 101,
+              "column": 12
+            },
+            {
+              "path": "sysdep/unix/krt.Y",
+              "line": 98,
+              "last": 98,
+              "column": 18
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 251,
+              "last": 251,
+              "column": 7
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 255,
+              "last": 255,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 259,
+              "last": 264,
+              "column": 16
+            },
+            { "path": "obj/conf/keywords.h", "line": 401, "last": 401 },
+            { "path": "obj/conf/keywords.h", "line": 1109, "last": 1109 },
+            { "path": "sysdep/unix/krt.c", "line": 206, "last": 210 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            }
+          ]
+        },
+        {
+          "name": "anonymous-protocol-device",
+          "id": "root.anonymous-protocol-device",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [],
+          "emit": [ "protocol device", " { }" ],
+          "docs": {
+            "text": "The Device protocol is not a real routing protocol. It doesn't generate any routes and it only serves as a module for getting information about network interfaces from the kernel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#device",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 4600, "last": 4604 }
+          },
+          "review": "BIRD accepts at most one device declaration, including templates.",
+          "origins": [
+            { "path": "conf/cf-lex.l", "line": 673, "last": 689 },
+            { "path": "sysdep/unix/krt.c", "line": 234, "last": 234 },
+            {
+              "path": "sysdep/unix/krt.Y",
+              "line": 96,
+              "last": 96,
+              "column": 8
+            },
+            {
+              "path": "sysdep/unix/krt.Y",
+              "line": 101,
+              "last": 101,
+              "column": 12
+            },
+            {
+              "path": "sysdep/unix/krt.Y",
+              "line": 98,
+              "last": 98,
+              "column": 18
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 251,
+              "last": 251,
+              "column": 7
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 254,
+              "last": 254,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 259,
+              "last": 264,
+              "column": 16
+            },
+            { "path": "obj/conf/keywords.h", "line": 399, "last": 399 },
+            { "path": "obj/conf/keywords.h", "line": 1109, "last": 1109 },
+            { "path": "sysdep/unix/krt.c", "line": 206, "last": 210 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            }
+          ]
+        },
+        {
           "name": "anonymous-template-bgp",
           "id": "root.anonymous-template-bgp",
           "identity": null,
@@ -7814,6 +7838,8 @@
           },
           "review": "Copy a named BGP protocol or template before applying the body. Protocols include the results of BIRD postconfiguration.",
           "origins": [
+            { "path": "conf/cf-lex.l", "line": 673, "last": 689 },
+            { "path": "proto/bgp/bgp.c", "line": 3742, "last": 3742 },
             {
               "path": "proto/bgp/config.Y",
               "line": 55,
@@ -7917,6 +7943,8 @@
           },
           "review": "Copy a named BGP protocol or template before applying the body. Protocols include the results of BIRD postconfiguration.",
           "origins": [
+            { "path": "conf/cf-lex.l", "line": 673, "last": 689 },
+            { "path": "proto/bgp/bgp.c", "line": 3742, "last": 3742 },
             {
               "path": "proto/bgp/config.Y",
               "line": 55,

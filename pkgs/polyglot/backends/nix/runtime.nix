@@ -222,7 +222,7 @@ let
             in
             if form.key != null then lib.mapAttrsToList item value
             else if value == null then [ ]
-            else if repeated form then map (item null) value
+            else if repeated form then lib.imap0 (position: v: item null v // { inherit position; }) value
             else [ (item null value) ];
           items = lib.imap0 (index: item: item // { inherit index; }) (lib.concatMap occurrences forms ++ explicit);
           indices = map (item: item.index) items;

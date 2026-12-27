@@ -159,6 +159,8 @@ assert bgp.render { local = { address = "2001:db8::2"; as = 64512; port = 179; }
   == "local 2001:db8::2;\nlocal port 179;\nlocal as 64512;";
 assert inherited == root.eval [ transit6 upstream ];
 assert inherited == root.eval [ transit6 upstream { settings.template.bgp.deactivated = lib.mkIf false { }; } ];
+assert root.render { table = { ipv4.master4 = { }; ipv6.master6 = { }; }; }
+  == "ipv4 table master4;\nipv6 table master6;";
 assert named == root.eval [ transit routing ];
 assert named == root.eval [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
 assert dependencies == root.eval [ functions policy { settings = base; } ];
@@ -213,6 +215,11 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { protocol.bgp.transit4.ipv4.import.filter = "unknown"; }
   { protocol.bgp.transit4.ipv6.import.filter = "unknown"; }
   { protocol.bgp.transit4.flow6.table = "missing"; }
+  { template.bgp.master4 = { }; }
+  { define.master4 = 123; protocol.bgp.p.ipv4.table = "master4"; }
+  { table.ipv6.master4 = { }; }
+  { table.ipv6.routes_a = { }; protocol.bgp.transit4.ipv4.table = "routes_a"; }
+  { template.bgp.transit6.ipv6.table = "master4"; }
   { router-id = "2001:db8::1"; }
   { table.ipv6.transit4 = { }; protocol.bgp.transit4 = { }; }
   { protocol.bgp.transit4.ipv4.export.filter = "adjusted_med"; function = { inherit adjusted_med; }; }

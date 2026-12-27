@@ -101,7 +101,9 @@ let check_scheduler schema =
     then Source.fail "unexpected BIRD scheduler slot %s.%s" f.name name
   in
   ignore (declaration "protocol-device");
-  let targets = [ "root.template-bgp"; "root.protocol-bgp" ] in
+  let peers = [ "template-bgp"; "protocol-bgp" ] in
+  let anonymous = List.map (fun name -> "anonymous-" ^ name) peers in
+  let targets = List.map (( ^ ) "root.") peers in
   List.iter
     (fun name ->
        let f =
@@ -109,12 +111,14 @@ let check_scheduler schema =
          then require "root" name
          else declaration name
        in
+       if f.cardinality <> Many || (List.mem name anonymous && Option.is_some f.identity)
+       then Source.fail "unexpected BGP declaration shape in root.%s" name;
        slot f "body" (Block "bgp");
        match List.assoc_opt "from" f.args with
        | Some (Optional_arg { item = Symbol { targets = actual; _ }; _ })
          when actual = targets -> ()
        | _ -> Source.fail "expected a BGP parent in root.%s" name)
-    [ "template-bgp"; "protocol-bgp"; "anonymous-template-bgp"; "anonymous-protocol-bgp" ];
+    (peers @ anonymous);
   let symbolic (_, kind) =
     match kind with
     | Integer_expr _ | Optional_arg { item = Integer_expr _; _ } -> true
@@ -125,38 +129,88 @@ let check_scheduler schema =
     (fun scope ->
        List.iter
          (fun (f : form) ->
+            List.iter
+              (function
+                | key, (Symbol _ | Optional_arg { item = Symbol _; _ })
+                  when scope.id <> "root"
+                       || key <> "from"
+                       || not (List.mem f.name (peers @ anonymous)) ->
+                  Source.fail
+                    "unsupported BIRD symbol reference in %s.%s"
+                    (form_id scope f)
+                    key
+                | _ -> ())
+              f.args;
             if uses_constant f
             then (
               match scope.id, f.identity, f.cardinality with
               | "bgp", None, Optional -> ()
-              | "bgp", None, Many when Option.is_some f.assigns -> ()
+              | "bgp", None, Many when Option.is_some f.assigns ->
+                (match f.args with
+                 | [ ("value", Integer_expr _) ] -> ()
+                 | _ ->
+                   Source.fail
+                     "unsupported ordered integer reference in %s"
+                     (form_id scope f))
               | _ ->
                 Source.fail "unsupported BIRD integer reference in %s" (form_id scope f)))
          scope.forms)
     (data schema).scopes;
   let root = (scope schema "root").forms in
+  (* Only calls and copies are sorted dynamically. Their other dependencies
+     must already be earlier, and anonymous names are allocated last. *)
+  let phase (f : form) =
+    match f.name with
+    | "function" -> 1
+    | "filter" -> 2
+    | name when List.mem name peers -> 3
+    | name when String.starts_with ~prefix:"anonymous-" name -> 4
+    | _ -> 0
+  in
+  ignore
+    (List.fold_left
+       (fun last f ->
+          let current = phase f in
+          if current < last
+          then Source.fail "invalid BIRD declaration order at root.%s" f.name;
+          current)
+       0
+       root);
   if
     List.exists uses_constant (scope schema "bgp").forms
     || List.exists (fun (f : form) -> f.name = "define") root
   then (
     let define = declaration "define" in
-    (match List.remove_assoc "name" define.args with
-     | [ ("value", Integer _) ] -> ()
-     | _ -> Source.fail "expected an integer BIRD definition");
-    let before_peer = List.take_while (fun (f : form) -> f.name <> "template-bgp") root in
-    if not (List.mem define before_peer)
-    then Source.fail "BIRD definitions must precede BGP declarations");
+    match List.remove_assoc "name" define.args with
+    | [ ("value", Integer _) ] -> ()
+    | _ -> Source.fail "expected an integer BIRD definition");
+  let single scope name =
+    let f = require scope name in
+    if f.cardinality <> Optional || Option.is_some f.identity
+    then Source.fail "expected a single BIRD setting at %s.%s" scope name;
+    f.args
+  in
   let channel =
-    match (require "bgp" "ipv4").args with
+    match single "bgp" "ipv4" with
     | [ ("value", Block id) ] -> id
     | _ -> Source.fail "expected a BIRD channel scope"
   in
   List.iter
     (fun (f : form) ->
-       match f.args with
-       | [ ("value", Block _) ] -> slot f "value" (Block channel)
-       | _ -> ())
+       if
+         List.exists
+           (function
+             | _, Block _ -> true
+             | _ -> false)
+           f.args
+       then (
+         match single "bgp" f.name with
+         | [ ("value", Block id) ] when id = channel -> ()
+         | _ -> Source.fail "unexpected BIRD channel bgp.%s" f.name))
     (scope schema "bgp").forms;
+  (match single channel "table" with
+   | [ ("value", Identifier _) ] -> ()
+   | _ -> Source.fail "expected a BIRD table reference in %s.table" channel);
   let fn = declaration "function" in
   slot fn "args" Parameters;
   slot fn "vars" Locals;
@@ -166,7 +220,7 @@ let check_scheduler schema =
   slot filter "exec" (Commands Decision);
   List.iter
     (fun name ->
-       match (require channel name).args with
+       match single channel name with
        | [ ("value", Named_choice { tag = "filter"; prefix = "filter "; _ }) ] -> ()
        | _ -> Source.fail "expected a filter reference in %s.%s" channel name)
     [ "import"; "export" ]
@@ -179,19 +233,22 @@ let make schema =
     | Ok _ -> Some [ "services"; t.language; "settings" ]
     | Error _ -> None
   in
-  let add_scope plan s =
-    let add (plan, paths) f =
+  let public_fields plan s =
+    let local (f : form) =
       let id = form_id s f in
-      let field = local t.language s f in
-      let paths =
-        match field.sequence with
-        | None -> paths
-        | Some name -> ([ name; "*"; f.name ], id) :: paths
-      in
-      Fields.add id field plan, (field.path, id) :: paths
+      let field = find plan id in
+      [ field.path, id ]
+      @
+      match field.sequence with
+      | None -> []
+      | Some key -> [ [ key ], s.id ^ "." ^ key ^ " sequence" ]
     in
-    let plan, paths = List.fold_left add (plan, []) s.forms in
-    check_paths paths;
+    List.concat_map local s.forms |> List.sort_uniq compare
+  in
+  let add_scope plan s =
+    let add plan f = Fields.add (form_id s f) (local t.language s f) plan in
+    let plan = List.fold_left add plan s.forms in
+    check_paths (public_fields plan s);
     plan
   in
   (* Follow actual occurrences of blocks. A reusable scope can have several
@@ -237,11 +294,7 @@ let make schema =
                      else Some ([ key ], f.name ^ "." ^ key))
                   f.args
               in
-              let child (c : form) =
-                let name = form_id nested c in
-                (find plan name).path, name
-              in
-              check_paths (headers @ List.map child nested.forms);
+              check_paths (headers @ public_fields plan nested);
               payload)
           in
           walk plan prefix exposed nested
