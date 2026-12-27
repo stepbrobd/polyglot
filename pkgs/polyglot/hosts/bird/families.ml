@@ -1,0 +1,71 @@
+open Polyglot
+
+(* qualified keywords map to underscores in the upstream enum names *)
+let alternatives build lhs ~symbol =
+  let read ((rule : Grammar.rule), active) =
+    if (not active) || rule.lhs <> lhs || rule.rhs = [ "net_type_base" ]
+    then None
+    else (
+      let action = "$$ = " ^ symbol rule.rhs ^ ";" in
+      Build.check build rule ~action;
+      let words = List.map (fun k -> fst (Build.keyword build k)) rule.rhs in
+      Some (String.concat "-" words, rule.rhs, rule.origin))
+  in
+  List.filter_map read build.Build.rules
+;;
+
+let tables build =
+  let symbol tokens =
+    let token = function
+      | "IPV4" -> "IP4"
+      | "IPV6" -> "IP6"
+      | other -> other
+    in
+    "NET_" ^ String.concat "_" (List.map token tokens)
+  in
+  let base = Build.plain build "net_type" "net_type_base" in
+  let base_types =
+    List.map
+      (fun (name, tokens, origin) -> name, tokens, [ origin; base ])
+      (alternatives build "net_type_base" ~symbol)
+  in
+  base_types
+  @ List.map
+      (fun (name, tokens, origin) -> name, tokens, [ origin ])
+      (alternatives build "net_type" ~symbol)
+;;
+
+let channels build =
+  let symbol tokens =
+    let token = function
+      | "MULTICAST" -> "MC"
+      | other -> other
+    in
+    "BGP_AF_" ^ String.concat "_" (List.map token tokens)
+  in
+  alternatives build "bgp_afi" ~symbol
+;;
+
+let table_reference build =
+  let ref_rule = Build.find build "rtable" "CF_SYM_KNOWN" in
+  (match ref_rule.action with
+   | Some
+       ( "cf_assert_symbol($1, SYM_TABLE); $$ = $1->table;"
+       | {|cf_assert_symbol($1, SYM_TABLE);
+  if (!$1->table) rt_new_default_table($1);
+  $$ = $1->table;|}
+         ) -> ()
+   | _ -> Source.fail "unreviewed table lookup in %s" (Build.describe ref_rule));
+  [ Build.rule
+      build
+      "channel_item_"
+      "TABLE rtable"
+      ~action:
+        {|if (this_channel->net_type && ($2->addr_type != this_channel->net_type))
+       cf_error("Incompatible table type");
+     this_channel->table = $2;|}
+  ; Build.plain build "channel_item" "channel_item_"
+  ; Build.plain build "bgp_channel_item" "channel_item"
+  ; ref_rule.origin
+  ]
+;;

@@ -42,14 +42,26 @@ let
     !builtins.isAttrs input || lib.any inside (builtins.head form.args).ranges
     || throw "Constant ${input.symbol} is outside the range of ${at}";
 
+  channels = builtins.filter (form: lib.any (arg: arg.kind == "block") form.args) schema.scopes.bgp.forms;
+  tables = [ "master4" "master6" ] ++ lib.concatMap (form: attrNames values.${form.name})
+    (builtins.filter (form: lib.hasPrefix "table-" form.name) named);
   policies = name: body:
-    lib.all (reference name body) constants &&
-    builtins.all
-      (direction:
-        let policy = body.ipv4.${direction} or null; in
-        !builtins.isAttrs policy || ((policy ? filter) && filters ? ${policy.filter})
-        || throw "protocol.bgp.${name}.ipv4.${direction} requires a declared filter")
-      [ "import" "export" ];
+    let
+      channel = form:
+        let
+          options = lib.getAttrFromPath plan.${form.id}.path body;
+          at = "protocol.bgp.${name}.${form.name}";
+          check = direction:
+            let policy = options.${direction} or null; in
+            !builtins.isAttrs policy || ((policy ? filter) && filters ? ${policy.filter})
+            || throw "${at}.${direction} requires a declared filter";
+        in
+        options == null || (
+          (options.table == null || builtins.elem options.table tables || throw "${at} references unknown table ${options.table}")
+          && lib.all check [ "import" "export" ]
+        );
+    in
+    lib.all (reference name body) constants && lib.all channel channels;
 
   # BIRD binds the function header before parsing its own body
   dependencies = lib.mapAttrs (references "function") functions;

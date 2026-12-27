@@ -155,6 +155,24 @@
     "inline": null,
     "delegated": null
   },
+  "bgp.evpn": {
+    "path": [ "evpn" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.flow4": {
+    "path": [ "flow4" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.flow6": {
+    "path": [ "flow6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "bgp.free-bind": {
     "path": [ "free-bind" ],
     "key": null,
@@ -199,6 +217,36 @@
   },
   "bgp.ipv4": {
     "path": [ "ipv4" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.ipv4-mpls": {
+    "path": [ "ipv4-mpls" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.ipv4-multicast": {
+    "path": [ "ipv4-multicast" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.ipv6": {
+    "path": [ "ipv6" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.ipv6-mpls": {
+    "path": [ "ipv6-mpls" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.ipv6-multicast": {
+    "path": [ "ipv6-multicast" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -420,14 +468,44 @@
     "inline": "value",
     "delegated": null
   },
-  "ipv4.export": {
+  "bgp.vpn4-mpls": {
+    "path": [ "vpn4-mpls" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.vpn4-multicast": {
+    "path": [ "vpn4-multicast" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.vpn6-mpls": {
+    "path": [ "vpn6-mpls" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.vpn6-multicast": {
+    "path": [ "vpn6-multicast" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "channel.export": {
     "path": [ "export" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
-  "ipv4.import": {
+  "channel.import": {
     "path": [ "import" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "channel.table": {
+    "path": [ "table" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -466,6 +544,90 @@
     "path": [ "router-id" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "root.table-aspa": {
+    "path": [ "table", "aspa" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-eth": {
+    "path": [ "table", "eth" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-evpn": {
+    "path": [ "table", "evpn" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-flow4": {
+    "path": [ "table", "flow4" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-flow6": {
+    "path": [ "table", "flow6" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-ipv4": {
+    "path": [ "table", "ipv4" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-ipv6": {
+    "path": [ "table", "ipv6" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-ipv6-sadr": {
+    "path": [ "table", "ipv6-sadr" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-mpls": {
+    "path": [ "table", "mpls" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-neighbor": {
+    "path": [ "table", "neighbor" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-roa4": {
+    "path": [ "table", "roa4" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-roa6": {
+    "path": [ "table", "roa6" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-vpn4": {
+    "path": [ "table", "vpn4" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.table-vpn6": {
+    "path": [ "table", "vpn6" ],
+    "key": "name",
+    "inline": null,
     "delegated": null
   }
 }

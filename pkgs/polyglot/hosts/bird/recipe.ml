@@ -100,31 +100,29 @@ let project source build docs (evidence : Evidence.t) =
       "bgp-neighbor"
       [ "NEIGHBOR" ]
       (bgp "NEIGHBOR ipa ipa_scope bgp_nbr_opts"
-       :: rule "ipa" "IP4"
-       :: rule "ipa_scope" ""
+       :: rule "ipa_scope" "" ~action:"$$ = NULL;"
        :: rule "bgp_nbr_opts" ""
        :: rule "bgp_nbr_opts" "bgp_nbr_opts AS expr" ~action:"BGP_CFG->remote_as = $3;"
        :: as_origin
-       :: address
-       :: number)
-      [ "address", Ipv4; "as", uint32 ]
+       :: (Evidence.addresses build evidence @ number))
+      [ "address", Ip; "as", uint32 ]
       [ Argument "address"; Literal (" " ^ as_word ^ " "); Argument "as"; Literal ";" ]
   in
-  let ipv4 =
+  let channel (name, tokens, afi) =
     make
-      "ipv4"
+      name
       "bgp-channel-config"
-      [ "IPV4" ]
+      tokens
       [ bgp "bgp_proto_channel"
       ; rule "bgp_proto_channel" "bgp_channel_start bgp_channel_opt_list bgp_channel_end"
       ; rule "bgp_channel_start" "bgp_afi"
-      ; rule "bgp_afi" "IPV4" ~action:"$$ = BGP_AF_IPV4;"
+      ; afi
       ; rule "bgp_channel_opt_list" "'{' bgp_channel_opts '}'"
       ; rule "bgp_channel_opts" ""
       ; rule "bgp_channel_opts" "bgp_channel_opts bgp_channel_item ';'"
       ; rule "bgp_channel_end" ""
       ]
-      [ "value", Block "ipv4" ]
+      [ "value", Block "channel" ]
       [ Literal "{\n"; Argument "value"; Literal "\n};" ]
   in
   let policy name token action =
@@ -152,6 +150,42 @@ let project source build docs (evidence : Evidence.t) =
     ; rule "conf_entries" ""
     ; rule "conf_entries" "conf_entries conf"
     ]
+  in
+  let table (name, tokens, origins) =
+    make
+      ~identity:"name"
+      ~cardinality:Many
+      ~review:"Declare a named routing table with its default options."
+      ("table-" ^ name)
+      "opt-table"
+      (tokens @ [ "TABLE" ])
+      ([ rule
+           "table_start"
+           "net_type TABLE symbol"
+           ~action:"this_table = rt_new_table($3, $1);"
+       ; rule "conf" "table"
+       ; rule "conf" "';'"
+       ; rule "symbol" "CF_SYM_UNDEFINED"
+       ; rule "table" "table_start table_sorted table_opt_list"
+       ; rule "table_sorted" ""
+       ; rule "table_opt_list" ""
+       ]
+       @ origins
+       @ evidence.bounds
+       @ root)
+      [ "name", identifier ]
+      [ Argument "name"; Literal ";" ]
+  in
+  let tables = List.map table (Families.tables build) in
+  let channels = List.map channel (Families.channels build) in
+  let table_ref =
+    scalar
+      ~review:"BIRD checks the table type against the channel."
+      "table"
+      "proto-table"
+      [ "TABLE" ]
+      (Families.table_reference build @ evidence.bounds)
+      identifier
   in
   let define =
     make
@@ -264,9 +298,9 @@ let project source build docs (evidence : Evidence.t) =
       Decision
   in
   ( program
-  , [ { id = "root"; forms = [ router; define; device; fn; filter; peer ] }
-    ; { id = "bgp"; forms = [ local; neighbor ] @ scalars @ [ wait; ipv4 ] }
-    ; { id = "ipv4"; forms = [ import; export ] }
+  , [ { id = "root"; forms = [ router; define ] @ tables @ [ device; fn; filter; peer ] }
+    ; { id = "bgp"; forms = [ local; neighbor ] @ scalars @ [ wait ] @ channels }
+    ; { id = "channel"; forms = [ table_ref; import; export ] }
     ] )
 ;;
 
@@ -307,7 +341,7 @@ let exclusions (build : Build.t) scopes =
       | "bool" | "expr" | "conf_expr" | "ipa" | "text" ->
         exclude "bgp" "outside supported scalar alternatives"
       | "bgp_channel_item" | "channel_item_" | "imexport" ->
-        exclude "ipv4" "outside recipe"
+        exclude "channel" "outside recipe"
       | _ -> count "internal grammar")
   in
   let entries, counts = List.fold_left add ([], Counts.empty) build.rules in

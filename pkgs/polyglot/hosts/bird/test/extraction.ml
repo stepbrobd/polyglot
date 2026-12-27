@@ -194,6 +194,7 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
       ; number = at
       ; quoted = at
       ; address = at
+      ; ipv6 = []
       ; max_length = 64
       ; bounds = []
       ; device = at

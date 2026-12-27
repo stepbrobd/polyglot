@@ -53,6 +53,31 @@ let
     ];
     protocol.bgp.transit4 = example.settings.protocol.bgp.transit4;
   };
+  families = [
+    "ipv4"
+    "ipv6"
+    "ipv4-multicast"
+    "ipv6-multicast"
+    "ipv4-mpls"
+    "ipv6-mpls"
+    "vpn4-mpls"
+    "vpn6-mpls"
+    "vpn4-multicast"
+    "vpn6-multicast"
+    "flow4"
+    "flow6"
+    "evpn"
+  ];
+  routes = family: root.render (base // {
+    table.${builtins.head (lib.splitString "-" family)}.routes_a = { };
+    protocol = base.protocol // {
+      bgp.transit6 = {
+        local.as = 64512;
+        neighbor = { address = "2001:db8::1"; as = 64513; };
+        ${family} = { table = "routes_a"; import = "none"; export = "none"; };
+      };
+    };
+  });
   dependencies = root.eval [{ settings = base; } policy functions];
   plan = lib.importJSON (../../../../generated + "/bird${lib.versions.major schema.version}/nix.json");
   malformed = change:
@@ -64,7 +89,7 @@ assert lib.all (n: rejects (bgp.render { hold-time = n; })) [ 1 2 65536 ];
 assert rejects (bgp.render { error-wait-time = { lower = 5; }; });
 assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }; });
 assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
-assert malformed { plan = lib.recursiveUpdate plan { "ipv4.export".path = [ "import" ]; }; };
+assert malformed { plan = lib.recursiveUpdate plan { "channel.export".path = [ "import" ]; }; };
 assert malformed { presentation = _: { protocol-device = [ ]; }; };
 assert rejects (symbolic 2);
 assert bgp.render { start-delay-time = 10; } == "start delay time 10;";
@@ -115,6 +140,10 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { function.transit_cost = unary (call "transit_cost" [ (call "unknown" [ ]) ]); }
   { filter.set_med.exec = [{ assign = [{ attribute = "bgp_med"; } (call "unknown" [ ])]; } "accept"]; }
   { protocol.bgp.transit4.ipv4.import.filter = "unknown"; }
+  { protocol.bgp.transit4.ipv6.import.filter = "unknown"; }
+  { protocol.bgp.transit4.flow6.table = "missing"; }
+  { router-id = "2001:db8::1"; }
+  { table.ipv6.transit4 = { }; protocol.bgp.transit4 = { }; }
   { protocol.bgp.transit4.ipv4.export.filter = "adjusted_med"; function = { inherit adjusted_med; }; }
 ];
 assert lib.all invalid [
@@ -126,6 +155,7 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies;
+  channels = lib.genAttrs families routes;
   symbolic = symbolic 30;
   adjusted_med = root.eval [ example ];
   adjustedMedInput = lib.importJSON ../../../../examples/bird/import-med.json;

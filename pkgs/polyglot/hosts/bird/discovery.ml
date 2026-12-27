@@ -121,7 +121,9 @@ let read ?major dir =
     in
     let dependencies =
       let files =
-        if bgp then [ "proto/bgp/attrs.c"; "proto/bgp/bgp.c"; "proto/bgp/bgp.h" ] else []
+        if bgp
+        then [ "proto/bgp/attrs.c"; "proto/bgp/bgp.c"; "proto/bgp/bgp.h"; "lib/ip.c" ]
+        else []
       in
       List.map
         (fun path ->

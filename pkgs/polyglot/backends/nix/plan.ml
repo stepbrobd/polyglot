@@ -22,6 +22,8 @@ let local language scope (form : form) =
     match language, id with
     | "bird", "root.protocol-bgp" -> [ "protocol"; "bgp" ]
     | "bird", "root.protocol-device" -> [ "protocol"; "device" ]
+    | "bird", _ when scope.id = "root" && String.starts_with ~prefix:"table-" form.name ->
+      [ "table"; String.sub form.name 6 (String.length form.name - 6) ]
     | "bird", "bgp.local-as" -> [ "local"; "as" ]
     | _ -> [ form.name ]
   in
@@ -115,7 +117,17 @@ let check_scheduler schema =
     let before_peer = List.take_while (fun (f : form) -> f.name <> "protocol-bgp") root in
     if not (List.mem define before_peer)
     then Source.fail "BIRD definitions must precede BGP declarations");
-  slot (require "bgp" "ipv4") "value" (Block "ipv4");
+  let channel =
+    match (require "bgp" "ipv4").args with
+    | [ ("value", Block id) ] -> id
+    | _ -> Source.fail "expected a BIRD channel scope"
+  in
+  List.iter
+    (fun (f : form) ->
+       match f.args with
+       | [ ("value", Block _) ] -> slot f "value" (Block channel)
+       | _ -> ())
+    (scope schema "bgp").forms;
   let fn = declaration "function" in
   slot fn "args" Parameters;
   slot fn "vars" Locals;
@@ -125,9 +137,9 @@ let check_scheduler schema =
   slot filter "exec" (Commands Decision);
   List.iter
     (fun name ->
-       match (require "ipv4" name).args with
+       match (require channel name).args with
        | [ ("value", Named_choice { tag = "filter"; prefix = "filter "; _ }) ] -> ()
-       | _ -> Source.fail "expected a filter reference in ipv4.%s" name)
+       | _ -> Source.fail "expected a filter reference in %s.%s" channel name)
     [ "import"; "export" ]
 ;;
 

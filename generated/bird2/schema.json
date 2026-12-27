@@ -4,8 +4,8 @@
   "version": "2.20.1",
   "build": {
     "compiler": "2026.1227.0",
-    "recipe": 3,
-    "profile": "Device, BGP, IPv4 and straight-line integer functions and filters",
+    "recipe": 4,
+    "profile": "Tables, device, BGP channels and straight-line integer functions and filters",
     "source_url": "https://gitlab.nic.cz/labs/bird/-/blob/v2.20.1"
   },
   "files": {
@@ -19,6 +19,7 @@
     "doc/bird.sgml": "29209861869443dbe0ea297f635796e341caeacf6b80990a8eb532f108a5daf2",
     "filter/config.Y": "87d1198ff6fc8faa4c13f4b1d5768b44768a36d4345104c50d90175d5f47b072",
     "filter/f-inst.c": "05fef54c8dd740b9c2fbd998ace1d4bd2012861affbe0eba0231be8ed2ae625b",
+    "lib/ip.c": "ec4c701cc656ed2956c7b70fbb05d99c22a280ce7fcf766974ff690798bed5d7",
     "nest/config.Y": "264e5ecb3057c172267403ff11852695e8b7da637ad7c493f47a7594eecf1f43",
     "nest/mpls.Y": "732f1adabac611d50f38203e80efef803e51f09af8a1edf7ddfe270c81554ab1",
     "obj/conf/cf-parse.y": "f5fade91ed37b24e5029cfae823ba2d40b105d67c7fbbbb9e6dead5896c1cb36",
@@ -109,7 +110,7 @@
           "identity": null,
           "cardinality": "optional",
           "args": [
-            { "name": "address", "kind": "ipv4" },
+            { "name": "address", "kind": "ip" },
             {
               "name": "as",
               "kind": "integer",
@@ -135,12 +136,6 @@
             },
             {
               "path": "conf/confbase.Y",
-              "line": 286,
-              "last": 286,
-              "column": 4
-            },
-            {
-              "path": "conf/confbase.Y",
               "line": 292,
               "last": 292,
               "column": 16
@@ -158,7 +153,21 @@
               "column": 4
             },
             { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 286,
+              "last": 286,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 287,
+              "last": 287,
+              "column": 4
+            },
             { "path": "conf/cf-lex.l", "line": 243, "last": 247 },
+            { "path": "conf/cf-lex.l", "line": 281, "last": 285 },
+            { "path": "lib/ip.c", "line": 381, "last": 467 },
             {
               "path": "conf/confbase.Y",
               "line": 249,
@@ -1249,7 +1258,7 @@
           "id": "bgp.source-address",
           "identity": null,
           "cardinality": "optional",
-          "args": [ { "name": "value", "kind": "ipv4" } ],
+          "args": [ { "name": "value", "kind": "ip" } ],
           "emit": [ "source address ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Define local address we should use as a source address for the BGP session.",
@@ -1257,7 +1266,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3281, "last": 3283 }
           },
-          "review": "Only literal IPv4 addresses are supported. BIRD checks the peer context.",
+          "review": "Use a literal IPv4 or IPv6 address. BIRD checks the peer context.",
           "origins": [
             {
               "path": "proto/bgp/config.Y",
@@ -1271,7 +1280,15 @@
               "last": 286,
               "column": 4
             },
+            {
+              "path": "conf/confbase.Y",
+              "line": 287,
+              "last": 287,
+              "column": 4
+            },
             { "path": "conf/cf-lex.l", "line": 243, "last": 247 },
+            { "path": "conf/cf-lex.l", "line": 281, "last": 285 },
+            { "path": "lib/ip.c", "line": 381, "last": 467 },
             { "path": "obj/conf/keywords.h", "line": 335, "last": 335 },
             { "path": "obj/conf/keywords.h", "line": 809, "last": 809 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3557,7 +3574,9 @@
           "id": "bgp.ipv4",
           "identity": null,
           "cardinality": "optional",
-          "args": [ { "name": "value", "kind": "block", "scope": "ipv4" } ],
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
           "emit": [ "ipv4 ", "{\n", { "arg": "value" }, "\n};" ],
           "docs": {
             "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
@@ -3620,14 +3639,923 @@
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
           ]
+        },
+        {
+          "name": "ipv6",
+          "id": "bgp.ipv6",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "ipv6 ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 259,
+              "last": 259,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 435, "last": 435 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "ipv4-multicast",
+          "id": "bgp.ipv4-multicast",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "ipv4 multicast ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 260,
+              "last": 260,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 433, "last": 433 },
+            { "path": "obj/conf/keywords.h", "line": 987, "last": 987 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "ipv6-multicast",
+          "id": "bgp.ipv6-multicast",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "ipv6 multicast ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 261,
+              "last": 261,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 435, "last": 435 },
+            { "path": "obj/conf/keywords.h", "line": 987, "last": 987 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "ipv4-mpls",
+          "id": "bgp.ipv4-mpls",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "ipv4 mpls ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 262,
+              "last": 262,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 433, "last": 433 },
+            { "path": "obj/conf/keywords.h", "line": 181, "last": 181 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "ipv6-mpls",
+          "id": "bgp.ipv6-mpls",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "ipv6 mpls ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 263,
+              "last": 263,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 435, "last": 435 },
+            { "path": "obj/conf/keywords.h", "line": 181, "last": 181 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "vpn4-mpls",
+          "id": "bgp.vpn4-mpls",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "vpn4 mpls ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 264,
+              "last": 264,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 437, "last": 437 },
+            { "path": "obj/conf/keywords.h", "line": 181, "last": 181 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "vpn6-mpls",
+          "id": "bgp.vpn6-mpls",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "vpn6 mpls ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 265,
+              "last": 265,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 439, "last": 439 },
+            { "path": "obj/conf/keywords.h", "line": 181, "last": 181 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "vpn4-multicast",
+          "id": "bgp.vpn4-multicast",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "vpn4 multicast ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 266,
+              "last": 266,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 437, "last": 437 },
+            { "path": "obj/conf/keywords.h", "line": 987, "last": 987 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "vpn6-multicast",
+          "id": "bgp.vpn6-multicast",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "vpn6 multicast ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 267,
+              "last": 267,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 439, "last": 439 },
+            { "path": "obj/conf/keywords.h", "line": 987, "last": 987 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "flow4",
+          "id": "bgp.flow4",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "flow4 ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 268,
+              "last": 268,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 201, "last": 201 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "flow6",
+          "id": "bgp.flow6",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "flow6 ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 269,
+              "last": 269,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 203, "last": 203 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "evpn",
+          "id": "bgp.evpn",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "block", "scope": "channel" }
+          ],
+          "emit": [ "evpn ", "{\n", { "arg": "value" }, "\n};" ],
+          "docs": {
+            "text": "BGP supports several AFIs and SAFIs over one connection. Every AFI/SAFI announced to the peer corresponds to one channel.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-channel-config",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 3819, "last": 3822 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 150,
+              "last": 150,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 502,
+              "last": 502,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 385,
+              "last": 410,
+              "column": 20
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 270,
+              "last": 270,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 491,
+              "last": 491,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 484,
+              "last": 484,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 486,
+              "last": 486,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 495,
+              "last": 500,
+              "column": 1
+            },
+            { "path": "obj/conf/keywords.h", "line": 191, "last": 191 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
         }
       ]
     },
-    "ipv4": {
+    "channel": {
       "forms": [
         {
+          "name": "table",
+          "id": "channel.table",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "table ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specify a table to which the channel is connected.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1127 }
+          },
+          "review": "BIRD checks the table type against the channel.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 308,
+              "last": 312,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 325,
+              "last": 325,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 427,
+              "last": 427,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 356,
+              "last": 356,
+              "column": 9
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
           "name": "import",
-          "id": "ipv4.import",
+          "id": "channel.import",
           "identity": null,
           "cardinality": "optional",
           "args": [
@@ -3710,7 +4638,7 @@
         },
         {
           "name": "export",
-          "id": "ipv4.export",
+          "id": "channel.export",
           "identity": null,
           "cardinality": "optional",
           "args": [
@@ -3930,6 +4858,1367 @@
               "column": 4
             },
             { "path": "obj/conf/keywords.h", "line": 157, "last": 157 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-ipv4",
+          "id": "root.table-ipv4",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "ipv4 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 187,
+              "last": 187,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 433, "last": 433 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-ipv6",
+          "id": "root.table-ipv6",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "ipv6 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 188,
+              "last": 188,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 435, "last": 435 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-ipv6-sadr",
+          "id": "root.table-ipv6-sadr",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "ipv6 sadr table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 189,
+              "last": 189,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 435, "last": 435 },
+            { "path": "obj/conf/keywords.h", "line": 445, "last": 445 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-vpn4",
+          "id": "root.table-vpn4",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "vpn4 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 190,
+              "last": 190,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 437, "last": 437 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-vpn6",
+          "id": "root.table-vpn6",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "vpn6 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 191,
+              "last": 191,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 439, "last": 439 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-roa4",
+          "id": "root.table-roa4",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "roa4 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 192,
+              "last": 192,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 441, "last": 441 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-roa6",
+          "id": "root.table-roa6",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "roa6 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 193,
+              "last": 193,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 443, "last": 443 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-flow4",
+          "id": "root.table-flow4",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "flow4 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 194,
+              "last": 194,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 201, "last": 201 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-flow6",
+          "id": "root.table-flow6",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "flow6 table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 195,
+              "last": 195,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 203, "last": 203 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-eth",
+          "id": "root.table-eth",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "eth table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 196,
+              "last": 196,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 177, "last": 177 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-aspa",
+          "id": "root.table-aspa",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "aspa table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 197,
+              "last": 197,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 447, "last": 447 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-evpn",
+          "id": "root.table-evpn",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "evpn table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 198,
+              "last": 198,
+              "column": 4
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 202,
+              "last": 202,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 191, "last": 191 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-mpls",
+          "id": "root.table-mpls",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "mpls table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 203,
+              "last": 203,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 181, "last": 181 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ]
+        },
+        {
+          "name": "table-neighbor",
+          "id": "root.table-neighbor",
+          "identity": "name",
+          "cardinality": "many",
+          "args": [
+            { "name": "name", "kind": "identifier", "max_length": 64 }
+          ],
+          "emit": [ "neighbor table ", { "arg": "name" }, ";" ],
+          "docs": {
+            "text": "Define a new routing table.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-table",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 818, "last": 819 }
+          },
+          "review": "Declare a named routing table with its default options.",
+          "origins": [
+            {
+              "path": "nest/config.Y",
+              "line": 214,
+              "last": 216,
+              "column": 14
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 210,
+              "last": 210,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 219,
+              "last": 219,
+              "column": 7
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 242,
+              "last": 242,
+              "column": 9
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 212,
+              "last": 212,
+              "column": 8
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 219,
+              "last": 219,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 243,
+              "last": 243,
+              "column": 1
+            },
+            {
+              "path": "nest/config.Y",
+              "line": 204,
+              "last": 204,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 210,
+              "last": 210,
+              "column": 9
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 214,
+              "last": 214,
+              "column": 1
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 216,
+              "last": 216,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 189, "last": 189 },
+            { "path": "obj/conf/keywords.h", "line": 423, "last": 423 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -4713,17 +7002,6 @@
       }
     },
     {
-      "scope": "root",
-      "name": "conf -> ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "conf/confbase.Y",
-        "line": 219,
-        "last": 219,
-        "column": 7
-      }
-    },
-    {
       "scope": "bgp",
       "name": "conf_expr -> '(' term ')'",
       "reason": "outside supported scalar alternatives",
@@ -4808,17 +7086,6 @@
         "path": "conf/confbase.Y",
         "line": 271,
         "last": 279,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "ipa -> IP6",
-      "reason": "outside supported scalar alternatives",
-      "origin": {
-        "path": "conf/confbase.Y",
-        "line": 287,
-        "last": 287,
         "column": 4
       }
     },
@@ -4922,29 +7189,7 @@
       }
     },
     {
-      "scope": "root",
-      "name": "conf -> table",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "nest/config.Y",
-        "line": 210,
-        "last": 210,
-        "column": 7
-      }
-    },
-    {
-      "scope": "ipv4",
-      "name": "channel_item_ -> TABLE rtable",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "nest/config.Y",
-        "line": 308,
-        "last": 312,
-        "column": 4
-      }
-    },
-    {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "channel_item_ -> RECEIVE LIMIT limit_spec",
       "reason": "outside recipe",
       "origin": {
@@ -4955,7 +7200,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "channel_item_ -> IMPORT LIMIT limit_spec",
       "reason": "outside recipe",
       "origin": {
@@ -4966,7 +7211,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "channel_item_ -> EXPORT LIMIT limit_spec",
       "reason": "outside recipe",
       "origin": {
@@ -4977,7 +7222,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "channel_item_ -> PREFERENCE expr",
       "reason": "outside recipe",
       "origin": {
@@ -4988,7 +7233,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "channel_item_ -> IMPORT KEEP FILTERED bool",
       "reason": "outside recipe",
       "origin": {
@@ -4999,7 +7244,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "channel_item_ -> RPKI RELOAD bool",
       "reason": "outside recipe",
       "origin": {
@@ -5010,7 +7255,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "imexport -> where_filter",
       "reason": "outside recipe",
       "origin": {
@@ -5373,139 +7618,7 @@
       }
     },
     {
-      "scope": "bgp",
-      "name": "bgp_afi -> IPV6",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 259,
-        "last": 259,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> IPV4 MULTICAST",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 260,
-        "last": 260,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> IPV6 MULTICAST",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 261,
-        "last": 261,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> IPV4 MPLS",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 262,
-        "last": 262,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> IPV6 MPLS",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 263,
-        "last": 263,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> VPN4 MPLS",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 264,
-        "last": 264,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> VPN6 MPLS",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 265,
-        "last": 265,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> VPN4 MULTICAST",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 266,
-        "last": 266,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> VPN6 MULTICAST",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 267,
-        "last": 267,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> FLOW4",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 268,
-        "last": 268,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> FLOW6",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 269,
-        "last": 269,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_afi -> EVPN",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 270,
-        "last": 270,
-        "column": 4
-      }
-    },
-    {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> NEXT HOP ADDRESS ipa",
       "reason": "outside recipe",
       "origin": {
@@ -5516,7 +7629,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> NEXT HOP SELF bgp_nh",
       "reason": "outside recipe",
       "origin": {
@@ -5527,7 +7640,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> NEXT HOP KEEP bgp_nh",
       "reason": "outside recipe",
       "origin": {
@@ -5538,7 +7651,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> NEXT HOP PREFER GLOBAL",
       "reason": "outside recipe",
       "origin": {
@@ -5549,7 +7662,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> NEXT HOP PREFER LOCAL",
       "reason": "outside recipe",
       "origin": {
@@ -5560,7 +7673,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> LINK LOCAL NEXT HOP FORMAT bgp_llnh",
       "reason": "outside recipe",
       "origin": {
@@ -5571,7 +7684,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> MANDATORY bool",
       "reason": "outside recipe",
       "origin": {
@@ -5582,7 +7695,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> MISSING LLADDR bgp_lladdr",
       "reason": "outside recipe",
       "origin": {
@@ -5593,7 +7706,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> GATEWAY DIRECT",
       "reason": "outside recipe",
       "origin": {
@@ -5604,7 +7717,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> GATEWAY RECURSIVE",
       "reason": "outside recipe",
       "origin": {
@@ -5615,7 +7728,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> SECONDARY bool",
       "reason": "outside recipe",
       "origin": {
@@ -5626,7 +7739,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> VALIDATE bool",
       "reason": "outside recipe",
       "origin": {
@@ -5637,7 +7750,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> GRACEFUL RESTART bool",
       "reason": "outside recipe",
       "origin": {
@@ -5648,7 +7761,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> LONG LIVED GRACEFUL RESTART bool",
       "reason": "outside recipe",
       "origin": {
@@ -5659,7 +7772,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> LONG LIVED STALE TIME expr",
       "reason": "outside recipe",
       "origin": {
@@ -5670,7 +7783,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> MIN LONG LIVED STALE TIME expr",
       "reason": "outside recipe",
       "origin": {
@@ -5681,7 +7794,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> MAX LONG LIVED STALE TIME expr",
       "reason": "outside recipe",
       "origin": {
@@ -5692,7 +7805,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> EXTENDED NEXT HOP bool",
       "reason": "outside recipe",
       "origin": {
@@ -5703,7 +7816,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> REQUIRE EXTENDED NEXT HOP bool",
       "reason": "outside recipe",
       "origin": {
@@ -5714,7 +7827,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> ADD PATHS RX",
       "reason": "outside recipe",
       "origin": {
@@ -5725,7 +7838,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> ADD PATHS TX",
       "reason": "outside recipe",
       "origin": {
@@ -5736,7 +7849,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> ADD PATHS bool",
       "reason": "outside recipe",
       "origin": {
@@ -5747,7 +7860,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> REQUIRE ADD PATHS bool",
       "reason": "outside recipe",
       "origin": {
@@ -5758,7 +7871,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> IGNORE OTC bool",
       "reason": "outside recipe",
       "origin": {
@@ -5769,7 +7882,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> IMPORT TABLE bool",
       "reason": "outside recipe",
       "origin": {
@@ -5780,7 +7893,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> EXPORT TABLE bool",
       "reason": "outside recipe",
       "origin": {
@@ -5791,7 +7904,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> AIGP bool",
       "reason": "outside recipe",
       "origin": {
@@ -5802,7 +7915,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> AIGP ORIGINATE",
       "reason": "outside recipe",
       "origin": {
@@ -5813,7 +7926,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> COST expr",
       "reason": "outside recipe",
       "origin": {
@@ -5824,7 +7937,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> IGP TABLE rtable",
       "reason": "outside recipe",
       "origin": {
@@ -5835,7 +7948,7 @@
       }
     },
     {
-      "scope": "ipv4",
+      "scope": "channel",
       "name": "bgp_channel_item -> BASE TABLE rtable",
       "reason": "outside recipe",
       "origin": {
@@ -6112,7 +8225,7 @@
         "last": 177,
         "column": 20
       },
-      "count": 165
+      "count": 145
     },
     {
       "scope": "root",

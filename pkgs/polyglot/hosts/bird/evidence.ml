@@ -54,6 +54,7 @@ type t =
   ; number : origin
   ; quoted : origin
   ; address : origin
+  ; ipv6 : origin list
   ; max_length : int
   ; bounds : origin list
   ; device : origin
@@ -89,6 +90,17 @@ let read source =
         {|{DIGIT}+\.{DIGIT}+\.{DIGIT}+\.{DIGIT}+ {|}
         5
         "c4aa24f7606fab6020e38343ba5d084353aef31e1ade30dd1e3907627fcbd764"
+  ; ipv6 =
+      [ lex
+          {|({XIGIT}*::|({XIGIT}*:){3,})({XIGIT}*|{DIGIT}+\.{DIGIT}+\.{DIGIT}+\.{DIGIT}+) {|}
+          5
+          "71e550bf8696bcd7261365da9b346230daf8a748dc3a18feec9cc850fde7dfa1"
+      ; review
+          "lib/ip.c"
+          "ip6_pton(const char *a, ip6_addr *o)"
+          87
+          "9b2914ce30f28ec67021dec4a984f11d32658b3e2f6b7b5b1cb0188067bf6ef5"
+      ]
   ; max_length
   ; bounds =
       [ lex
@@ -104,4 +116,12 @@ let read source =
         5
         "39c1bffbf3b12a76606594020b7787daeefc1fd8f378f660f7b5c28d53a8969b"
   }
+;;
+
+let addresses build evidence =
+  [ Build.rule build "ipa" "IP4" ~action:"$$ = ipa_from_ip4($1);"
+  ; Build.rule build "ipa" "IP6" ~action:"$$ = ipa_from_ip6($1);"
+  ; evidence.address
+  ]
+  @ evidence.ipv6
 ;;

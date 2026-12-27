@@ -12,9 +12,11 @@ let read ?major dir =
       ; version
       ; build =
           build
-            3
+            4
             ~source_url:("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
-            ~profile:"Device, BGP, IPv4 and straight-line integer functions and filters"
+            ~profile:
+              "Tables, device, BGP channels and straight-line integer functions and \
+               filters"
       ; files = Source.files source
       ; root = "root"
       ; program = Some program

@@ -246,11 +246,9 @@ let derive source build (evidence : Evidence.t) manual =
         , review )
       | Address ->
         direct build rule tokens;
-        ( Ipv4
-        , [ Build.rule build "ipa" "IP4" ~action:"$$ = ipa_from_ip4($1);"
-          ; evidence.address
-          ]
-        , "Only literal IPv4 addresses are supported. BIRD checks the peer context." )
+        ( Ip
+        , Evidence.addresses build evidence
+        , "Use a literal IPv4 or IPv6 address. BIRD checks the peer context." )
       | Text -> quoted build evidence rule tokens
     in
     let review =

@@ -17,7 +17,7 @@ let timers passive =
 ;;
 
 let peer ?(import = "all") fields =
-  let policy name mode = value ("ipv4." ^ name) (`String mode) in
+  let policy name mode = value ("channel." ^ name) (`String mode) in
   let channel =
     value "bgp.ipv4" (`List [ policy "import" import; policy "export" "none" ])
   in
@@ -60,6 +60,69 @@ let observe name expected config =
       failwith (sprintf "BIRD stored %s\nExpected %s\n%s" output expected config)
     | Error (out, err) ->
       failwith (sprintf "BIRD observation failed\n%s%s\n%s" out err config))
+;;
+
+let channels schema cases =
+  let open Yojson.Safe.Util in
+  let cases = to_assoc cases in
+  if List.length cases <> 13 then failwith "missing BGP channel examples";
+  List.iter
+    (fun (family, nix) ->
+       let words = String.split_on_char '-' family in
+       let table = List.hd words in
+       let policy tag content = value ("channel." ^ tag) (`String content) in
+       let channel =
+         value
+           ("bgp." ^ family)
+           (`List
+               [ policy "table" "routes_a"
+               ; policy "import" "none"
+               ; policy "export" "none"
+               ])
+       in
+       let session =
+         item
+           "root.protocol-bgp"
+           [ "name", `String "transit6"
+           ; ( "body"
+             , `List
+                 [ local
+                 ; item
+                     "bgp.neighbor"
+                     [ "address", `String "2001:db8::1"; "as", `Int 64513 ]
+                 ; channel
+                 ] )
+           ]
+       in
+       let input =
+         doc
+           "root"
+           [ router
+           ; item ("root.table-" ^ table) [ "name", `String "routes_a" ]
+           ; device "links"
+           ; session
+           ]
+       in
+       let expected =
+         lines
+           [ header
+           ; table ^ " table routes_a;"
+           ; links
+           ; "protocol bgp transit6 {"
+           ; "local as 64512;"
+           ; "neighbor 2001:db8::1 as 64513;"
+           ; String.concat " " words ^ " {"
+           ; "table routes_a;"
+           ; "import none;"
+           ; "export none;"
+           ; "};"
+           ; "}"
+           ]
+       in
+       match Probe.render schema input with
+       | Ok cli when cli = expected ^ "\n" && to_string nix = expected -> native expected
+       | _ -> failwith ("Unexpected BGP channel rendering for " ^ family))
+    cases
 ;;
 
 let copies () =
@@ -166,6 +229,7 @@ let () =
     | _ -> failwith "Usage: check_bird SCHEMA RENDERS_JSON"
   in
   copies ();
+  channels schema Yojson.Safe.Util.(member "channels" renders);
   let check ?reject ?(wrap = Fun.id) name input expected =
     let compare source expected text =
       if not (String.equal expected text)
@@ -324,7 +388,5 @@ return (total_med / 2);
     [ file [ "neighbor 192.0.2.11 as 64514;"; "hold time 30;"; "passive on;"; delay ]
     ; file [ remote; "hold time 30;"; "passive on;"; "error wait time 60, 5;" ]
     ];
-  print_endline
-    "BIRD passed eleven cases per emitter, dependency ordering, six hold time \
-     boundaries, call arity and two mutations"
+  print_endline "BIRD passed peer, channel, program, ordering and mutation tests"
 ;;
