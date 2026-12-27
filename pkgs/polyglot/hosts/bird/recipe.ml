@@ -219,48 +219,7 @@ let project source build docs (evidence : Evidence.t) =
        @ root)
       Ipv4
   in
-  let protocol ?cardinality ?(extra = []) anchor token lhs args body =
-    let start = lhs ^ "_start" in
-    make
-      ~identity:"name"
-      ?cardinality
-      ~review:
-        "Use an unquoted identifier. BIRD resolves reserved and previously defined names."
-      ("protocol-" ^ anchor)
-      anchor
-      [ "PROTOCOL"; token ]
-      ([ rule "proto" (lhs ^ " '}'")
-       ; rule lhs (start ^ " proto_name '{'")
-       ; rule start ("proto_start " ^ token)
-       ; rule "conf" "proto"
-       ; rule "proto_start" "PROTOCOL"
-       ; rule "proto_name" "symbol"
-       ; rule "symbol" "CF_SYM_UNDEFINED"
-       ]
-       @ evidence.bounds
-       @ extra
-       @ root)
-      (("name", identifier) :: args)
-      (Argument "name" :: body)
-  in
-  let device =
-    protocol
-      ~extra:[ evidence.device ]
-      "device"
-      "DEVICE"
-      "kif_proto"
-      []
-      [ Literal " { }" ]
-  in
-  let peer =
-    protocol
-      ~cardinality:Many
-      "bgp"
-      "BGP"
-      "bgp_proto"
-      [ "body", Block "bgp" ]
-      [ Literal " {\n"; Argument "body"; Literal "\n}" ]
-  in
+  let devices, peers = Headers.derive source build evidence ~manual ~root in
   let import = policy "import" "IMPORT" "this_channel->in_filter = $2;" in
   let export = policy "export" "EXPORT" "this_channel->out_filter = $2;" in
   let functions, filters = Functions.read source build ~evidence ~manual in
@@ -298,7 +257,9 @@ let project source build docs (evidence : Evidence.t) =
       Decision
   in
   ( program
-  , [ { id = "root"; forms = [ router; define ] @ tables @ [ device; fn; filter; peer ] }
+  , [ { id = "root"
+      ; forms = [ router; define ] @ tables @ devices @ [ fn; filter ] @ peers
+      }
     ; { id = "bgp"; forms = [ local; neighbor ] @ scalars @ [ wait ] @ channels }
     ; { id = "channel"; forms = [ table_ref; import; export ] }
     ] )

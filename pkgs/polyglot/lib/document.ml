@@ -118,7 +118,8 @@ let rec argument schema program at (kind : Schema.kind) value =
          (fun s -> List.mem s tokens)
          value)
   | Word -> Token (token at "an unquoted word" Schema.word value)
-  | Identifier { max_length } -> Identifier (identifier at max_length value)
+  | Identifier { max_length } | Symbol { max_length; _ } ->
+    Identifier (identifier at max_length value)
   | Named_choice { tokens; tag; prefix; max_length } ->
     (match value with
      | `String _ -> argument schema program at (Enum tokens) value

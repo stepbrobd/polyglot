@@ -63,6 +63,8 @@ module Encode = struct
           ] )
       | Word -> "word", []
       | Identifier { max_length } -> "identifier", [ "max_length", `Int max_length ]
+      | Symbol { max_length; targets } ->
+        "symbol", [ "max_length", `Int max_length; "targets", list string targets ]
       | Ipv4 -> "ipv4", []
       | Ip -> "ip", []
       | Block scope -> "block", [ token "scope" scope ]
@@ -243,6 +245,12 @@ module Decode = struct
       | "word" -> [], Word
       | "identifier" ->
         [ "max_length" ], Identifier { max_length = int at (r "max_length") }
+      | "symbol" ->
+        ( [ "max_length"; "targets" ]
+        , Symbol
+            { max_length = int at (r "max_length")
+            ; targets = items at (string at) (r "targets")
+            } )
       | "ipv4" -> [], Ipv4
       | "ip" -> [], Ip
       | "block" -> [ "scope" ], Block (text r "scope")

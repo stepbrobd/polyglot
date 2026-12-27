@@ -504,6 +504,30 @@
     "inline": "value",
     "delegated": null
   },
+  "root.anonymous-protocol-bgp": {
+    "path": [ "anonymous", "protocol", "bgp" ],
+    "key": null,
+    "inline": "body",
+    "delegated": null
+  },
+  "root.anonymous-protocol-device": {
+    "path": [ "anonymous", "protocol", "device" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "root.anonymous-template-bgp": {
+    "path": [ "anonymous", "template", "bgp" ],
+    "key": null,
+    "inline": "body",
+    "delegated": null
+  },
+  "root.anonymous-template-device": {
+    "path": [ "anonymous", "template", "device" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "root.define": {
     "path": [ "define" ],
     "key": "name",
@@ -620,6 +644,18 @@
   },
   "root.table-vpn6": {
     "path": [ "table", "vpn6" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.template-bgp": {
+    "path": [ "template", "bgp" ],
+    "key": "name",
+    "inline": "body",
+    "delegated": null
+  },
+  "root.template-device": {
+    "path": [ "template", "device" ],
     "key": "name",
     "inline": null,
     "delegated": null

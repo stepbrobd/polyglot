@@ -247,6 +247,133 @@ let () =
     | Error ("", err) when String.trim err <> "" -> ()
     | _ -> failwith ("Expected a render error for " ^ Yojson.Safe.to_string input)
   in
+  let bgp ?name ?parent kind body =
+    let field key = function
+      | None -> []
+      | Some s -> [ key, `String s ]
+    in
+    let anonymous = if Option.is_none name then "anonymous-" else "" in
+    item
+      ("root." ^ anonymous ^ kind ^ "-bgp")
+      (field "name" name @ field "from" parent @ [ "body", `List body ])
+  in
+  let channel ?(import = "none") family =
+    value
+      ("bgp." ^ family)
+      (`List
+          [ value "channel.import" (`String import)
+          ; value "channel.export" (`String "none")
+          ])
+  in
+  let upstream = bgp ~name:"upstream" "template" [ local; hold 30 ] in
+  let transit =
+    bgp
+      ~name:"transit6"
+      ~parent:"upstream"
+      "protocol"
+      [ item "bgp.neighbor" [ "address", `String "2001:db8::1"; "as", `Int 64513 ]
+      ; channel "ipv4"
+      ; channel "ipv6"
+      ]
+  in
+  let inherited = [ router; device "links"; upstream; transit ] in
+  let inherited_text =
+    lines
+      [ header
+      ; links
+      ; "template bgp upstream {"
+      ; "local as 64512;"
+      ; hold_line 30
+      ; "}"
+      ; "protocol bgp transit6 from upstream {"
+      ; "neighbor 2001:db8::1 as 64513;"
+      ; "ipv4 {"
+      ; "import none;"
+      ; "export none;"
+      ; "};"
+      ; "ipv6 {"
+      ; "import none;"
+      ; "export none;"
+      ; "};"
+      ; "}"
+      ]
+  in
+  check "inherited" (doc "root" inherited) inherited_text;
+  let fields = "- 64512 2001:db8::1 64513 30 0 5 none/none none/none" in
+  observe "transit6" fields inherited_text;
+  let chain =
+    inherited
+    @ [ bgp ~name:"core" ~parent:"transit6" "template" []
+      ; bgp ~name:"backup" ~parent:"core" "protocol" []
+      ]
+  in
+  let chain_text =
+    lines
+      [ inherited_text
+      ; "template bgp core from transit6 {\n\n}"
+      ; "protocol bgp backup from core {\n\n}"
+      ]
+  in
+  check "chain" (doc "root" chain) chain_text;
+  observe "backup" fields chain_text;
+  let output name = Yojson.Safe.Util.(member name renders |> to_string) in
+  let headers =
+    String.split_on_char '\n' (output "chain")
+    |> List.filter_map (fun line ->
+      match String.split_on_char ' ' line with
+      | ("template" | "protocol") :: "bgp" :: name :: _ -> Some name
+      | _ -> None)
+  in
+  if
+    not
+      (Polyglot_extracted.Schedule.check
+         String.equal
+         [ "core"; "upstream"; "backup"; "transit6" ]
+         [ [ "upstream"; "transit6" ]; [ "transit6"; "core" ]; [ "core"; "backup" ] ]
+         headers)
+  then failwith "Nix output changed BGP copy dependencies";
+  let anonymous = item "root.anonymous-protocol-device" [] in
+  let session = [ local; neighbor; channel ~import:"all" "ipv4" ] in
+  let entries =
+    [ router
+    ; anonymous
+    ; bgp ~name:"upstream" "template" session
+    ; bgp "template" []
+    ; bgp ~parent:"upstream" "template" []
+    ; bgp ~parent:"upstream" "protocol" []
+    ; bgp "protocol" session
+    ]
+  in
+  let body =
+    lines
+      [ "local as 64512;"; remote; "ipv4 {"; "import all;"; "export none;"; "};"; "}" ]
+  in
+  check
+    "anonymous"
+    (doc "root" entries)
+    (lines
+       [ header
+       ; "protocol device { }"
+       ; "template bgp upstream {"
+       ; body
+       ; "template bgp {\n\n}"
+       ; "template bgp from upstream {\n\n}"
+       ; "protocol bgp from upstream {\n\n}"
+       ; "protocol bgp {"
+       ; body
+       ]);
+  List.iter
+    (fun items -> invalid (doc "root" items))
+    [ [ transit ]
+    ; [ transit; upstream ]
+    ; [ device "upstream"; transit ]
+    ; [ anonymous; device "links" ]
+    ; [ bgp ~name:"edge" ~parent:"edge" "protocol" [] ]
+    ; [ peer
+          ~import:"none"
+          [ value "bgp.ipv6" (`List [ value "channel.table" (`String "missing") ]) ]
+      ]
+    ];
   let root fields = doc "root" [ router; device "links"; peer fields ] in
   let delay = "error wait time 5, 60;" in
   let full = file [ remote; "hold time 30;"; "passive on;"; delay ] in

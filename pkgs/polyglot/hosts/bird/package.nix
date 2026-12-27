@@ -98,7 +98,8 @@ prepared.overrideAttrs (old: {
       .coverage.bgp.direct == ${if name == "bird3" then "67" else "66"} and .coverage.bgp.enclosing == 15
     ' "$out/docs/options.json"
     jq -e '
-      .trace["bgp.local-as"].nixos.paths == [["services","bird","settings","protocol","bgp","<name>","local","as"]] and
+      any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","protocol","bgp","<name>","local","as"]) and
+      any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","template","bgp","<name>","local","as"]) and
       .trace["bgp.hold-time"].access == "restricted" and
       .trace["bgp.hold-time"].typedness.value == "range_or_reference" and
       .trace["root.function"].verification == "Template.complete_spec"
@@ -148,6 +149,11 @@ prepared.overrideAttrs (old: {
       expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
       mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
     ''}
+    cp nest/proto.c "$TMPDIR/proto.c"
+    substituteInPlace nest/proto.c --replace-fail 'dest->protocol != src->protocol' 'dest->protocol == src->protocol'
+    expectRejection "nest/proto.c section proto_copy_config"
+    mv "$TMPDIR/proto.c" nest/proto.c
+
     substituteInPlace proto/bgp/bgp.h --replace-fail 'int send_hold_time;' 'uint send_hold_time;'
     expectRejection "proto/bgp/bgp.h section int send_hold_time;"
     polyglot inventory --host ${name} --source . > changed.json
@@ -169,7 +175,7 @@ prepared.overrideAttrs (old: {
     jq -e '
       .options["bgp.enable-passive"] |
       .args[0].kind == "boolean" and .docs.relation == "enclosing" and
-      .trace.nixos.paths == [["services","bird","settings","protocol","bgp","<name>","enable-passive"]]
+      any(.trace.nixos.paths[]; . == ["services","bird","settings","protocol","bgp","<name>","enable-passive"])
     ' "$TMPDIR/extended/options.json"
     mv "$TMPDIR/original.xml" obj/conf/cf-parse.xml
     substituteInPlace "''${files[@]}" --replace-fail "$extended" "$passive"

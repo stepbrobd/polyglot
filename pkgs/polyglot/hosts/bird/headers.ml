@@ -1,0 +1,153 @@
+open Polyglot
+open Schema
+
+(* The two headers bind different symbol classes. Both may copy a prior
+   declaration of the same protocol type. *)
+type header =
+  | Protocol
+  | Template
+
+let name_rule build named =
+  let lhs, bind, parent =
+    if named
+    then
+      ( "symbol"
+      , {|cf_define_symbol(new_config, $1, this_proto->class, proto, this_proto);
+     this_proto->name = $1->name;|}
+      , "$3" )
+    else
+      ( ""
+      , {|struct symbol *s = cf_default_name(new_config, this_proto->protocol->template, &this_proto->protocol->name_counter);
+     s->class = this_proto->class;
+     s->proto = this_proto;
+     this_proto->name = s->name;|}
+      , "$2" )
+  in
+  let plain = Build.rule build "proto_name" lhs ~action:bind in
+  let copy () =
+    let action =
+      Printf.sprintf
+        {|if ((%s->class != SYM_TEMPLATE) && (%s->class != SYM_PROTO)) cf_error("Template or protocol name expected");
+
+     %s
+
+     proto_copy_config(this_proto, %s->proto);|}
+        parent
+        parent
+        bind
+        parent
+    in
+    Build.rule build "proto_name" (String.trim (lhs ^ " FROM CF_SYM_KNOWN")) ~action
+  in
+  plain, copy
+;;
+
+let copy_evidence source =
+  let section path = Evidence.section path (Source.read source path) in
+  let bgp = section "proto/bgp/bgp.c" in
+  [ section
+      "nest/proto.c"
+      "proto_copy_config(struct proto_config *dest, struct proto_config *src)"
+      37
+      "b75ed2f988db4905bb462558b47b0c7a800d6bcc03bcbfa8647589a222d80cfb"
+  ; bgp
+      "bgp_copy_config(struct proto_config *dest, struct proto_config *src)"
+      13
+      "184366053dff9583222ceb1fc83bdbeadcb18f38b51e1902f746fde760a96ba3"
+  ; bgp
+      "if (cf->c.class == SYM_TEMPLATE)"
+      2
+      "55934be8bda92372abd6b2db3f28d4718ad04c39293384a45b7f4928684f6adc"
+  ]
+;;
+
+let derive source build (evidence : Evidence.t) ~manual ~root =
+  let max_length = evidence.max_length in
+  let rule = Build.rule build in
+  let keyword = Build.keyword build in
+  let from, spelling = keyword "FROM" in
+  let copy = copy_evidence source in
+  let variants make =
+    List.concat_map
+      (fun named -> List.map (make named) [ Template; Protocol ])
+      [ true; false ]
+  in
+  let header named kind protocol lhs ~cardinality ~origins ~review args body =
+    let token, action =
+      match kind with
+      | Protocol -> "PROTOCOL", "$$ = SYM_PROTO;"
+      | Template -> "TEMPLATE", "$$ = SYM_TEMPLATE;"
+    in
+    let class_, class_word = keyword token in
+    let word, proto_word = keyword protocol in
+    let name = (if named then "" else "anonymous-") ^ class_ ^ "-" ^ word in
+    let start = lhs ^ "_start" in
+    let binding, _ = name_rule build named in
+    let origins =
+      [ rule "proto" (lhs ^ " '}'")
+      ; rule lhs (start ^ " proto_name '{'")
+      ; rule start ("proto_start " ^ protocol)
+      ; rule "conf" "proto" ~action:"proto_postconfig();"
+      ; rule "proto_start" token ~action
+      ; binding
+      ; class_word
+      ; proto_word
+      ]
+      @ origins
+      @ evidence.word
+      @ root
+    in
+    let identity, args, body, origins =
+      if named
+      then
+        ( Some "name"
+        , ("name", Identifier { max_length }) :: args
+        , Literal " " :: Argument "name" :: body
+        , (rule "symbol" "CF_SYM_UNDEFINED" :: evidence.bounds) @ origins )
+      else None, args, body, origins
+    in
+    form
+      ?identity
+      ~cardinality
+      ~origins
+      ~review
+      ~docs:(manual word)
+      name
+      args
+      (Literal (class_ ^ " " ^ word) :: body)
+  in
+  let devices =
+    variants (fun named kind ->
+      header
+        named
+        kind
+        "DEVICE"
+        "kif_proto"
+        ~cardinality:Optional
+        ~origins:[ evidence.device ]
+        ~review:"BIRD accepts at most one device declaration, including templates."
+        []
+        [ Literal " { }" ])
+  in
+  let peers =
+    variants (fun named kind ->
+      let _, inherited = name_rule build named in
+      let targets = [ "root.template-bgp"; "root.protocol-bgp" ] in
+      let parent =
+        Optional_arg { prefix = " " ^ from ^ " "; item = Symbol { max_length; targets } }
+      in
+      header
+        named
+        kind
+        "BGP"
+        "bgp_proto"
+        ~cardinality:Many
+        ~origins:((inherited () :: spelling :: copy) @ evidence.bounds)
+        ~review:
+          "Copy a named BGP protocol or template before applying the body. Protocols \
+           include the results of BIRD postconfiguration."
+        [ "from", parent; "body", Block "bgp" ]
+        [ Argument "from"; Literal " {\n"; Argument "body"; Literal "\n}" ])
+  in
+  devices, peers
+;;

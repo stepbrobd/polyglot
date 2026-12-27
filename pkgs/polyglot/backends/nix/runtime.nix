@@ -38,6 +38,7 @@ let
     arg.ranges);
   kinds = {
     inherit identifier;
+    symbol = identifier;
     boolean = _: types.bool;
     inherit integer;
     integer_expr = arg: types.either (integer arg) (types.attrTag {
@@ -65,17 +66,17 @@ let
   } // lib.optionalAttrs (program != null) program.kinds;
   argType = arg: kinds.${arg.kind} arg;
   payloadType = form:
-    let args = builtins.filter (arg: arg.name != form.key) form.args; in
-    if form.inline != null then argType (builtins.head args)
-    else
-      types.submodule {
-        options = byName
-          (arg: mkOption ({
-            type = if arg ? optional_prefix then types.nullOr (argType arg) else argType arg;
-            description = "Argument `${arg.name}` of `${form.id}`.";
-          } // (if arg ? optional_prefix then { default = null; } else program.defaults.${arg.kind} or { })))
-          args;
-      };
+    let
+      inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
+      args = builtins.filter (arg: arg.name != form.key && arg.name != form.inline) form.args;
+      option = arg: mkOption ({
+        type = if arg ? optional_prefix then types.nullOr (argType arg) else argType arg;
+        description = "Argument `${arg.name}` of `${form.id}`.";
+      } // (if arg ? optional_prefix then { default = null; } else program.defaults.${arg.kind} or { }));
+      children = if inline == null then { } else scopes.${inline.scope}.options;
+    in
+    if inline != null && args == [ ] then argType inline
+    else types.submodule { options = byName option args // children; };
 
   # reject unsupported operations even when the user omits the corresponding setting
   supported = form:
@@ -140,7 +141,9 @@ let
     else arg.optional_prefix + emitScalar arg value;
   emit = form: identity: value:
     let
-      payload = if form.inline == null then value else { ${form.inline} = value; };
+      payload =
+        if form.inline == null then value
+        else lib.optionalAttrs (builtins.isAttrs value) value // { ${form.inline} = value; };
       args = payload // lib.optionalAttrs (form.key != null) { ${form.key} = identity; };
       code = if program == null then { } else program.render form.args args;
       slots = byName (arg: code.${arg.kind} or (emitArg arg args.${arg.name})) form.args;
@@ -154,10 +157,15 @@ let
         let
           field = plan.${f.id};
           payload = builtins.filter (arg: arg.name != field.key) f.args;
+          inline = lib.findFirst (arg: arg.name == field.inline) null payload;
+          headers = map (arg: arg.name) (builtins.filter (arg: arg.name != field.inline) payload);
+          distinct = child: !builtins.elem (builtins.head plan.${child.id}.path) headers;
         in
         supported f && plan ? ${f.id} && field.path != [ ]
         && field.key == (f.identity or null)
-        && (field.inline == null || map (arg: arg.name) payload == [ field.inline ]);
+        && (field.inline == null || (inline != null && !(inline ? optional_prefix) && (
+          headers == [ ] || (inline.kind == "block" && lib.all distinct schema.scopes.${inline.scope}.forms)
+        )));
       paths = builtins.sort builtins.lessThan (map (f: plan.${f.id}.path) spec.forms);
       separate = prev: path: lib.take (builtins.length prev) path != prev;
     in
@@ -181,25 +189,34 @@ let
             let active = builtins.filter (form: values.${form.name} != null) group; in
             builtins.length active <= 1
             || throw "Conflicting writes to ${(builtins.head group).assigns} by ${lib.concatMapStringsSep ", " (f: f.id) active}";
-          order = if id == scope && presentation != null then presentation { inherit lib schema plan values; } else { };
-          items = form:
-            let value = values.${form.name}; in
-            if form.key != null then
-              let
-                names = builtins.attrNames value;
-                schedule = order.${form.name} or names;
-              in
-              assert !(order ? ${form.name}) || builtins.sort builtins.lessThan schedule == names
-                || throw "Invalid schedule for ${form.id}";
-              map (name: emit form name value.${name}) schedule
+          occurrences = form:
+            let
+              value = values.${form.name};
+              item = name: value: { inherit form name value; };
+            in
+            if form.key != null then lib.mapAttrsToList item value
             else if value == null then [ ]
-            else if form.cardinality == "many" then map (emit form null) value
-            else [ (emit form null value) ];
+            else if form.cardinality == "many" then map (item null) value
+            else [ (item null value) ];
+          items = lib.imap0 (index: item: item // { inherit index; }) (lib.concatMap occurrences forms);
+          indices = map (item: item.index) items;
+          order =
+            if id == scope && presentation != null
+            then presentation { inherit lib schema plan values items; }
+            else indices;
+          valid = index: original:
+            (builtins.elemAt items index).name != null || index == original;
+          emitAt = index:
+            let item = builtins.elemAt items index; in
+            emit item.form item.name item.value;
         in
         assert lib.all unambiguous aliases;
-        builtins.seq order (lib.concatStringsSep "\n" (lib.concatMap items forms));
+        assert builtins.isList order && builtins.sort builtins.lessThan order == indices
+          && lib.all lib.id (lib.zipListsWith valid order indices)
+          || throw "Invalid schedule for ${id}";
+        lib.concatMapStringsSep "\n" emitAt order;
     in
-    { type = types.submodule { inherit options; }; inherit render; };
+    { type = types.submodule { inherit options; }; inherit options render; };
   scopes = lib.mapAttrs makeScope schema.scopes;
 
   selected = scopes.${scope};

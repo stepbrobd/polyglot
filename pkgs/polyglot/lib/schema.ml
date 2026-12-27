@@ -122,6 +122,10 @@ let rec check_kind at = function
     name "reference tag" tag;
     text "reference prefix" prefix;
     if max_length < 1 then fail "%s has an empty identifier domain" at
+  | Symbol { max_length; targets } ->
+    if targets = [] then fail "%s has no symbol targets" at;
+    distinct (at ^ " symbol target") targets;
+    check_kind at (Identifier { max_length })
   | Identifier { max_length } ->
     if max_length < 1 then fail "%s has an empty identifier domain" at
   | Word | Quoted | Ipv4 | Ip | Block _ | Parameters | Locals | Commands _ -> ()
@@ -245,6 +249,15 @@ let check_form t scope (f : form) =
 let check_scopes t =
   distinct "scope" (List.map (fun s -> s.id) t.scopes);
   ignore (scope t t.root);
+  let declarations =
+    List.concat_map
+      (fun s ->
+         List.filter_map
+           (fun (f : form) -> Option.map (fun _ -> form_id s f) f.identity)
+           s.forms)
+      t.scopes
+    |> Names.of_list
+  in
   let rec visit path done_ s =
     if Names.mem s.id path then fail "cyclic block reference at %s" s.id;
     if Names.mem s.id done_
@@ -254,8 +267,16 @@ let check_scopes t =
       List.iter (name "scope component") (String.split_on_char '.' s.id);
       distinct (s.id ^ " form") (List.map (fun (f : form) -> f.name) s.forms);
       List.iter (check_form t s) s.forms;
-      let edge seen = function
+      let rec edge seen = function
+        | key, Optional_arg { item; _ } -> edge seen (key, item)
         | _, Block id -> visit path seen (scope t id)
+        | key, Symbol { targets; _ } ->
+          List.iter
+            (fun target ->
+               if not (Names.mem target declarations)
+               then fail "%s.%s references missing declaration %s" s.id key target)
+            targets;
+          seen
         | _ -> seen
       in
       List.fold_left

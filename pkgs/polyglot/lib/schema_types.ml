@@ -33,6 +33,10 @@ type kind =
       }
   | Word
   | Identifier of { max_length : int }
+  | Symbol of
+      { max_length : int
+      ; targets : string list
+      }
   | Ipv4
   | Ip
   | Block of string

@@ -20,8 +20,12 @@ let local language scope (form : form) =
   let id = form_id scope form in
   let path =
     match language, id with
-    | "bird", "root.protocol-bgp" -> [ "protocol"; "bgp" ]
-    | "bird", "root.protocol-device" -> [ "protocol"; "device" ]
+    | "bird", _
+      when scope.id = "root"
+           && List.exists
+                (fun prefix -> String.starts_with ~prefix form.name)
+                [ "protocol-"; "template-"; "anonymous-" ] ->
+      String.split_on_char '-' form.name
     | "bird", _ when scope.id = "root" && String.starts_with ~prefix:"table-" form.name ->
       [ "table"; String.sub form.name 6 (String.length form.name - 6) ]
     | "bird", "bgp.local-as" -> [ "local"; "as" ]
@@ -33,7 +37,10 @@ let local language scope (form : form) =
     match payload with
     | [ ("value", Optional_arg _) ] -> None
     | [ ("value", _) ] -> Some "value"
-    | [ (arg, Block _) ] when Option.is_some key -> Some arg
+    | _
+      when match List.assoc_opt "body" payload with
+           | Some (Block _) -> true
+           | _ -> false -> Some "body"
     | _ -> None
   in
   let delegated =
@@ -87,7 +94,20 @@ let check_scheduler schema =
     then Source.fail "unexpected BIRD scheduler slot %s.%s" f.name name
   in
   ignore (declaration "protocol-device");
-  slot (declaration "protocol-bgp") "body" (Block "bgp");
+  let targets = [ "root.template-bgp"; "root.protocol-bgp" ] in
+  List.iter
+    (fun name ->
+       let f =
+         if String.starts_with ~prefix:"anonymous-" name
+         then require "root" name
+         else declaration name
+       in
+       slot f "body" (Block "bgp");
+       match List.assoc_opt "from" f.args with
+       | Some (Optional_arg { item = Symbol { targets = actual; _ }; _ })
+         when actual = targets -> ()
+       | _ -> Source.fail "expected a BGP parent in root.%s" name)
+    [ "template-bgp"; "protocol-bgp"; "anonymous-template-bgp"; "anonymous-protocol-bgp" ];
   let symbolic (_, kind) =
     match kind with
     | Integer_expr _ -> true
@@ -115,7 +135,7 @@ let check_scheduler schema =
     (match List.remove_assoc "name" define.args with
      | [ ("value", Integer _) ] -> ()
      | _ -> Source.fail "expected an integer BIRD definition");
-    let before_peer = List.take_while (fun (f : form) -> f.name <> "protocol-bgp") root in
+    let before_peer = List.take_while (fun (f : form) -> f.name <> "template-bgp") root in
     if not (List.mem define before_peer)
     then Source.fail "BIRD definitions must precede BGP declarations");
   let channel =
@@ -185,8 +205,27 @@ let make schema =
       in
       let child plan = function
         | arg, Block id ->
-          let prefix = if Some arg = field.inline then payload else payload @ [ arg ] in
-          walk plan prefix exposed (scope schema id)
+          let nested = scope schema id in
+          let prefix =
+            if Some arg <> field.inline
+            then payload @ [ arg ]
+            else (
+              let headers =
+                List.filter_map
+                  (fun (key, _) ->
+                     if Some key = field.key || key = arg
+                     then None
+                     else Some ([ key ], f.name ^ "." ^ key))
+                  f.args
+              in
+              let child (c : form) =
+                let name = form_id nested c in
+                (find plan name).path, name
+              in
+              check_paths (headers @ List.map child nested.forms);
+              payload)
+          in
+          walk plan prefix exposed nested
         | _ -> plan
       in
       List.fold_left child plan f.args

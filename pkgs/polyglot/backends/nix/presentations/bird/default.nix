@@ -1,4 +1,4 @@
-{ lib, schema, plan, values }:
+{ lib, schema, plan, values, items }:
 let
   inherit (builtins) attrNames;
 
@@ -11,11 +11,17 @@ let
       lib.optional (value ? call) { inherit path; inherit (value) call; }
       ++ lib.concatMap (field: calls "${path}.${field}" value.${field}) (attrNames value);
 
-  peers = values.protocol-bgp;
+  named = builtins.filter (item: item.name != null) items;
+  names = map (item: item.name) named;
+  declarations = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
+  devices = builtins.filter (item: lib.hasSuffix "-device" item.form.name) items;
+  isPeer = item: lib.hasSuffix "-bgp" item.form.name;
+  peers = builtins.filter isPeer items;
+  pathOf = item: lib.concatStringsSep "." (item.form.path ++ [
+    (if item.name == null then "[${toString item.index}]" else item.name)
+  ]);
   functions = values.function;
   filters = values.filter;
-  named = builtins.filter (form: form.identity != null) schema.scopes.root.forms;
-  names = lib.concatMap (form: attrNames values.${form.name}) named;
   references = kind: name: body:
     let locals = attrNames body.vars ++ map (p: p.name) (body.args or [ ]); in
     map
@@ -31,10 +37,10 @@ let
   constants = builtins.filter
     (f: lib.any (arg: arg.kind == "integer_expr") f.args)
     schema.scopes.bgp.forms;
-  reference = name: body: form:
+  reference = pathPrefix: body: form:
     let
       path = plan.${form.id}.path;
-      at = "protocol.bgp.${name}.${lib.concatStringsSep "." path}";
+      at = "${pathPrefix}.${lib.concatStringsSep "." path}";
       input = lib.getAttrFromPath path body;
       number = values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}");
       inside = range: builtins.head range <= number && number <= builtins.elemAt range 1;
@@ -43,14 +49,16 @@ let
     || throw "Constant ${input.symbol} is outside the range of ${at}";
 
   channels = builtins.filter (form: lib.any (arg: arg.kind == "block") form.args) schema.scopes.bgp.forms;
-  tables = [ "master4" "master6" ] ++ lib.concatMap (form: attrNames values.${form.name})
-    (builtins.filter (form: lib.hasPrefix "table-" form.name) named);
-  policies = name: body:
+  tables = [ "master4" "master6" ] ++ map (item: item.name)
+    (builtins.filter (item: lib.hasPrefix "table-" item.form.name) named);
+  policies = item:
     let
+      body = item.value;
+      pathPrefix = pathOf item;
       channel = form:
         let
           options = lib.getAttrFromPath plan.${form.id}.path body;
-          at = "protocol.bgp.${name}.${form.name}";
+          at = "${pathPrefix}.${form.name}";
           check = direction:
             let policy = options.${direction} or null; in
             !builtins.isAttrs policy || ((policy ? filter) && filters ? ${policy.filter})
@@ -61,24 +69,40 @@ let
           && lib.all check [ "import" "export" ]
         );
     in
-    lib.all (reference name body) constants && lib.all channel channels;
+    lib.all (reference pathPrefix body) constants && lib.all channel channels;
 
-  # BIRD binds the function header before parsing its own body
-  dependencies = lib.mapAttrs (references "function") functions;
-  order = lib.toposort
-    (callee: caller: callee != caller && lib.any (ref: ref.name == callee) dependencies.${caller})
-    (attrNames functions);
+  parent = item:
+    let
+      name = item.value.from;
+      arg = lib.findFirst (a: a.name == "from") null item.form.args;
+      at = "${pathOf item}.from";
+    in
+    if name == null then [ ] else
+      assert declarations ? ${name} && builtins.elem declarations.${name}.form.id arg.targets
+        || throw "${at} requires a named BGP protocol or template, got ${name}";
+      assert name != item.name || throw "${at} references itself";
+      [{ inherit name; path = at; }];
+  # BIRD binds a function before parsing its own body
+  dependencies = item:
+    if isPeer item then parent item
+    else if item.form.name == "function" then
+      builtins.filter (ref: ref.name != item.name) (references "function" item.name item.value)
+    else [ ];
+  edges = map dependencies items;
+  before = i: j: lib.any (ref: ref.name == (builtins.elemAt items i).name) (builtins.elemAt edges j);
+  order = lib.toposort before (map (item: item.index) items);
   back = builtins.head order.loops;
-  loop = lib.drop (lib.lists.findFirstIndex (name: name == back) null order.cycle) order.cycle;
+  loop = lib.drop (lib.lists.findFirstIndex (index: index == back) null order.cycle) order.cycle;
   cycle = lib.zipListsWith
-    (caller: callee: (lib.findFirst (ref: ref.name == callee) null dependencies.${caller}).path)
+    (caller: callee: (lib.findFirst (ref: ref.name == (builtins.elemAt items callee).name) null
+      (builtins.elemAt edges caller)).path)
     loop
     (builtins.tail loop ++ [ back ]);
-
 in
 assert lib.allUnique names || throw "Repeated BIRD declaration name";
-assert builtins.deepSeq dependencies true;
+assert builtins.length devices <= 1 || throw "Only one BIRD device declaration is allowed";
+assert builtins.deepSeq edges true;
 assert builtins.deepSeq (lib.mapAttrs (references "filter") filters) true;
-assert lib.all lib.id (lib.mapAttrsToList policies peers);
-assert order ? result || throw "Cyclic BIRD calls: ${lib.concatStringsSep " -> " (cycle ++ [ back ])}";
-{ function = order.result; }
+assert lib.all policies peers;
+assert order ? result || throw "Cyclic BIRD dependencies: ${lib.concatStringsSep " -> " cycle}";
+order.result

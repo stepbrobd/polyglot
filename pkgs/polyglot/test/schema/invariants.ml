@@ -104,6 +104,10 @@ let test_candidate () =
   kind "no interval" (Integer []);
   kind "reversed" (Integer [ 3L, 1L ]);
   kind "overlapping" (Integer [ 1L, 5L; 5L, 7L ]);
+  let symbol targets = Symbol { max_length = 4; targets } in
+  kind "no symbol targets" (symbol []);
+  kind "missing declaration" (optional (symbol [ "config.limits" ]));
+  kind "duplicate" (symbol [ "foo.bar"; "foo.bar" ]);
   kind "unknown scope" (Block "absent");
   kind "cyclic" (Block root.id)
 ;;

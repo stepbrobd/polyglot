@@ -2,6 +2,9 @@
 let
   routing = (import ../../../../examples/bird/routing.nix { inherit lib; }).services.bird;
   transit = (import ../../../../examples/bird/transit.nix).services.bird;
+  upstream = (import ../../../../examples/bird/upstream.nix { inherit lib; }).services.bird;
+  transit6 = (import ../../../../examples/bird/transit6.nix).services.bird;
+  inherited = eval [ upstream transit6 ];
   named = eval [ routing transit ];
   example = (import ../../../../examples/bird/import-med.nix).services.bird;
   program = eval [ example ];
@@ -29,6 +32,11 @@ let
 in
 assert cfg.package == named.pkgs.${name};
 assert cfg.checkConfig;
+assert inherited.config.services.bird.config == get [ transit6 upstream ];
+assert lib.hasInfix "template bgp upstream {\nlocal as 64512;\nhold time 30;\n}\nprotocol bgp transit6 from upstream {" inherited.config.services.bird.config;
+assert rejects (get [ transit6 upstream { settings.template.bgp.upstream.from = "transit6"; } ]);
+assert documents inherited "template.bgp.<name>.hold-time" "bgp.hold-time" "proto/bgp/config.Y:";
+assert documents inherited "protocol.bgp.<name>.from" "from" "root.protocol-bgp";
 assert cfg.config == expected;
 assert cfg.settings.protocol.bgp.transit4.neighbor == { address = "192.0.2.11"; as = 64513; };
 assert (get [ transit routing ]) == expected;
@@ -49,4 +57,4 @@ assert get [ declarations signature body ] == program.config.services.bird.confi
 assert get [ body signature declarations ] == program.config.services.bird.config;
 assert documents program "function" "root.function" "filter/config.Y:";
 assert documents program "filter" "root.filter" "filter/config.Y:";
-map (system: system.config.environment.etc."bird/bird.conf".source) [ program named ]
+map (system: system.config.environment.etc."bird/bird.conf".source) [ program named inherited ]

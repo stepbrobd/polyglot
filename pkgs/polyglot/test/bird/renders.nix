@@ -4,6 +4,9 @@ let
   bgp = runtime { inherit lib schema; scope = "bgp"; };
   routing = (import ../../../../examples/bird/routing.nix { inherit lib; }).services.bird;
   transit = (import ../../../../examples/bird/transit.nix).services.bird;
+  upstream = (import ../../../../examples/bird/upstream.nix { inherit lib; }).services.bird;
+  transit6 = (import ../../../../examples/bird/transit6.nix).services.bird;
+  inherited = root.eval [ upstream transit6 ];
   named = root.eval [ routing transit ];
   peers = lib.evalModules {
     modules = [
@@ -90,7 +93,9 @@ assert rejects (bgp.render { error-wait-time = { lower = 5; }; });
 assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }; });
 assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
 assert malformed { plan = lib.recursiveUpdate plan { "channel.export".path = [ "import" ]; }; };
-assert malformed { presentation = _: { protocol-device = [ ]; }; };
+assert malformed { presentation = _: [ ]; };
+assert malformed { presentation = _: [ 0 0 ]; };
+assert malformed { plan = lib.recursiveUpdate plan { "bgp.neighbor".path = [ "from" ]; }; };
 assert rejects (symbolic 2);
 assert bgp.render { start-delay-time = 10; } == "start delay time 10;";
 assert bgp.render { connect-delay-time = 20; } == "connect delay time 20;";
@@ -109,6 +114,8 @@ assert rejects (root.render { define.links = 30; protocol.device.links = { }; })
 assert if lib.versions.major schema.version == "3" then bgp.render { tx-size-warning = 2048; } == "tx size warning 2048;"
 else rejects (bgp.render { tx-size-warning = 2048; });
 assert peers.config.peers.transit4.neighbor == session.neighbor;
+assert inherited == root.eval [ transit6 upstream ];
+assert inherited == root.eval [ transit6 upstream { settings.template.bgp.deactivated = lib.mkIf false { }; } ];
 assert named == root.eval [ transit routing ];
 assert named == root.eval [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
 assert dependencies == root.eval [ functions policy { settings = base; } ];
@@ -120,6 +127,16 @@ assert root.render { protocol.bgp = { west = { }; east = { }; }; }
   == "protocol bgp east {\n\n}\nprotocol bgp west {\n\n}";
 assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD settings ${builtins.toJSON v}") [
   { hold-time = 30; }
+  { protocol.device.links = { }; anonymous.protocol.device = { }; }
+  { template.device.links = { }; protocol.device.ports = { }; }
+  { protocol.bgp.transit6.from = "unknown"; }
+  { protocol.device.links = { }; protocol.bgp.transit6.from = "links"; }
+  { protocol.bgp.transit6.from = "transit6"; }
+  { protocol.bgp.transit6.from = "core"; template.bgp.core.from = "transit6"; }
+  { template.bgp.core.from = "edge"; template.bgp.edge.from = "core"; }
+  { template.bgp.upstream.ipv6.import.filter = "absent"; }
+  { anonymous.protocol.bgp = [{ from = "unknown"; }]; }
+  { anonymous.template.bgp = [{ ipv6.table = "missing"; }]; }
   { protocol.bgp.transit4.router-id = "192.0.2.10"; }
   { protocol.device."bad ;" = { }; }
   { protocol.device.links.unknown = true; }
@@ -154,7 +171,26 @@ assert lib.all invalid [
   [{ return = "base_med + link_cost"; }]
 ];
 {
-  inherit named dependencies;
+  inherit named dependencies inherited;
+  chain = root.eval [
+    upstream
+    transit6
+    {
+      settings = {
+        template.bgp.core.from = "transit6";
+        protocol.bgp.backup.from = "core";
+      };
+    }
+  ];
+  anonymous = root.render {
+    inherit (base) router-id;
+    template.bgp.upstream = session;
+    anonymous = {
+      protocol.device = { };
+      protocol.bgp = [{ from = "upstream"; } session];
+      template.bgp = [{ } { from = "upstream"; }];
+    };
+  };
   channels = lib.genAttrs families routes;
   symbolic = symbolic 30;
   adjusted_med = root.eval [ example ];

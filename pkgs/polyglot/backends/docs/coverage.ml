@@ -49,6 +49,7 @@ let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
   | Boolean _ | Enum _ | Ipv4 | Ip -> "semantic"
   | Word | Quoted | Identifier _ -> "lexical"
+  | Symbol _ -> "reference"
   | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"
   | Named_choice _ -> "enum_or_reference"
