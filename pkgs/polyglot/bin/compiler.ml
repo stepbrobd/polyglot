@@ -5,7 +5,8 @@ type host =
   | Bird of int option
 
 type input =
-  | Source_tree of host * string
+  | Bind_tree of string * string
+  | Bird_tree of int option * string
   | Saved of string
 
 type target =
@@ -16,23 +17,26 @@ type target =
 
 let ( let* ) = Result.bind
 
-let input host source schema =
-  match host, source, schema with
-  | Some host, Some dir, None -> Ok (Source_tree (host, dir))
-  | None, None, Some file -> Ok (Saved file)
+let input host source schema descriptors =
+  match host, source, schema, descriptors with
+  | Some Bind, Some dir, None, Some metadata -> Ok (Bind_tree (dir, metadata))
+  | Some Bind, Some _, None, None ->
+    Error "BIND generation requires --descriptors from the matching library"
+  | Some (Bird major), Some dir, None, None -> Ok (Bird_tree (major, dir))
+  | None, None, Some file, None -> Ok (Saved file)
+  | _, _, _, Some _ -> Error "--descriptors requires --host bind and --source"
   | _ -> Error "provide either --host and --source together or --schema alone"
 ;;
 
 let load input =
   let* route = input in
   match route with
-  | Source_tree (host, dir) ->
-    let read =
-      match host with
-      | Bind -> Polyglot_bind.Frontend.read
-      | Bird major -> Polyglot_bird.Frontend.read ?major
-    in
-    let* candidate = read dir in
+  | Bind_tree (dir, metadata) ->
+    let* configured = Json.read metadata in
+    let* candidate = Polyglot_bind.Frontend.read ~configured dir in
+    Schema.check candidate
+  | Bird_tree (major, dir) ->
+    let* candidate = Polyglot_bird.Frontend.read ?major dir in
     Schema.check candidate
   | Saved file ->
     let* json = Json.read file in

@@ -14,10 +14,9 @@ Evidence is available before a release passes the schema recipe.
   $ polyglot inventory --host bind --source . > before
   $ grep '"version"' before
     "version": "9.20.31",
-  $ polyglot inspect --host bind --source . 2> rejection
+  $ polyglot inspect --host bind --source .
+  polyglot: BIND generation requires --descriptors from the matching library
   [1]
-  $ sed 's/BIND [0-9.]* release/BIND release/' rejection
-  polyglot: configure.ac: expected BIND release markers, got 9.20.31
 
 A changed argument shape and a new clause are separate observations.
 

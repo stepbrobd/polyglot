@@ -4,21 +4,171 @@
   "version": "9.20.32",
   "build": {
     "compiler": "2026.1227.0",
-    "recipe": 1,
-    "profile": "Release grammar exports for options and primary zones",
+    "recipe": 2,
+    "profile": "Configured BIND descriptors for options and primary zones",
     "source_url": "https://github.com/isc-projects/bind9/blob/v9.20.32"
   },
   "files": {
     "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
+    "descriptors.json": "8fbbc9b9c06cfb472b34639950526ab60aeb9edf31aa180b4c060ac179f3056e",
     "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
     "doc/misc/options": "a1f6e871fbc7f382538d438a9e12d0fa5dacc0cd9bc60cab3549e297c5997937",
     "doc/misc/primary.zoneopt": "ccb226b86e21fb7393afdf4fe7fef444ab9f98be1da3014ee7c0246b84e1fa9e",
-    "lib/isccfg/check.c": "35f70d2e50c17238701b346b9675685e97c74b91333eeca9779679ec04599c01"
+    "lib/isccfg/check.c": "35f70d2e50c17238701b346b9675685e97c74b91333eeca9779679ec04599c01",
+    "lib/isccfg/parser.c": "f78d572c386beaca52675658c4cc246e5781450732ab37e8ae092b51b10ed5fd"
   },
   "root": "options",
   "scopes": {
     "options": {
       "forms": [
+        {
+          "name": "allow-new-zones",
+          "id": "options.allow-new-zones",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "allow-new-zones ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls the ability to add zones at runtime via :option:`rndc addzone`.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-new-zones",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1959,
+              "last": 1961
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 71, "last": 71 }
+          ]
+        },
+        {
+          "name": "answer-cookie",
+          "id": "options.answer-cookie",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "answer-cookie ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether COOKIE EDNS replies are sent in response to client queries.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-answer-cookie",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2262,
+              "last": 2264
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 85, "last": 85 }
+          ]
+        },
+        {
+          "name": "auth-nxdomain",
+          "id": "options.auth-nxdomain",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "auth-nxdomain ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether BIND, acting as a resolver, provides authoritative NXDOMAIN (domain does not exist) answers.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-auth-nxdomain",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1980,
+              "last": 1982
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 87, "last": 87 }
+          ]
+        },
+        {
+          "name": "automatic-interface-scan",
+          "id": "options.automatic-interface-scan",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "automatic-interface-scan ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls the automatic rescanning of network interfaces when addresses are added or removed.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-automatic-interface-scan",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1944,
+              "last": 1946
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 88, "last": 88 }
+          ]
+        },
+        {
+          "name": "check-dup-records",
+          "id": "options.check-dup-records",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-dup-records ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Checks primary zones for records that are treated as different by DNSSEC but are semantically equal in plain DNS.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-dup-records",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2645,
+              "last": 2647
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 94, "last": 94 }
+          ]
+        },
+        {
+          "name": "check-integrity",
+          "id": "options.check-integrity",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-integrity ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Performs post-load zone integrity checks on primary zones.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-integrity",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2671,
+              "last": 2673
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 95, "last": 95 }
+          ]
+        },
         {
           "name": "check-mx",
           "id": "options.check-mx",
@@ -45,6 +195,34 @@
           "review": null,
           "origins": [
             { "path": "doc/misc/options", "line": 96, "last": 96 }
+          ]
+        },
+        {
+          "name": "check-mx-cname",
+          "id": "options.check-mx-cname",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-mx-cname ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the response to MX records that refer to CNAMEs.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-mx-cname",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2691,
+              "last": 2693
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 97, "last": 97 }
           ]
         },
         {
@@ -85,6 +263,186 @@
           ]
         },
         {
+          "name": "check-sibling",
+          "id": "options.check-sibling",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-sibling ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to check for sibling glue when performing integrity checks.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-sibling",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2705,
+              "last": 2707
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 99, "last": 99 }
+          ]
+        },
+        {
+          "name": "check-spf",
+          "id": "options.check-spf",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-spf ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to check for a TXT Sender Policy Framework record, if an SPF record is present.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-spf",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2712,
+              "last": 2714
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 100, "last": 100 }
+          ]
+        },
+        {
+          "name": "check-srv-cname",
+          "id": "options.check-srv-cname",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-srv-cname ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the response to SRV records that refer to CNAMEs.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-srv-cname",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2698,
+              "last": 2700
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 101, "last": 101 }
+          ]
+        },
+        {
+          "name": "check-svcb",
+          "id": "options.check-svcb",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-svcb ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to perform additional checks on SVCB records.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-svcb",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2720,
+              "last": 2722
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 102, "last": 102 }
+          ]
+        },
+        {
+          "name": "check-wildcard",
+          "id": "options.check-wildcard",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-wildcard ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Checks for non-terminal wildcards.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-wildcard",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2661,
+              "last": 2663
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 103, "last": 103 }
+          ]
+        },
+        {
+          "name": "clients-per-query",
+          "id": "options.clients-per-query",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "clients-per-query ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the initial minimum number of simultaneous recursive clients accepted by the server for any given query before the server drops additional clients.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-clients-per-query",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3786,
+              "last": 3788
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 104, "last": 104 }
+          ]
+        },
+        {
+          "name": "cookie-algorithm",
+          "id": "options.cookie-algorithm",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "enum", "tokens": [ "siphash24" ] }
+          ],
+          "emit": [ "cookie-algorithm ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the algorithm to be used when generating a server cookie.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-cookie-algorithm",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2375,
+              "last": 2377
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 105, "last": 105 }
+          ]
+        },
+        {
           "name": "disable-empty-zone",
           "id": "options.disable-empty-zone",
           "identity": null,
@@ -104,6 +462,1288 @@
           "review": "Restrict each string to one unquoted word.",
           "origins": [
             { "path": "doc/misc/options", "line": 113, "last": 113 }
+          ]
+        },
+        {
+          "name": "dnssec-accept-expired",
+          "id": "options.dnssec-accept-expired",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "dnssec-accept-expired ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Instructs BIND 9 to accept expired DNSSEC signatures when validating.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnssec-accept-expired",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2582,
+              "last": 2584
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 128, "last": 128 }
+          ]
+        },
+        {
+          "name": "dnssec-loadkeys-interval",
+          "id": "options.dnssec-loadkeys-interval",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "dnssec-loadkeys-interval ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the frequency of automatic checks of the DNSSEC key repository.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnssec-loadkeys-interval",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1785,
+              "last": 1787
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 130, "last": 130 }
+          ]
+        },
+        {
+          "name": "edns-udp-size",
+          "id": "options.edns-udp-size",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "edns-udp-size ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum advertised EDNS UDP buffer size to control the size of packets received from authoritative servers in response to recursive queries.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-edns-udp-size",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4558,
+              "last": 4560
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 142, "last": 142 }
+          ]
+        },
+        {
+          "name": "empty-zones-enable",
+          "id": "options.empty-zones-enable",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "empty-zones-enable ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enables or disables all empty zones.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-empty-zones-enable",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 5029,
+              "last": 5031
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 145, "last": 145 }
+          ]
+        },
+        {
+          "name": "flush-zones-on-shutdown",
+          "id": "options.flush-zones-on-shutdown",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "flush-zones-on-shutdown ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether pending zone writes are flushed when the name server exits.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-flush-zones-on-shutdown",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2054,
+              "last": 2056
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 149, "last": 149 }
+          ]
+        },
+        {
+          "name": "forward",
+          "id": "options.forward",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "first", "only" ]
+            }
+          ],
+          "emit": [ "forward ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2794,
+              "last": 2796
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 150, "last": 150 }
+          ]
+        },
+        {
+          "name": "fstrm-set-buffer-hint",
+          "id": "options.fstrm-set-buffer-hint",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "fstrm-set-buffer-hint ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the number of accumulated bytes in the output buffer before forcing a buffer flush.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fstrm-set-buffer-hint",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1231,
+              "last": 1233
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 152, "last": 152 }
+          ]
+        },
+        {
+          "name": "fstrm-set-flush-timeout",
+          "id": "options.fstrm-set-flush-timeout",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "fstrm-set-flush-timeout ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the number of seconds that unflushed data remains in the output buffer.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fstrm-set-flush-timeout",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1239,
+              "last": 1241
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 153, "last": 153 }
+          ]
+        },
+        {
+          "name": "fstrm-set-input-queue-size",
+          "id": "options.fstrm-set-input-queue-size",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "fstrm-set-input-queue-size ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the number of queue entries to allocate for each input queue.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fstrm-set-input-queue-size",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1265,
+              "last": 1267
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 154, "last": 154 }
+          ]
+        },
+        {
+          "name": "fstrm-set-output-notify-threshold",
+          "id": "options.fstrm-set-output-notify-threshold",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [
+            "fstrm-set-output-notify-threshold ", { "arg": "value" }, ";"
+          ],
+          "docs": {
+            "text": "Sets the number of outstanding queue entries allowed on an input queue before waking the I/O thread.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fstrm-set-output-notify-threshold",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1248,
+              "last": 1250
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 155, "last": 155 }
+          ]
+        },
+        {
+          "name": "fstrm-set-output-queue-model",
+          "id": "options.fstrm-set-output-queue-model",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "enum", "tokens": [ "mpsc", "spsc" ] }
+          ],
+          "emit": [
+            "fstrm-set-output-queue-model ", { "arg": "value" }, ";"
+          ],
+          "docs": {
+            "text": "Sets the queuing semantics to use for queue objects.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fstrm-set-output-queue-model",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1256,
+              "last": 1258
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 156, "last": 156 }
+          ]
+        },
+        {
+          "name": "fstrm-set-output-queue-size",
+          "id": "options.fstrm-set-output-queue-size",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "fstrm-set-output-queue-size ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the number of queue entries allocated for each output queue.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fstrm-set-output-queue-size",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1273,
+              "last": 1275
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 157, "last": 157 }
+          ]
+        },
+        {
+          "name": "http-listener-clients",
+          "id": "options.http-listener-clients",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "http-listener-clients ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the number of active concurrent connections on a per-listener basis.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-http-listener-clients",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1589,
+              "last": 1591
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 162, "last": 162 }
+          ]
+        },
+        {
+          "name": "http-port",
+          "id": "options.http-port",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 65534 ] ]
+            }
+          ],
+          "emit": [ "http-port ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the TCP port number the server uses to receive and send unencrypted DNS traffic via HTTP.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-http-port",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1580,
+              "last": 1582
+            }
+          },
+          "review": "check_port rejects values at or above UINT16_MAX in global options.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 163, "last": 163 },
+            { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
+            { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
+            { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
+            { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+          ]
+        },
+        {
+          "name": "http-streams-per-connection",
+          "id": "options.http-streams-per-connection",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "http-streams-per-connection ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the number of active concurrent HTTP/2 streams on a per-connection basis.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-http-streams-per-connection",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1597,
+              "last": 1599
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 164, "last": 164 }
+          ]
+        },
+        {
+          "name": "https-port",
+          "id": "options.https-port",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 65534 ] ]
+            }
+          ],
+          "emit": [ "https-port ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the TCP port number the server uses to receive and send DNS-over-HTTPS protocol traffic.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-https-port",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1573,
+              "last": 1575
+            }
+          },
+          "review": "check_port rejects values at or above UINT16_MAX in global options.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 165, "last": 165 },
+            { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
+            { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
+            { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
+            { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+          ]
+        },
+        {
+          "name": "ipv4only-enable",
+          "id": "options.ipv4only-enable",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "ipv4only-enable ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enables automatic IPv4 zones if a :any:`dns64` block is configured.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ipv4only-enable",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1764,
+              "last": 1766
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 168, "last": 168 }
+          ]
+        },
+        {
+          "name": "masterfile-format",
+          "id": "options.masterfile-format",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "enum", "tokens": [ "raw", "text" ] }
+          ],
+          "emit": [ "masterfile-format ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the file format of zone files.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-format",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4615,
+              "last": 4617
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 178, "last": 178 }
+          ]
+        },
+        {
+          "name": "masterfile-style",
+          "id": "options.masterfile-style",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "full", "relative" ]
+            }
+          ],
+          "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4639,
+              "last": 4641
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 179, "last": 179 }
+          ]
+        },
+        {
+          "name": "match-mapped-addresses",
+          "id": "options.match-mapped-addresses",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "match-mapped-addresses ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Allows IPv4-mapped IPv6 addresses to match address-match list entries for corresponding IPv4 addresses.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-match-mapped-addresses",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2482,
+              "last": 2484
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 180, "last": 180 }
+          ]
+        },
+        {
+          "name": "max-clients-per-query",
+          "id": "options.max-clients-per-query",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-clients-per-query ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of simultaneous recursive clients accepted by the server for any given query before the server drops additional clients.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-clients-per-query",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3798,
+              "last": 3800
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 183, "last": 183 }
+          ]
+        },
+        {
+          "name": "max-query-count",
+          "id": "options.max-query-count",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-query-count ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of iterative queries while servicing a recursive query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-query-count",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4655,
+              "last": 4657
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 187, "last": 187 }
+          ]
+        },
+        {
+          "name": "max-query-restarts",
+          "id": "options.max-query-restarts",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-query-restarts ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of chained CNAMEs to follow",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-query-restarts",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4690,
+              "last": 4692
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 188, "last": 188 }
+          ]
+        },
+        {
+          "name": "max-records",
+          "id": "options.max-records",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-records ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of records permitted in a zone.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-records",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3703,
+              "last": 3705
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 189, "last": 189 }
+          ]
+        },
+        {
+          "name": "max-records-per-type",
+          "id": "options.max-records-per-type",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-records-per-type ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of records that can be stored in an RRset.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-records-per-type",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3710,
+              "last": 3712
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 190, "last": 190 }
+          ]
+        },
+        {
+          "name": "max-recursion-depth",
+          "id": "options.max-recursion-depth",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-recursion-depth ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of levels of recursion permitted at any one time while servicing a recursive query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-recursion-depth",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4668,
+              "last": 4670
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 191, "last": 191 }
+          ]
+        },
+        {
+          "name": "max-recursion-queries",
+          "id": "options.max-recursion-queries",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-recursion-queries ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of iterative queries while servicing a recursive query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-recursion-queries",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4679,
+              "last": 4681
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 192, "last": 192 }
+          ]
+        },
+        {
+          "name": "max-refresh-time",
+          "id": "options.max-refresh-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-refresh-time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the zone refresh interval to no less often than the specified value, in seconds.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-refresh-time",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4510,
+              "last": 4512
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 193, "last": 193 }
+          ]
+        },
+        {
+          "name": "max-retry-time",
+          "id": "options.max-retry-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-retry-time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the zone refresh retry interval to no less often than the specified value, in seconds.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-retry-time",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4542,
+              "last": 4544
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 194, "last": 194 }
+          ]
+        },
+        {
+          "name": "max-rsa-exponent-size",
+          "id": "options.max-rsa-exponent-size",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-rsa-exponent-size ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum RSA exponent size (in bits) when validating.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-rsa-exponent-size",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4737,
+              "last": 4739
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 195, "last": 195 }
+          ]
+        },
+        {
+          "name": "max-transfer-idle-in",
+          "id": "options.max-transfer-idle-in",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-transfer-idle-in ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the number of minutes after which inbound zone transfers making no progress are terminated.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-idle-in",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3479,
+              "last": 3481
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 197, "last": 197 }
+          ]
+        },
+        {
+          "name": "max-transfer-idle-out",
+          "id": "options.max-transfer-idle-out",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-transfer-idle-out ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the number of minutes after which outbound zone transfers making no progress are terminated.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-idle-out",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3501,
+              "last": 3503
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 198, "last": 198 }
+          ]
+        },
+        {
+          "name": "max-transfer-time-in",
+          "id": "options.max-transfer-time-in",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-transfer-time-in ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the number of minutes after which inbound zone transfers are terminated.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-time-in",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3471,
+              "last": 3473
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 199, "last": 199 }
+          ]
+        },
+        {
+          "name": "max-transfer-time-out",
+          "id": "options.max-transfer-time-out",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-transfer-time-out ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the number of minutes after which outbound zone transfers are terminated.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-time-out",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3493,
+              "last": 3495
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 200, "last": 200 }
+          ]
+        },
+        {
+          "name": "max-types-per-name",
+          "id": "options.max-types-per-name",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-types-per-name ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of RR types that can be stored for an owner name.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-types-per-name",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3725,
+              "last": 3727
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 201, "last": 201 }
+          ]
+        },
+        {
+          "name": "max-udp-size",
+          "id": "options.max-udp-size",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-udp-size ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum EDNS UDP message size sent by :iscman:`named`.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-udp-size",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4594,
+              "last": 4596
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 202, "last": 202 }
+          ]
+        },
+        {
+          "name": "memstatistics",
+          "id": "options.memstatistics",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "memstatistics ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether memory statistics are written to the file specified by :any:`memstatistics-file` at exit.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-memstatistics",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1988,
+              "last": 1990
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 206, "last": 206 }
+          ]
+        },
+        {
+          "name": "message-compression",
+          "id": "options.message-compression",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "message-compression ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether DNS name compression is used in responses to regular queries.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-message-compression",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2094,
+              "last": 2096
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 208, "last": 208 }
+          ]
+        },
+        {
+          "name": "min-refresh-time",
+          "id": "options.min-refresh-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "min-refresh-time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the zone refresh interval to no more often than the specified value, in seconds.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-min-refresh-time",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4494,
+              "last": 4496
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 211, "last": 211 }
+          ]
+        },
+        {
+          "name": "min-retry-time",
+          "id": "options.min-retry-time",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "min-retry-time ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the zone refresh retry interval to no more often than the specified value, in seconds.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-min-retry-time",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4526,
+              "last": 4528
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 212, "last": 212 }
+          ]
+        },
+        {
+          "name": "minimal-any",
+          "id": "options.minimal-any",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "minimal-any ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether the server replies with only one of the RRsets for a query name, when generating a positive response to a query of type ANY.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-minimal-any",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2144,
+              "last": 2146
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 214, "last": 214 }
+          ]
+        },
+        {
+          "name": "multi-master",
+          "id": "options.multi-master",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "multi-master ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether serial number mismatch errors are logged.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-multi-master",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2523,
+              "last": 2525
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 216, "last": 216 }
+          ]
+        },
+        {
+          "name": "nocookie-udp-size",
+          "id": "options.nocookie-udp-size",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "nocookie-udp-size ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum size of UDP responses that are sent to queries without a valid server COOKIE.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-nocookie-udp-size",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2365,
+              "last": 2367
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 219, "last": 219 }
+          ]
+        },
+        {
+          "name": "notify-defer",
+          "id": "options.notify-defer",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "notify-defer ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the defer time (in seconds) before sending NOTIFY messages for a zone.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-defer",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4698,
+              "last": 4700
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 221, "last": 221 }
+          ]
+        },
+        {
+          "name": "notify-delay",
+          "id": "options.notify-delay",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "notify-delay ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the delay (in seconds) between sending sets of NOTIFY messages for a zone.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-delay",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4721,
+              "last": 4723
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 222, "last": 222 }
+          ]
+        },
+        {
+          "name": "notify-rate",
+          "id": "options.notify-rate",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "notify-rate ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the rate at which NOTIFY requests are sent during normal zone maintenance operations.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-rate",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3509,
+              "last": 3511
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 223, "last": 223 }
+          ]
+        },
+        {
+          "name": "notify-to-soa",
+          "id": "options.notify-to-soa",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "notify-to-soa ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether the name servers in the NS RRset are checked against the SOA MNAME.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-to-soa",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2180,
+              "last": 2182
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 226, "last": 226 }
           ]
         },
         {
@@ -132,8 +1772,87 @@
           "review": "check_port rejects values at or above UINT16_MAX in global options.",
           "origins": [
             { "path": "doc/misc/options", "line": 234, "last": 234 },
-            { "path": "lib/isccfg/check.c", "line": 1234, "last": 1253 },
-            { "path": "lib/isccfg/check.c", "line": 1328, "last": 1332 }
+            { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
+            { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
+            { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
+            { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+          ]
+        },
+        {
+          "name": "provide-ixfr",
+          "id": "options.provide-ixfr",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "provide-ixfr ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether a primary responds to an incremental zone request (IXFR) or only responds with a full zone transfer (AXFR).",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-provide-ixfr",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2439,
+              "last": 2441
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 237, "last": 237 }
+          ]
+        },
+        {
+          "name": "qname-minimization",
+          "id": "options.qname-minimization",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "strict", "relaxed", "disabled", "off" ]
+            }
+          ],
+          "emit": [ "qname-minimization ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls QNAME minimization behavior in the BIND 9 resolver.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-qname-minimization",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1425,
+              "last": 1427
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 238, "last": 238 }
+          ]
+        },
+        {
+          "name": "querylog",
+          "id": "options.querylog",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "querylog ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether query logging should be active when :iscman:`named` first starts.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-querylog",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2590,
+              "last": 2592
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 241, "last": 241 }
           ]
         },
         {
@@ -159,11 +1878,1320 @@
           "origins": [
             { "path": "doc/misc/options", "line": 260, "last": 260 }
           ]
+        },
+        {
+          "name": "recursive-clients",
+          "id": "options.recursive-clients",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "recursive-clients ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the maximum number of concurrent recursive queries the server can perform.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-recursive-clients",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3758,
+              "last": 3760
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 261, "last": 261 }
+          ]
+        },
+        {
+          "name": "request-expire",
+          "id": "options.request-expire",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "request-expire ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether the local server requests the EDNS EXPIRE value, when acting as a secondary.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-request-expire",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2470,
+              "last": 2472
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 262, "last": 262 }
+          ]
+        },
+        {
+          "name": "request-ixfr",
+          "id": "options.request-ixfr",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "request-ixfr ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether a secondary requests an incremental zone transfer (IXFR) or a full zone transfer (AXFR).",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-request-ixfr",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2449,
+              "last": 2451
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 263, "last": 263 }
+          ]
+        },
+        {
+          "name": "request-nsid",
+          "id": "options.request-nsid",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "request-nsid ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether an empty EDNS(0) NSID (Name Server Identifier) option is sent with all queries to authoritative name servers during iterative resolution.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-request-nsid",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2205,
+              "last": 2207
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 264, "last": 264 }
+          ]
+        },
+        {
+          "name": "require-server-cookie",
+          "id": "options.require-server-cookie",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "require-server-cookie ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether a valid server cookie is required before sending a full response to a UDP request.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-require-server-cookie",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2245,
+              "last": 2247
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 265, "last": 265 }
+          ]
+        },
+        {
+          "name": "resolver-query-timeout",
+          "id": "options.resolver-query-timeout",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "resolver-query-timeout ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the length of time, in milliseconds, that a resolver attempts to resolve a recursive query before failing.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-resolver-query-timeout",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3126,
+              "last": 3128
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 266, "last": 266 }
+          ]
+        },
+        {
+          "name": "resolver-use-dns64",
+          "id": "options.resolver-use-dns64",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "resolver-use-dns64 ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to apply DNS64 mappings when sending queries.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-resolver-use-dns64",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1753,
+              "last": 1755
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 267, "last": 267 }
+          ]
+        },
+        {
+          "name": "responselog",
+          "id": "options.responselog",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "responselog ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether response logging should be active when :iscman:`named` first starts.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-responselog",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2606,
+              "last": 2608
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 270, "last": 270 }
+          ]
+        },
+        {
+          "name": "reuseport",
+          "id": "options.reuseport",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "reuseport ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enables kernel load-balancing of sockets.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-reuseport",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2069,
+              "last": 2071
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 271, "last": 271 }
+          ]
+        },
+        {
+          "name": "root-key-sentinel",
+          "id": "options.root-key-sentinel",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "root-key-sentinel ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether BIND 9 responds to root key sentinel probes.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-root-key-sentinel",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2062,
+              "last": 2064
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 272, "last": 272 }
+          ]
+        },
+        {
+          "name": "send-cookie",
+          "id": "options.send-cookie",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "send-cookie ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether a COOKIE EDNS option is sent along with a query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-send-cookie",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2280,
+              "last": 2282
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 275, "last": 275 }
+          ]
+        },
+        {
+          "name": "serial-query-rate",
+          "id": "options.serial-query-rate",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "serial-query-rate ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Defines an upper limit on the number of queries per second issued by the server, when querying the SOA RRs used for zone transfers.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-serial-query-rate",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3541,
+              "last": 3543
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 276, "last": 276 }
+          ]
+        },
+        {
+          "name": "serial-update-method",
+          "id": "options.serial-update-method",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "date", "increment", "unixtime" ]
+            }
+          ],
+          "emit": [ "serial-update-method ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the update method to be used for the zone serial number in the SOA record.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-serial-update-method",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1894,
+              "last": 1896
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 277, "last": 277 }
+          ]
+        },
+        {
+          "name": "sig-signing-nodes",
+          "id": "options.sig-signing-nodes",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig-signing-nodes ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the maximum number of nodes to be examined in each quantum, when signing a zone with a new DNSKEY.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-nodes",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4462,
+              "last": 4464
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 283, "last": 283 }
+          ]
+        },
+        {
+          "name": "sig-signing-signatures",
+          "id": "options.sig-signing-signatures",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig-signing-signatures ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the threshold for the number of signatures that terminates processing a quantum, when signing a zone with a new DNSKEY.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-signatures",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4468,
+              "last": 4470
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 284, "last": 284 }
+          ]
+        },
+        {
+          "name": "sig-signing-type",
+          "id": "options.sig-signing-type",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig-signing-type ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies a private RDATA type to use when generating signing-state records.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-type",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4474,
+              "last": 4476
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 285, "last": 285 }
+          ]
+        },
+        {
+          "name": "sig0key-checks-limit",
+          "id": "options.sig0key-checks-limit",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig0key-checks-limit ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the maximum number of SIG(0) keys to consider when trying to verify a message.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig0key-checks-limit",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4101,
+              "last": 4103
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 289, "last": 289 }
+          ]
+        },
+        {
+          "name": "sig0message-checks-limit",
+          "id": "options.sig0message-checks-limit",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig0message-checks-limit ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the maximum number of matching SIG(0) keys to try to verify a message.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig0message-checks-limit",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4112,
+              "last": 4114
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 290, "last": 290 }
+          ]
+        },
+        {
+          "name": "stale-answer-enable",
+          "id": "options.stale-answer-enable",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "stale-answer-enable ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enables the returning of \"stale\" cached answers when the name servers for a zone are not answering.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-stale-answer-enable",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2301,
+              "last": 2303
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 293, "last": 293 }
+          ]
+        },
+        {
+          "name": "stale-cache-enable",
+          "id": "options.stale-cache-enable",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "stale-cache-enable ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enables the retention of \"stale\" cached answers.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-stale-cache-enable",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2343,
+              "last": 2345
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 295, "last": 295 }
+          ]
+        },
+        {
+          "name": "startup-notify-rate",
+          "id": "options.startup-notify-rate",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "startup-notify-rate ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the rate at which NOTIFY requests are sent when the name server is first starting, or when new zones have been added.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-startup-notify-rate",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3532,
+              "last": 3534
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 297, "last": 297 }
+          ]
+        },
+        {
+          "name": "synth-from-dnssec",
+          "id": "options.synth-from-dnssec",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "synth-from-dnssec ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Enables support for :rfc:`8198`, Aggressive Use of DNSSEC-Validated Cache.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-synth-from-dnssec",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2767,
+              "last": 2769
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 299, "last": 299 }
+          ]
+        },
+        {
+          "name": "tcp-advertised-timeout",
+          "id": "options.tcp-advertised-timeout",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-advertised-timeout ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the timeout value (in milliseconds) that the server sends in responses containing the EDNS TCP keepalive option.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-advertised-timeout",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4054,
+              "last": 4056
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 300, "last": 300 }
+          ]
+        },
+        {
+          "name": "tcp-clients",
+          "id": "options.tcp-clients",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-clients ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the maximum number of simultaneous client TCP connections accepted by the server.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-clients",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3779,
+              "last": 3781
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 301, "last": 301 }
+          ]
+        },
+        {
+          "name": "tcp-idle-timeout",
+          "id": "options.tcp-idle-timeout",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-idle-timeout ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the amount of time (in milliseconds) that the server waits on an idle TCP connection before closing it, if the EDNS TCP keepalive option is not in use.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-idle-timeout",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4013,
+              "last": 4015
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 302, "last": 302 }
+          ]
+        },
+        {
+          "name": "tcp-initial-timeout",
+          "id": "options.tcp-initial-timeout",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-initial-timeout ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the amount of time (in milliseconds) that the server waits on a new TCP connection for the first message from the client.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-initial-timeout",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4000,
+              "last": 4002
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 303, "last": 303 }
+          ]
+        },
+        {
+          "name": "tcp-keepalive-timeout",
+          "id": "options.tcp-keepalive-timeout",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-keepalive-timeout ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the amount of time (in milliseconds) that the server waits on an idle TCP connection before closing it, if the EDNS TCP keepalive option is in use.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-keepalive-timeout",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4026,
+              "last": 4028
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 304, "last": 304 }
+          ]
+        },
+        {
+          "name": "tcp-listen-queue",
+          "id": "options.tcp-listen-queue",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-listen-queue ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the listen-queue depth.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-listen-queue",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3989,
+              "last": 3991
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 305, "last": 305 }
+          ]
+        },
+        {
+          "name": "tcp-receive-buffer",
+          "id": "options.tcp-receive-buffer",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-receive-buffer ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the operating system's receive buffer size for TCP sockets.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-receive-buffer",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4775,
+              "last": 4777
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 306, "last": 306 }
+          ]
+        },
+        {
+          "name": "tcp-reuse-timeout",
+          "id": "options.tcp-reuse-timeout",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-reuse-timeout ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the amount of time (in milliseconds) that an idle outgoing TCP connection is kept open for reuse.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-reuse-timeout",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4040,
+              "last": 4042
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 307, "last": 307 }
+          ]
+        },
+        {
+          "name": "tcp-send-buffer",
+          "id": "options.tcp-send-buffer",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "tcp-send-buffer ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the operating system's send buffer size for TCP sockets.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tcp-send-buffer",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4794,
+              "last": 4796
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 308, "last": 308 }
+          ]
+        },
+        {
+          "name": "tls-port",
+          "id": "options.tls-port",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 65534 ] ]
+            }
+          ],
+          "emit": [ "tls-port ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the TCP port number the server uses to receive and send DNS-over-TLS protocol traffic.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tls-port",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1566,
+              "last": 1568
+            }
+          },
+          "review": "check_port rejects values at or above UINT16_MAX in global options.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 312, "last": 312 },
+            { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
+            { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
+            { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
+            { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
+            { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 }
+          ]
+        },
+        {
+          "name": "transfer-format",
+          "id": "options.transfer-format",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "many-answers", "one-answer" ]
+            }
+          ],
+          "emit": [ "transfer-format ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether multiple records can be packed into a message during zone transfers.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-transfer-format",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3554,
+              "last": 3556
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 313, "last": 313 }
+          ]
+        },
+        {
+          "name": "transfer-message-size",
+          "id": "options.transfer-message-size",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "transfer-message-size ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the uncompressed size of DNS messages used in zone transfers over TCP.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-transfer-message-size",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3567,
+              "last": 3569
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 314, "last": 314 }
+          ]
+        },
+        {
+          "name": "transfers-in",
+          "id": "options.transfers-in",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "transfers-in ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the number of concurrent inbound zone transfers.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-transfers-in",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3590,
+              "last": 3592
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 317, "last": 317 }
+          ]
+        },
+        {
+          "name": "transfers-out",
+          "id": "options.transfers-out",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "transfers-out ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the number of concurrent outbound zone transfers.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-transfers-out",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3599,
+              "last": 3601
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 318, "last": 318 }
+          ]
+        },
+        {
+          "name": "transfers-per-ns",
+          "id": "options.transfers-per-ns",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "transfers-per-ns ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Limits the number of concurrent inbound zone transfers from a remote server.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-transfers-per-ns",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3607,
+              "last": 3609
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 319, "last": 319 }
+          ]
+        },
+        {
+          "name": "trust-anchor-telemetry",
+          "id": "options.trust-anchor-telemetry",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "trust-anchor-telemetry ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Instructs :iscman:`named` to send specially formed queries once per day to domains for which trust anchors have been configured.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-trust-anchor-telemetry",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2419,
+              "last": 2421
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 320, "last": 320 }
+          ]
+        },
+        {
+          "name": "try-tcp-refresh",
+          "id": "options.try-tcp-refresh",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "try-tcp-refresh ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies that BIND 9 should attempt to refresh a zone using TCP if UDP queries fail.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-try-tcp-refresh",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2755,
+              "last": 2757
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 321, "last": 321 }
+          ]
+        },
+        {
+          "name": "udp-receive-buffer",
+          "id": "options.udp-receive-buffer",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "udp-receive-buffer ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the operating system's receive buffer size for UDP sockets.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-udp-receive-buffer",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4779,
+              "last": 4781
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 322, "last": 322 }
+          ]
+        },
+        {
+          "name": "udp-send-buffer",
+          "id": "options.udp-send-buffer",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "udp-send-buffer ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the operating system's send buffer size for UDP sockets.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-udp-send-buffer",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4798,
+              "last": 4800
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 323, "last": 323 }
+          ]
+        },
+        {
+          "name": "update-quota",
+          "id": "options.update-quota",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "update-quota ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the maximum number of concurrent DNS UPDATE messages that can be processed by the server.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-update-quota",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4067,
+              "last": 4069
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 325, "last": 325 }
+          ]
+        },
+        {
+          "name": "v6-bias",
+          "id": "options.v6-bias",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "v6-bias ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Indicates the number of milliseconds of preference to give to IPv6 name servers.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-v6-bias",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4767,
+              "last": 4769
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 328, "last": 328 }
+          ]
+        },
+        {
+          "name": "zero-no-soa-ttl",
+          "id": "options.zero-no-soa-ttl",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "zero-no-soa-ttl ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to set the time to live (TTL) of the SOA record to zero, when returning authoritative negative responses to SOA queries.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zero-no-soa-ttl",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2730,
+              "last": 2732
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 331, "last": 331 }
+          ]
+        },
+        {
+          "name": "zero-no-soa-ttl-cache",
+          "id": "options.zero-no-soa-ttl-cache",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "zero-no-soa-ttl-cache ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the time to live (TTL) to zero when caching a negative response to an SOA query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zero-no-soa-ttl-cache",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2738,
+              "last": 2740
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/options", "line": 332, "last": 332 }
+          ]
         }
       ]
     },
     "zone.primary": {
       "forms": [
+        {
+          "name": "check-dup-records",
+          "id": "zone.primary.check-dup-records",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-dup-records ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Checks primary zones for records that are treated as different by DNSSEC but are semantically equal in plain DNS.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-dup-records",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2645,
+              "last": 2647
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 8, "last": 8 }
+          ]
+        },
+        {
+          "name": "check-integrity",
+          "id": "zone.primary.check-integrity",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-integrity ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Performs post-load zone integrity checks on primary zones.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-integrity",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2671,
+              "last": 2673
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 9, "last": 9 }
+          ]
+        },
+        {
+          "name": "check-mx",
+          "id": "zone.primary.check-mx",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-mx ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Checks whether an MX record appears to refer to an IP address.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-mx",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2653,
+              "last": 2655
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 10, "last": 10 }
+          ]
+        },
+        {
+          "name": "check-mx-cname",
+          "id": "zone.primary.check-mx-cname",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-mx-cname ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the response to MX records that refer to CNAMEs.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-mx-cname",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2691,
+              "last": 2693
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 11, "last": 11 }
+          ]
+        },
         {
           "name": "check-names",
           "id": "zone.primary.check-names",
@@ -191,17 +3219,651 @@
           "origins": [
             { "path": "doc/misc/primary.zoneopt", "line": 12, "last": 12 }
           ]
+        },
+        {
+          "name": "check-sibling",
+          "id": "zone.primary.check-sibling",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-sibling ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to check for sibling glue when performing integrity checks.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-sibling",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2705,
+              "last": 2707
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 13, "last": 13 }
+          ]
+        },
+        {
+          "name": "check-spf",
+          "id": "zone.primary.check-spf",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-spf ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to check for a TXT Sender Policy Framework record, if an SPF record is present.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-spf",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2712,
+              "last": 2714
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 14, "last": 14 }
+          ]
+        },
+        {
+          "name": "check-srv-cname",
+          "id": "zone.primary.check-srv-cname",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "fail", "warn", "ignore" ]
+            }
+          ],
+          "emit": [ "check-srv-cname ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the response to SRV records that refer to CNAMEs.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-srv-cname",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2698,
+              "last": 2700
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 15, "last": 15 }
+          ]
+        },
+        {
+          "name": "check-svcb",
+          "id": "zone.primary.check-svcb",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-svcb ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to perform additional checks on SVCB records.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-svcb",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2720,
+              "last": 2722
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 16, "last": 16 }
+          ]
+        },
+        {
+          "name": "check-wildcard",
+          "id": "zone.primary.check-wildcard",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "check-wildcard ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Checks for non-terminal wildcards.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-wildcard",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2661,
+              "last": 2663
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 17, "last": 17 }
+          ]
+        },
+        {
+          "name": "dnssec-loadkeys-interval",
+          "id": "zone.primary.dnssec-loadkeys-interval",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "dnssec-loadkeys-interval ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the frequency of automatic checks of the DNSSEC key repository.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnssec-loadkeys-interval",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1785,
+              "last": 1787
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 24, "last": 24 }
+          ]
+        },
+        {
+          "name": "forward",
+          "id": "zone.primary.forward",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "first", "only" ]
+            }
+          ],
+          "emit": [ "forward ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2794,
+              "last": 2796
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 29, "last": 29 }
+          ]
+        },
+        {
+          "name": "inline-signing",
+          "id": "zone.primary.inline-signing",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "inline-signing ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether BIND 9 maintains a separate signed version of a zone.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-inline-signing",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 7647,
+              "last": 7649
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 31, "last": 31 }
+          ]
+        },
+        {
+          "name": "ixfr-from-differences",
+          "id": "zone.primary.ixfr-from-differences",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "ixfr-from-differences ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls how IXFR transfers are calculated.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ixfr-from-differences",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2496,
+              "last": 2498
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 32, "last": 32 }
+          ]
+        },
+        {
+          "name": "masterfile-format",
+          "id": "zone.primary.masterfile-format",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "enum", "tokens": [ "raw", "text" ] }
+          ],
+          "emit": [ "masterfile-format ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the file format of zone files.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-format",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4615,
+              "last": 4617
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 35, "last": 35 }
+          ]
+        },
+        {
+          "name": "masterfile-style",
+          "id": "zone.primary.masterfile-style",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "full", "relative" ]
+            }
+          ],
+          "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4639,
+              "last": 4641
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 36, "last": 36 }
+          ]
+        },
+        {
+          "name": "max-records",
+          "id": "zone.primary.max-records",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-records ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of records permitted in a zone.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-records",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3703,
+              "last": 3705
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 39, "last": 39 }
+          ]
+        },
+        {
+          "name": "max-records-per-type",
+          "id": "zone.primary.max-records-per-type",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-records-per-type ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of records that can be stored in an RRset.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-records-per-type",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3710,
+              "last": 3712
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 40, "last": 40 }
+          ]
+        },
+        {
+          "name": "max-transfer-idle-out",
+          "id": "zone.primary.max-transfer-idle-out",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-transfer-idle-out ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the number of minutes after which outbound zone transfers making no progress are terminated.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-idle-out",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3501,
+              "last": 3503
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 41, "last": 41 }
+          ]
+        },
+        {
+          "name": "max-transfer-time-out",
+          "id": "zone.primary.max-transfer-time-out",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-transfer-time-out ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the number of minutes after which outbound zone transfers are terminated.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-time-out",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3493,
+              "last": 3495
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 42, "last": 42 }
+          ]
+        },
+        {
+          "name": "max-types-per-name",
+          "id": "zone.primary.max-types-per-name",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "max-types-per-name ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the maximum number of RR types that can be stored for an owner name.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-types-per-name",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 3725,
+              "last": 3727
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 43, "last": 43 }
+          ]
+        },
+        {
+          "name": "notify-defer",
+          "id": "zone.primary.notify-defer",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "notify-defer ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the defer time (in seconds) before sending NOTIFY messages for a zone.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-defer",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4698,
+              "last": 4700
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 46, "last": 46 }
+          ]
+        },
+        {
+          "name": "notify-delay",
+          "id": "zone.primary.notify-delay",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "notify-delay ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Sets the delay (in seconds) between sending sets of NOTIFY messages for a zone.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-delay",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4721,
+              "last": 4723
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 47, "last": 47 }
+          ]
+        },
+        {
+          "name": "notify-to-soa",
+          "id": "zone.primary.notify-to-soa",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "notify-to-soa ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Controls whether the name servers in the NS RRset are checked against the SOA MNAME.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-to-soa",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2180,
+              "last": 2182
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 50, "last": 50 }
+          ]
+        },
+        {
+          "name": "serial-update-method",
+          "id": "zone.primary.serial-update-method",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "date", "increment", "unixtime" ]
+            }
+          ],
+          "emit": [ "serial-update-method ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the update method to be used for the zone serial number in the SOA record.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-serial-update-method",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1894,
+              "last": 1896
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 55, "last": 55 }
+          ]
+        },
+        {
+          "name": "sig-signing-nodes",
+          "id": "zone.primary.sig-signing-nodes",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig-signing-nodes ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the maximum number of nodes to be examined in each quantum, when signing a zone with a new DNSKEY.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-nodes",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4462,
+              "last": 4464
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 56, "last": 56 }
+          ]
+        },
+        {
+          "name": "sig-signing-signatures",
+          "id": "zone.primary.sig-signing-signatures",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig-signing-signatures ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the threshold for the number of signatures that terminates processing a quantum, when signing a zone with a new DNSKEY.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-signatures",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4468,
+              "last": 4470
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 57, "last": 57 }
+          ]
+        },
+        {
+          "name": "sig-signing-type",
+          "id": "zone.primary.sig-signing-type",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer",
+              "ranges": [ [ 0, 4294967295 ] ]
+            }
+          ],
+          "emit": [ "sig-signing-type ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies a private RDATA type to use when generating signing-state records.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-type",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4474,
+              "last": 4476
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 58, "last": 58 }
+          ]
+        },
+        {
+          "name": "zero-no-soa-ttl",
+          "id": "zone.primary.zero-no-soa-ttl",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+          ],
+          "emit": [ "zero-no-soa-ttl ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies whether to set the time to live (TTL) of the SOA record to zero, when returning authoritative negative responses to SOA queries.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zero-no-soa-ttl",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 2730,
+              "last": 2732
+            }
+          },
+          "review": "Use yes and no as canonical Boolean spellings.",
+          "origins": [
+            { "path": "doc/misc/primary.zoneopt", "line": 62, "last": 62 }
+          ]
         }
       ]
     }
   },
   "excluded": [
-    {
-      "scope": "options",
-      "name": "allow-new-zones",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 71, "last": 71 }
-    },
     {
       "scope": "options",
       "name": "allow-notify",
@@ -282,27 +3944,9 @@
     },
     {
       "scope": "options",
-      "name": "answer-cookie",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 85, "last": 85 }
-    },
-    {
-      "scope": "options",
       "name": "attach-cache",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 86, "last": 86 }
-    },
-    {
-      "scope": "options",
-      "name": "auth-nxdomain",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 87, "last": 87 }
-    },
-    {
-      "scope": "options",
-      "name": "automatic-interface-scan",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 88, "last": 88 }
     },
     {
       "scope": "options",
@@ -336,68 +3980,8 @@
     },
     {
       "scope": "options",
-      "name": "check-dup-records",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 94, "last": 94 }
-    },
-    {
-      "scope": "options",
-      "name": "check-integrity",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 95, "last": 95 }
-    },
-    {
-      "scope": "options",
-      "name": "check-mx-cname",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 97, "last": 97 }
-    },
-    {
-      "scope": "options",
-      "name": "check-sibling",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 99, "last": 99 }
-    },
-    {
-      "scope": "options",
-      "name": "check-spf",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 100, "last": 100 }
-    },
-    {
-      "scope": "options",
-      "name": "check-srv-cname",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 101, "last": 101 }
-    },
-    {
-      "scope": "options",
-      "name": "check-svcb",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 102, "last": 102 }
-    },
-    {
-      "scope": "options",
-      "name": "check-wildcard",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 103, "last": 103 }
-    },
-    {
-      "scope": "options",
-      "name": "clients-per-query",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 104, "last": 104 }
-    },
-    {
-      "scope": "options",
-      "name": "cookie-algorithm",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 105, "last": 105 }
-    },
-    {
-      "scope": "options",
       "name": "cookie-secret",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 106, "last": 106 }
     },
     {
@@ -421,7 +4005,7 @@
     {
       "scope": "options",
       "name": "directory",
-      "reason": "outside recipe",
+      "reason": "callback",
       "origin": { "path": "doc/misc/options", "line": 110, "last": 110 }
     },
     {
@@ -445,13 +4029,13 @@
     {
       "scope": "options",
       "name": "dns64-contact",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 122, "last": 122 }
     },
     {
       "scope": "options",
       "name": "dns64-server",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 123, "last": 123 }
     },
     {
@@ -480,21 +4064,9 @@
     },
     {
       "scope": "options",
-      "name": "dnssec-accept-expired",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 128, "last": 128 }
-    },
-    {
-      "scope": "options",
       "name": "dnssec-dnskey-kskonly",
       "reason": "obsolete",
       "origin": { "path": "doc/misc/options", "line": 129, "last": 129 }
-    },
-    {
-      "scope": "options",
-      "name": "dnssec-loadkeys-interval",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 130, "last": 130 }
     },
     {
       "scope": "options",
@@ -505,7 +4077,7 @@
     {
       "scope": "options",
       "name": "dnssec-policy",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 132, "last": 132 }
     },
     {
@@ -523,31 +4095,31 @@
     {
       "scope": "options",
       "name": "dnssec-validation",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 135, "last": 135 }
     },
     {
       "scope": "options",
       "name": "dnstap",
-      "reason": "not configured",
+      "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 136, "last": 136 }
     },
     {
       "scope": "options",
       "name": "dnstap-identity",
-      "reason": "not configured",
+      "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 137, "last": 137 }
     },
     {
       "scope": "options",
       "name": "dnstap-output",
-      "reason": "not configured",
+      "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 138, "last": 138 }
     },
     {
       "scope": "options",
       "name": "dnstap-version",
-      "reason": "not configured",
+      "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 139, "last": 139 }
     },
     {
@@ -559,37 +4131,25 @@
     {
       "scope": "options",
       "name": "dump-file",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 141, "last": 141 }
     },
     {
       "scope": "options",
-      "name": "edns-udp-size",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 142, "last": 142 }
-    },
-    {
-      "scope": "options",
       "name": "empty-contact",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 143, "last": 143 }
     },
     {
       "scope": "options",
       "name": "empty-server",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 144, "last": 144 }
     },
     {
       "scope": "options",
-      "name": "empty-zones-enable",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 145, "last": 145 }
-    },
-    {
-      "scope": "options",
       "name": "fetch-quota-params",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 146, "last": 146 }
     },
     {
@@ -606,68 +4166,20 @@
     },
     {
       "scope": "options",
-      "name": "flush-zones-on-shutdown",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 149, "last": 149 }
-    },
-    {
-      "scope": "options",
-      "name": "forward",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 150, "last": 150 }
-    },
-    {
-      "scope": "options",
       "name": "forwarders",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 151, "last": 151 }
     },
     {
       "scope": "options",
-      "name": "fstrm-set-buffer-hint",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 152, "last": 152 }
-    },
-    {
-      "scope": "options",
-      "name": "fstrm-set-flush-timeout",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 153, "last": 153 }
-    },
-    {
-      "scope": "options",
-      "name": "fstrm-set-input-queue-size",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 154, "last": 154 }
-    },
-    {
-      "scope": "options",
-      "name": "fstrm-set-output-notify-threshold",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 155, "last": 155 }
-    },
-    {
-      "scope": "options",
-      "name": "fstrm-set-output-queue-model",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 156, "last": 156 }
-    },
-    {
-      "scope": "options",
-      "name": "fstrm-set-output-queue-size",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 157, "last": 157 }
-    },
-    {
-      "scope": "options",
       "name": "fstrm-set-reopen-interval",
-      "reason": "not configured",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 158, "last": 158 }
     },
     {
       "scope": "options",
       "name": "geoip-directory",
-      "reason": "unsupported syntax",
+      "reason": "not configured",
       "origin": { "path": "doc/misc/options", "line": 159, "last": 159 }
     },
     {
@@ -684,50 +4196,20 @@
     },
     {
       "scope": "options",
-      "name": "http-listener-clients",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 162, "last": 162 }
-    },
-    {
-      "scope": "options",
-      "name": "http-port",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 163, "last": 163 }
-    },
-    {
-      "scope": "options",
-      "name": "http-streams-per-connection",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 164, "last": 164 }
-    },
-    {
-      "scope": "options",
-      "name": "https-port",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 165, "last": 165 }
-    },
-    {
-      "scope": "options",
       "name": "interface-interval",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 166, "last": 166 }
     },
     {
       "scope": "options",
       "name": "ipv4only-contact",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 167, "last": 167 }
     },
     {
       "scope": "options",
-      "name": "ipv4only-enable",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 168, "last": 168 }
-    },
-    {
-      "scope": "options",
       "name": "ipv4only-server",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 169, "last": 169 }
     },
     {
@@ -745,13 +4227,13 @@
     {
       "scope": "options",
       "name": "key-directory",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 172, "last": 172 }
     },
     {
       "scope": "options",
       "name": "lame-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 173, "last": 173 }
     },
     {
@@ -769,32 +4251,14 @@
     {
       "scope": "options",
       "name": "lmdb-mapsize",
-      "reason": "outside recipe",
+      "reason": "not configured",
       "origin": { "path": "doc/misc/options", "line": 176, "last": 176 }
     },
     {
       "scope": "options",
       "name": "managed-keys-directory",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 177, "last": 177 }
-    },
-    {
-      "scope": "options",
-      "name": "masterfile-format",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 178, "last": 178 }
-    },
-    {
-      "scope": "options",
-      "name": "masterfile-style",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 179, "last": 179 }
-    },
-    {
-      "scope": "options",
-      "name": "match-mapped-addresses",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 180, "last": 180 }
     },
     {
       "scope": "options",
@@ -805,14 +4269,8 @@
     {
       "scope": "options",
       "name": "max-cache-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 182, "last": 182 }
-    },
-    {
-      "scope": "options",
-      "name": "max-clients-per-query",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 183, "last": 183 }
     },
     {
       "scope": "options",
@@ -829,104 +4287,14 @@
     {
       "scope": "options",
       "name": "max-ncache-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 186, "last": 186 }
     },
     {
       "scope": "options",
-      "name": "max-query-count",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 187, "last": 187 }
-    },
-    {
-      "scope": "options",
-      "name": "max-query-restarts",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 188, "last": 188 }
-    },
-    {
-      "scope": "options",
-      "name": "max-records",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 189, "last": 189 }
-    },
-    {
-      "scope": "options",
-      "name": "max-records-per-type",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 190, "last": 190 }
-    },
-    {
-      "scope": "options",
-      "name": "max-recursion-depth",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 191, "last": 191 }
-    },
-    {
-      "scope": "options",
-      "name": "max-recursion-queries",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 192, "last": 192 }
-    },
-    {
-      "scope": "options",
-      "name": "max-refresh-time",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 193, "last": 193 }
-    },
-    {
-      "scope": "options",
-      "name": "max-retry-time",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 194, "last": 194 }
-    },
-    {
-      "scope": "options",
-      "name": "max-rsa-exponent-size",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 195, "last": 195 }
-    },
-    {
-      "scope": "options",
       "name": "max-stale-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 196, "last": 196 }
-    },
-    {
-      "scope": "options",
-      "name": "max-transfer-idle-in",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 197, "last": 197 }
-    },
-    {
-      "scope": "options",
-      "name": "max-transfer-idle-out",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 198, "last": 198 }
-    },
-    {
-      "scope": "options",
-      "name": "max-transfer-time-in",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 199, "last": 199 }
-    },
-    {
-      "scope": "options",
-      "name": "max-transfer-time-out",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 200, "last": 200 }
-    },
-    {
-      "scope": "options",
-      "name": "max-types-per-name",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 201, "last": 201 }
-    },
-    {
-      "scope": "options",
-      "name": "max-udp-size",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 202, "last": 202 }
     },
     {
       "scope": "options",
@@ -948,57 +4316,27 @@
     },
     {
       "scope": "options",
-      "name": "memstatistics",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 206, "last": 206 }
-    },
-    {
-      "scope": "options",
       "name": "memstatistics-file",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 207, "last": 207 }
     },
     {
       "scope": "options",
-      "name": "message-compression",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 208, "last": 208 }
-    },
-    {
-      "scope": "options",
       "name": "min-cache-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 209, "last": 209 }
     },
     {
       "scope": "options",
       "name": "min-ncache-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 210, "last": 210 }
     },
     {
       "scope": "options",
-      "name": "min-refresh-time",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 211, "last": 211 }
-    },
-    {
-      "scope": "options",
-      "name": "min-retry-time",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 212, "last": 212 }
-    },
-    {
-      "scope": "options",
       "name": "min-transfer-rate-in",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 213, "last": 213 }
-    },
-    {
-      "scope": "options",
-      "name": "minimal-any",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 214, "last": 214 }
     },
     {
       "scope": "options",
@@ -1008,14 +4346,8 @@
     },
     {
       "scope": "options",
-      "name": "multi-master",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 216, "last": 216 }
-    },
-    {
-      "scope": "options",
       "name": "new-zones-directory",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 217, "last": 217 }
     },
     {
@@ -1026,33 +4358,9 @@
     },
     {
       "scope": "options",
-      "name": "nocookie-udp-size",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 219, "last": 219 }
-    },
-    {
-      "scope": "options",
       "name": "notify",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 220, "last": 220 }
-    },
-    {
-      "scope": "options",
-      "name": "notify-defer",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 221, "last": 221 }
-    },
-    {
-      "scope": "options",
-      "name": "notify-delay",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 222, "last": 222 }
-    },
-    {
-      "scope": "options",
-      "name": "notify-rate",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 223, "last": 223 }
     },
     {
       "scope": "options",
@@ -1068,12 +4376,6 @@
     },
     {
       "scope": "options",
-      "name": "notify-to-soa",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 226, "last": 226 }
-    },
-    {
-      "scope": "options",
       "name": "nsec3-test-zone",
       "reason": "test only",
       "origin": { "path": "doc/misc/options", "line": 227, "last": 227 }
@@ -1081,13 +4383,13 @@
     {
       "scope": "options",
       "name": "nta-lifetime",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 228, "last": 228 }
     },
     {
       "scope": "options",
       "name": "nta-recheck",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 229, "last": 229 }
     },
     {
@@ -1117,7 +4419,7 @@
     {
       "scope": "options",
       "name": "preferred-glue",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 235, "last": 235 }
     },
     {
@@ -1125,18 +4427,6 @@
       "name": "prefetch",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 236, "last": 236 }
-    },
-    {
-      "scope": "options",
-      "name": "provide-ixfr",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 237, "last": 237 }
-    },
-    {
-      "scope": "options",
-      "name": "qname-minimization",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 238, "last": 238 }
     },
     {
       "scope": "options",
@@ -1152,12 +4442,6 @@
     },
     {
       "scope": "options",
-      "name": "querylog",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 241, "last": 241 }
-    },
-    {
-      "scope": "options",
       "name": "rate-limit",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 242, "last": 258 }
@@ -1165,50 +4449,8 @@
     {
       "scope": "options",
       "name": "recursing-file",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 259, "last": 259 }
-    },
-    {
-      "scope": "options",
-      "name": "recursive-clients",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 261, "last": 261 }
-    },
-    {
-      "scope": "options",
-      "name": "request-expire",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 262, "last": 262 }
-    },
-    {
-      "scope": "options",
-      "name": "request-ixfr",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 263, "last": 263 }
-    },
-    {
-      "scope": "options",
-      "name": "request-nsid",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 264, "last": 264 }
-    },
-    {
-      "scope": "options",
-      "name": "require-server-cookie",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 265, "last": 265 }
-    },
-    {
-      "scope": "options",
-      "name": "resolver-query-timeout",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 266, "last": 266 }
-    },
-    {
-      "scope": "options",
-      "name": "resolver-use-dns64",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 267, "last": 267 }
     },
     {
       "scope": "options",
@@ -1224,24 +4466,6 @@
     },
     {
       "scope": "options",
-      "name": "responselog",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 270, "last": 270 }
-    },
-    {
-      "scope": "options",
-      "name": "reuseport",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 271, "last": 271 }
-    },
-    {
-      "scope": "options",
-      "name": "root-key-sentinel",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 272, "last": 272 }
-    },
-    {
-      "scope": "options",
       "name": "rrset-order",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 273, "last": 273 }
@@ -1249,26 +4473,8 @@
     {
       "scope": "options",
       "name": "secroots-file",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 274, "last": 274 }
-    },
-    {
-      "scope": "options",
-      "name": "send-cookie",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 275, "last": 275 }
-    },
-    {
-      "scope": "options",
-      "name": "serial-query-rate",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 276, "last": 276 }
-    },
-    {
-      "scope": "options",
-      "name": "serial-update-method",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 277, "last": 277 }
     },
     {
       "scope": "options",
@@ -1279,13 +4485,13 @@
     {
       "scope": "options",
       "name": "servfail-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 279, "last": 279 }
     },
     {
       "scope": "options",
       "name": "session-keyalg",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 280, "last": 280 }
     },
     {
@@ -1297,26 +4503,8 @@
     {
       "scope": "options",
       "name": "session-keyname",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 282, "last": 282 }
-    },
-    {
-      "scope": "options",
-      "name": "sig-signing-nodes",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 283, "last": 283 }
-    },
-    {
-      "scope": "options",
-      "name": "sig-signing-signatures",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 284, "last": 284 }
-    },
-    {
-      "scope": "options",
-      "name": "sig-signing-type",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 285, "last": 285 }
     },
     {
       "scope": "options",
@@ -1338,18 +4526,6 @@
     },
     {
       "scope": "options",
-      "name": "sig0key-checks-limit",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 289, "last": 289 }
-    },
-    {
-      "scope": "options",
-      "name": "sig0message-checks-limit",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 290, "last": 290 }
-    },
-    {
-      "scope": "options",
       "name": "sortlist",
       "reason": "deprecated",
       "origin": { "path": "doc/misc/options", "line": 291, "last": 291 }
@@ -1362,99 +4538,21 @@
     },
     {
       "scope": "options",
-      "name": "stale-answer-enable",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 293, "last": 293 }
-    },
-    {
-      "scope": "options",
       "name": "stale-answer-ttl",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 294, "last": 294 }
     },
     {
       "scope": "options",
-      "name": "stale-cache-enable",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 295, "last": 295 }
-    },
-    {
-      "scope": "options",
       "name": "stale-refresh-time",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 296, "last": 296 }
     },
     {
       "scope": "options",
-      "name": "startup-notify-rate",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 297, "last": 297 }
-    },
-    {
-      "scope": "options",
       "name": "statistics-file",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 298, "last": 298 }
-    },
-    {
-      "scope": "options",
-      "name": "synth-from-dnssec",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 299, "last": 299 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-advertised-timeout",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 300, "last": 300 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-clients",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 301, "last": 301 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-idle-timeout",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 302, "last": 302 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-initial-timeout",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 303, "last": 303 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-keepalive-timeout",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 304, "last": 304 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-listen-queue",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 305, "last": 305 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-receive-buffer",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 306, "last": 306 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-reuse-timeout",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 307, "last": 307 }
-    },
-    {
-      "scope": "options",
-      "name": "tcp-send-buffer",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 308, "last": 308 }
     },
     {
       "scope": "options",
@@ -1471,26 +4569,8 @@
     {
       "scope": "options",
       "name": "tkey-gssapi-keytab",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 311, "last": 311 }
-    },
-    {
-      "scope": "options",
-      "name": "tls-port",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 312, "last": 312 }
-    },
-    {
-      "scope": "options",
-      "name": "transfer-format",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 313, "last": 313 }
-    },
-    {
-      "scope": "options",
-      "name": "transfer-message-size",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 314, "last": 314 }
     },
     {
       "scope": "options",
@@ -1506,57 +4586,9 @@
     },
     {
       "scope": "options",
-      "name": "transfers-in",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 317, "last": 317 }
-    },
-    {
-      "scope": "options",
-      "name": "transfers-out",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 318, "last": 318 }
-    },
-    {
-      "scope": "options",
-      "name": "transfers-per-ns",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 319, "last": 319 }
-    },
-    {
-      "scope": "options",
-      "name": "trust-anchor-telemetry",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 320, "last": 320 }
-    },
-    {
-      "scope": "options",
-      "name": "try-tcp-refresh",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 321, "last": 321 }
-    },
-    {
-      "scope": "options",
-      "name": "udp-receive-buffer",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 322, "last": 322 }
-    },
-    {
-      "scope": "options",
-      "name": "udp-send-buffer",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 323, "last": 323 }
-    },
-    {
-      "scope": "options",
       "name": "update-check-ksk",
       "reason": "obsolete",
       "origin": { "path": "doc/misc/options", "line": 324, "last": 324 }
-    },
-    {
-      "scope": "options",
-      "name": "update-quota",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 325, "last": 325 }
     },
     {
       "scope": "options",
@@ -1572,12 +4604,6 @@
     },
     {
       "scope": "options",
-      "name": "v6-bias",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 328, "last": 328 }
-    },
-    {
-      "scope": "options",
       "name": "validate-except",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 329, "last": 329 }
@@ -1590,27 +4616,9 @@
     },
     {
       "scope": "options",
-      "name": "zero-no-soa-ttl",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 331, "last": 331 }
-    },
-    {
-      "scope": "options",
-      "name": "zero-no-soa-ttl-cache",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/options", "line": 332, "last": 332 }
-    },
-    {
-      "scope": "options",
       "name": "zone-statistics",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 333, "last": 333 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "type",
-      "reason": "scope discriminator",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 2, "last": 2 }
     },
     {
       "scope": "zone.primary",
@@ -1644,88 +4652,6 @@
     },
     {
       "scope": "zone.primary",
-      "name": "check-dup-records",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 8, "last": 8 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-integrity",
-      "reason": "outside recipe",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 9, "last": 9 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-mx",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 10,
-        "last": 10
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-mx-cname",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 11,
-        "last": 11
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-sibling",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 13,
-        "last": 13
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-spf",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 14,
-        "last": 14
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-srv-cname",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 15,
-        "last": 15
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-svcb",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 16,
-        "last": 16
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "check-wildcard",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 17,
-        "last": 17
-      }
-    },
-    {
-      "scope": "zone.primary",
       "name": "checkds",
       "reason": "unsupported syntax",
       "origin": {
@@ -1737,7 +4663,7 @@
     {
       "scope": "zone.primary",
       "name": "database",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": {
         "path": "doc/misc/primary.zoneopt",
         "line": 19,
@@ -1757,7 +4683,7 @@
     {
       "scope": "zone.primary",
       "name": "dlz",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": {
         "path": "doc/misc/primary.zoneopt",
         "line": 21,
@@ -1786,18 +4712,8 @@
     },
     {
       "scope": "zone.primary",
-      "name": "dnssec-loadkeys-interval",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 24,
-        "last": 24
-      }
-    },
-    {
-      "scope": "zone.primary",
       "name": "dnssec-policy",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": {
         "path": "doc/misc/primary.zoneopt",
         "line": 25,
@@ -1827,21 +4743,11 @@
     {
       "scope": "zone.primary",
       "name": "file",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": {
         "path": "doc/misc/primary.zoneopt",
         "line": 28,
         "last": 28
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "forward",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 29,
-        "last": 29
       }
     },
     {
@@ -1856,28 +4762,8 @@
     },
     {
       "scope": "zone.primary",
-      "name": "inline-signing",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 31,
-        "last": 31
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "ixfr-from-differences",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 32,
-        "last": 32
-      }
-    },
-    {
-      "scope": "zone.primary",
       "name": "journal",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": {
         "path": "doc/misc/primary.zoneopt",
         "line": 33,
@@ -1887,31 +4773,11 @@
     {
       "scope": "zone.primary",
       "name": "key-directory",
-      "reason": "outside recipe",
+      "reason": "unsupported descriptor",
       "origin": {
         "path": "doc/misc/primary.zoneopt",
         "line": 34,
         "last": 34
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "masterfile-format",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 35,
-        "last": 35
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "masterfile-style",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 36,
-        "last": 36
       }
     },
     {
@@ -1936,56 +4802,6 @@
     },
     {
       "scope": "zone.primary",
-      "name": "max-records",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 39,
-        "last": 39
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "max-records-per-type",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 40,
-        "last": 40
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "max-transfer-idle-out",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 41,
-        "last": 41
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "max-transfer-time-out",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 42,
-        "last": 42
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "max-types-per-name",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 43,
-        "last": 43
-      }
-    },
-    {
-      "scope": "zone.primary",
       "name": "max-zone-ttl",
       "reason": "deprecated",
       "origin": {
@@ -2006,26 +4822,6 @@
     },
     {
       "scope": "zone.primary",
-      "name": "notify-defer",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 46,
-        "last": 46
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "notify-delay",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 47,
-        "last": 47
-      }
-    },
-    {
-      "scope": "zone.primary",
       "name": "notify-source",
       "reason": "unsupported syntax",
       "origin": {
@@ -2042,16 +4838,6 @@
         "path": "doc/misc/primary.zoneopt",
         "line": 49,
         "last": 49
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "notify-to-soa",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 50,
-        "last": 50
       }
     },
     {
@@ -2096,46 +4882,6 @@
     },
     {
       "scope": "zone.primary",
-      "name": "serial-update-method",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 55,
-        "last": 55
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "sig-signing-nodes",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 56,
-        "last": 56
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "sig-signing-signatures",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 57,
-        "last": 57
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "sig-signing-type",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 58,
-        "last": 58
-      }
-    },
-    {
-      "scope": "zone.primary",
       "name": "sig-validity-interval",
       "reason": "obsolete",
       "origin": {
@@ -2143,6 +4889,12 @@
         "line": 59,
         "last": 59
       }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "type",
+      "reason": "scope discriminator",
+      "origin": { "path": "doc/misc/primary.zoneopt", "line": 2, "last": 2 }
     },
     {
       "scope": "zone.primary",
@@ -2162,16 +4914,6 @@
         "path": "doc/misc/primary.zoneopt",
         "line": 61,
         "last": 61
-      }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "zero-no-soa-ttl",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "doc/misc/primary.zoneopt",
-        "line": 62,
-        "last": 62
       }
     },
     {

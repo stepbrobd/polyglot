@@ -10,18 +10,19 @@ let suffix prefix s =
 ;;
 
 let index source =
-  let rec fields = function
-    | (line, s) :: rest when String.starts_with ~prefix:" " s && String.trim s <> "" ->
+  let rec fields indent = function
+    | (line, s) :: rest when String.starts_with ~prefix:indent s && String.trim s <> "" ->
       let field = String.trim s in
       if String.starts_with ~prefix:short field
-      then (line, suffix short field) :: fields rest
-      else fields rest
+      then (line, suffix short field) :: fields indent rest
+      else fields indent rest
     | _ -> []
   in
   let rec scan found = function
     | [] -> found
-    | (line, s) :: rest when String.starts_with ~prefix:directive s ->
-      scan ((suffix directive s, (line, fields rest)) :: found) rest
+    | (line, s) :: rest when String.starts_with ~prefix:directive (String.trim s) ->
+      let indent = String.make (String.index s '.' + 1) ' ' in
+      scan ((suffix directive (String.trim s), (line, fields indent rest)) :: found) rest
     | _ :: rest -> scan found rest
   in
   String.split_on_char '\n' source |> List.mapi (fun i line -> i + 1, line) |> scan []
@@ -39,8 +40,8 @@ let find ~version entries name =
         version
         name
     in
-    { Schema.text; origin; anchor; relation = Direct }
-  | [] -> Source.fail "%s: missing statement %s" path name
+    Some { Schema.text; origin; anchor; relation = Direct }
+  | [] -> None
   | [ (line, _) ] ->
     Source.fail "%s:%d: expected one short description for %s" path line name
   | (line, _) :: _ -> Source.fail "%s:%d: ambiguous statement %s" path line name

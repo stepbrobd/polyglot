@@ -14,6 +14,15 @@ let hosts =
       [ "bind", Bind; "bird", Bird None; "bird2", Bird (Some 2); "bird3", Bird (Some 3) ]
 ;;
 
+let descriptors =
+  optional
+    "descriptors"
+    Arg.file
+    "FILE"
+    "Read configured BIND clause descriptors. Required with a BIND source tree except \
+     for partial inventory."
+;;
+
 let input =
   let host =
     optional
@@ -37,7 +46,7 @@ let input =
       "FILE"
       "Read a saved schema instead of --host and --source."
   in
-  Term.(const Compiler.input $ host $ source $ schema)
+  Term.(const Compiler.input $ host $ source $ schema $ descriptors)
 ;;
 
 let status = function
@@ -102,13 +111,6 @@ let inspect =
 let inventory =
   let host = required_arg "host" hosts "HOST" "Use bind, bird, bird2 or bird3." in
   let source = required_arg "source" Arg.dir "DIR" "Release or configured source tree." in
-  let descriptors =
-    optional
-      "descriptors"
-      Arg.file
-      "FILE"
-      "Compare BIND release exports with the descriptor dump of the matching library."
-  in
   command
     "inventory"
     "List upstream evidence before applying a publishing recipe."

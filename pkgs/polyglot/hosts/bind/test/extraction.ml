@@ -61,15 +61,24 @@ let manual =
 
 let choices = "check-names ( response | primary ) ( ignore | warn );"
 let repeated = choices ^ " // may occur multiple times\n"
+let docs reference = Manual.find ~version:"9.20.32" (Manual.index reference)
+let ports = [ "port" ], [ Schema.origin "check.c" 10 ]
+let descriptor ?(flags = []) codec = Discovery.{ codec; flags }
+
+let selected = function
+  | Either.Left f -> f
+  | Right e -> failf "unexpected exclusion %s" e.Schema.reason
+;;
 
 let project ?(reference = manual) source =
   let rows = Export.parse Options ("options {\n" ^ source ^ "};") in
+  let row = Export.find Options "check-names" rows in
   Recipe.select
-    ~docs:(Manual.index reference)
-    ~port:[]
+    ~docs:(docs reference)
+    ~ports
     Options
-    rows
-    ("check-names", Class_policy)
+    (row, descriptor ~flags:[ "multi" ] (Other "checknames"))
+  |> selected
 ;;
 
 let projection () =
@@ -101,10 +110,7 @@ let projection () =
   List.iter
     (fun reference ->
        reject "doc/arm/reference.rst:" (fun () -> project ~reference repeated))
-    [ ""
-    ; manual ^ manual
-    ; ".. namedconf:statement:: check-names\n\n   :short: Elsewhere."
-    ]
+    [ manual ^ manual; ".. namedconf:statement:: check-names\n\n   :short: Elsewhere." ]
 ;;
 
 let zone () =
@@ -117,8 +123,14 @@ let zone () =
   legacy <string>; // obsolete
 };|}
   in
+  let descriptors =
+    [ descriptor (Enum [ "primary"; "secondary" ])
+    ; descriptor (Enum [ "fail"; "ignore" ])
+    ; descriptor ~flags:[ "obsolete" ] (Other "string")
+    ]
+  in
   let scope, excluded =
-    Recipe.project ~docs:(Manual.index manual) ~port:[] Primary_zone rows
+    Recipe.project ~docs:(docs manual) ~ports Primary_zone (List.combine rows descriptors)
   in
   check string "zone scope" "zone.primary" scope.id;
   check
@@ -139,6 +151,82 @@ let zone () =
   | _ -> fail "expected one optional zone policy"
 ;;
 
+let scalars () =
+  let select ?(reference = "") source desc =
+    let rows = Export.parse Options ("options {\n" ^ source ^ "\n};") in
+    Recipe.select ~docs:(docs reference) ~ports Options (List.hd rows, desc)
+  in
+  let reference = "   .. namedconf:statement:: future\n      :short: New option.\n" in
+  let form =
+    select ~reference "future <integer>; // not configured" (descriptor Uint32)
+    |> selected
+  in
+  check string "nested statement" "New option." (Option.get form.docs).text;
+  check bool "uint32" true (form.args = [ "value", Integer [ 0L, 4294967295L ] ]);
+  let repeated =
+    select
+      "future <boolean>; // may occur multiple times"
+      (descriptor ~flags:[ "multi" ] Boolean)
+    |> selected
+  in
+  check bool "absent documentation" true (Option.is_none repeated.docs);
+  check
+    bool
+    "Boolean list"
+    true
+    (repeated.cardinality = Many
+     && repeated.args = [ "value", Boolean { yes = "yes"; no = "no" } ]);
+  let enum = select "future ( a | b );" (descriptor (Enum [ "b"; "a" ])) |> selected in
+  check bool "configured order" true (enum.args = [ "value", Enum [ "b"; "a" ] ]);
+  let port = select "port <integer>;" (descriptor Uint32) |> selected in
+  check bool "port refinement" true (port.args = [ "value", Integer [ 0L, 65534L ] ]);
+  check int "port origins" 2 (List.length port.origins);
+  let excluded desc =
+    match select "future <boolean>;" desc with
+    | Left _ -> fail "expected an exclusion"
+    | Right e -> e.reason
+  in
+  check
+    string
+    "disabled"
+    "not configured"
+    (excluded (descriptor ~flags:[ "notconfigured" ] Boolean));
+  check string "callback" "callback" (excluded (descriptor ~flags:[ "callback" ] Boolean));
+  check string "opaque" "unsupported descriptor" (excluded (descriptor (Other "boolean")));
+  List.iter
+    (fun (syntax, d) ->
+       reject "doc/misc/options:2: expected options." (fun () -> select syntax d))
+    [ "future ( a | c );", descriptor (Enum [ "a"; "b" ])
+    ; "future <integer>;", descriptor Boolean
+    ; "future <boolean>; // obsolete", descriptor Boolean
+    ; "port <boolean>;", descriptor Boolean
+    ; "port <integer>; // may occur multiple times", descriptor ~flags:[ "multi" ] Uint32
+    ]
+;;
+
+let evidence () =
+  List.iter Recipe.check_version [ "9.20.31"; "9.20.32" ];
+  reject "configure.ac:" (fun () -> Recipe.check_version "9.21.1");
+  let body = "static int\ncheck(int level) {\n  return level == 0;\n}" in
+  let read source =
+    Port.sections
+      "check.c"
+      source
+      (Source.digest "")
+      "check"
+      (Source.digest "static int\ncheck(int level) {\nreturn level == 0;\n}")
+    |> fst
+  in
+  let moved = read ("/* unrelated */\n\n" ^ body) in
+  check (pair int int) "moved lines" (3, 6) (moved.line, moved.last);
+  List.iter
+    (fun source -> reject "check.c: stale options.port" (fun () -> read source))
+    [ body ^ "\n" ^ body
+    ; "#define UINT16_MAX 3\n" ^ body
+    ; "static int\ncheck(int level) {\n  return level != 0;\n}"
+    ]
+;;
+
 let () =
   run
     "BIND"
@@ -149,6 +237,8 @@ let () =
     ; ( "recipe"
       , [ test_case "selectors and manual" `Quick projection
         ; test_case "primary zone" `Quick zone
+        ; test_case "configured scalars" `Quick scalars
+        ; test_case "port evidence" `Quick evidence
         ] )
     ]
 ;;

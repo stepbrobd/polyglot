@@ -38,7 +38,7 @@ let
     '';
   };
   integration = import ../polyglot/test/integration.nix {
-    inherit lib pkgsFinal polyglot;
+    inherit lib pkgsFinal polyglot descriptors;
     host = "bind";
     scope = "zone.primary";
   };
@@ -100,12 +100,14 @@ fromRelease {
     }
     compareNames options options options
     compareNames primary.zoneopt zone zone.primary
-    jq -e '[.excluded[] | select(.reason == "not configured")] | length == 14' "$out/schema.json"
+    jq -e '[.excluded[] | select(.reason == "not configured")] | length == 5' "$out/schema.json"
     jq -e '
       .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
       $o.docs.anchor == $z.docs.anchor and $o.source != $z.source and
       ($o.args | length) == 2 and ($z.args | length) == 1 and
-      .coverage.options.direct == 5 and .coverage["zone.primary"].direct == 1
+      .coverage.options.direct == 114 and .coverage["zone.primary"].direct == 29 and
+      .options["options.forward"].trace.nixos.status == "delegated" and
+      .options["zone.primary.check-names"].trace.nixos.status == "missing"
     ' "$out/docs/options.json"
 
     substituteInPlace lib/isccfg/check.c \

@@ -1,14 +1,49 @@
 open Polyglot
 
+let source_version source =
+  let path = "configure.ac" in
+  let markers =
+    Source.read source path
+    |> String.split_on_char '\n'
+    |> List.filter (String.starts_with ~prefix:"m4_define([bind_VERSION_")
+  in
+  let component name line =
+    let prefix = "m4_define([bind_VERSION_" ^ name ^ "], " in
+    let suffix = ")dnl" in
+    if not (String.starts_with ~prefix line && String.ends_with ~suffix line)
+    then Source.fail "%s: expected BIND version component %s" path name;
+    let offset = String.length prefix in
+    let part =
+      String.sub line offset (String.length line - offset - String.length suffix)
+    in
+    if name <> "EXTRA" && (part = "" || not (String.for_all Char.Ascii.is_digit part))
+    then Source.fail "%s: invalid BIND version component %s" path name;
+    part
+  in
+  match markers with
+  | [ major; minor; patch; extra ] ->
+    String.concat
+      "."
+      [ component "MAJOR" major; component "MINOR" minor; component "PATCH" patch ]
+    ^ component "EXTRA" extra
+  | _ -> Source.fail "%s: expected four BIND version markers" path
+;;
+
 module Clauses = Map.Make (struct
     type t = string * string
 
     let compare = compare
   end)
 
+type codec =
+  | Boolean
+  | Uint32
+  | Enum of string list
+  | Other of string
+
 type descriptor =
   { flags : string list
-  ; fields : Json.fields
+  ; codec : codec
   }
 
 let insert label (scope, name) value entries =
@@ -40,16 +75,19 @@ let descriptors version input =
       xs
     in
     let flags = strings "flags" |> List.sort String.compare in
-    let codec = text "codec" in
-    let choices = strings "choices" in
-    let valid_codec =
-      match codec with
-      | "enum" -> choices <> []
-      | "boolean" | "uint32" | "other" -> choices = []
-      | _ -> false
+    let name_of_type = text "type" in
+    let invalid () =
+      Source.fail "%s.%s: invalid BIND descriptor for %s" scope name (text "codec")
     in
-    if (not valid_codec) || (text "type" = "" && not (List.mem "ancient" flags))
-    then Source.fail "%s.%s: invalid BIND descriptor for %s" scope name codec;
+    if name_of_type = "" && not (List.mem "ancient" flags) then invalid ();
+    let codec =
+      match text "codec", strings "choices" with
+      | "boolean", [] -> Boolean
+      | "uint32", [] -> Uint32
+      | "enum", (_ :: _ as choices) -> Enum choices
+      | "other", [] -> Other name_of_type
+      | _ -> invalid ()
+    in
     let fields =
       [ "type", f "type"
       ; "codec", f "codec"
@@ -57,7 +95,7 @@ let descriptors version input =
       ; "flags", `List (List.map (fun x -> `String x) flags)
       ]
     in
-    insert "descriptor" (scope, name) { flags; fields } map
+    insert "descriptor" (scope, name) ({ flags; codec }, fields) map
   in
   List.fold_left add Clauses.empty (Json.list "clauses" (get "clauses"))
 ;;
@@ -82,7 +120,7 @@ let exports source =
    from the configured library *)
 let clause ~configured (scope, name) (row : Export.shape Export.row option) descriptor =
   let discrepancy =
-    match row, descriptor with
+    match row, Option.map fst descriptor with
     | None, Some d when List.mem "ancient" d.flags -> `Null
     | None, Some d when List.mem "nodoc" d.flags -> `String "hidden"
     | None, _ -> Source.fail "missing BIND export for %s.%s" scope name
@@ -103,6 +141,36 @@ let clause ~configured (scope, name) (row : Export.shape Export.row option) desc
        | false, true -> `String "build-disabled"
        | _ -> `Null)
   in
+  Some (row, descriptor, discrepancy)
+;;
+
+let join source version configured =
+  let native =
+    match configured with
+    | None -> Clauses.empty
+    | Some json -> descriptors version json
+  in
+  Clauses.merge (clause ~configured:(Option.is_some configured)) (exports source) native
+  |> Clauses.bindings
+;;
+
+let configured source json =
+  let version = source_version source in
+  let clauses = join source version (Some json) in
+  let rows scope =
+    let collect = function
+      | (id, _), (Some row, Some (desc, _), _) when id = Export.id scope ->
+        Some (row, desc)
+      | _ -> None
+    in
+    List.filter_map collect clauses
+  in
+  version, rows
+;;
+
+let entry
+      ((scope, name), ((row : Export.shape Export.row option), descriptor, discrepancy))
+  =
   let origins, export =
     match row with
     | None -> [], `Null
@@ -119,34 +187,24 @@ let clause ~configured (scope, name) (row : Export.shape Export.row option) desc
   let native =
     match descriptor with
     | None -> `Null
-    | Some d -> `Assoc d.fields
+    | Some (_, fields) -> `Assoc fields
   in
-  Some
-    (Inventory.entry
-       ~origins
-       ~kind:"clause"
-       ~scope
-       name
-       [ "export", export; "descriptor", native; "discrepancy", discrepancy ])
+  Inventory.entry
+    ~origins
+    ~kind:"clause"
+    ~scope
+    name
+    [ "export", export; "descriptor", native; "discrepancy", discrepancy ]
 ;;
 
 let read ?configured dir =
   Source.protect (fun () ->
     let source = Source.create dir in
-    let version = Recipe.source_version source in
-    let native, features =
-      match configured with
-      | None -> Clauses.empty, [ "exports" ]
-      | Some json -> descriptors version json, [ "exports"; "descriptors" ]
+    let version = source_version source in
+    let features =
+      if Option.is_some configured then [ "exports"; "descriptors" ] else [ "exports" ]
     in
-    let clauses =
-      Clauses.merge
-        (clause ~configured:(Option.is_some configured))
-        (exports source)
-        native
-      |> Clauses.bindings
-      |> List.map snd
-    in
+    let clauses = List.map entry (join source version configured) in
     let file path =
       let hash = Source.digest (Source.read source path) in
       Inventory.entry ~kind:"source" ~scope:"isccfg" path [ "sha256", `String hash ]
