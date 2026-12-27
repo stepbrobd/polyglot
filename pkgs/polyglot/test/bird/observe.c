@@ -35,6 +35,34 @@ static void channel(struct proto_config *proto, uint family)
     printf(" -");
 }
 
+static void observe_med(const struct filter *filter, int input)
+{
+  /* BIRD 2 passes a route by reference for copy-on-write */
+#ifdef REF_COW
+  rta attrs = {0};
+  rte route = { .attrs = &attrs }, *r = &route;
+  if (input >= 0)
+    bgp_set_attr_u32(&attrs.eattrs, tmp_linpool, BA_MULTI_EXIT_DISC, BAF_OPTIONAL, input);
+  enum filter_return action = f_run(filter, &r, tmp_linpool, FF_SILENT);
+  eattr *med = bgp_find_attr(r->attrs->eattrs, BA_MULTI_EXIT_DISC);
+#else
+  rte route = {0};
+  if (input >= 0)
+    bgp_set_attr_u32(&route.attrs, BA_MULTI_EXIT_DISC, BAF_OPTIONAL, input);
+  enum filter_return action = f_run(filter, &route, FF_SILENT);
+  eattr *med = bgp_find_attr(route.attrs, BA_MULTI_EXIT_DISC);
+#endif
+  if (input < 0)
+    printf("- ");
+  else
+    printf("%d ", input);
+  printf("%s ", filter_return_str(action));
+  if (med)
+    printf("%u\n", (uint) med->u.data);
+  else
+    puts("-");
+}
+
 int main(int argc, char **argv)
 {
   if (argc != 3)
@@ -57,8 +85,16 @@ int main(int argc, char **argv)
   }
 
   struct symbol *sym = cf_find_symbol(cfg, argv[2]);
+  if (sym && sym->class == SYM_FILTER) {
+    observe_med(sym->filter, -1);
+    observe_med(sym->filter, 0);
+    observe_med(sym->filter, 7);
+    observe_med(sym->filter, 8);
+    return 0;
+  }
+
   if (!sym || sym->class != SYM_PROTO || sym->proto->protocol != &proto_bgp) {
-    fprintf(stderr, "No BGP protocol named %s\n", argv[2]);
+    fprintf(stderr, "No BGP protocol or filter named %s\n", argv[2]);
     return 1;
   }
 

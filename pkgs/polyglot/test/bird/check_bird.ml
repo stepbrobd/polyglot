@@ -597,6 +597,15 @@ return (total_med / 2);
     Yojson.Safe.Util.(member "adjustedMedInput" renders)
     (lines
        [ header; links; adjusted_med; med; block ~policy:"filter set_med" [ remote ] ]);
+  (* input MED, filter result and output MED, with - for an absent attribute *)
+  observe
+    "set_med"
+    (lines [ "- F_ERROR -"; "0 F_ACCEPT 7"; "7 F_ACCEPT 10"; "8 F_ACCEPT 11" ])
+    (output "adjusted_med");
+  observe
+    "set_med"
+    (lines [ "- F_ACCEPT 15"; "0 F_ACCEPT 15"; "7 F_ACCEPT 15"; "8 F_ACCEPT 15" ])
+    (output "dependencies");
   let constant =
     item
       "root.function"
@@ -619,6 +628,10 @@ return (total_med / 2);
        ; "function maxval() -> int {\nreturn 4294967295;\n}"
        ; "filter drop_route {\nreject;\n}"
        ]);
+  observe
+    "drop_route"
+    (lines [ "- F_REJECT -"; "0 F_REJECT 0"; "7 F_REJECT 7"; "8 F_REJECT 8" ])
+    (output "constant");
   native
     ~reject:"expects 2 arguments"
     (lines
