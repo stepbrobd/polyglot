@@ -1,0 +1,134 @@
+{ lib, schema, scope ? schema.root }:
+let
+  inherit (lib) mkOption types;
+
+  byName = f: entries: builtins.listToAttrs (map (x: lib.nameValuePair x.name (f x)) entries);
+  scalar = form: map (arg: arg.name) form.args == [ "value" ];
+  octet = "(0|[1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-5])";
+  kinds = {
+    boolean = _: types.bool;
+    integer = arg: types.oneOf (map
+      (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
+      arg.ranges);
+    enum = arg: types.enum arg.tokens;
+    word = _: types.strMatching "[a-zA-Z0-9._-]+";
+    identifier = arg: types.addCheck
+      (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
+      (s: builtins.stringLength s <= arg.max_length);
+    ipv4 = _: types.strMatching (lib.concatStringsSep "[.]" (lib.replicate 4 octet)) // {
+      description = "IPv4 address in canonical dotted decimal";
+    };
+    block = arg: scopes.${arg.scope}.type;
+  };
+  argType = arg: kinds.${arg.kind} arg;
+  formType = form:
+    if scalar form then argType (builtins.head form.args)
+    else
+      types.submodule {
+        options = byName
+          (arg: mkOption {
+            type = argType arg;
+            description = "Argument `${arg.name}` of `${form.id}`.";
+          })
+          form.args;
+      };
+
+  # reject unsupported operations even when the user omits the corresponding setting
+  supported = form:
+    let
+      names = map (arg: arg.name) form.args;
+      slots = map (p: p.arg) (builtins.filter builtins.isAttrs form.emit);
+      piece = p: builtins.isString p || (
+        builtins.isAttrs p && builtins.attrNames p == [ "arg" ] && builtins.elem p.arg names
+      );
+    in
+    builtins.elem form.cardinality [ "optional" "many" ]
+    && lib.all (arg: kinds ? ${arg.kind} && (arg.kind != "block" || schema.scopes ? ${arg.scope})) form.args
+    && lib.all piece form.emit
+    && lib.allUnique names && builtins.sort builtins.lessThan names == builtins.sort builtins.lessThan slots
+    || throw "Polyglot cannot interpret form ${form.id}";
+
+  source = o:
+    "${o.path}:${toString o.line}" + lib.optionalString (o.line != o.last) "-${toString o.last}";
+  formOption = ordered: form:
+    let
+      item = formType form;
+      field = if form.cardinality == "many" then types.listOf item else item;
+      origins = lib.concatMapStringsSep ", " (o: "`${source o}`") form.origins;
+    in
+    mkOption ({
+      type = if ordered then item else types.nullOr field;
+      description = lib.optionalString (form.docs != null) "${form.docs.text}\n\n"
+        + lib.optionalString (form ? review && form.review != null) "${form.review}\n\n"
+        + "`${form.id}` from ${origins}.";
+    } // lib.optionalAttrs (!ordered) { default = null; });
+
+  emitArg = arg: value:
+    if arg.kind == "boolean" then (if value then arg.yes else arg.no)
+    else if arg.kind == "block" then scopes.${arg.scope}.render value
+    else toString value;
+  emit = form: value:
+    let
+      args = if scalar form then { inherit value; } else value;
+      slots = byName (arg: emitArg arg args.${arg.name}) form.args;
+    in
+    lib.concatMapStrings (p: if builtins.isString p then p else slots.${p.arg}) form.emit;
+
+  # use the declared presentation order and drop absent fields only after merging
+  namedItems = forms: values: lib.concatMap
+    (form:
+      let value = values.${form.name}; in
+      if value == null then [ ]
+      else if form.cardinality == "many" then map (emit form) value
+      else [ (emit form value) ])
+    forms;
+  orderedItems = forms: values:
+    let
+      table = byName lib.id forms;
+      tag = item: builtins.head (builtins.attrNames item);
+      groups = builtins.groupBy tag values;
+      duplicate = lib.findFirst
+        (name: table.${name}.cardinality == "optional" && builtins.length groups.${name} > 1)
+        null
+        (builtins.attrNames groups);
+    in
+    if duplicate != null then throw "Polyglot expected at most one ${table.${duplicate}.id}"
+    else map (item: let name = tag item; in emit table.${name} item.${name}) values;
+
+  scopes = lib.mapAttrs
+    (_: spec:
+      let
+        ordered = spec.view == "ordered";
+        options = byName (formOption ordered) spec.forms;
+        items = if ordered then orderedItems else namedItems;
+      in
+      {
+        type = if ordered then types.listOf (types.attrTag options) else types.submodule { inherit options; };
+        render = values: lib.concatStringsSep "\n" (items spec.forms values);
+      })
+    schema.scopes;
+
+  settings = mkOption {
+    type = types.nullOr scopes.${scope}.type;
+    default = null;
+    description = "Structured settings for `${schema.language}` scope `${scope}`.";
+  };
+  eval = modules:
+    let
+      result = lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; };
+      values = result.config.settings;
+    in
+    if values == null then "" else scopes.${scope}.render values;
+in
+assert builtins.isInt schema.format && schema.format == 0 || throw "Polyglot requires schema format 0";
+assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";
+assert lib.all
+  (s: builtins.elem s.view [ "named" "ordered" ]
+    && lib.allUnique (map (f: f.name) s.forms)
+    && lib.all supported s.forms)
+  (builtins.attrValues schema.scopes) || throw "Unsupported Polyglot scope view";
+{
+  inherit settings eval;
+  # check direct callers with the same option types as composed modules
+  render = value: eval [{ settings = value; }];
+}

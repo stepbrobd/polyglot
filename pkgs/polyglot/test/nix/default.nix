@@ -1,0 +1,117 @@
+{ lib, runtime ? import ../../backends/nix/runtime.nix }:
+let
+  origin = { path = "grammar"; line = 8; last = 9; };
+  form = scope: name: cardinality: args: emit: {
+    inherit name cardinality args emit;
+    id = "${scope}.${name}";
+    docs = null;
+    origins = [ origin ];
+  };
+  slot = arg: { inherit arg; };
+  scalar = name: cardinality: type: form "body" name cardinality
+    [ (type // { name = "value"; }) ] [ "${name} " (slot "value") ";" ];
+  switch = scalar "switch" "optional" { kind = "boolean"; yes = "on"; no = "off"; } // {
+    docs.text = "Enable the switch.";
+    review = "Use on and off.";
+  };
+  word = scalar "item" "many" { kind = "word"; };
+  number = { kind = "integer"; ranges = [ [ 0 0 ] [ 3 65535 ] ]; };
+  pair = form "body" "pair" "many"
+    [ (number // { name = "count"; }) { name = "policy"; kind = "enum"; tokens = [ "a" "b" ]; } ]
+    [ "pair " (slot "count") ", " (slot "policy") ";" ];
+  name = { name = "name"; kind = "identifier"; max_length = 3; };
+  schema = {
+    format = 0;
+    language = "test";
+    root = "file";
+    scopes.body = { view = "named"; forms = [ switch word pair ]; };
+    scopes.file = {
+      view = "ordered";
+      forms = [
+        (form "file" "address" "optional" [{ name = "value"; kind = "ipv4"; }]
+          [ "address " (slot "value") ";" ])
+        (form "file" "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
+        (form "file" "group" "many" [ name { name = "body"; kind = "block"; scope = "body"; } ]
+          [ "group " (slot "name") " {\n" (slot "body") "\n}" ])
+      ];
+    };
+  };
+  file = runtime { inherit lib schema; };
+  body = runtime { inherit lib schema; scope = "body"; };
+  rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
+  unsupported = change: rejects (runtime {
+    inherit lib;
+    schema = schema // { scopes.body = { view = "named"; forms = [ (switch // change) ]; }; root = "body"; };
+  }).settings;
+
+  common.settings = { switch = lib.mkDefault false; item = [ "a" ]; };
+  local.settings = { switch = true; item = lib.mkBefore [ "b" ]; };
+  extra.settings.item = lib.mkAfter [ "a" ];
+  merged = modules: (lib.evalModules {
+    modules = [{ options.settings = body.settings; }] ++ modules;
+  }).config.settings;
+  finalize = module: { settings = merged [ module ]; };
+  pairs = count: { pair = [{ inherit count; policy = "b"; }]; };
+  address = { address = "192.0.2.3"; };
+  empty = { empty.name = "x"; };
+  group = { group = { name = "g_1"; body = pairs 3; }; };
+  docs = lib.optionAttrSetToDocList (lib.evalModules {
+    modules = [{ options.services.test.settings = body.settings; }];
+  }).options.services.test;
+  switchDoc = lib.findFirst (o: o.name == "services.test.settings.switch") null docs;
+in
+assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings)
+  [ 1 0.0 "0" ];
+assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings;
+assert !unsupported { };
+assert unsupported { cardinality = "required"; };
+assert unsupported { args = [{ name = "value"; kind = "raw"; }]; };
+assert unsupported { emit = [{ expression = "value"; }]; };
+assert unsupported { emit = [ (slot "missing") ]; };
+assert unsupported { emit = [ (slot "value") (slot "value") ]; };
+assert unsupported { emit = [ "literal" ]; };
+assert unsupported { args = [{ name = "value"; kind = "block"; scope = "missing"; }]; };
+assert lib.hasInfix "Enable the switch." switchDoc.description;
+assert lib.hasInfix "Use on and off." switchDoc.description;
+assert lib.hasInfix "body.switch" switchDoc.description;
+assert lib.hasInfix "grammar:8-9" switchDoc.description;
+assert merged [ ] == null;
+assert (merged [{ settings.item = [ ]; }]).item == [ ];
+assert (merged [{ settings.item = null; }]).item == null;
+assert body.eval [ ] == "";
+assert body.render null == "";
+assert body.eval [ common local extra ] == "switch on;\nitem b;\nitem a;\nitem a;";
+assert body.eval [ common { settings.item = lib.mkForce [ ]; } ] == "switch off;";
+assert body.eval [ common { settings.switch = null; } ] == "item a;";
+assert body.eval [ local { settings.switch = true; } ] == "switch on;\nitem b;";
+assert rejects (body.eval [ local { settings.switch = false; } ]);
+assert rejects (body.eval [ local { settings.switch = null; } ]);
+assert rejects (body.eval [ local { settings.item = null; } ]);
+assert body.render (merged [ common local ]) == "switch on;\nitem b;\nitem a;";
+assert rejects (body.eval (map finalize [ common local ]));
+assert body.render { pair = [{ count = 0; policy = "a"; } { count = 65535; policy = "b"; }]; }
+  == "pair 0, a;\npair 65535, b;";
+assert lib.all (n: rejects (body.render (pairs n))) [ (-1) 1 2 65536 "3" ];
+assert body.render { item = [ "a-B_4.c" ]; } == "item a-B_4.c;";
+assert lib.all (s: rejects (body.render { item = [ s ]; })) [ "" "a b" "a\nb" "a;" ];
+assert rejects (body.render { unknown = true; });
+assert rejects (body.render { switch = "on"; });
+assert rejects (body.render { pair = [{ count = 3; }]; });
+assert rejects (body.render { pair = [{ count = 3; policy = "c"; }]; });
+assert file.eval [
+  { settings = lib.mkAfter [ group empty ]; }
+  { settings = lib.mkBefore [ empty address ]; }
+] == "empty x { }\naddress 192.0.2.3;\ngroup g_1 {\npair 3, b;\n}\nempty x { }";
+assert file.eval [{ settings = [ address ]; } { settings = lib.mkForce [ ]; }] == "";
+assert rejects (file.eval [{ settings = [ address ]; } { settings = [ address ]; }]);
+assert lib.all (s: rejects (file.render [{ address = s; }])) [ "0.0.0.01" "256.0.0.0" "0.0.0" ];
+assert lib.all (v: rejects (file.render [ v ])) [
+  { }
+  (empty // address)
+  { switch = true; }
+  { empty = "x"; }
+  { empty.name = "0x"; }
+  { empty.name = "four"; }
+  { group = { name = "g"; body = pairs 1; }; }
+];
+true

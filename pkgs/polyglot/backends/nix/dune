@@ -1,0 +1,7 @@
+(library
+ (name polyglot_nix)
+ (libraries polyglot)
+ (preprocess
+  (pps ppx_blob))
+ (preprocessor_deps
+  (file runtime.nix)))

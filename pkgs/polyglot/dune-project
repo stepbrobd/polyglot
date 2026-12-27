@@ -19,6 +19,7 @@
   rocq-core
   rocq-stdlib
   digestif
+  ppx_blob
   re
   xmlm
   yojson
