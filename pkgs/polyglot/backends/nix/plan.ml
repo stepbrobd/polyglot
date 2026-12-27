@@ -28,7 +28,8 @@ let local language scope (form : form) =
       String.split_on_char '-' form.name
     | "bird", _ when scope.id = "root" && String.starts_with ~prefix:"table-" form.name ->
       [ "table"; String.sub form.name 6 (String.length form.name - 6) ]
-    | "bird", "bgp.local-as" -> [ "local"; "as" ]
+    | "bird", ("bgp.local-as" | "bgp.local-address" | "bgp.local-port") ->
+      String.split_on_char '-' form.name
     | _ -> [ form.name ]
   in
   let key = form.identity in
@@ -110,7 +111,7 @@ let check_scheduler schema =
     [ "template-bgp"; "protocol-bgp"; "anonymous-template-bgp"; "anonymous-protocol-bgp" ];
   let symbolic (_, kind) =
     match kind with
-    | Integer_expr _ -> true
+    | Integer_expr _ | Optional_arg { item = Integer_expr _; _ } -> true
     | _ -> false
   in
   let uses_constant (f : form) = List.exists symbolic f.args in
@@ -120,8 +121,8 @@ let check_scheduler schema =
          (fun (f : form) ->
             if uses_constant f
             then (
-              match scope.id, f.cardinality, f.args with
-              | "bgp", Optional, [ ("value", Integer_expr _) ] -> ()
+              match scope.id, f.identity, f.cardinality with
+              | "bgp", None, Optional -> ()
               | _ ->
                 Source.fail "unsupported BIRD integer reference in %s" (form_id scope f)))
          scope.forms)

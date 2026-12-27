@@ -29,6 +29,7 @@ let calls at lookup (body : Program.t) =
 let check doc =
   let names = Hashtbl.create 16 in
   let device = ref false in
+  let addresses = Hashtbl.create 16 in
   let lookup at name =
     match Hashtbl.find_opt names name with
     | Some item -> item
@@ -64,6 +65,40 @@ let check doc =
     in
     check (List.assoc slot item.form.args)
   and check_arguments item = List.iter (check_argument item) item.args in
+  let check_copy item =
+    let inherited =
+      match List.assoc_opt "from" item.args with
+      | Some (Identifier name) -> Hashtbl.mem addresses name
+      | _ -> false
+    in
+    let address (field : occurrence) =
+      match field.form.name, List.assoc_opt "address" field.args with
+      | "neighbor", Some (Token ip) -> Some ip
+      | _ -> None
+    in
+    let assigned =
+      match List.assoc_opt "body" item.args with
+      | Some (Block body) -> List.find_map address body.items
+      | _ -> None
+    in
+    if inherited && Option.is_some assigned
+    then Source.fail "%s repeats an inherited neighbor address" item.at;
+    (* IPv4 uses mapped IPv6 addresses, so even 0.0.0.0 is nonzero *)
+    let nonzero ip =
+      not
+        (String.contains ip ':'
+         && String.for_all
+              (function
+                | '0' | '.' | ':' -> true
+                | _ -> false)
+              ip)
+    in
+    match List.assoc_opt "name" item.args with
+    | Some (Identifier name)
+      when inherited || Option.fold ~none:false ~some:nonzero assigned ->
+      Hashtbl.add addresses name ()
+    | _ -> ()
+  in
   let declaration item =
     if String.ends_with ~suffix:"-device" item.form.name
     then (
@@ -84,6 +119,7 @@ let check doc =
     let recursive = item.form.name = "function" in
     if recursive then bind ();
     check_arguments item;
+    if String.ends_with ~suffix:"-bgp" item.form.name then check_copy item;
     if not recursive then bind ()
   in
   Source.protect (fun () -> if doc.scope.id = "root" then List.iter declaration doc.items)

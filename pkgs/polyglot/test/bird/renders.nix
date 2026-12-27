@@ -82,6 +82,22 @@ let
     };
   });
   dependencies = root.eval [{ settings = base; } policy functions];
+  copyAs = kind: root.eval [{ settings = base; }
+    {
+      settings.define.AS_INTERNAL = 64512;
+      settings.${kind}.bgp.original = {
+        local = { address = "2001:db8::2"; as.symbol = "AS_INTERNAL"; port = 179; };
+        neighbor = { address = "2001:db8::1"; port = 179; as = 64513; };
+        hold-time = 30;
+        ipv6 = { import = "none"; export = "none"; };
+      };
+    }
+    {
+      settings.protocol.bgp.transit6 = {
+        from = "original";
+        neighbor = { as.symbol = "AS_INTERNAL"; peer-type = "internal"; };
+      };
+    }];
   plan = lib.importJSON (../../../../generated + "/bird${lib.versions.major schema.version}/nix.json");
   malformed = change:
     let api = import ../../backends/nix/runtime.nix ({ inherit lib schema plan; } // change); in
@@ -113,7 +129,12 @@ assert rejects (bgp.render { interface = "uplink\n"; });
 assert rejects (root.render { define.links = 30; protocol.device.links = { }; });
 assert if lib.versions.major schema.version == "3" then bgp.render { tx-size-warning = 2048; } == "tx size warning 2048;"
 else rejects (bgp.render { tx-size-warning = 2048; });
-assert peers.config.peers.transit4.neighbor == session.neighbor;
+assert peers.config.peers.transit4.neighbor == session.neighbor // { port = null; peer-type = null; };
+assert bgp.render { neighbor.as = 64513; } == "neighbor as 64513;";
+assert bgp.render { neighbor.address = "2001:db8::1"; } == "neighbor 2001:db8::1;";
+assert bgp.render { neighbor = { port = 179; peer-type = "internal"; }; } == "neighbor port 179 internal;";
+assert bgp.render { local = { address = "2001:db8::2"; as = 64512; port = 179; }; }
+  == "local 2001:db8::2;\nlocal port 179;\nlocal as 64512;";
 assert inherited == root.eval [ transit6 upstream ];
 assert inherited == root.eval [ transit6 upstream { settings.template.bgp.deactivated = lib.mkIf false { }; } ];
 assert named == root.eval [ transit routing ];
@@ -141,7 +162,18 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { protocol.device."bad ;" = { }; }
   { protocol.device.links.unknown = true; }
   { protocol.bgp.transit4.local.as = 4294967296; }
-  { protocol.bgp.transit4.neighbor.address = "192.0.2.11"; }
+  { protocol.bgp.transit4.neighbor.as.symbol = "MISSING"; }
+  { protocol.bgp.transit4.neighbor.port = 0; }
+  { protocol.bgp.transit4.local.port = 65536; }
+  { protocol.bgp.transit4.neighbor.peer-type = "unknown"; }
+  { protocol.bgp.transit4.neighbor.port.symbol = "PORT_N"; define.PORT_N = 65536; }
+  { protocol.bgp.transit4.local.as.symbol = "MISSING"; }
+  { protocol.bgp.transit4 = { local.address = "::1"; source-address = "::2"; }; }
+  {
+    template.bgp.upstream.neighbor.address = "0.0.0.0";
+    template.bgp.northern.from = "upstream";
+    protocol.bgp.transit4 = { from = "northern"; neighbor.address = "192.0.2.11"; };
+  }
   { protocol.bgp.transit4.local-as = 64512; }
   { protocol.device.links = { }; protocol.bgp.links = { }; }
   { function."bad ;" = adjusted_med; }
@@ -172,6 +204,8 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies inherited;
+  copyTemplate = copyAs "template";
+  copyProtocol = copyAs "protocol";
   chain = root.eval [
     upstream
     transit6

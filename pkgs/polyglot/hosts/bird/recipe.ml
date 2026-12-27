@@ -82,32 +82,7 @@ let project source build docs (evidence : Evidence.t) =
       [ "lower", uint32; "upper", uint32 ]
       [ Argument "lower"; Literal ", "; Argument "upper"; Literal ";" ]
   in
-  let local =
-    scalar
-      "local-as"
-      "bgp-local"
-      [ "LOCAL"; "AS" ]
-      (bgp "LOCAL bgp_loc_opts"
-       :: rule "bgp_loc_opts" ""
-       :: rule "bgp_loc_opts" "bgp_loc_opts AS expr" ~action:"BGP_CFG->local_as = $3;"
-       :: number)
-      uint32
-  in
-  let neighbor =
-    let as_word, as_origin = keyword "AS" in
-    make
-      "neighbor"
-      "bgp-neighbor"
-      [ "NEIGHBOR" ]
-      (bgp "NEIGHBOR ipa ipa_scope bgp_nbr_opts"
-       :: rule "ipa_scope" "" ~action:"$$ = NULL;"
-       :: rule "bgp_nbr_opts" ""
-       :: rule "bgp_nbr_opts" "bgp_nbr_opts AS expr" ~action:"BGP_CFG->remote_as = $3;"
-       :: as_origin
-       :: (Evidence.addresses build evidence @ number))
-      [ "address", Ip; "as", uint32 ]
-      [ Argument "address"; Literal (" " ^ as_word ^ " "); Argument "as"; Literal ";" ]
-  in
+  let session = Peer.derive build evidence ~manual in
   let channel (name, tokens, afi) =
     make
       name
@@ -260,7 +235,7 @@ let project source build docs (evidence : Evidence.t) =
   , [ { id = "root"
       ; forms = [ router; define ] @ tables @ devices @ [ fn; filter ] @ peers
       }
-    ; { id = "bgp"; forms = [ local; neighbor ] @ scalars @ [ wait ] @ channels }
+    ; { id = "bgp"; forms = session @ scalars @ [ wait ] @ channels }
     ; { id = "channel"; forms = [ table_ref; import; export ] }
     ] )
 ;;

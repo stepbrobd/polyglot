@@ -95,7 +95,7 @@ prepared.overrideAttrs (old: {
       .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and
       .options["root.function"].origins[0].path == "filter/config.Y" and
       .program.attributes.bgp_med == {optional:true, writable:true} and
-      .coverage.bgp.direct == ${if name == "bird3" then "67" else "66"} and .coverage.bgp.enclosing == 15
+      .coverage.bgp.direct == ${if name == "bird3" then "69" else "68"} and .coverage.bgp.enclosing == 15
     ' "$out/docs/options.json"
     jq -e '
       any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","protocol","bgp","<name>","local","as"]) and
@@ -116,13 +116,13 @@ prepared.overrideAttrs (old: {
     polyglot diff literal.json "$out/schema.json" > additions.json
     jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
 
-    jq '(.scopes.bgp.forms[] | select(.name == "error-wait-time") | .args[0]) +=
-      {kind:"integer_expr", max_length:64}' "$out/schema.json" > symbolic.json
+    jq '(.scopes.root.forms[] | select(.name == "router-id") | .args[0]) +=
+      {kind:"integer_expr", max_length:64, ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
     if polyglot inspect --schema symbolic.json > /dev/null 2> rejection; then
       echo "accepted an unresolved symbolic field" >&2
       exit 1
     fi
-    grep -F 'unsupported BIRD integer reference in bgp.error-wait-time' rejection
+    grep -F 'unsupported BIRD integer reference in root.router-id' rejection
 
     jq '.scopes.channel.forms[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
     if polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad" > /dev/null 2> rejection; then

@@ -301,6 +301,69 @@ let () =
   check "inherited" (doc "root" inherited) inherited_text;
   let fields = "- 64512 2001:db8::1 64513 30 0 5 none/none none/none" in
   observe "transit6" fields inherited_text;
+  let copy_as kind name multihop =
+    let symbol = `Assoc [ "symbol", `String "AS_INTERNAL" ] in
+    let original =
+      bgp
+        ~name:"original"
+        kind
+        [ value "bgp.local-address" (`String "2001:db8::2")
+        ; value "bgp.local-port" (`Int 179)
+        ; value "bgp.local-as" symbol
+        ; item
+            "bgp.neighbor"
+            [ "address", `String "2001:db8::1"; "as", `Int 64513; "port", `Int 179 ]
+        ; hold 30
+        ; channel "ipv6"
+        ]
+    in
+    let child =
+      bgp
+        ~name:"transit6"
+        ~parent:"original"
+        "protocol"
+        [ item "bgp.neighbor" [ "as", symbol; "peer-type", `String "internal" ] ]
+    in
+    let define =
+      item "root.define" [ "name", `String "AS_INTERNAL"; "value", `Int 64512 ]
+    in
+    let expected =
+      lines
+        [ header
+        ; "define AS_INTERNAL = 64512;"
+        ; links
+        ; kind ^ " bgp original {"
+        ; "local 2001:db8::2;"
+        ; "local port 179;"
+        ; "local as AS_INTERNAL;"
+        ; "neighbor 2001:db8::1 port 179 as 64513;"
+        ; "hold time 30;"
+        ; "ipv6 {"
+        ; "import none;"
+        ; "export none;"
+        ; "};"
+        ; "}"
+        ; "protocol bgp transit6 from original {"
+        ; "neighbor as AS_INTERNAL internal;"
+        ; "}"
+        ]
+    in
+    check name (doc "root" [ router; define; device "links"; original; child ]) expected;
+    observe
+      "transit6"
+      (sprintf "2001:db8::2 64512 2001:db8::1 64512 30 %d 5 - none/none" multihop)
+      expected;
+    invalid
+      (doc
+         "root"
+         [ define
+         ; original
+         ; bgp ~name:"duplicate_addr" ~parent:"original" "protocol" [ neighbor ]
+         ]);
+    invalid (doc "root" [ original; child ])
+  in
+  copy_as "template" "copyTemplate" 64;
+  copy_as "protocol" "copyProtocol" 0;
   let chain =
     inherited
     @ [ bgp ~name:"core" ~parent:"transit6" "template" []

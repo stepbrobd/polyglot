@@ -257,8 +257,20 @@
     "inline": "value",
     "delegated": null
   },
+  "bgp.local-address": {
+    "path": [ "local", "address" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "bgp.local-as": {
     "path": [ "local", "as" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.local-port": {
+    "path": [ "local", "port" ],
     "key": null,
     "inline": "value",
     "delegated": null

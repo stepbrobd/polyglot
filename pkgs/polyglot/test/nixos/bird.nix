@@ -38,7 +38,8 @@ assert rejects (get [ transit6 upstream { settings.template.bgp.upstream.from = 
 assert documents inherited "template.bgp.<name>.hold-time" "bgp.hold-time" "proto/bgp/config.Y:";
 assert documents inherited "protocol.bgp.<name>.from" "from" "root.protocol-bgp";
 assert cfg.config == expected;
-assert cfg.settings.protocol.bgp.transit4.neighbor == { address = "192.0.2.11"; as = 64513; };
+assert cfg.settings.protocol.bgp.transit4.neighbor.address == "192.0.2.11";
+assert cfg.settings.protocol.bgp.transit4.neighbor.as == 64513;
 assert (get [ transit routing ]) == expected;
 assert rejects (get [ routing transit { settings.protocol.bgp.transit4.hold-time = 10; } ]);
 assert rejects (get [ routing transit handwritten ]);

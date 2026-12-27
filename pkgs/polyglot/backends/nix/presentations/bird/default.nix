@@ -34,19 +34,30 @@ let
           || throw "${path} calls ${call.name} with the wrong number of arguments";
         { inherit (call) name; path = "${path}.call"; })
       (calls "${kind}.${name}.exec" body.exec);
-  constants = builtins.filter
-    (f: lib.any (arg: arg.kind == "integer_expr") f.args)
+  constants = lib.concatMap
+    (form: map (arg: { inherit form arg; }) (builtins.filter (arg: arg.kind == "integer_expr") form.args))
     schema.scopes.bgp.forms;
-  reference = pathPrefix: body: form:
+  reference = pathPrefix: body: { form, arg }:
     let
-      path = plan.${form.id}.path;
+      field = plan.${form.id};
+      path = field.path ++ lib.optional (field.inline != arg.name) arg.name;
       at = "${pathPrefix}.${lib.concatStringsSep "." path}";
-      input = lib.getAttrFromPath path body;
+      input = lib.attrByPath path null body;
       number = values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}");
       inside = range: builtins.head range <= number && number <= builtins.elemAt range 1;
     in
-    !builtins.isAttrs input || lib.any inside (builtins.head form.args).ranges
+    !builtins.isAttrs input || lib.any inside arg.ranges
     || throw "Constant ${input.symbol} is outside the range of ${at}";
+
+  # ipa_nonzero tests all 128 bits, including the IPv4 mapping
+  address = item: item.value.neighbor.address or null;
+  hasAddress = item:
+    let ip = address item; in
+    if ip != null then !(lib.hasInfix ":" ip && builtins.match "[0:.]+" ip != null)
+    else item.value.from != null && hasAddress declarations.${item.value.from};
+  validAddress = item:
+    address item == null || item.value.from == null || !hasAddress declarations.${item.value.from}
+    || throw "${pathOf item}.neighbor.address repeats an inherited address";
 
   channels = builtins.filter (form: lib.any (arg: arg.kind == "block") form.args) schema.scopes.bgp.forms;
   tables = [ "master4" "master6" ] ++ map (item: item.name)
@@ -105,4 +116,5 @@ assert builtins.deepSeq edges true;
 assert builtins.deepSeq (lib.mapAttrs (references "filter") filters) true;
 assert lib.all policies peers;
 assert order ? result || throw "Cyclic BIRD dependencies: ${lib.concatStringsSep " -> " cycle}";
+assert lib.all validAddress peers;
 order.result

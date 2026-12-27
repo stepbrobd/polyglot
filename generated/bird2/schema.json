@@ -54,6 +54,154 @@
     "bgp": {
       "forms": [
         {
+          "name": "local-address",
+          "id": "bgp.local-address",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [ { "name": "value", "kind": "ip" } ],
+          "emit": [ "local ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Define which AS we are part of.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-local",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3186, "last": 3187 }
+          },
+          "review": null,
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 154,
+              "last": 157,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 292,
+              "last": 292,
+              "column": 16
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 286,
+              "last": 286,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 287,
+              "last": 287,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 243, "last": 247 },
+            { "path": "conf/cf-lex.l", "line": 281, "last": 285 },
+            { "path": "lib/ip.c", "line": 381, "last": 467 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 95,
+              "last": 95,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 97,
+              "last": 97,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 98,
+              "last": 98,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 815, "last": 815 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "local_ip"
+        },
+        {
+          "name": "local-port",
+          "id": "bgp.local-port",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "integer_expr",
+              "ranges": [ [ 1, 65535 ] ],
+              "max_length": 64
+            }
+          ],
+          "emit": [ "local port ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Define which AS we are part of.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-local",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3186, "last": 3187 }
+          },
+          "review": null,
+          "origins": [
+            { "path": "obj/conf/keywords.h", "line": 173, "last": 173 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 153,
+              "last": 153,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 95,
+              "last": 95,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 97,
+              "last": 97,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 98,
+              "last": 98,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 815, "last": 815 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "local_port"
+        },
+        {
           "name": "local-as",
           "id": "bgp.local-as",
           "identity": null,
@@ -61,8 +209,9 @@
           "args": [
             {
               "name": "value",
-              "kind": "integer",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
             }
           ],
           "emit": [ "local as ", { "arg": "value" }, ";" ],
@@ -74,22 +223,11 @@
           },
           "review": null,
           "origins": [
+            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
             {
               "path": "proto/bgp/config.Y",
               "line": 153,
               "last": 153,
-              "column": 4
-            },
-            {
-              "path": "proto/bgp/config.Y",
-              "line": 95,
-              "last": 95,
-              "column": 1
-            },
-            {
-              "path": "proto/bgp/config.Y",
-              "line": 98,
-              "last": 98,
               "column": 4
             },
             {
@@ -99,12 +237,50 @@
               "column": 4
             },
             { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 95,
+              "last": 95,
+              "column": 1
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 97,
+              "last": 97,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 98,
+              "last": 98,
+              "column": 4
+            },
             { "path": "obj/conf/keywords.h", "line": 815, "last": 815 },
-            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-          ]
+          ],
+          "assigns": "local_as"
         },
         {
           "name": "neighbor",
@@ -112,15 +288,35 @@
           "identity": null,
           "cardinality": "optional",
           "args": [
-            { "name": "address", "kind": "ip" },
+            { "name": "address", "kind": "ip", "optional_prefix": " " },
+            {
+              "name": "port",
+              "kind": "integer_expr",
+              "optional_prefix": " port ",
+              "ranges": [ [ 1, 65535 ] ],
+              "max_length": 64
+            },
             {
               "name": "as",
-              "kind": "integer",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "kind": "integer_expr",
+              "optional_prefix": " as ",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
+            },
+            {
+              "name": "peer-type",
+              "kind": "enum",
+              "optional_prefix": " ",
+              "tokens": [ "internal", "external" ]
             }
           ],
           "emit": [
-            "neighbor ", { "arg": "address" }, " as ", { "arg": "as" }, ";"
+            "neighbor",
+            { "arg": "address" },
+            { "arg": "port" },
+            { "arg": "as" },
+            { "arg": "peer-type" },
+            ";"
           ],
           "docs": {
             "text": "Define neighboring router this instance will be talking to and what AS it is located in.",
@@ -128,7 +324,7 @@
             "relation": "direct",
             "origin": { "path": "doc/bird.sgml", "line": 3198, "last": 3200 }
           },
-          "review": null,
+          "review": "A parent may supply the address. Specify an address at most once in the copy chain.",
           "origins": [
             {
               "path": "proto/bgp/config.Y",
@@ -137,11 +333,14 @@
               "column": 4
             },
             {
-              "path": "conf/confbase.Y",
-              "line": 292,
-              "last": 292,
-              "column": 16
+              "path": "proto/bgp/config.Y",
+              "line": 158,
+              "last": 158,
+              "column": 4
             },
+            { "path": "obj/conf/keywords.h", "line": 189, "last": 189 },
+            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
+            { "path": "obj/conf/keywords.h", "line": 173, "last": 173 },
             {
               "path": "proto/bgp/config.Y",
               "line": 101,
@@ -150,11 +349,22 @@
             },
             {
               "path": "proto/bgp/config.Y",
+              "line": 103,
+              "last": 103,
+              "column": 4
+            },
+            {
+              "path": "proto/bgp/config.Y",
               "line": 104,
               "last": 104,
               "column": 4
             },
-            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 292,
+              "last": 292,
+              "column": 16
+            },
             {
               "path": "conf/confbase.Y",
               "line": 286,
@@ -177,10 +387,43 @@
               "column": 4
             },
             { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
-            { "path": "obj/conf/keywords.h", "line": 189, "last": 189 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 250,
+              "last": 250,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 235,
+              "last": 238,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 243,
+              "last": 243,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+            { "path": "conf/conf.h", "line": 164, "last": 164 },
             { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
             { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+            { "path": "obj/conf/keywords.h", "line": 999, "last": 999 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 105,
+              "last": 105,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 1001, "last": 1001 },
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 106,
+              "last": 106,
+              "column": 4
+            }
           ]
         },
         {
@@ -7939,50 +8182,6 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_loc_opts -> bgp_loc_opts PORT expr",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 97,
-        "last": 97,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_nbr_opts -> bgp_nbr_opts PORT expr",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 103,
-        "last": 103,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_nbr_opts -> bgp_nbr_opts INTERNAL",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 105,
-        "last": 105,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_nbr_opts -> bgp_nbr_opts EXTERNAL",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 106,
-        "last": 106,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_nbr_opts -> bgp_nbr_opts ONLINK",
       "reason": "outside recipe",
       "origin": {
@@ -8022,28 +8221,6 @@
         "path": "proto/bgp/config.Y",
         "line": 152,
         "last": 152,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto LOCAL ipa ipa_scope bgp_loc_opts ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 154,
-        "last": 157,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto NEIGHBOR bgp_nbr_opts ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 158,
-        "last": 158,
         "column": 4
       }
     },
