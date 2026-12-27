@@ -1,0 +1,37 @@
+{ lib }:
+
+{ dir
+, scope
+}:
+
+let
+  inherit (lib)
+    childDirsWithDefault
+    concatMapAttrs
+    isAttrs
+    localPackagesFrom
+    pathExists
+    readDir
+    ;
+in
+concatMapAttrs
+  (name: type:
+  let
+    path = dir + "/${name}";
+    hasDefaultNix = pathExists (path + "/default.nix");
+  in
+  if type != "directory" || !(scope ? ${name}) then
+    { }
+  else if hasDefaultNix then
+    { ${name} = scope.${name}; }
+  else if childDirsWithDefault path != [ ] && isAttrs scope.${name} then
+    {
+      ${name} = localPackagesFrom {
+        dir = path;
+        scope = scope.${name};
+      };
+    }
+  else
+    { }
+  )
+  (readDir dir)
