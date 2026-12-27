@@ -7,6 +7,8 @@ type codec =
   | String
   | Aml
   | Map
+  | Named_map
+  | Prefix_map
   | Tuple of (string * codec) list
   | List of codec
   | Enum of string list
@@ -17,9 +19,12 @@ type descriptor =
   ; codec : codec
   }
 
-val configured
-  :  Source.t
-  -> Json.t
-  -> string * (Export.scope -> (Export.shape Export.row * descriptor) list)
+type configured =
+  { version : string
+  ; scopes : Export.scope list
+  ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
+  ; headers : (string * Export.shape Export.row) list
+  }
 
+val configured : Source.t -> Json.t -> configured
 val read : ?configured:Json.t -> string -> (Inventory.t, string) result

@@ -1,11 +1,14 @@
 { lib, runtime, schema }:
 let
   evaluate = scope: (runtime { inherit lib schema scope; }).eval;
+  staff = import ../../../../examples/bind/staff.nix;
   options = evaluate "options";
   pair = class: policy: { inherit class policy; };
   checkNames = entries: options [{ settings.check-names = entries; }];
 in
 {
+  staff = evaluate "named" [{ settings = staff; }];
+  file = (builtins.head staff.view).zone.primary."example.test".file;
   merged = options [
     {
       settings = {

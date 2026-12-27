@@ -3,6 +3,7 @@ type scope =
   | Options
   | View
   | Zone of string
+  | Nested of string
 
 val id : scope -> string
 val path : scope -> string
@@ -26,4 +27,4 @@ type 'a row =
 val parse : scope -> string -> shape row list
 val find : scope -> string -> shape row list -> shape row
 val syntax : string -> string
-val read : Polyglot.Source.t -> (string * shape row) list * shape row
+val read : Polyglot.Source.t -> (string * shape row) list * (string * shape row) list

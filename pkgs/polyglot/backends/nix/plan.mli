@@ -15,4 +15,5 @@ type t
 
 val make : Polyglot.Schema.t -> (t, string) result
 val find : t -> string -> field
+val delegated : string -> string -> string list option
 val encode : t -> Polyglot.Json.t

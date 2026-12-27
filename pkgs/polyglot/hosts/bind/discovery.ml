@@ -42,6 +42,8 @@ type codec =
   | String
   | Aml
   | Map
+  | Named_map
+  | Prefix_map
   | Tuple of (string * codec) list
   | List of codec
   | Enum of string list
@@ -121,8 +123,8 @@ let rec decode ?(ancient = false) path get =
   | "enum", (_ :: _ as choices), [], "" when List.for_all word choices ->
     Enum choices, "( " ^ String.concat " | " choices ^ " )"
   | ("map" | "zone-map"), [], [], "" -> Map, "{}"
-  | "named-map", [], [], "" -> Map, "<string> {}"
-  | "netprefix-map", [], [], "" -> Map, "<netprefix> {}"
+  | "named-map", [], [], "" -> Named_map, "<string> {}"
+  | "netprefix-map", [], [], "" -> Prefix_map, "<netprefix> {}"
   | "tuple", [], (_ :: _ as fields), "" ->
     let codecs = List.map (fun (name, (codec, _)) -> name, codec) fields in
     Tuple codecs, String.concat " " (List.map (fun (_, (_, syntax)) -> syntax) fields)
@@ -252,7 +254,7 @@ let clause ~configured (scope, name) (row : Export.shape Export.row option) desc
 ;;
 
 let join source version configured =
-  let rows, header = Export.read source in
+  let rows, headers = Export.read source in
   let known = "not configured" :: List.map snd flag_names in
   let add map (scope, (row : Export.shape Export.row)) =
     List.iter
@@ -273,16 +275,26 @@ let join source version configured =
       let scopes =
         "options" :: "view" :: List.map fst rows |> List.sort_uniq String.compare
       in
+      let header = snd (List.hd headers) in
       let registrations = [ "named", header; "view", header ] in
       List.fold_left add exports registrations, descriptors scopes version json
   in
-  Clauses.merge (clause ~configured:(Option.is_some configured)) exports native
-  |> Clauses.bindings
+  let clauses =
+    Clauses.merge (clause ~configured:(Option.is_some configured)) exports native
+  in
+  Clauses.bindings clauses, headers
 ;;
+
+type configured =
+  { version : string
+  ; scopes : Export.scope list
+  ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
+  ; headers : (string * Export.shape Export.row) list
+  }
 
 let configured source json =
   let version = source_version source in
-  let clauses = join source version (Some json) in
+  let clauses, headers = join source version (Some json) in
   let rows scope =
     let collect = function
       | (id, _), (Some row, Some native, _) when id = Export.id scope ->
@@ -291,7 +303,19 @@ let configured source json =
     in
     List.filter_map collect clauses
   in
-  version, rows
+  let scope = function
+    | "named" -> Export.Named
+    | "view" -> View
+    | "options" -> Options
+    | id ->
+      (match zone_kind id with
+       | Some kind -> Zone kind
+       | None -> Nested id)
+  in
+  let scopes =
+    List.map (fun ((id, _), _) -> scope id) clauses |> List.sort_uniq compare
+  in
+  { version; scopes; rows; headers }
 ;;
 
 let entry
@@ -333,7 +357,8 @@ let read ?configured dir =
     let features =
       if Option.is_some configured then [ "exports"; "descriptors" ] else [ "exports" ]
     in
-    let clauses = List.map entry (join source version configured) in
+    let clauses, _ = join source version configured in
+    let clauses = List.map entry clauses in
     let file scope path =
       let hash = Source.digest (Source.read source path) in
       Inventory.entry ~kind:"source" ~scope path [ "sha256", `String hash ]

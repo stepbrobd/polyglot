@@ -27,7 +27,7 @@ let statement = function
   | Port n -> sprintf "port %d;" n
   | Recursion on -> sprintf "recursion %s;" (if on then "yes" else "no")
   | Check_mx policy -> sprintf "check-mx %s;" policy
-  | Empty_zone word -> sprintf "disable-empty-zone %s;" word
+  | Empty_zone word -> sprintf "disable-empty-zone %S;" word
   | Names (kind, policy) -> sprintf "check-names %s %s;" kind policy
   | Zone_names policy -> sprintf "check-names %s;" policy
 ;;
@@ -118,7 +118,7 @@ let renders =
 let invalid =
   [ Options, [ Port 65535 ]
   ; Options, [ Check_mx "other" ]
-  ; Options, [ Empty_zone "a.example;" ]
+  ; Options, [ Empty_zone "a.example\"" ]
   ; Options, [ Recursion false; Recursion false ]
   ; Options, [ Zone_names "warn" ]
   ; Primary_zone, [ primary ]
@@ -145,4 +145,45 @@ let values scope input =
     | Zone_names policy -> scalar "check-names" (`String policy)
   in
   `Assoc [ "scope", `String scope; "items", `List (List.map item input) ]
+;;
+
+let staff file =
+  let item id args = `Assoc [ "form", `String id; "args", `Assoc args ] in
+  let value id v = item id [ "value", v ] in
+  let network ip = value "match.network" (`String ip) in
+  let acl =
+    item
+      "named.acl"
+      [ "name", `String "branch"
+      ; ( "value"
+        , `List
+            [ value "match.negate" (network "192.0.2.9")
+            ; network "192.0.2.0/24"
+            ; network "2001:db8::/32"
+            ] )
+      ]
+  in
+  let rate = value "options.rate-limit.responses-per-second" (`Int 10) in
+  let options =
+    value
+      "named.options"
+      (`List
+          [ value "options.rate-limit" (`List [ rate ])
+          ; value "options.recursion" (`Bool false)
+          ])
+  in
+  let clients =
+    value "view.match-clients" (`List [ value "match.acl" (`String "branch") ])
+  in
+  let zone =
+    item
+      "view.zone-primary"
+      [ "name", `String "example.test"
+      ; "body", `List [ value "zone.primary.file" (`String file) ]
+      ]
+  in
+  let view =
+    item "named.view" [ "name", `String "staff"; "body", `List [ clients; zone ] ]
+  in
+  `Assoc [ "scope", `String "named"; "items", `List [ acl; options; view ] ]
 ;;

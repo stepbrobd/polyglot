@@ -88,7 +88,7 @@ view <string> [ <class> ] {
   file <quoted_string>;
 };|}
       )
-    ; "doc/misc/in-view.zoneopt", "zone <string> [ <class> ] { in-view <string>; };"
+    ; "doc/misc/in-view.zoneopt", "\n\nzone <string> [ <class> ] { in-view <string>; };"
     ]
   in
   let dir = Filename.temp_dir "bind" "" in
@@ -162,9 +162,10 @@ let discovery source =
     Discovery.configured
       source
       (`Assoc [ "version", `String "9.20.32"; "clauses", `List clauses ])
-    |> snd
   in
-  let rows = read () in
+  let { Discovery.rows; headers; _ } = read () in
+  let inherited = List.assoc "in-view" headers in
+  check int "shifted zone header" 3 inherited.origin.line;
   let get scope name = List.find (fun (row, _) -> row.Export.name = name) (rows scope) in
   let header, zone_desc = get View "zone" in
   check (list string) "hidden registration" [ "multi"; "nodoc" ] zone_desc.flags;
@@ -261,7 +262,9 @@ let projection () =
   List.iter
     (fun reference ->
        reject "doc/arm/reference.rst:" (fun () -> project ~reference repeated))
-    [ manual ^ manual; ".. namedconf:statement:: check-names\n\n   :short: Elsewhere." ]
+    [ manual ^ manual; manual ^ "   :short: Duplicate.\n" ];
+  let reference = ".. namedconf:statement:: check-names\n\n   :short: Elsewhere." in
+  check bool "ignore unrelated text" true ((project ~reference repeated).docs = None)
 ;;
 
 let zone () =

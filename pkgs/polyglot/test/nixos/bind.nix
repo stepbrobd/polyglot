@@ -1,11 +1,11 @@
 { lib, eval, rejects, documents, ... }:
 let
-  common.settings = {
+  common.settings.options = {
     check-mx = "warn";
     disable-empty-zone = [ "a.example" ];
     recursion = lib.mkDefault true;
   };
-  local.settings = {
+  local.settings.options = {
     recursion = false;
     disable-empty-zone = lib.mkBefore [ "b.example" ];
   };
@@ -13,10 +13,19 @@ let
   cfg = sys.config.services.bind;
   expected = lib.concatStringsSep "\n" [
     "check-mx warn;"
-    "disable-empty-zone b.example;"
-    "disable-empty-zone a.example;"
+    "disable-empty-zone \"b.example\";"
+    "disable-empty-zone \"a.example\";"
     "recursion no;"
   ];
+  staff.settings = import ../../../../examples/bind/staff.nix;
+  nested = eval [ staff ];
+  composed = nested.config.services.bind;
+  zone.settings.zone.primary."example.test".file = "${../../../../examples/bind/example.test.zone}";
+  original.zones."public.test" = { master = true; file = "db.public"; };
+  prefix.settings.view = lib.mkBefore [{
+    name = "blocked";
+    match-clients = [{ network = "192.0.2.9"; }];
+  }];
   get = defs: (eval defs).config.services.bind;
   handwritten = { extraOptions = "version none;"; };
   custom = { configFile = "/etc/custom-named.conf"; };
@@ -30,6 +39,27 @@ assert (get [ handwritten { settings = { }; } ]).extraOptions == handwritten.ext
 assert (get [ custom ]).configFile == custom.configFile;
 assert rejects (get [ common custom ]).configFile;
 assert rejects (get [ common handwritten ]).extraOptions;
-assert rejects (get [{ settings.forward = "first"; }]).extraOptions;
-assert documents sys "check-names" "options.check-names" "doc/misc/options:98";
-cfg.configFile
+assert rejects (get [{ settings.options.forward = "first"; }]).extraOptions;
+assert rejects (get [{ settings.options.blackhole = [ ]; }]).extraOptions;
+assert rejects (get [{ settings.options.allow-query-cache = [ ]; }]).extraOptions;
+assert rejects (get [ staff custom ]).configFile;
+assert rejects (get [ staff { extraConfig = "view \"other\" { };"; } ]).extraConfig;
+assert rejects (get [ staff zone ]).extraConfig;
+assert rejects (get [ original staff ]).extraConfig;
+assert rejects (get [ original zone ]).extraConfig;
+assert rejects (get [{ settings.acl.CacheNetworks = [ ]; }]).extraConfig;
+assert rejects (get [{ settings.acl = { OFFICE = [ ]; office = [ ]; }; }]).extraConfig;
+assert (get [ original common ]).extraConfig == "";
+assert (get [ zone handwritten ]).extraOptions == handwritten.extraOptions;
+assert lib.hasPrefix "acl \"branch\"" composed.extraConfig;
+assert lib.hasInfix "view \"staff\"" composed.extraConfig;
+assert lib.hasInfix "zone \"example.test\"" composed.extraConfig;
+assert lib.hasInfix "responses-per-second 10;" composed.extraOptions;
+assert composed.checkConfig;
+assert builtins.hasContext composed.extraConfig;
+assert lib.hasInfix (builtins.unsafeDiscardStringContext composed.extraConfig) composed.configFile.text;
+assert lib.hasInfix composed.extraOptions composed.configFile.text;
+assert lib.hasInfix "view \"blocked\" {\nmatch-clients { 192.0.2.9; };\n};\nview \"staff\"" (get [ staff prefix ]).extraConfig;
+assert documents nested "view.*.zone.primary.<name>.file" "zone.primary.file" "doc/misc/primary.zoneopt";
+assert documents sys "options.check-names" "options.check-names" "doc/misc/options:98";
+[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile ]

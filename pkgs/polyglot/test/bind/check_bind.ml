@@ -105,6 +105,39 @@ let check_render source case text =
   then failwith (sprintf "%s fragment\nexpected %s\nreceived %s" source expected text)
 ;;
 
+let check_staff schema nix =
+  let get k = Yojson.Safe.Util.(member k nix |> to_string) in
+  let file = get "file" in
+  let native args config =
+    with_file config (fun path ->
+      match run "named-checkconf" [ args; path ] with
+      | Ok output -> output
+      | Error (out, err) -> failwith (out ^ err))
+  in
+  let reference =
+    sprintf
+      {|
+    acl "branch" { !192.0.2.9; 192.0.2.0/24; 2001:db8::/32; };
+    options { rate-limit { responses-per-second 10; }; recursion no; };
+    view "staff" {
+      match-clients { "branch"; };
+      zone "example.test" { type primary; file "%s"; };
+    };
+  |}
+      file
+  in
+  let cli =
+    match render schema (staff file) with
+    | Ok output -> output
+    | Error (out, err) -> failwith (out ^ err)
+  in
+  let text = get "staff" in
+  if String.trim cli <> text || native "-p" text <> native "-p" reference
+  then failwith ("nested BIND configuration differs\n" ^ cli ^ text);
+  if not (String.includes ~affix:"example.test/IN: loaded serial 1" (native "-z" text))
+  then failwith "named-checkconf did not load the staff zone"
+;;
+
 let () =
   let schema, file =
     match Sys.argv with
@@ -114,6 +147,7 @@ let () =
   List.iter (fun case -> check "probe" case (body case.input)) (globals @ scopes);
   List.iter check_mutation mutations;
   let nix = Yojson.Safe.from_file file in
+  check_staff schema nix;
   List.iter
     (fun (name, case) ->
        let cli =

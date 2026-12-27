@@ -36,12 +36,13 @@ let select
   in
   let cardinality = if List.mem "multi" descriptor.flags then Many else Optional in
   let exported = List.filter (( <> ) "not configured") row.flags in
-  let make ?review ?(extra = []) args pieces =
+  let make ?review ?identity ?(extra = []) args pieces =
     let expected = if cardinality = Many then [ "may occur multiple times" ] else [] in
     if exported <> expected then stale "without additional export flags";
     Either.Left
       (form
          ?review
+         ?identity
          ~cardinality
          ?docs:(docs name)
          ~origins:(row.origin :: extra)
@@ -52,8 +53,39 @@ let select
   let scalar ?review ?extra kind =
     make ?review ?extra [ "value", kind ] [ Argument "value" ]
   in
+  let clauses kind args =
+    args @ [ "body", Block kind ], [ Literal "{\n"; Argument "body"; Literal "\n}" ]
+  in
+  let named kind =
+    let args, body = clauses kind [ "name", Word ] in
+    make ~identity:"name" args ([ Literal "\""; Argument "name"; Literal "\" " ] @ body)
+  in
+  let collection entries =
+    make [ "value", entries ] [ Literal "{ "; Argument "value"; Literal " }" ]
+  in
   let open Discovery in
   match scope, name, descriptor.codec, descriptor.flags, row.body with
+  | Named, "acl", Tuple [ ("name", String); ("value", Aml) ], [ "multi" ], _ ->
+    make
+      ~identity:"name"
+      [ "name", Word; "value", Matches.list ]
+      [ Literal "\""; Argument "name"; Literal "\" { "; Argument "value"; Literal " }" ]
+  | Named, "options", Map, [], _ ->
+    make [ "value", Block "options" ] [ Literal "{\n"; Argument "value"; Literal "\n}" ]
+  | ( Named
+    , "view"
+    , Tuple [ ("name", String); ("class", Other "optional_class"); ("options", Map) ]
+    , [ "multi" ]
+    , _ ) ->
+    let args, body =
+      clauses "view" [ "name", Word; "class", Optional_arg { prefix = " "; item = Word } ]
+    in
+    make
+      ~review:"BIND uses the first matching view. Keep the list in selection order."
+      args
+      ([ Literal "\""; Argument "name"; Literal "\""; Argument "class"; Literal " " ]
+       @ body)
+  | Named, ("acl" | "options" | "view"), _, _, _ -> stale "with its configured header"
   | Zone kind, "type", Enum values, [], [ Atom atom ]
     when atom = kind && List.mem kind values -> exclude "scope discriminator"
   | Zone _, "type", _, _, _ -> stale "with a zone discriminator"
@@ -74,15 +106,28 @@ let select
       [ Argument "class"; Literal " "; Argument "policy" ]
   | (Options | View), "check-names", _, _, _ ->
     stale "with repeated class and policy choice groups in that order"
-  | (Options | View), "disable-empty-zone", String, [ "multi" ], [ Atom "<string>" ] ->
-    scalar ~review:"Restrict each string to one unquoted word." Word
-  | (Options | View), "disable-empty-zone", _, _, _ -> stale "with repeated strings"
   | _, _, codec, flags, body ->
     (match List.filter (( <> ) "multi") flags with
      | _ :: _ as flags -> exclude (String.concat ", " (List.map reason flags))
      | [] ->
        let port = scope = Options && List.mem name ports in
        (match codec, body with
+        | Aml, [ Address_match_list ] -> collection Matches.list
+        | String, [ Atom "<string>" ] | Quoted, [ Atom "<quoted_string>" ] ->
+          scalar Matches.quoted
+        | List (String | Quoted), [ Complex ] -> collection (Matches.series "strings")
+        | Map, [ Complex ]
+          when scope = Named && List.mem name [ "controls"; "statistics-channels" ] ->
+          exclude "listener endpoints require a dedicated descriptor"
+        | Map, [ Complex ] ->
+          make
+            [ "value", Block (id ^ "." ^ name) ]
+            [ Literal "{\n"; Argument "value"; Literal "\n}" ]
+        | Named_map, _ when name = "key" -> exclude "keys require secret provisioning"
+        | Named_map, [ Atom "<string>"; Complex ] -> named (id ^ "." ^ name)
+        | Prefix_map, [ Atom "<netprefix>"; Complex ] ->
+          let args, body = clauses (id ^ "." ^ name) [ "prefix", Network ] in
+          make args ([ Argument "prefix"; Literal " " ] @ body)
         | Uint32, [ Atom "<integer>" ] when port && cardinality = Optional ->
           scalar
             ~review:"check_port rejects values at or above UINT16_MAX in global options."
@@ -97,7 +142,7 @@ let select
         | Enum values, [ Choices choices ]
           when List.sort compare values = List.sort compare choices ->
           scalar (Enum values)
-        | (Tuple _ | Map | List _ | Aml), _ -> exclude "unsupported syntax"
+        | (Tuple _ | List _), _ -> exclude "unsupported syntax"
         | Other _, _ when List.mem Export.Complex body -> exclude "unsupported syntax"
         | (Other _ | String | Quoted), _ -> exclude "unsupported descriptor"
         | _ -> stale "to match its configured scalar descriptor"))

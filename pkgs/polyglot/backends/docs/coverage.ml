@@ -134,3 +134,9 @@ let facts plan scope f =
   @ optional "inline" field.inline
   @ optional "sequence" field.sequence
 ;;
+
+let exclusion language (e : exclusion) =
+  let owner = Plan.delegated language (e.scope ^ "." ^ e.name) in
+  let data = Json.fields "exclusion" (Schema_json.Encode.exclusion e) in
+  `Assoc (("nixos", target [] owner e.reason) :: data)
+;;

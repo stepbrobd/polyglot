@@ -41,7 +41,7 @@ let find ~version entries name =
         name
     in
     Some { Schema.text; origin; anchor; relation = Direct }
-  | [] -> None
+  | [] | [ (_, []) ] -> None
   | [ (line, _) ] ->
     Source.fail "%s:%d: expected one short description for %s" path line name
   | (line, _) :: _ -> Source.fail "%s:%d: ambiguous statement %s" path line name

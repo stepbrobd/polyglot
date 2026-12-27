@@ -53,11 +53,15 @@ let bind () =
       [ Literal "check-names "; Argument "class"; Literal " "; Argument "policy" ]
   in
   let scopes =
-    [ { id = "options"; forms = [ names; scalar "forward" [ "first"; "only" ] ] }
+    [ { id = "named"
+      ; forms =
+          [ form ~origins "options" [ "value", Block "options" ] [ Argument "value" ] ]
+      }
+    ; { id = "options"; forms = [ names; scalar "forward" [ "first"; "only" ] ] }
     ; { id = "zone.primary"; forms = [ scalar "check-names" [ "warn"; "fail" ] ] }
     ]
   in
-  let trace, counts = reports "bind" "options" scopes in
+  let trace, counts = reports "bind" "named" scopes in
   let global = trace "options.check-names" in
   expect "two slots" (`String "record") (field "structure" global);
   expect
@@ -73,7 +77,7 @@ let bind () =
   let forward = trace "options.forward" in
   expect
     "standalone"
-    (`List [ strings [ "forward" ] ])
+    (`List [ strings [ "options"; "forward" ] ])
     (field "standalone" forward |> field "paths");
   let service = field "nixos" forward in
   expect "delegated" (`String "delegated") (field "status" service);

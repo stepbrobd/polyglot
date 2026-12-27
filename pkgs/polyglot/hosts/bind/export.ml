@@ -6,16 +6,18 @@ type scope =
   | Options
   | View
   | Zone of string
+  | Nested of string
 
 let id = function
   | Named -> "named"
   | Options -> "options"
   | View -> "view"
   | Zone kind -> "zone." ^ kind
+  | Nested path -> path
 ;;
 
 let path = function
-  | Named | Options | View -> "doc/misc/options"
+  | Named | Options | View | Nested _ -> "doc/misc/options"
   | Zone kind -> "doc/misc/" ^ kind ^ ".zoneopt"
 ;;
 
@@ -230,9 +232,9 @@ let read source =
     let header = shapes header in
     let origin = { header.origin with last = header.origin.line } in
     let text' = header.name ^ " " ^ header.syntax ^ ";" in
-    { header with origin; text = text' }, collect file text (id scope) direct
+    (kind, { header with origin; text = text' }), collect file text (id scope) direct
   in
   match List.map zone (zones source) with
   | [] -> Source.fail "doc/misc/Makefile.am: missing BIND zone exports"
-  | (header, _) :: _ as all -> named @ List.concat_map snd all, header
+  | all -> named @ List.concat_map snd all, List.map fst all
 ;;

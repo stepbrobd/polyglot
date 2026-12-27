@@ -17,6 +17,20 @@ type t = field Fields.t
 
 let find plan id = Fields.find id plan
 
+let delegated language id =
+  let bind name = Some [ "services"; "bind"; name ] in
+  match language, id with
+  | "bind", "options.listen-on" -> bind "listenOn"
+  | "bind", "options.listen-on-v6" -> bind "listenOnIpv6"
+  | "bind", "options.allow-query-cache" -> bind "cacheNetworks"
+  | "bind", "options.blackhole" -> bind "blockedNetworks"
+  | "bind", "options.forward" -> bind "forward"
+  | "bind", "options.forwarders" -> bind "forwarders"
+  | "bind", "options.directory" -> bind "directory"
+  | "bind", ("options.pid-file" | "named.controls") -> bind "configFile"
+  | _ -> None
+;;
+
 let local language scope (form : form) =
   let id = form_id scope form in
   let path =
@@ -31,6 +45,10 @@ let local language scope (form : form) =
       [ "table"; String.sub form.name 6 (String.length form.name - 6) ]
     | "bird", ("bgp.local-as" | "bgp.local-address" | "bgp.local-port") ->
       String.split_on_char '-' form.name
+    | "bind", _
+      when List.mem scope.id [ "named"; "view" ]
+           && String.starts_with ~prefix:"zone-" form.name ->
+      [ "zone"; String.sub form.name 5 (String.length form.name - 5) ]
     | _ -> [ form.name ]
   in
   let key = form.identity in
@@ -45,11 +63,7 @@ let local language scope (form : form) =
            | _ -> false -> Some "body"
     | _ -> None
   in
-  let delegated =
-    match language, id with
-    | "bind", "options.forward" -> Some [ "services"; "bind"; "forward" ]
-    | _ -> None
-  in
+  let delegated = delegated language id in
   let notice =
     match language, id with
     | "bird", "bgp.password" ->
@@ -327,6 +341,13 @@ let make schema =
   Source.protect (fun () ->
     let fields = List.fold_left add_scope Fields.empty t.scopes in
     if t.language = "bird" && t.root = "root" then check_scheduler schema;
+    if t.language = "bind" && t.root = "named"
+    then (
+      match
+        List.find_opt (fun (f : form) -> f.name = "options") (scope schema t.root).forms
+      with
+      | Some { cardinality = Optional; args = [ ("value", Block "options") ]; _ } -> ()
+      | _ -> Source.fail "expected a single named.options block");
     walk [] fields [] true (scope schema t.root))
 ;;
 
