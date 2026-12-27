@@ -22,6 +22,8 @@ let claims : Json.t =
 let access f =
   let rec restriction = function
     | name, Optional_arg { item; _ } -> restriction (name, item)
+    | _, Or_token _ ->
+      Some "Only the listed tokens and the declared scalar domain are represented."
     | _, Integer_expr _ ->
       Some "Integer literals and symbols are available. Compound expressions remain open."
     | _, Quoted { allow_backslash = false } ->
@@ -30,6 +32,7 @@ let access f =
     | _, Network ->
       Some "Only literal addresses and numeric prefix lengths are represented."
     | _, Ip -> Some "Only literal IPv4 and IPv6 addresses are represented."
+    | _, Ipv6 -> Some "Only literal IPv6 addresses are represented."
     | _, Ipv4 -> Some "Only dotted decimal IPv4 literals are represented."
     | _, Word ->
       Some "Word values use ASCII letters, digits, underscores, dots and hyphens."
@@ -52,7 +55,8 @@ let structure f =
 
 let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
-  | Boolean _ | Enum _ | Ipv4 | Ip -> "semantic"
+  | Or_token _ -> "scalar_or_token"
+  | Boolean _ | Enum _ | Ipv4 | Ipv6 | Ip -> "semantic"
   | Network -> "address_or_prefix"
   | Variant _ -> "tagged_choice"
   | Series _ -> "ordered_choices"

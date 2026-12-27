@@ -14,6 +14,10 @@ type kind =
       { prefix : string
       ; item : kind
       }
+  | Or_token of
+      { item : kind
+      ; tokens : string list
+      }
   | Boolean of
       { yes : string
       ; no : string
@@ -38,6 +42,7 @@ type kind =
       ; targets : string list
       }
   | Ipv4
+  | Ipv6
   | Ip
   | Network
   | Variant of string

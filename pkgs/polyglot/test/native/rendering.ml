@@ -52,6 +52,10 @@ let schema =
     ; field "word" Word
     ; field "address" Ipv4
     ; field "peer" Ip
+    ; field "via" (Or_token { item = Ipv6; tokens = [ "*"; "none" ] })
+    ; field
+        "auto"
+        (Or_token { item = Boolean { yes = "yes"; no = "no" }; tokens = [ "auto" ] })
     ; field "tag" (Enum [ "a"; "b" ])
     ; field
         "import"
@@ -191,6 +195,16 @@ let invalid () =
   let wrong key strings =
     List.iter (fun s -> bad "fields" [ field key (`String s) ]) strings
   in
+  wrong "via" [ "192.0.2.1"; "bogus"; "none;" ];
+  wrong "auto" [ "other"; "yes" ];
+  List.iter
+    (fun (value, text) ->
+       Alcotest.(check string) "scalar or keyword" text (ok (render "fields" [ value ])))
+    [ field "auto" (`Bool false), "auto no;"
+    ; field "auto" (`String "auto"), "auto auto;"
+    ; field "via" (`String "*"), "via *;"
+    ; field "via" (`String "::1"), "via ::1;"
+    ];
   wrong "source" [ "a\\"; "a\"b"; "a\nb" ];
   wrong "address" [ "01.1.1.1"; "0.0.0.256"; "127.0"; "127.0.0.-1"; "0x1.2.3.4" ];
   wrong

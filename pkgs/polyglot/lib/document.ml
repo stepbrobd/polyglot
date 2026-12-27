@@ -113,6 +113,10 @@ let reference at ~tag ~prefix max_length value =
 let rec argument schema program at (kind : Schema.kind) value =
   match kind with
   | Optional_arg { item; _ } -> argument schema program at item value
+  | Or_token { item; tokens } ->
+    (match value with
+     | `String s when List.mem s tokens -> Token s
+     | _ -> argument schema program at item value)
   | Boolean { yes; no } -> Boolean { value = Json.bool at value; yes; no }
   | Integer ranges -> integer at ranges value
   | Integer_expr { ranges; max_length } ->
@@ -153,6 +157,8 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Locals -> Locals (Lazy.force program)
   | Commands _ -> Commands (Lazy.force program)
   | Ip -> Token (token at "an IPv4 or IPv6 address" ip value)
+  | Ipv6 ->
+    Token (token at "an IPv6 address" (fun s -> String.contains s ':' && ip s) value)
   | Ipv4 -> Token (token at "an IPv4 address in dotted decimal" ipv4 value)
   | Network -> Token (token at "an IP address or network prefix" network value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)

@@ -76,12 +76,17 @@ let
     };
     variant = arg: variantType [ ] arg.scope;
     series = arg: types.listOf (variantType [ ] arg.scope);
+    ipv6 = _: types.addCheck types.str ipv6 // {
+      description = "IPv6 address";
+    };
     ipv4 = _: types.strMatching ipv4 // {
       description = "IPv4 address in canonical dotted decimal";
     };
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (program != null) program.kinds;
-  argType = arg: kinds.${arg.kind} arg;
+  argType = arg:
+    let base = kinds.${arg.kind} arg; in
+    if arg ? alternatives then types.either base (types.enum arg.alternatives) else base;
   # cut documentation at a recursive edge while checking each finite value
   variantType = visited: id:
     if builtins.elem id visited then
@@ -176,7 +181,8 @@ let
     in
     emit form null entry.${name};
   emitScalar = arg: value:
-    if arg.kind == "boolean" then (if value then arg.yes else arg.no)
+    if arg ? alternatives && builtins.elem value arg.alternatives then value
+    else if arg.kind == "boolean" then (if value then arg.yes else arg.no)
     else if arg.kind == "variant" then emitVariant arg.scope value
     else if arg.kind == "series" then
       lib.concatMapStringsSep arg.separator

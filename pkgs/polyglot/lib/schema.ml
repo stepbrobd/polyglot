@@ -104,6 +104,17 @@ let rec check_kind at = function
      | Optional_arg _ | Block _ | Variant _ | Series _ | Parameters | Locals | Commands _
        -> fail "%s requires an optional scalar argument" at
      | _ -> check_kind at item)
+  | Or_token { item; tokens } ->
+    if tokens = [] || not (List.for_all (fun t -> word t || t = "*") tokens)
+    then fail "%s has invalid alternatives" at;
+    let disjoint =
+      match item with
+      | Boolean { yes; no } -> yes :: no :: tokens
+      | Ipv4 | Ipv6 | Ip | Integer _ -> tokens
+      | _ -> fail "%s requires a Boolean, address or integer with token alternatives" at
+    in
+    distinct (at ^ " alternative") disjoint;
+    check_kind at item
   | Integer_expr { ranges; max_length } ->
     check_kind at (Integer ranges);
     check_kind at (Identifier { max_length })
@@ -135,6 +146,7 @@ let rec check_kind at = function
   | Word
   | Quoted _
   | Ipv4
+  | Ipv6
   | Ip
   | Network
   | Block _

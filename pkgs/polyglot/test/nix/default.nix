@@ -57,6 +57,8 @@ let
         (number // { name = "port"; optional_prefix = " port "; })
       ] [ "listen " (slot "address") (slot "port") ";" ])
       (form "file" "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
+      (scalar "via" "optional" { kind = "ipv6"; alternatives = [ "*" "none" ]; } // { id = "file.via"; })
+      (scalar "mode" "optional" { kind = "boolean"; yes = "yes"; no = "no"; alternatives = [ "auto" ]; } // { id = "file.mode"; })
       (scalar "peer" "optional" { kind = "ip"; } // { id = "file.peer"; })
       (form "file" "address" "optional" [{ name = "value"; kind = "ipv4"; }]
         [ "address " (slot "value") ";" ])
@@ -111,6 +113,10 @@ assert lib.hasInfix "(https://example.test/release/grammar#L8)" switchDoc.descri
 assert merged [ ] == null;
 assert (merged [{ settings.item = [ ]; }]).item == [ ];
 assert (merged [{ settings.item = null; }]).item == null;
+assert file.render { via = "*"; mode = "auto"; } == "via *;\nmode auto;";
+assert file.render { via = "::1"; mode = false; } == "via ::1;\nmode no;";
+assert rejects (file.render { via = "192.0.2.1"; });
+assert rejects (file.render { mode = "no"; });
 assert builtins.elem "settings.accept.*.network" variantDocs;
 assert builtins.elem "settings.accept.*.group" variantDocs;
 assert !(lib.any (s: lib.hasPrefix "settings.accept.*.group." s || lib.hasPrefix "settings.accept.*.negate." s) variantDocs);

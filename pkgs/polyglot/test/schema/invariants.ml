@@ -102,6 +102,11 @@ let test_candidate () =
   kind "no interval" (optional (Integer []));
   kind "argument prefix" (Optional_arg { prefix = "\000"; item = Word });
   kind "no interval" (Integer []);
+  let alternative item tokens = Or_token { item; tokens } in
+  kind "invalid alternatives" (alternative Ip []);
+  kind "invalid alternatives" (alternative Ip [ "*;" ]);
+  kind "duplicate" (alternative (Boolean { yes = "yes"; no = "no" }) [ "yes" ]);
+  kind "token alternatives" (alternative Word [ "different" ]);
   kind "reversed" (Integer [ 3L, 1L ]);
   kind "overlapping" (Integer [ 1L, 5L; 5L, 7L ]);
   let symbol targets = Symbol { max_length = 4; targets } in

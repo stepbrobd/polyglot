@@ -38,6 +38,9 @@ module Encode = struct
       | Optional_arg { prefix; item } ->
         let tag, params = descriptor item in
         tag, token "optional_prefix" prefix :: params
+      | Or_token { item; tokens } ->
+        let tag, params = descriptor item in
+        tag, ("alternatives", list string tokens) :: params
       | Boolean { yes; no } -> "boolean", [ token "yes" yes; token "no" no ]
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Integer_expr { ranges; max_length } ->
@@ -67,6 +70,7 @@ module Encode = struct
       | Symbol { max_length; targets } ->
         "symbol", [ "max_length", `Int max_length; "targets", list string targets ]
       | Ipv4 -> "ipv4", []
+      | Ipv6 -> "ipv6", []
       | Ip -> "ip", []
       | Network -> "network", []
       | Variant scope -> "variant", [ token "scope" scope ]
@@ -262,6 +266,7 @@ module Decode = struct
             ; targets = items at (string at) (r "targets")
             } )
       | "ipv4" -> [], Ipv4
+      | "ipv6" -> [], Ipv6
       | "ip" -> [], Ip
       | "network" -> [], Network
       | "variant" -> [ "scope" ], Variant (text r "scope")
@@ -274,6 +279,13 @@ module Decode = struct
             } )
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind
+    in
+    let params, kind =
+      match List.assoc_opt "alternatives" fields with
+      | None -> params, kind
+      | Some tokens ->
+        ( "alternatives" :: params
+        , Or_token { item = kind; tokens = items at (string at) tokens } )
     in
     let params, kind =
       match List.assoc_opt "optional_prefix" fields with
