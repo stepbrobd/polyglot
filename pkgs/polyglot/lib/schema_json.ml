@@ -131,6 +131,10 @@ module Encode = struct
     ; "review", option string f.review
     ; "origins", list origin f.origins
     ]
+    @
+    match f.assigns with
+    | None -> []
+    | Some field -> [ "assigns", string field ]
   ;;
 
   let scope s = s.id, `Assoc [ "forms", list (fun f -> `Assoc (form s f)) s.forms ]
@@ -320,8 +324,10 @@ module Decode = struct
   let form scope v =
     let r =
       record
+        ~defaults:[ "assigns", `Null ]
         scope
         [ "name"
+        ; "assigns"
         ; "id"
         ; "identity"
         ; "cardinality"
@@ -346,6 +352,7 @@ module Decode = struct
     { name
     ; cardinality
     ; identity = optional (string id) (r "identity")
+    ; assigns = optional (string id) (r "assigns")
     ; args = items id (arg id) (r "args")
     ; emit = items id (piece id) (r "emit")
     ; docs = optional doc (r "docs")

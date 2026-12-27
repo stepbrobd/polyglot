@@ -6,8 +6,18 @@ let origin ?column ?last path line =
   { path; line; last = Option.value ~default:line last; column }
 ;;
 
-let form ?identity ?(cardinality = Optional) ?docs ?review ~origins name args emit =
-  { name; args; identity; cardinality; emit; origins; docs; review }
+let form
+      ?identity
+      ?assigns
+      ?(cardinality = Optional)
+      ?docs
+      ?review
+      ~origins
+      name
+      args
+      emit
+  =
+  { name; args; identity; assigns; cardinality; emit; origins; docs; review }
 ;;
 
 let data t = t
@@ -185,6 +195,12 @@ let check_form t scope (f : form) =
        check_origin t id doc.origin)
     f.docs;
   Option.iter (text "review") f.review;
+  Option.iter
+    (fun field ->
+       name "assignment" field;
+       if f.identity <> None || f.cardinality <> Optional
+       then fail "%s requires a single unnamed assignment" id)
+    f.assigns;
   let declared = List.map fst f.args in
   distinct (id ^ " argument") declared;
   List.iter

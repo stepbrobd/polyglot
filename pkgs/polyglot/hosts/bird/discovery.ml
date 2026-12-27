@@ -114,9 +114,19 @@ let read ?major dir =
     let source = Source.create dir in
     let version = Evidence.detect_version ?major source in
     let report, grammar, rules, table = Build.discover dir source in
-    let features = if Build.has_bgp rules then [ "bgp" ] else [] in
+    let bgp = Build.has_bgp rules in
+    let features = if bgp then [ "bgp" ] else [] in
     let section scope name hash =
       Inventory.entry ~kind:"source" ~scope name [ "sha256", hash ]
+    in
+    let dependencies =
+      let files =
+        if bgp then [ "proto/bgp/attrs.c"; "proto/bgp/bgp.c"; "proto/bgp/bgp.h" ] else []
+      in
+      List.map
+        (fun path ->
+           section "bgp" path (string (Source.digest (Source.read source path))))
+        files
     in
     (* Changing rule order can affect Bison's resolution of reduce/reduce conflicts *)
     let order = List.map (fun (rule, _) -> signature rule) rules |> String.concat "\n" in
@@ -130,6 +140,7 @@ let read ?major dir =
        ; section "parser" "epilogue" (digest grammar.epilogue)
        ; section "parser" "production-order" (string (Source.digest order))
        ]
+       @ dependencies
        @ initialization grammar.prelude
        @ symbols report
        @ productions rules

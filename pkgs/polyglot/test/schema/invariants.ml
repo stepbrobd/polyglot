@@ -9,6 +9,7 @@ let limits =
   form
     ~origins:[ source ]
     ~docs
+    ~assigns:"rate_limits"
     ~review:"Use the literal subset."
     "limits"
     [ "min", Integer [ 0L, 0L; 3L, 65535L ]; "max", Integer [ 0L, Int64.max_int ] ]
@@ -80,8 +81,10 @@ let test_candidate () =
   invalid
     "invalid source"
     { limits with docs = Some { docs with origin = origin path 0 } };
-  invalid "identity" { limits with identity = Some "min" };
-  invalid "identity" { limits with identity = Some "missing" };
+  invalid "assignment" { limits with assigns = Some "invalid.field" };
+  invalid "assignment" { limits with cardinality = Many };
+  invalid "identity" { limits with identity = Some "min"; assigns = None };
+  invalid "identity" { limits with identity = Some "missing"; assigns = None };
   invalid "duplicate" { limits with args = [ "a", Word; "a", Word ] };
   List.iter
     (fun emit -> invalid "each argument once" { limits with emit })

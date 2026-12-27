@@ -204,6 +204,7 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
   let f = Build.unique "new scalar" (derive build) in
   Alcotest.(check string) "lexer spelling" "new-switch" f.name;
   assert (f.emit = [ Literal "new switch "; Argument "value"; Literal ";" ]);
+  Alcotest.(check (option string)) "assigned field" (Some "enabled") f.assigns;
   assert (f.args = [ "value", Boolean { yes = "on"; no = "off" } ]);
   assert (Option.map (fun d -> d.Schema.relation) f.docs = Some Enclosing);
   let without = { build with rules = List.map (fun (r, _) -> r, false) build.rules } in

@@ -85,19 +85,32 @@ let check_scheduler schema =
   in
   ignore (declaration "protocol-device");
   slot (declaration "protocol-bgp") "body" (Block "bgp");
-  let uses_constant (f : form) =
-    match f.args with
-    | [ ("value", Integer_expr _) ] -> true
+  let symbolic (_, kind) =
+    match kind with
+    | Integer_expr _ -> true
     | _ -> false
   in
+  let uses_constant (f : form) = List.exists symbolic f.args in
+  List.iter
+    (fun scope ->
+       List.iter
+         (fun (f : form) ->
+            if uses_constant f
+            then (
+              match scope.id, f.cardinality, f.args with
+              | "bgp", Optional, [ ("value", Integer_expr _) ] -> ()
+              | _ ->
+                Source.fail "unsupported BIRD integer reference in %s" (form_id scope f)))
+         scope.forms)
+    (data schema).scopes;
   let root = (scope schema "root").forms in
   if
     List.exists uses_constant (scope schema "bgp").forms
     || List.exists (fun (f : form) -> f.name = "define") root
   then (
     let define = declaration "define" in
-    (match List.assoc_opt "value" define.args with
-     | Some (Integer _) -> ()
+    (match List.remove_assoc "name" define.args with
+     | [ ("value", Integer _) ] -> ()
      | _ -> Source.fail "expected an integer BIRD definition");
     let before_peer = List.take_while (fun (f : form) -> f.name <> "protocol-bgp") root in
     if not (List.mem define before_peer)

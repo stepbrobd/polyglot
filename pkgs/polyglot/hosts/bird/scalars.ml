@@ -47,6 +47,15 @@ let assignment =
   Re.Perl.compile_pat {|^BGP_CFG->[A-Za-z_][A-Za-z0-9_]*[ \t]*=[ \t]*\$([0-9]+);$|}
 ;;
 
+let destination = Re.Perl.compile_pat {|BGP_CFG->([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[^=]|}
+
+(* Only read destinations after checking the whole action. *)
+let assigns (rule : Grammar.rule) =
+  match Re.all destination (Option.value ~default:"" rule.action) with
+  | [ group ] -> Re.Group.get group 1
+  | _ -> Source.fail "expected one BIRD assignment for %s" (Build.describe rule)
+;;
+
 let direct build (rule : Grammar.rule) tokens =
   Build.check build rule;
   (* bgp_proto occupies slot 1, followed by one slot per keyword *)
@@ -251,6 +260,7 @@ let derive source build (evidence : Evidence.t) manual =
       | _ -> review
     in
     form
+      ~assigns:(assigns rule)
       ~origins:((rule.origin :: children) @ spellings @ evidence.word)
       ~docs
       ~review

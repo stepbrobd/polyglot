@@ -87,6 +87,7 @@ type form =
   { name : string
   ; args : (string * kind) list
   ; identity : string option
+  ; assigns : string option
   ; cardinality : cardinality
   ; emit : piece list
   ; origins : origin list

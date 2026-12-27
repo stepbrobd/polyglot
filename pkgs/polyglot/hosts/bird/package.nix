@@ -74,6 +74,7 @@ prepared.overrideAttrs (old: {
       ([.excluded[] | .count // 1] | add) == $rules
     ' "$out/schema.json"
     jq -e '
+      (.options["bgp.password"].trace.notice | contains("Nix store")) and
       .options["bgp.hold-time"].args[0].ranges == [[0,0],[3,65535]] and
       .options["bgp.send-hold-time"].args[0].ranges == [[0,2147483647]] and
       .options["bgp.allow-local-as"].args[0].ranges == [[0,2147483646]] and
@@ -99,6 +100,14 @@ prepared.overrideAttrs (old: {
       (.kind = "integer" | del(.max_length))' missing.json > literal.json
     polyglot diff literal.json "$out/schema.json" > additions.json
     jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
+
+    jq '(.scopes.bgp.forms[] | select(.name == "error-wait-time") | .args[0]) +=
+      {kind:"integer_expr", max_length:64}' "$out/schema.json" > symbolic.json
+    if polyglot inspect --schema symbolic.json > /dev/null 2> rejection; then
+      echo "accepted an unresolved symbolic field" >&2
+      exit 1
+    fi
+    grep -F 'unsupported BIRD integer reference in bgp.error-wait-time' rejection
 
     jq '.scopes.ipv4.forms[0].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
     if polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad" > /dev/null 2> rejection; then
@@ -127,6 +136,9 @@ prepared.overrideAttrs (old: {
     ''}
     substituteInPlace proto/bgp/bgp.h --replace-fail 'int send_hold_time;' 'uint send_hold_time;'
     expectRejection "proto/bgp/bgp.h section int send_hold_time;"
+    polyglot inventory --host ${name} --source . > changed.json
+    polyglot diff "$out/evidence.json" changed.json > changes.json
+    jq -e '(.changed | map(.name)) == ["proto/bgp/bgp.h"]' changes.json
     substituteInPlace proto/bgp/bgp.h --replace-fail 'uint send_hold_time;' 'int send_hold_time;'
     substituteInPlace proto/bgp/attrs.c --replace-fail 'allow_local_as + 1' 'allow_local_as + 2'
     expectRejection "proto/bgp/attrs.c section int num = p->cf->allow_local_as"
@@ -151,7 +163,12 @@ prepared.overrideAttrs (old: {
     # edit both the assembly and its source without changing the Bison report
     substituteInPlace "''${files[@]}" --replace-fail 'rr_client = $4;' 'rr_client = !$4;'
     expectRejection "stale BIRD action for bgp_proto -> bgp_proto RR CLIENT"
-    substituteInPlace "''${files[@]}" --replace-fail 'rr_client = !$4;' 'rr_client = $4;'
+    substituteInPlace "''${files[@]}" --replace-fail 'rr_client = !$4;' 'rs_client = $4;'
+    polyglot inspect --host ${name} --source . > redirected.json
+    polyglot diff "$out/inventory.json" redirected.json > changes.json
+    jq -e 'any(.changed[]; .name == "rr-client" and .before.facts.assigns == "rr_client"
+      and .after.facts.assigns == "rs_client")' changes.json
+    sed -i '/RR CLIENT bool/s/rs_client = /rr_client = /' "''${files[@]}"
     substituteInPlace "''${files[@]}" --replace-fail '$4<3' '$4<4'
     expectRejection "stale BIRD action for bgp_proto -> bgp_proto HOLD TIME"
     polyglot inventory --host ${name} --source . > changed.json

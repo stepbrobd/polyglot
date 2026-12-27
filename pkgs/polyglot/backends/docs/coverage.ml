@@ -118,6 +118,7 @@ let facts plan scope f =
   ; "standalone", standalone
   ; "nixos", nixos
   ]
+  @ optional "notice" field.notice
   @ optional "key" field.key
   @ optional "inline" field.inline
 ;;

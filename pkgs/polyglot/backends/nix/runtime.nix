@@ -147,9 +147,16 @@ let
       forms = builtins.filter (form: !(service && form.delegated != null)) configured;
       options = lib.foldl' lib.recursiveUpdate { }
         (map (form: lib.setAttrByPath form.path (formOption form)) forms);
+      # named options cannot express an order between two writes to the same field
+      aliases = builtins.filter (xs: builtins.length xs > 1)
+        (builtins.attrValues (lib.groupBy (f: f.assigns) (builtins.filter (f: f ? assigns) forms)));
       render = merged:
         let
           values = byName (form: lib.getAttrFromPath form.path merged) forms;
+          unambiguous = group:
+            let active = builtins.filter (form: values.${form.name} != null) group; in
+            builtins.length active <= 1
+            || throw "Conflicting writes to ${(builtins.head group).assigns} by ${lib.concatMapStringsSep ", " (f: f.id) active}";
           order = if id == scope && presentation != null then presentation { inherit lib schema plan values; } else { };
           items = form:
             let value = values.${form.name}; in
@@ -165,6 +172,7 @@ let
             else if form.cardinality == "many" then map (emit form null) value
             else [ (emit form null value) ];
         in
+        assert lib.all unambiguous aliases;
         builtins.seq order (lib.concatStringsSep "\n" (lib.concatMap items forms));
     in
     { type = types.submodule { inherit options; }; inherit render; };

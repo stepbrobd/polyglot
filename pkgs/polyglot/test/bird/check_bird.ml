@@ -143,6 +143,16 @@ let () =
        [ header; links; block ~policy:"none" [ remote; "hold time 30;"; "passive on;" ] ]);
   let define n = item "root.define" [ "name", `String "SESSION_HOLD"; "value", `Int n ] in
   let reference = value "bgp.hold-time" (`Assoc [ "symbol", `String "SESSION_HOLD" ]) in
+  (* both spellings write connect_delay_time, so explicit order matters *)
+  let delays =
+    doc
+      "bgp"
+      [ value "bgp.connect-delay-time" (`Int 20); value "bgp.start-delay-time" (`Int 10) ]
+  in
+  (match Probe.render schema delays with
+   | Ok ("connect delay time 20;\nstart delay time 10;\n" as text) ->
+     native (enclose text)
+   | _ -> failwith "CLI changed the order of aliased assignments");
   let definition = define 30 in
   let use = peer [ neighbor; reference ] in
   List.iter
