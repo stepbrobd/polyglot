@@ -1,0 +1,5 @@
+(ocamllex grammar)
+
+(library
+ (name polyglot_bird)
+ (libraries polyglot polyglot_bison re))
