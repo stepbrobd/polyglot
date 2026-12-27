@@ -24,6 +24,7 @@ buildDunePackage {
       ../../dune-workspace
       ./dune-project
       ./bin
+      ./hosts
       ./lib
       ./theories
       ./test

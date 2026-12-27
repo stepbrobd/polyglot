@@ -1,0 +1,6 @@
+(ocamllex lexer)
+
+(library
+ (name polyglot_bind)
+ (private_modules lexer)
+ (libraries polyglot))
