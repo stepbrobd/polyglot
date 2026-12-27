@@ -6,6 +6,7 @@ let
   runtime = args: import ../backends/nix (args // { plan = lib.importJSON plan; });
   checked = ../../../generated + "/${name}/schema.json";
   schema = lib.importJSON checked;
+  families = import ./families { inherit lib runtime schema name; };
   renders = import (./. + "/${host}/renders.nix") { inherit lib runtime schema; };
   platform = pkgsFinal.stdenv.hostPlatform;
   files = import ./nixos {
@@ -43,6 +44,7 @@ assert import ./nix { inherit lib; };
     polyglot generate --schema "$out/schema.json" --target docs --out "$out/docs"
     diff -r "$out/docs" "$TMPDIR/manual"
 
+    check_families "$out/schema.json" ${name} ${pkgsFinal.writeText "${name}-families.json" (builtins.toJSON families)} > "$out/families.tsv"
     check_${host} "$out/schema.json" ${pkgsFinal.writeText "${host}-renders.json" (builtins.toJSON renders)}
     ${lib.optionalString platform.isLinux ''
       ${lib.concatMapStringsSep "\n" (file: "test -s ${file}") (lib.toList files.${name})}
