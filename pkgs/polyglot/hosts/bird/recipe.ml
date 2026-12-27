@@ -38,7 +38,24 @@ let error_wait_time build =
   bgp build ~action "ERROR WAIT TIME expr ',' expr"
 ;;
 
-let project build manual =
+let identifier source =
+  let path = "conf/conf.h" in
+  let pattern = Re.Perl.compile_pat {|^#define SYM_MAX_LEN ([0-9]+)$|} in
+  Source.read source path
+  |> String.split_on_char '\n'
+  |> List.mapi (fun n line ->
+    Option.map
+      (fun groups ->
+         let digits = Re.Group.get groups 1 in
+         match int_of_string_opt digits with
+         | Some max_length -> Identifier { max_length }, origin path (n + 1)
+         | None -> Source.fail "invalid SYM_MAX_LEN %s" digits)
+      (Re.exec_opt pattern line))
+  |> List.filter_map Fun.id
+  |> Build.unique "SYM_MAX_LEN"
+;;
+
+let project build manual (identifier, limit) =
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   (* lexical spans are relative to the reviewed flex input above *)
@@ -188,6 +205,8 @@ let project build manual =
     let start = lhs ^ "_start" in
     make
       ?cardinality
+      ~review:
+        "Use an unquoted identifier. BIRD resolves reserved and previously defined names."
       ("protocol-" ^ anchor)
       anchor
       [ "PROTOCOL"; token ]
@@ -198,10 +217,12 @@ let project build manual =
        ; rule "proto_start" "PROTOCOL"
        ; rule "proto_name" "symbol"
        ; rule "symbol" "CF_SYM_UNDEFINED"
+       ; lexer 592 594
+       ; limit
        ]
        @ extra
        @ root)
-      (("name", Identifier) :: args)
+      (("name", identifier) :: args)
       (Argument "name" :: body)
   in
   let device =

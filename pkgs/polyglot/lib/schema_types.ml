@@ -12,7 +12,7 @@ type kind =
   | Integer of (int64 * int64) list
   | Enum of string list
   | Word
-  | Identifier
+  | Identifier of { max_length : int }
   | Ipv4
   | Block of string
 

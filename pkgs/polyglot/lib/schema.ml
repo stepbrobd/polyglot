@@ -80,7 +80,9 @@ let check_kind at = function
     ignore (List.fold_left check None ranges)
   | Boolean { yes; no } -> check_tokens at [ yes; no ]
   | Enum tokens -> check_tokens at tokens
-  | Word | Identifier | Ipv4 | Block _ -> ()
+  | Identifier { max_length } ->
+    if max_length < 1 then fail "%s has an empty identifier domain" at
+  | Word | Ipv4 | Block _ -> ()
 ;;
 
 let check_form t scope (f : form) =

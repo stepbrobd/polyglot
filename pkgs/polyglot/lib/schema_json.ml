@@ -36,7 +36,7 @@ module Encode = struct
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
       | Word -> "word", []
-      | Identifier -> "identifier", []
+      | Identifier { max_length } -> "identifier", [ "max_length", `Int max_length ]
       | Ipv4 -> "ipv4", []
       | Block scope -> "block", [ token "scope" scope ]
     in
@@ -155,7 +155,8 @@ module Decode = struct
       | "integer" -> [ "ranges" ], Integer (items at range (r "ranges"))
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
       | "word" -> [], Word
-      | "identifier" -> [], Identifier
+      | "identifier" ->
+        [ "max_length" ], Identifier { max_length = int at (r "max_length") }
       | "ipv4" -> [], Ipv4
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind

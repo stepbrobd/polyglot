@@ -5,7 +5,9 @@ let read dir =
     let source = Source.create dir in
     let prepared = Build.read dir source in
     Recipe.check_source source;
-    let scopes = Recipe.project prepared (Manual.read source) in
+    let scopes =
+      Recipe.project prepared (Manual.read source) (Recipe.identifier source)
+    in
     Schema.
       { language = "bird"
       ; version = Recipe.version
