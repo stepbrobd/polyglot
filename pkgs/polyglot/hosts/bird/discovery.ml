@@ -118,6 +118,8 @@ let read ?major dir =
     let section scope name hash =
       Inventory.entry ~kind:"source" ~scope name [ "sha256", hash ]
     in
+    (* Changing rule order can affect Bison's resolution of reduce/reduce conflicts *)
+    let order = List.map (fun (rule, _) -> signature rule) rules |> String.concat "\n" in
     let lexer = Source.read source Build.lexer_path in
     Inventory.make
       ~host:"bird"
@@ -126,6 +128,7 @@ let read ?major dir =
       ([ section "lexer" Build.lexer_path (string (Source.digest lexer))
        ; section "parser" "prelude" (digest grammar.prelude)
        ; section "parser" "epilogue" (digest grammar.epilogue)
+       ; section "parser" "production-order" (string (Source.digest order))
        ]
        @ initialization grammar.prelude
        @ symbols report

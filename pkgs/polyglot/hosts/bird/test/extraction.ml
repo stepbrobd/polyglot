@@ -243,6 +243,10 @@ let inventory () =
   in
   let check = Alcotest.(check (list string)) in
   check "moved lines" [] (changed "#line 20" "#line 25");
+  check
+    "alternative order"
+    [ "production-order" ]
+    (changed "conf_entries END | CLI" "CLI | conf_entries END");
   check "initializer" [ "%initial-action"; "prelude" ] (changed "prepare();" "reset();");
   check "first midrule" [ production ] (changed "a();" "prepare();");
   check "second final action" [ production ] (changed "close();" "finish();");
