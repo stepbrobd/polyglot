@@ -24,14 +24,15 @@ let service api =
     api
 ;;
 
-let files ?binding plan schema =
+let files ?binding ~peers plan schema =
   let open Polyglot in
   let data = Schema.data schema in
   let scheduler, assets =
     match data.language, data.root with
-    | "bird", "root" ->
+    | "bird", "root" when peers ->
       ( "presentation = import ./bird.nix; resolver = import ./resolve.nix; "
       , [ "bird.nix", bird; "resolve.nix", resolve ] )
+    | "bird", "root" -> "presentation = import ./bird.nix; ", [ "bird.nix", bird ]
     | _ -> "", []
   in
   let api =

@@ -39,7 +39,9 @@ assert schema.language == "bird" && schema.root == "root" && builtins.elem major
   config.services.bird = {
     # the raw service file may itself depend on settings
     resolved =
-      if evaluation.document.items == [ ] then {
+      if !(evaluation ? resolved) then {
+        membership = { state = "unknown"; reason = "unsupported BIRD peer query schema"; };
+      } else if evaluation.document.items == [ ] then {
         membership = { state = "unknown"; reason = "no structured BIRD configuration"; };
       } else evaluation.resolved;
     package = lib.mkDefault pkgs."bird${major}";

@@ -2,6 +2,55 @@ open Polyglot
 open Document
 open Polyglot_extracted.Resolution
 
+(* Syntax stays usable when a saved schema lacks the slots read by this query. *)
+let supported schema =
+  let open Schema in
+  let data = data schema in
+  let slot kind field names = List.map (fun name -> name, (field, kind)) names in
+  let writes =
+    slot `Address "local_ip" [ "source-address"; "local-address" ]
+    @ slot `Switch "disabled" [ "disabled" ]
+    @ slot `Flag "multihop" [ "direct"; "multihop-default" ]
+    @ slot `Number "local_port" [ "local-port" ]
+    @ slot `Number "local_as" [ "local-as" ]
+    @ slot `Number "hold_time" [ "hold-time" ]
+    @ slot `Number "multihop" [ "multihop" ]
+    @ slot `Number "connect_delay_time" [ "connect-delay-time"; "start-delay-time" ]
+  in
+  let input (form : form) =
+    match form.args with
+    | [] -> `Flag
+    | [ ("value", Ip) ] -> `Address
+    | [ ("value", Boolean _) ] -> `Switch
+    | [ ("value", Integer_expr _) ] -> `Number
+    | _ -> `Other
+  in
+  let accepts (scope : scope) =
+    let find name = List.find_opt (fun (f : form) -> f.name = name) scope.forms in
+    let matches (name, (dest, kind)) =
+      match find name with
+      | Some f -> f.assigns = Some dest && input f = kind
+      | None -> false
+    in
+    scope.id = "bgp"
+    && List.for_all matches writes
+    &&
+    match find "neighbor" with
+    | Some
+        { assigns = None
+        ; args =
+            [ ("address", Optional_arg { item = Ip; _ })
+            ; ("port", Optional_arg { item = Integer_expr _; _ })
+            ; ("as", Optional_arg { item = Integer_expr _; _ })
+            ; ("peer-type", Optional_arg { item = Enum [ "internal"; "external" ]; _ })
+            ]
+        ; _
+        } -> true
+    | _ -> false
+  in
+  data.language = "bird" && data.root = "root" && List.exists accepts data.scopes
+;;
+
 type origin =
   | Initial of string
   | Postconfig of string
@@ -334,6 +383,9 @@ let resolve declarations =
 ;;
 
 let run doc =
-  Result.bind (References.declarations doc) (fun declarations ->
-    Source.protect (fun () -> resolve declarations))
+  if not (supported doc.schema)
+  then Error "unsupported BIRD peer query schema"
+  else
+    Result.bind (References.declarations doc) (fun declarations ->
+      Source.protect (fun () -> resolve declarations))
 ;;

@@ -46,7 +46,7 @@ let initial_state source build =
   let start = Build.find build "bgp_proto_start" "proto_start BGP" in
   let observed =
     Re.Perl.compile_pat
-      {|BGP_CFG->(?:local_as|local_ip|local_port|remote_as|remote_ip|remote_port|peer_type|multihop|hold_time|connect_delay_time)\b[^;]*;|}
+      {|(?:this_proto->disabled|BGP_CFG->c\.disabled|BGP_CFG->(?:local_as|local_ip|local_port|remote_as|remote_ip|remote_port|peer_type|multihop|hold_time|connect_delay_time))\b[^;]*;|}
   in
   let writes =
     Re.all observed (Option.value ~default:"" start.action)
@@ -77,8 +77,40 @@ let initial_state source build =
   struct proto_config *cf = cfg_allocz(pr->config_size);
 
   if (class == SYM_PROTO)
-    add_tail(&new_config->protos, &cf->n);|}
+    add_tail(&new_config->protos, &cf->n);
+
+  cf->global = new_config;
+  cf->protocol = pr;
+  cf->name = pr->name;
+  cf->class = class;
+  cf->debug = new_config->proto_default_debug;
+  cf->mrtdump = new_config->proto_default_mrtdump;|}
   ; Evidence.excerpt source "proto/bgp/bgp.h" "#define BGP_PORT 179"
+  ; Evidence.excerpt
+      source
+      "proto/bgp/bgp.h"
+      {|unsigned connect_delay_time; /* Minimum delay between connect attempts */
+unsigned connect_retry_time; /* Timeout for connect attempts */
+unsigned hold_time;|}
+  ; Evidence.excerpt
+      source
+      "nest/config.Y"
+      {|proto_postconfig(void)
+{
+  CALL(this_proto->protocol->postconfig, this_proto);
+  this_channel = NULL;
+  this_proto = NULL;
+}|}
+  ; bgp ".postconfig = bgp_postconfig,"
+  ; bgp
+      {|if (!cf->remote_as && !cf->peer_type)
+    cf_error("Remote AS number (or peer type) must be set");
+
+  if ((cf->peer_type == BGP_PT_INTERNAL) && !internal)
+    cf_error("IBGP cannot have different ASNs");
+
+  if ((cf->peer_type == BGP_PT_EXTERNAL) && internal)
+    cf_error("EBGP cannot have the same ASNs");|}
   ; Build.rule build "bgp_proto" "bgp_proto DIRECT ';'" ~action:"BGP_CFG->multihop = 0;"
   ; Build.rule
       build

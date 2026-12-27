@@ -55,7 +55,8 @@ let files schema target =
       then Result.map Option.some (Polyglot_nixos.Binding.select schema)
       else Ok None
     in
-    Ok (Polyglot_nix.Emit.files ?binding plan schema)
+    let peers = Polyglot_bird.Resolve.supported schema in
+    Ok (Polyglot_nix.Emit.files ?binding ~peers plan schema)
 ;;
 
 let rec mkdir path =

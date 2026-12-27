@@ -44,7 +44,8 @@ let derive source build (evidence : Evidence.t) ~manual =
     in
     let number token kind =
       let word, origin = keyword token in
-      field word ("local_" ^ word) kind (" " ^ word) (origin :: fields)
+      let slot = String.lowercase_ascii token in
+      field slot ("local_" ^ slot) kind (" " ^ word) (origin :: fields)
     in
     let address =
       rule
@@ -60,11 +61,13 @@ let derive source build (evidence : Evidence.t) ~manual =
     ]
   in
   let neighbor =
-    let name, origin = keyword "NEIGHBOR" in
+    let spelling, origin = keyword "NEIGHBOR" in
     let trailing = options "bgp_nbr_opts" "remote" in
     let make token kind =
       let word, spelling = keyword token in
-      (word, Optional_arg { prefix = " " ^ word ^ " "; item = kind }), spelling
+      ( ( String.lowercase_ascii token
+        , Optional_arg { prefix = " " ^ word ^ " "; item = kind } )
+      , spelling )
     in
     let asn, as_word = make "AS" asn in
     let port, port_word = make "PORT" port in
@@ -111,9 +114,10 @@ let derive source build (evidence : Evidence.t) ~manual =
       ~review:
         "A parent may supply the address. Specify an address at most once in the copy \
          chain."
-      name
+      "neighbor"
       args
-      ((Literal name :: List.map (fun (key, _) -> Argument key) args) @ [ Literal ";" ])
+      ((Literal spelling :: List.map (fun (key, _) -> Argument key) args)
+       @ [ Literal ";" ])
   in
   local @ [ neighbor ]
 ;;

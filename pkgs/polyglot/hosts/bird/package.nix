@@ -144,6 +144,17 @@ prepared.overrideAttrs (old: {
     invalidPlan '(.scopes.bgp.forms[] | select(.name == "neighbor") | .args[0]) +=
       {kind:"symbol",targets:["root.define"],max_length:64}' 'unsupported BIRD symbol reference'
 
+    # a saved schema can still render when it loses an assignment used by the query
+    jq '(.scopes.bgp.forms[] | select(.name == "disabled")).assigns = "other"' "$out/schema.json" > changed.json
+    polyglot generate --schema changed.json --target nix --out "$TMPDIR/changed"
+    test ! -e "$TMPDIR/changed/resolve.nix"
+    echo '{"scope":"root","items":[]}' > empty.json
+    if polyglot resolve --schema changed.json --values empty.json 2> rejection; then
+      echo "resolved a schema without the disabled assignment" >&2
+      exit 1
+    fi
+    grep -F 'unsupported BIRD peer query schema' rejection
+
     jq '.scopes.channel.forms[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
     if polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad" > /dev/null 2> rejection; then
       echo "accepted a function as a channel filter" >&2
