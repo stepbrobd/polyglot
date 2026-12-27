@@ -117,6 +117,12 @@ let test_candidate () =
     form "loop" ~origins:[ source ] [ "value", Variant root.id ] [ Argument "value" ]
   in
   invalid "unproductive variant" loop;
+  invalid
+    "unproductive variant"
+    { loop with
+      args = [ "name", Word; "child", Variant root.id ]
+    ; emit = [ Argument "name"; Argument "child" ]
+    };
   invalid "cannot be a variant" { loop with cardinality = Many }
 ;;
 

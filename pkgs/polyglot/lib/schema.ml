@@ -280,22 +280,24 @@ let check_scopes t =
            || Option.is_some f.identity
            || Option.is_some f.assigns
          then fail "%s.%s cannot be a variant" id f.name;
-         match f.args with
-         | [] -> ()
-         | [ ("value", (Optional_arg _ | Block _ | Parameters | Locals | Commands _)) ] ->
-           fail "%s.%s requires a scalar or tagged value" id f.name
-         | [ ("value", _) ] -> ()
-         | _ -> fail "%s.%s needs a single variant payload" id f.name)
+         List.iter
+           (function
+             | _, (Block _ | Parameters | Locals | Commands _) ->
+               fail "%s.%s requires scalar or tagged fields" id f.name
+             | _ -> ())
+           f.args)
       variants
   in
-  (* series have an empty case, a bare cycle of unary variants has none *)
+  (* a series may be empty. Every required child of a productive alternative must terminate *)
   let rec productive seen id =
     (not (Names.mem id seen))
     && List.exists
          (fun f ->
-            match f.args with
-            | [ ("value", Variant child) ] -> productive (Names.add id seen) child
-            | _ -> true)
+            List.for_all
+              (function
+                | _, Variant child -> productive (Names.add id seen) child
+                | _ -> true)
+              f.args)
          (scope t id).forms
   in
   let rec visit path done_ s =

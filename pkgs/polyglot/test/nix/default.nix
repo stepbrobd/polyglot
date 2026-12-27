@@ -41,6 +41,10 @@ let
     root = "file";
     scopes.body.forms = [ switch word pair ];
     scopes.match.forms = [
+      (form "match" "endpoint" "optional" [
+        { name = "address"; kind = "ip"; }
+        (number // { name = "port"; optional_prefix = " port "; })
+      ] [ (slot "address") (slot "port") ])
       (form "match" "network" "optional" [{ name = "value"; kind = "network"; }] [ (slot "value") ])
       (form "match" "negate" "optional" [{ name = "value"; kind = "variant"; scope = "match"; }] [ "!" (slot "value") ])
       (form "match" "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
@@ -108,11 +112,18 @@ assert merged [ ] == null;
 assert (merged [{ settings.item = [ ]; }]).item == [ ];
 assert (merged [{ settings.item = null; }]).item == null;
 assert builtins.elem "settings.accept.*.network" variantDocs;
-assert builtins.length variantDocs < 50;
+assert builtins.elem "settings.accept.*.group" variantDocs;
+assert !(lib.any (s: lib.hasPrefix "settings.accept.*.group." s || lib.hasPrefix "settings.accept.*.negate." s) variantDocs);
+assert builtins.elem "settings.accept.*.endpoint.port" variantDocs;
+assert file.render
+  {
+    accept = [{ endpoint = { inherit address; port = 53; }; } { negate.endpoint.address = "::1"; }];
+  } == "accept { 192.0.2.3 port 53; !::1; };";
 assert file.render { accept = [{ negate.group = [{ network = "::1/128"; }]; } { network = "192.0.2.0/24"; }]; }
   == "accept { !{ ::1/128; }; 192.0.2.0/24; };";
 assert file.render { accept = [ ]; } == "accept {  };";
 assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
+  { endpoint = { inherit address; port = 65536; }; }
   { negate.group = [{ network = "::1/129"; }]; }
   { network = "192.0.2.0/033"; }
   { network = "192.0.2.0/33"; }

@@ -94,33 +94,28 @@ let
         }
     else
       let
-        tag = form:
-          let
-            arg = builtins.head form.args;
-            nested = variantType (visited ++ [ id ]) arg.scope;
-          in
-          mkOption {
-            type =
-              if form.args == [ ] then payloadType form
-              else if arg.kind == "series" then types.listOf nested
-              else if arg.kind == "variant" then nested
-              else argType arg;
-            inherit (formOption form) description;
-          };
+        tag = form: mkOption {
+          type = payloadType (visited ++ [ id ]) form;
+          inherit (formOption form) description;
+        };
       in
       types.attrTag (byName tag scopes.${id}.forms);
 
-  payloadType = form:
+  payloadType = visited: form:
     let
+      fieldType = arg:
+        if arg.kind == "series" then types.listOf (variantType visited arg.scope)
+        else if arg.kind == "variant" then variantType visited arg.scope
+        else argType arg;
       inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
       args = builtins.filter (arg: arg.name != form.key && arg.name != form.inline) form.args;
       option = arg: mkOption ({
-        type = if arg ? optional_prefix then types.nullOr (argType arg) else argType arg;
+        type = if arg ? optional_prefix then types.nullOr (fieldType arg) else fieldType arg;
         description = "Argument `${arg.name}` of `${form.id}`.";
       } // (if arg ? optional_prefix then { default = null; } else program.defaults.${arg.kind} or { }));
       children = if inline == null then { } else scopes.${inline.scope}.options;
     in
-    if inline != null && args == [ ] then argType inline
+    if inline != null && args == [ ] then fieldType inline
     else types.submodule { options = byName option args // children; };
 
   # reject unsupported operations even when the user omits the corresponding setting
@@ -144,7 +139,7 @@ let
   repeated = form: form.cardinality == "many" && !(form ? sequence);
   formOption = form:
     let
-      item = payloadType form;
+      item = payloadType [ ] form;
       field = if repeated form then types.listOf item else item;
       keyed = form.key != null;
       key = lib.findFirst (arg: arg.name == form.key) null form.args;
@@ -243,7 +238,7 @@ let
       sequence = _: group: mkOption {
         type = types.listOf (types.attrTag (byName
           (f: mkOption {
-            type = payloadType f;
+            type = payloadType [ ] f;
             inherit (formOption f) description;
           })
           group));
