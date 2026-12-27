@@ -2,21 +2,93 @@
 
 let
   inherit (pkgsFinal) bind;
+  descriptors = pkgsFinal.runCommandCC "bind-${bind.version}-descriptors.json"
+    {
+      buildInputs = [ bind.dev bind.lib ];
+      nativeBuildInputs = [ bind pkgsFinal.jq ];
+    } ''
+    # the installed BIND headers omit the configure results for libc string functions
+    $CC -std=gnu11 ${lib.optionalString pkgsFinal.stdenv.hostPlatform.isDarwin "-DHAVE_STRLCPY -DHAVE_STRLCAT"} \
+      ${../polyglot/hosts/bind/probe/descriptors.c} -lisccfg -o descriptors
+    version=$(named-checkconf -v)
+    test "$version" = "${bind.version}"
+    ./descriptors > clauses.tsv
+    jq -Rn --arg version "$version" '
+      {version: $version, clauses: [
+        inputs | split("\t") |
+        {scope: .[0], name: .[1], type: .[2], codec: .[3],
+         flags: (.[4] | split(",")), choices: .[5:]}
+      ]}
+    ' clauses.tsv > "$out"
+  '';
+  fromRelease = attrs: pkgsFinal.stdenvNoCC.mkDerivation ({
+    inherit (bind) version src;
+    patches = bind.patches or [ ];
+    dontConfigure = true;
+    dontBuild = true;
+  } // attrs);
+  inventory = "polyglot inventory --host bind --source .";
+  evidence = fromRelease {
+    pname = "polyglot-bind-evidence";
+    nativeBuildInputs = [ polyglot ];
+    installPhase = ''
+      runHook preInstall
+      ${inventory} --descriptors ${descriptors} > "$out"
+      runHook postInstall
+    '';
+  };
   integration = import ../polyglot/test/integration.nix {
     inherit lib pkgsFinal polyglot;
     host = "bind";
     scope = "zone.primary";
   };
 in
-pkgsFinal.stdenvNoCC.mkDerivation {
+fromRelease {
   pname = "polyglot-bind";
-  inherit (bind) version src;
+  # inspect a candidate build before the publishing recipe supports it
+  passthru = { inherit descriptors evidence; };
   nativeBuildInputs = integration.nativeBuildInputs ++ [ bind pkgsFinal.python3 ];
-  dontConfigure = true;
-  dontBuild = true;
   inherit (integration) installPhase;
 
   postInstall = ''
+    cp ${descriptors} "$out/descriptors.json"
+    ${inventory} --descriptors "$out/descriptors.json" > "$out/evidence.json"
+    diff -u ${evidence} "$out/evidence.json"
+    jq -e '
+      def names($scope; $reason):
+        [.entries[] | select(.scope == $scope and .facts.discrepancy == $reason) | .name] | sort;
+      def clause($scope; $name):
+        .entries[] | select(.scope == $scope and .name == $name) | .facts.descriptor;
+      clause("options"; "port").codec == "uint32" and
+      clause("options"; "recursion").codec == "boolean" and
+      clause("options"; "check-names").flags == ["multi"] and
+      clause("zone.primary"; "check-names").choices == ["fail", "warn", "ignore"] and
+      names("named"; "hidden") == ["masters", "parental-agents", "primaries", "zone"] and
+      (names("options"; "build-enabled") | index("dnstap-identity") != null) and
+      names("options"; "build-disabled") == ["geoip-directory", "lmdb-mapsize"]
+    ' "$out/evidence.json"
+
+    # exercise both directions of the build discrepancy and one hidden top-level form
+    echo 'primaries upstreams { 192.0.2.1; }; options { dnstap-identity "edge"; };' > "$TMPDIR/enabled.conf"
+    named-checkconf -p "$TMPDIR/enabled.conf" > "$TMPDIR/normalized"
+    grep -F 'primaries "upstreams"' "$TMPDIR/normalized"
+    grep -F 'dnstap-identity "edge";' "$TMPDIR/normalized"
+    echo 'options { geoip-directory none; };' > "$TMPDIR/disabled.conf"
+    if named-checkconf "$TMPDIR/disabled.conf" > "$TMPDIR/rejected" 2>&1; then
+      echo "accepted geoip-directory despite the disabled descriptor" >&2
+      exit 1
+    fi
+    grep -F "option 'geoip-directory' was not enabled at compile time" "$TMPDIR/rejected"
+
+    jq 'del(.clauses[] | select(.scope == "options" and .name == "recursion"))' \
+      "$out/descriptors.json" > "$TMPDIR/dropped.json"
+    if ${inventory} --descriptors "$TMPDIR/dropped.json" \
+      > /dev/null 2> "$TMPDIR/rejected"; then
+      echo "accepted a descriptor list missing options.recursion" >&2
+      exit 1
+    fi
+    grep -F recursion "$TMPDIR/rejected"
+
     # compare all direct names with the upstream converter, including exclusions
     compareNames() {
       python3 doc/misc/parsegrammar.py "doc/misc/$1" \
