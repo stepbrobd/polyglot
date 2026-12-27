@@ -31,6 +31,12 @@ and value =
       ; name : string
       }
   | Block of t
+  | Variant of occurrence
+  | Series of
+      { entries : occurrence list
+      ; separator : string
+      ; terminator : string
+      }
   | Parameters of program
   | Locals of program
   | Commands of program
@@ -61,6 +67,19 @@ let ip s =
       true
     with
     | Failure _ -> false)
+;;
+
+let network s =
+  match String.split_on_char '/' s with
+  | [ address ] -> ip address
+  | [ address; prefix ] when ip address ->
+    (match int_of_string_opt prefix with
+     | Some n ->
+       string_of_int n = prefix
+       && n >= 0
+       && n <= if String.contains address ':' then 128 else 32
+     | None -> false)
+  | _ -> false
 ;;
 
 let token at expected valid value =
@@ -100,16 +119,22 @@ let rec argument schema program at (kind : Schema.kind) value =
     (match value with
      | `Assoc _ -> reference at ~tag:"symbol" ~prefix:"" max_length value
      | _ -> integer at ranges value)
-  | Quoted ->
+  | Quoted { allow_backslash } ->
     let valid s =
-      not
-        (String.exists
-           (function
-             | '"' | '\n' | '\r' -> true
-             | _ -> false)
-           s)
+      (allow_backslash || not (String.contains s '\\'))
+      && not
+           (String.exists
+              (function
+                | '"' | '\n' | '\r' -> true
+                | _ -> false)
+              s)
     in
-    Quoted (token at "single-line text without double quotes" valid value)
+    let expected =
+      if allow_backslash
+      then "single-line text without double quotes"
+      else "single-line text without double quotes or backslashes"
+    in
+    Quoted (token at expected valid value)
   | Enum tokens ->
     Token
       (token
@@ -129,6 +154,12 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Commands _ -> Commands (Lazy.force program)
   | Ip -> Token (token at "an IPv4 or IPv6 address" ip value)
   | Ipv4 -> Token (token at "an IPv4 address in dotted decimal" ipv4 value)
+  | Network -> Token (token at "an IP address or network prefix" network value)
+  | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
+  | Series { scope; separator; terminator } ->
+    let scope = Schema.scope schema scope in
+    let read i = select schema scope (Printf.sprintf "%s[%d]" at i) in
+    Series { entries = List.mapi read (Json.list at value); separator; terminator }
   | Block name -> Block (items schema (Schema.scope schema name) at value)
 
 and occurrence schema at (form : Schema.form) args =
@@ -152,19 +183,23 @@ and occurrence schema at (form : Schema.form) args =
   in
   { at; form; args = List.map slot form.args }
 
+and select schema (scope : Schema.scope) at value =
+  let read = Json.record at [ "form"; "args" ] value in
+  let id = Json.string at (read "form") in
+  match List.find_opt (fun form -> Schema.form_id scope form = id) scope.forms with
+  | None -> Source.fail "%s has unknown form %S in scope %s" at id scope.id
+  | Some form -> occurrence schema (at ^ "." ^ id) form (read "args")
+
 and items schema (scope : Schema.scope) at values =
   let seen = Hashtbl.create (List.length scope.forms) in
   let item i value =
-    let at = Printf.sprintf "%s[%d]" at i in
-    let read = Json.record at [ "form"; "args" ] value in
-    let id = Json.string at (read "form") in
-    match List.find_opt (fun form -> Schema.form_id scope form = id) scope.forms with
-    | None -> Source.fail "%s has unknown form %S in scope %s" at id scope.id
-    | Some form ->
-      if form.cardinality = Optional && Hashtbl.mem seen id
-      then Source.fail "%s repeats %s" at id;
-      Hashtbl.replace seen id ();
-      occurrence schema (at ^ "." ^ id) form (read "args")
+    let path = Printf.sprintf "%s[%d]" at i in
+    let entry = select schema scope path value in
+    let id = Schema.form_id scope entry.form in
+    if entry.form.cardinality = Optional && Hashtbl.mem seen id
+    then Source.fail "%s repeats %s" path id;
+    Hashtbl.replace seen id ();
+    entry
   in
   { schema; scope; items = Json.list at values |> List.mapi item }
 ;;

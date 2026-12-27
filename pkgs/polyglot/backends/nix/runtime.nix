@@ -33,6 +33,17 @@ let
     in
     ((builtins.length parts == 1 && size == 8) || (builtins.length parts == 2 && size < 8))
     && lib.all (f: builtins.match "[0-9a-fA-F]{1,4}" f != null) fields;
+  ip = s: builtins.match ipv4 s != null || ipv6 s;
+  network = s:
+    let
+      pieces = lib.splitString "/" s;
+      address = builtins.head pieces;
+      length = lib.last pieces;
+    in
+    ip address && (builtins.length pieces == 1 || (
+      builtins.length pieces == 2 && builtins.match "(0|[1-9][0-9]{0,2})" length != null
+      && builtins.fromJSON length <= (if lib.hasInfix ":" address then 128 else 32)
+    ));
   integer = arg: types.oneOf (map
     (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
     arg.ranges);
@@ -47,7 +58,8 @@ let
         description = "Name of an integer constant.";
       };
     });
-    quoted = _: types.addCheck types.str (s: builtins.match "[^\"\n\r]*" s != null);
+    quoted = arg: types.addCheck types.str (s:
+      builtins.match "[^\"\n\r]*" s != null && (arg.allow_backslash || !lib.hasInfix "\\" s));
     enum = arg: types.enum arg.tokens;
     word = _: types.strMatching "[a-zA-Z0-9._-]+";
     named_choice = arg: types.either (types.enum arg.tokens) (types.attrTag {
@@ -56,15 +68,48 @@ let
         description = "Name of the referenced `${arg.tag}`.";
       };
     });
-    ip = _: types.addCheck types.str (s: builtins.match ipv4 s != null || ipv6 s) // {
+    ip = _: types.addCheck types.str ip // {
       description = "IPv4 or IPv6 address";
     };
+    network = _: types.addCheck types.str network // {
+      description = "IPv4 or IPv6 address with optional prefix length";
+    };
+    variant = arg: variantType [ ] arg.scope;
+    series = arg: types.listOf (variantType [ ] arg.scope);
     ipv4 = _: types.strMatching ipv4 // {
       description = "IPv4 address in canonical dotted decimal";
     };
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (program != null) program.kinds;
   argType = arg: kinds.${arg.kind} arg;
+  # cut documentation at a recursive edge while checking each finite value
+  variantType = visited: id:
+    if builtins.elem id visited then
+      types.mkOptionType
+        {
+          name = "variant-${id}";
+          description = "another ${id} choice";
+          check = v: (variantType [ ] id).check v;
+          merge = loc: defs: (variantType [ ] id).merge loc defs;
+        }
+    else
+      let
+        tag = form:
+          let
+            arg = builtins.head form.args;
+            nested = variantType (visited ++ [ id ]) arg.scope;
+          in
+          mkOption {
+            type =
+              if form.args == [ ] then payloadType form
+              else if arg.kind == "series" then types.listOf nested
+              else if arg.kind == "variant" then nested
+              else argType arg;
+            inherit (formOption form) description;
+          };
+      in
+      types.attrTag (byName tag scopes.${id}.forms);
+
   payloadType = form:
     let
       inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
@@ -81,10 +126,10 @@ let
   # reject unsupported operations even when the user omits the corresponding setting
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
-    && lib.all (arg: kinds ? ${arg.kind} && (arg.kind != "block" || schema.scopes ? ${arg.scope})) form.args
+    && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
     && lib.all
       (arg: !(arg ? optional_prefix) || (
-        builtins.isString arg.optional_prefix && !builtins.elem arg.kind [ "block" "parameters" "locals" "commands" ]
+        builtins.isString arg.optional_prefix && !builtins.elem arg.kind [ "block" "variant" "series" "parameters" "locals" "commands" ]
         && arg.name != (form.identity or null)
       ))
       form.args
@@ -129,8 +174,19 @@ let
         instances;
     });
 
+  emitVariant = id: entry:
+    let
+      name = builtins.head (builtins.attrNames entry);
+      form = scopes.${id}.tags.${name};
+    in
+    emit form null entry.${name};
   emitScalar = arg: value:
     if arg.kind == "boolean" then (if value then arg.yes else arg.no)
+    else if arg.kind == "variant" then emitVariant arg.scope value
+    else if arg.kind == "series" then
+      lib.concatMapStringsSep arg.separator
+        (entry: emitVariant arg.scope entry + arg.terminator)
+        value
     else if arg.kind == "block" then scopes.${arg.scope}.render value
     else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
     else if arg.kind == "integer_expr" && builtins.isAttrs value then value.symbol
@@ -242,7 +298,7 @@ let
           || throw "Invalid schedule for ${id}";
         lib.concatMapStringsSep "\n" emitAt order;
     in
-    { type = types.submodule { inherit options; }; inherit options render; };
+    { type = types.submodule { inherit options; }; inherit options render forms; tags = byName lib.id forms; };
   scopes = lib.mapAttrs makeScope schema.scopes;
 
   selected = scopes.${scope};

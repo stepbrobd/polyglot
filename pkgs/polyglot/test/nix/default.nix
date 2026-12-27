@@ -33,13 +33,21 @@ let
     [ (number // { name = "count"; }) { name = "policy"; kind = "enum"; tokens = [ "a" "b" ]; } ]
     [ "pair " (slot "count") ", " (slot "policy") ";" ];
   name = { name = "name"; kind = "identifier"; max_length = 3; };
+  matches = { name = "value"; kind = "series"; scope = "match"; separator = " "; terminator = ";"; };
   schema = {
     format = 1;
     language = "test";
     build.source_url = "https://example.test/release";
     root = "file";
     scopes.body.forms = [ switch word pair ];
+    scopes.match.forms = [
+      (form "match" "network" "optional" [{ name = "value"; kind = "network"; }] [ (slot "value") ])
+      (form "match" "negate" "optional" [{ name = "value"; kind = "variant"; scope = "match"; }] [ "!" (slot "value") ])
+      (form "match" "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
+    ];
     scopes.file.forms = [
+      (form "file" "accept" "optional" [ matches ] [ "accept { " (slot "value") " };" ])
+      (form "file" "source" "optional" [{ name = "value"; kind = "quoted"; allow_backslash = false; }] [ (slot "value") ])
       (form "file" "listen" "optional" [
         { name = "address"; kind = "ip"; }
         (number // { name = "port"; optional_prefix = " port "; })
@@ -73,6 +81,9 @@ let
   docs = lib.optionAttrSetToDocList (lib.evalModules {
     modules = [{ options.services.test.settings = body.settings; }];
   }).options.services.test;
+  variantDocs = map (d: d.name) (lib.optionAttrSetToDocList (lib.evalModules {
+    modules = [{ options.settings = file.settings; }];
+  }).options);
   switchDoc = lib.findFirst (o: o.name == "services.test.settings.switch") null docs;
 in
 assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings)
@@ -96,6 +107,19 @@ assert lib.hasInfix "(https://example.test/release/grammar#L8)" switchDoc.descri
 assert merged [ ] == null;
 assert (merged [{ settings.item = [ ]; }]).item == [ ];
 assert (merged [{ settings.item = null; }]).item == null;
+assert builtins.elem "settings.accept.*.network" variantDocs;
+assert builtins.length variantDocs < 50;
+assert file.render { accept = [{ negate.group = [{ network = "::1/128"; }]; } { network = "192.0.2.0/24"; }]; }
+  == "accept { !{ ::1/128; }; 192.0.2.0/24; };";
+assert file.render { accept = [ ]; } == "accept {  };";
+assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
+  { negate.group = [{ network = "::1/129"; }]; }
+  { network = "192.0.2.0/033"; }
+  { network = "192.0.2.0/33"; }
+  { negate.unknown = true; }
+  { network = "192.0.2.1"; group = [ ]; }
+];
+assert rejects (file.render { source = "a\\"; });
 assert body.eval [ ] == "";
 assert body.render null == "";
 assert body.eval [ common local extra ] == "switch on;\nitem b;\nitem a;\nitem a;";

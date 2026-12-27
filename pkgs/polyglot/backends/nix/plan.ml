@@ -253,7 +253,8 @@ let make schema =
   in
   (* Follow actual occurrences of blocks. A reusable scope can have several
      public paths or no path from the selected root. *)
-  let rec walk plan parent exposed s =
+  let rec walk ancestors plan parent exposed s =
+    let ancestors = s.id :: ancestors in
     let visit plan (f : form) =
       let id = form_id s f in
       let field = find plan id in
@@ -297,7 +298,26 @@ let make schema =
               check_paths (headers @ public_fields plan nested);
               payload)
           in
-          walk plan prefix exposed nested
+          walk ancestors plan prefix exposed nested
+        | arg, ((Variant id | Series { scope = id; _ }) as kind) ->
+          if List.mem id ancestors
+          then plan
+          else (
+            let prefix = if Some arg = field.inline then payload else payload @ [ arg ] in
+            let prefix =
+              match kind with
+              | Series _ -> prefix @ [ "*" ]
+              | _ -> prefix
+            in
+            let nested = scope schema id in
+            List.iter
+              (fun (variant : form) ->
+                 let field = find plan (form_id nested variant) in
+                 if field.path <> [ variant.name ] || Option.is_some field.delegated
+                 then
+                   Source.fail "invalid Nix variant path for %s" (form_id nested variant))
+              nested.forms;
+            walk ancestors plan prefix exposed nested)
         | _ -> plan
       in
       List.fold_left child plan f.args
@@ -307,7 +327,7 @@ let make schema =
   Source.protect (fun () ->
     let fields = List.fold_left add_scope Fields.empty t.scopes in
     if t.language = "bird" && t.root = "root" then check_scheduler schema;
-    walk fields [] true (scope schema t.root))
+    walk [] fields [] true (scope schema t.root))
 ;;
 
 let encode plan : Json.t =

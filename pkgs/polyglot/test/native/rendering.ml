@@ -23,8 +23,26 @@ let schema =
       ; Literal "}"
       ]
   in
+  let matches = Series { scope = "match"; separator = " "; terminator = ";" } in
+  let variants =
+    let tag name kind before after =
+      form name [ "value", kind ] [ Literal before; Argument "value"; Literal after ]
+    in
+    { id = "match"
+    ; forms =
+        [ tag "network" Network "" ""
+        ; tag "negate" (Variant "match") "!" ""
+        ; tag "group" matches "{ " " }"
+        ]
+    }
+  in
   let fields =
-    [ field "port" (Integer [ 0L, 0L; 3L, 65535L ])
+    [ form
+        "accept"
+        [ "value", matches ]
+        [ Literal "accept { "; Argument "value"; Literal " };" ]
+    ; field "source" (Quoted { allow_backslash = false })
+    ; field "port" (Integer [ 0L, 0L; 3L, 65535L ])
     ; form
         "listen"
         [ "address", Ip
@@ -53,7 +71,11 @@ let schema =
     ; files = [ "example", Source.digest "example" ]
     ; root = "root"
     ; program = None
-    ; scopes = [ { id = "root"; forms = [ member ] }; { id = "fields"; forms = fields } ]
+    ; scopes =
+        [ variants
+        ; { id = "root"; forms = [ member ] }
+        ; { id = "fields"; forms = fields }
+        ]
     ; excluded = []
     }
   |> ok
@@ -137,6 +159,29 @@ let optional () =
     [ `Null; `Int 65536; `String "0" ]
 ;;
 
+let variants () =
+  let tag name value = item ("match." ^ name) [ "value", value ] in
+  let network ip = tag "network" (`String ip) in
+  let render values = render "fields" [ field "accept" (`List values) ] in
+  let group = tag "group" (`List [ network "::1/128" ]) in
+  Alcotest.(check string)
+    "recursive tags"
+    "accept { !{ ::1/128; }; 192.0.2.0/24; };"
+    (ok (render [ tag "negate" group; network "192.0.2.0/24" ]));
+  List.iter
+    (fun v ->
+       Alcotest.(check bool)
+         "invalid nested variant"
+         true
+         (Result.is_error (render [ tag "negate" v ])))
+    [ network "::/129"
+    ; network "192.0.2.0/33"
+    ; network "192.0.2.1/01"
+    ; field "peer" (`String "::")
+    ; tag "unknown" (`Int 1)
+    ]
+;;
+
 let invalid () =
   let bad scope items =
     match render scope items with
@@ -146,6 +191,7 @@ let invalid () =
   let wrong key strings =
     List.iter (fun s -> bad "fields" [ field key (`String s) ]) strings
   in
+  wrong "source" [ "a\\"; "a\"b"; "a\nb" ];
   wrong "address" [ "01.1.1.1"; "0.0.0.256"; "127.0"; "127.0.0.-1"; "0x1.2.3.4" ];
   wrong
     "peer"
@@ -205,6 +251,7 @@ let () =
     [ ( "values"
       , [ Alcotest.test_case "ordered occurrences" `Quick order
         ; Alcotest.test_case "structured references and presence" `Quick structure
+        ; Alcotest.test_case "recursive variants" `Quick variants
         ; Alcotest.test_case "optional scalar slots" `Quick optional
         ; Alcotest.test_case "invalid data" `Quick invalid
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) ranges

@@ -23,7 +23,7 @@ type kind =
       { ranges : (int64 * int64) list
       ; max_length : int
       }
-  | Quoted
+  | Quoted of { allow_backslash : bool }
   | Enum of string list
   | Named_choice of
       { tokens : string list
@@ -39,6 +39,13 @@ type kind =
       }
   | Ipv4
   | Ip
+  | Network
+  | Variant of string
+  | Series of
+      { scope : string
+      ; separator : string
+      ; terminator : string
+      }
   | Block of string
   | Parameters
   | Locals

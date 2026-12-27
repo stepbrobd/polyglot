@@ -101,8 +101,8 @@ let rec check_kind at = function
     if String.contains prefix '\000' || not (String.is_valid_utf_8 prefix)
     then fail "%s has an invalid argument prefix" at;
     (match item with
-     | Optional_arg _ | Block _ | Parameters | Locals | Commands _ ->
-       fail "%s requires an optional scalar argument" at
+     | Optional_arg _ | Block _ | Variant _ | Series _ | Parameters | Locals | Commands _
+       -> fail "%s requires an optional scalar argument" at
      | _ -> check_kind at item)
   | Integer_expr { ranges; max_length } ->
     check_kind at (Integer ranges);
@@ -128,7 +128,20 @@ let rec check_kind at = function
     check_kind at (Identifier { max_length })
   | Identifier { max_length } ->
     if max_length < 1 then fail "%s has an empty identifier domain" at
-  | Word | Quoted | Ipv4 | Ip | Block _ | Parameters | Locals | Commands _ -> ()
+  | Series { separator; terminator; _ } ->
+    let valid s = (not (String.contains s '\000')) && String.is_valid_utf_8 s in
+    if (not (valid separator && valid terminator)) || (separator = "" && terminator = "")
+    then fail "%s has invalid list punctuation" at
+  | Word
+  | Quoted _
+  | Ipv4
+  | Ip
+  | Network
+  | Block _
+  | Variant _
+  | Parameters
+  | Locals
+  | Commands _ -> ()
 ;;
 
 let check_template id declared emit =
@@ -221,8 +234,8 @@ let check_form t scope (f : form) =
   Option.iter
     (fun key ->
        match List.assoc_opt key f.args with
-       | Some (Identifier _) -> ()
-       | _ -> fail "%s identity %s must name an identifier argument" id key)
+       | Some (Identifier _ | Word) -> ()
+       | _ -> fail "%s identity %s must name an identifier or word argument" id key)
     f.identity;
   let roles =
     List.filter_map
@@ -257,6 +270,34 @@ let check_scopes t =
       t.scopes
     |> Names.of_list
   in
+  let choice id =
+    let variants = (scope t id).forms in
+    if variants = [] then fail "empty variant scope %s" id;
+    List.iter
+      (fun (f : form) ->
+         if
+           f.cardinality <> Optional
+           || Option.is_some f.identity
+           || Option.is_some f.assigns
+         then fail "%s.%s cannot be a variant" id f.name;
+         match f.args with
+         | [] -> ()
+         | [ ("value", (Optional_arg _ | Block _ | Parameters | Locals | Commands _)) ] ->
+           fail "%s.%s requires a scalar or tagged value" id f.name
+         | [ ("value", _) ] -> ()
+         | _ -> fail "%s.%s needs a single variant payload" id f.name)
+      variants
+  in
+  (* series have an empty case, a bare cycle of unary variants has none *)
+  let rec productive seen id =
+    (not (Names.mem id seen))
+    && List.exists
+         (fun f ->
+            match f.args with
+            | [ ("value", Variant child) ] -> productive (Names.add id seen) child
+            | _ -> true)
+         (scope t id).forms
+  in
   let rec visit path done_ s =
     if Names.mem s.id path then fail "cyclic block reference at %s" s.id;
     if Names.mem s.id done_
@@ -269,6 +310,10 @@ let check_scopes t =
       let rec edge seen = function
         | key, Optional_arg { item; _ } -> edge seen (key, item)
         | _, Block id -> visit path seen (scope t id)
+        | _, (Variant id | Series { scope = id; _ }) ->
+          choice id;
+          if not (productive Names.empty id) then fail "unproductive variant scope %s" id;
+          seen
         | key, Symbol { targets; _ } ->
           List.iter
             (fun target ->

@@ -35,6 +35,12 @@ and value = private
       ; name : string
       }
   | Block of t
+  | Variant of occurrence
+  | Series of
+      { entries : occurrence list
+      ; separator : string
+      ; terminator : string
+      }
   | Parameters of program
   | Locals of program
   | Commands of program

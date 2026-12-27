@@ -42,7 +42,8 @@ module Encode = struct
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Integer_expr { ranges; max_length } ->
         "integer_expr", [ "ranges", list range ranges; "max_length", `Int max_length ]
-      | Quoted -> "quoted", []
+      | Quoted { allow_backslash } ->
+        "quoted", [ "allow_backslash", `Bool allow_backslash ]
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
       | Named_choice { tokens; tag; prefix; max_length } ->
         ( "named_choice"
@@ -67,6 +68,14 @@ module Encode = struct
         "symbol", [ "max_length", `Int max_length; "targets", list string targets ]
       | Ipv4 -> "ipv4", []
       | Ip -> "ip", []
+      | Network -> "network", []
+      | Variant scope -> "variant", [ token "scope" scope ]
+      | Series { scope; separator; terminator } ->
+        ( "series"
+        , [ token "scope" scope
+          ; token "separator" separator
+          ; token "terminator" terminator
+          ] )
       | Block scope -> "block", [ token "scope" scope ]
     in
     let tag, params = descriptor kind in
@@ -222,7 +231,8 @@ module Decode = struct
         , Integer_expr
             { ranges = items at range (r "ranges"); max_length = int at (r "max_length") }
         )
-      | "quoted" -> [], Quoted
+      | "quoted" ->
+        [ "allow_backslash" ], Quoted { allow_backslash = bool at (r "allow_backslash") }
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
       | "named_choice" ->
         ( [ "tokens"; "tag"; "prefix"; "max_length" ]
@@ -253,6 +263,15 @@ module Decode = struct
             } )
       | "ipv4" -> [], Ipv4
       | "ip" -> [], Ip
+      | "network" -> [], Network
+      | "variant" -> [ "scope" ], Variant (text r "scope")
+      | "series" ->
+        ( [ "scope"; "separator"; "terminator" ]
+        , Series
+            { scope = text r "scope"
+            ; separator = text r "separator"
+            ; terminator = text r "terminator"
+            } )
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind
     in

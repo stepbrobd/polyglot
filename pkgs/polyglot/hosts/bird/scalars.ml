@@ -71,6 +71,7 @@ let direct build (rule : Grammar.rule) tokens =
 
 let quoted build (evidence : Evidence.t) rule tokens =
   let origins = [ Build.plain build "text" "TEXT"; evidence.quoted ] in
+  let kind = Quoted { allow_backslash = true } in
   let review = "Use a single-line string without double quotes." in
   match tokens with
   | [ "DYNAMIC"; "NAME" ] ->
@@ -81,7 +82,7 @@ let quoted build (evidence : Evidence.t) rule tokens =
         {|if (strchr($4, '%')) cf_error("Forbidden character '%%' in dynamic name");
      if (strlen($4) > (SYM_MAX_LEN - 16)) cf_error("Dynamic name too long");
      BGP_CFG->dynamic_name = $4;|};
-    ( Quoted
+    ( kind
     , origins @ evidence.bounds
     , Printf.sprintf
         "%s BIRD rejects %% and names longer than %d bytes."
@@ -92,7 +93,7 @@ let quoted build (evidence : Evidence.t) rule tokens =
      | [ "INTERFACE" ] ->
        Build.check build rule ~action:"BGP_CFG->iface = if_get_by_name($3);"
      | _ -> direct build rule tokens);
-    Quoted, origins, review ^ " BIRD checks content and length."
+    kind, origins, review ^ " BIRD checks content and length."
 ;;
 
 (* guards and signed storage constrain literals and referenced constants alike *)

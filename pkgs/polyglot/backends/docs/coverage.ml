@@ -24,7 +24,11 @@ let access f =
     | name, Optional_arg { item; _ } -> restriction (name, item)
     | _, Integer_expr _ ->
       Some "Integer literals and symbols are available. Compound expressions remain open."
-    | _, Quoted -> Some "Only single-line text without double quotes is represented."
+    | _, Quoted { allow_backslash = false } ->
+      Some "Only single-line text without double quotes or backslashes is represented."
+    | _, Quoted _ -> Some "Only single-line text without double quotes is represented."
+    | _, Network ->
+      Some "Only literal addresses and numeric prefix lengths are represented."
     | _, Ip -> Some "Only literal IPv4 and IPv6 addresses are represented."
     | _, Ipv4 -> Some "Only dotted decimal IPv4 literals are represented."
     | _, Word -> Some "Only unquoted words are represented."
@@ -48,7 +52,10 @@ let structure f =
 let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
   | Boolean _ | Enum _ | Ipv4 | Ip -> "semantic"
-  | Word | Quoted | Identifier _ -> "lexical"
+  | Network -> "address_or_prefix"
+  | Variant _ -> "tagged_choice"
+  | Series _ -> "ordered_choices"
+  | Word | Quoted _ | Identifier _ -> "lexical"
   | Symbol _ -> "reference"
   | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"

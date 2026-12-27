@@ -109,7 +109,15 @@ let test_candidate () =
   kind "missing declaration" (optional (symbol [ "config.limits" ]));
   kind "duplicate" (symbol [ "foo.bar"; "foo.bar" ]);
   kind "unknown scope" (Block "absent");
-  kind "cyclic" (Block root.id)
+  kind "cyclic" (Block root.id);
+  kind
+    "invalid list punctuation"
+    (Series { scope = "items"; separator = ""; terminator = "" });
+  let loop =
+    form "loop" ~origins:[ source ] [ "value", Variant root.id ] [ Argument "value" ]
+  in
+  invalid "unproductive variant" loop;
+  invalid "cannot be a variant" { loop with cardinality = Many }
 ;;
 
 let schema = ok (check candidate)
