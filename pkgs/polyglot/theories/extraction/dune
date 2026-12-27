@@ -8,6 +8,8 @@
   grouping.mli
   observer.ml
   observer.mli
+  schedule.ml
+  schedule.mli
   template.ml
   template.mli))
 

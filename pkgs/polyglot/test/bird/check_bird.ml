@@ -64,6 +64,20 @@ let dependencies rendered =
   let filter = "filter set_med {\nbgp_med = adjusted_med(4);\naccept;\n}" in
   let session = block ~policy:"filter set_med" [ remote ] in
   let file declarations = lines (header :: links :: declarations) in
+  (* check the emitted header order independently of the exact text comparison *)
+  let declaration line =
+    match String.split_on_char ' ' line with
+    | "function" :: signature :: _ -> Some (List.hd (String.split_on_char '(' signature))
+    | "filter" :: name :: _ | "protocol" :: _ :: name :: _ -> Some name
+    | _ -> None
+  in
+  let schedule = String.split_on_char '\n' rendered |> List.filter_map declaration in
+  let declared = [ "links"; "adjusted_med"; "set_med"; "transit4"; "transit_cost" ] in
+  let edges =
+    [ [ "transit_cost"; "adjusted_med" ]; [ "adjusted_med"; "set_med"; "transit4" ] ]
+  in
+  if not (Polyglot_extracted.Schedule.check String.equal declared edges schedule)
+  then failwith "Nix output dropped, duplicated or misplaced a BIRD declaration";
   let expected = file [ callee; caller; filter; session ] in
   if not (String.equal expected rendered)
   then
