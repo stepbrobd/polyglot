@@ -12,7 +12,7 @@ let with_file content f =
 ;;
 
 (* BIND writes diagnostics to stdout, polyglot writes them to stderr *)
-let run tool args =
+let run ?(stdin = Unix.stdin) tool args =
   let capture f =
     temporary (fun path ->
       let result =
@@ -22,7 +22,7 @@ let run tool args =
   in
   let wait stdout stderr =
     let pid =
-      Unix.create_process tool (Array.of_list (tool :: args)) Unix.stdin stdout stderr
+      Unix.create_process tool (Array.of_list (tool :: args)) stdin stdout stderr
     in
     snd (Unix.waitpid [] pid)
   in

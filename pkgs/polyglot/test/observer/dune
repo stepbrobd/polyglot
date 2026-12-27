@@ -1,3 +1,19 @@
+(library
+ (name table)
+ (modules table)
+ (libraries polyglot_extracted))
+
 (test
  (name certificates)
- (libraries polyglot_extracted alcotest))
+ (modules certificates)
+ (libraries polyglot_extracted table alcotest))
+
+(executable
+ (name observations)
+ (modules observations)
+ (libraries polyglot_extracted table probe unix yojson))
+
+(rule
+ (alias observe)
+ (action
+  (run ./observations.exe)))
