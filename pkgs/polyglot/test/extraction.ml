@@ -1,4 +1,4 @@
-let group = Polyglot.Grouping.group
+let group = Polyglot_extracted.Grouping.group
 
 let bind_response () =
   let warn = "check-names response warn;" in
