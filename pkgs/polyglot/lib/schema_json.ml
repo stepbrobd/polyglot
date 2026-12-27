@@ -34,8 +34,10 @@ module Encode = struct
   let arg (name, kind) =
     let token key value = key, string value in
     let range (lo, hi) = `List [ number lo; number hi ] in
-    let tag, params =
-      match kind with
+    let rec descriptor = function
+      | Optional_arg { prefix; item } ->
+        let tag, params = descriptor item in
+        tag, token "optional_prefix" prefix :: params
       | Boolean { yes; no } -> "boolean", [ token "yes" yes; token "no" no ]
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Integer_expr { ranges; max_length } ->
@@ -65,6 +67,7 @@ module Encode = struct
       | Ip -> "ip", []
       | Block scope -> "block", [ token "scope" scope ]
     in
+    let tag, params = descriptor kind in
     `Assoc (token "name" name :: token "kind" tag :: params)
   ;;
 
@@ -244,6 +247,13 @@ module Decode = struct
       | "ip" -> [], Ip
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind
+    in
+    let params, kind =
+      match List.assoc_opt "optional_prefix" fields with
+      | None -> params, kind
+      | Some prefix ->
+        ( "optional_prefix" :: params
+        , Optional_arg { prefix = string at prefix; item = kind } )
     in
     exact at ("name" :: "kind" :: params) fields;
     name, kind

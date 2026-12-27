@@ -25,6 +25,12 @@ let schema =
   in
   let fields =
     [ field "port" (Integer [ 0L, 0L; 3L, 65535L ])
+    ; form
+        "listen"
+        [ "address", Ip
+        ; "port", Optional_arg { prefix = " port "; item = Integer [ 0L, 65535L ] }
+        ]
+        [ Literal "listen "; Argument "address"; Argument "port"; Literal ";" ]
     ; field "word" Word
     ; field "address" Ipv4
     ; field "peer" Ip
@@ -112,6 +118,25 @@ let order () =
   Alcotest.(check string) "empty scope" "" (render "root" [] |> ok)
 ;;
 
+let optional () =
+  let listen fields = item "fields.listen" (("address", `String "::1") :: fields) in
+  let check suffix fields =
+    Alcotest.(check string)
+      "optional port"
+      ("listen ::1" ^ suffix ^ ";")
+      (ok (render "fields" [ listen fields ]))
+  in
+  check "" [];
+  check " port 0" [ "port", `Int 0 ];
+  List.iter
+    (fun value ->
+       Alcotest.(check bool)
+         "invalid port"
+         true
+         (Result.is_error (render "fields" [ listen [ "port", value ] ])))
+    [ `Null; `Int 65536; `String "0" ]
+;;
+
 let invalid () =
   let bad scope items =
     match render scope items with
@@ -180,6 +205,7 @@ let () =
     [ ( "values"
       , [ Alcotest.test_case "ordered occurrences" `Quick order
         ; Alcotest.test_case "structured references and presence" `Quick structure
+        ; Alcotest.test_case "optional scalar slots" `Quick optional
         ; Alcotest.test_case "invalid data" `Quick invalid
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) ranges
         ] )

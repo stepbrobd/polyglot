@@ -10,6 +10,10 @@ type finish =
   | Decision
 
 type kind =
+  | Optional_arg of
+      { prefix : string
+      ; item : kind
+      }
   | Boolean of
       { yes : string
       ; no : string

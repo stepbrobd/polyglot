@@ -40,6 +40,10 @@ let
     root = "file";
     scopes.body.forms = [ switch word pair ];
     scopes.file.forms = [
+      (form "file" "listen" "optional" [
+        { name = "address"; kind = "ip"; }
+        (number // { name = "port"; optional_prefix = " port "; })
+      ] [ "listen " (slot "address") (slot "port") ";" ])
       (form "file" "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
       (scalar "peer" "optional" { kind = "ip"; } // { id = "file.peer"; })
       (form "file" "address" "optional" [{ name = "value"; kind = "ipv4"; }]
@@ -116,6 +120,9 @@ assert lib.all (ip: file.render { peer = ip; } == "peer ${ip};")
   [ "192.0.2.1" "::" "::1" "2001:DB8::" "1:2:3:4:5:6:7:8" "::ffff:192.0.2.1" ];
 assert lib.all (ip: rejects (file.render { peer = ip; }))
   [ "001.2.3.4" "1:2:3" "1::2::3" ":::1" "1:2:3:4:5:6:7::8" "1::12345" "fe80::1%eth0" "::ffff:192.0.2.300" "::1/128" "2001:db8::1;" ];
+assert file.render { listen.address = "::1"; } == "listen ::1;";
+assert file.eval [{ settings.listen.address = "::1"; } { settings.listen.port = 0; }] == "listen ::1 port 0;";
+assert rejects (file.render { listen = { address = "::1"; port = 65536; }; });
 assert file.eval [
   { settings = { empty = lib.mkAfter [{ name = "a"; }]; group = [ group ]; }; }
   { settings = { empty = lib.mkBefore [{ name = "b"; }]; inherit address; }; }

@@ -71,9 +71,9 @@ let
       types.submodule {
         options = byName
           (arg: mkOption ({
-            type = argType arg;
+            type = if arg ? optional_prefix then types.nullOr (argType arg) else argType arg;
             description = "Argument `${arg.name}` of `${form.id}`.";
-          } // (program.defaults.${arg.kind} or { })))
+          } // (if arg ? optional_prefix then { default = null; } else program.defaults.${arg.kind} or { })))
           args;
       };
 
@@ -81,6 +81,12 @@ let
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
     && lib.all (arg: kinds ? ${arg.kind} && (arg.kind != "block" || schema.scopes ? ${arg.scope})) form.args
+    && lib.all
+      (arg: !(arg ? optional_prefix) || (
+        builtins.isString arg.optional_prefix && !builtins.elem arg.kind [ "block" "parameters" "locals" "commands" ]
+        && arg.name != (form.identity or null)
+      ))
+      form.args
     && (program == null || program.supports form.args)
     && validTemplate (map (arg: arg.name) form.args) form.emit
     || throw "Polyglot cannot interpret form ${form.id}";
@@ -121,13 +127,17 @@ let
         instances;
     });
 
-  emitArg = arg: value:
+  emitScalar = arg: value:
     if arg.kind == "boolean" then (if value then arg.yes else arg.no)
     else if arg.kind == "block" then scopes.${arg.scope}.render value
     else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
     else if arg.kind == "integer_expr" && builtins.isAttrs value then value.symbol
     else if arg.kind == "quoted" then "\"${value}\""
     else toString value;
+  emitArg = arg: value:
+    if !(arg ? optional_prefix) then emitScalar arg value
+    else if value == null then ""
+    else arg.optional_prefix + emitScalar arg value;
   emit = form: identity: value:
     let
       payload = if form.inline == null then value else { ${form.inline} = value; };

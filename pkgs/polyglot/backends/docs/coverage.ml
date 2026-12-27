@@ -20,7 +20,8 @@ let claims : Json.t =
 ;;
 
 let access f =
-  let restriction = function
+  let rec restriction = function
+    | name, Optional_arg { item; _ } -> restriction (name, item)
     | _, Integer_expr _ ->
       Some "Integer literals and symbols are available. Compound expressions remain open."
     | _, Quoted -> Some "Only single-line text without double quotes is represented."
@@ -44,7 +45,8 @@ let structure f =
   | _ -> "record"
 ;;
 
-let typedness = function
+let rec typedness = function
+  | Optional_arg { item; _ } -> typedness item
   | Boolean _ | Enum _ | Ipv4 | Ip -> "semantic"
   | Word | Quoted | Identifier _ -> "lexical"
   | Integer_expr _ -> "range_or_reference"

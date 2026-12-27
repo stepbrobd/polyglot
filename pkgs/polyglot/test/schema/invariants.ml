@@ -96,6 +96,11 @@ let test_candidate () =
   kind "duplicate" (Enum [ "one"; "one" ]);
   kind "duplicate" (Boolean { yes = "a"; no = "a" });
   kind "invalid tokens" (Enum [ ";" ]);
+  let optional item = Optional_arg { prefix = " on "; item } in
+  kind "optional scalar" (optional (Block "absent"));
+  kind "optional scalar" (optional (optional Word));
+  kind "no interval" (optional (Integer []));
+  kind "argument prefix" (Optional_arg { prefix = "\000"; item = Word });
   kind "no interval" (Integer []);
   kind "reversed" (Integer [ 3L, 1L ]);
   kind "overlapping" (Integer [ 1L, 5L; 5L, 7L ]);

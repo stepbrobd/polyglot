@@ -2,7 +2,13 @@ open Polyglot.Document
 
 let rec document doc =
   let item { form; args; _ } =
-    Syntax.template form.emit (fun key -> argument (List.assoc key args))
+    let slot key =
+      match List.assoc key args, List.assoc key form.args with
+      | Omitted, _ -> ""
+      | value, Optional_arg { prefix; _ } -> prefix ^ argument value
+      | value, _ -> argument value
+    in
+    Syntax.template form.emit slot
   in
   String.concat "\n" (List.map item doc.items)
 

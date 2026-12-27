@@ -93,6 +93,7 @@ let reference at ~tag ~prefix max_length value =
 
 let rec argument schema program at (kind : Schema.kind) value =
   match kind with
+  | Optional_arg { item; _ } -> argument schema program at item value
   | Boolean { yes; no } -> Boolean { value = Json.bool at value; yes; no }
   | Integer ranges -> integer at ranges value
   | Integer_expr { ranges; max_length } ->
@@ -130,7 +131,11 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Block name -> Block (items schema (Schema.scope schema name) at value)
 
 and occurrence schema at (form : Schema.form) args =
-  let defaults = Program.defaults form.args in
+  let optional = function
+    | key, Schema.Optional_arg _ -> Some (key, `Null)
+    | _ -> None
+  in
+  let defaults = List.filter_map optional form.args @ Program.defaults form.args in
   let read = Json.record ~defaults at (List.map fst form.args) args in
   (* parameters, locals and commands share one flow check *)
   let program =

@@ -31,6 +31,7 @@ let local language scope (form : form) =
   let inline =
     let payload = List.filter (fun (name, _) -> Some name <> key) form.args in
     match payload with
+    | [ ("value", Optional_arg _) ] -> None
     | [ ("value", _) ] -> Some "value"
     | [ (arg, Block _) ] when Option.is_some key -> Some arg
     | _ -> None

@@ -97,6 +97,13 @@ let check_tokens at tokens =
 ;;
 
 let rec check_kind at = function
+  | Optional_arg { prefix; item } ->
+    if String.contains prefix '\000' || not (String.is_valid_utf_8 prefix)
+    then fail "%s has an invalid argument prefix" at;
+    (match item with
+     | Optional_arg _ | Block _ | Parameters | Locals | Commands _ ->
+       fail "%s requires an optional scalar argument" at
+     | _ -> check_kind at item)
   | Integer_expr { ranges; max_length } ->
     check_kind at (Integer ranges);
     check_kind at (Identifier { max_length })
