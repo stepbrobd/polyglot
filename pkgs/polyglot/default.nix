@@ -41,11 +41,22 @@ buildDunePackage {
   };
 
   env.DUNE_CACHE = "disabled";
-  nativeBuildInputs = [ rocq-core ];
-  buildInputs = [ rocq-core rocqPackages.stdlib cmdliner digestif ppx_blob re xmlm yojson ];
-  nativeCheckInputs = [ pkgsFinal.bison ];
-  checkInputs = [ alcotest qcheck-core qcheck-alcotest ];
-  doCheck = true;
+
+  nativeBuildInputs = [
+    rocq-core
+  ];
+
+  buildInputs = [
+    rocq-core
+    rocqPackages.stdlib
+    cmdliner
+    digestif
+    ppx_blob
+    re
+    xmlm
+    yojson
+  ];
+
   postInstall = ''
     for host in bind bird; do
       driver="pkgs/polyglot/test/$host/check_$host.exe"
@@ -53,6 +64,20 @@ buildDunePackage {
       install -Dm755 "_build/default/$driver" "$tests/bin/check_$host"
     done
   '';
+
+
+  doCheck = true;
+
+  nativeCheckInputs = [
+    pkgsFinal.bison
+  ];
+
+  checkInputs = [
+    alcotest
+    qcheck-core
+    qcheck-alcotest
+  ];
+
   meta = {
     description = "Trying to speak many configuration languages";
     license = lib.licenses.mit;
