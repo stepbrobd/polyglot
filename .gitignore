@@ -1,0 +1,7 @@
+_build/
+_opam/
+.direnv/
+*.install
+.merlin
+result
+result-*
