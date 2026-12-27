@@ -52,8 +52,46 @@ let native ?reject config =
     | _, Error (out, err) -> failwith (sprintf "BIRD rejected\n%s\n%s%s" config out err))
 ;;
 
-let matches expected text =
-  String.equal expected text || String.equal (expected ^ "\n") text
+let dependencies rendered =
+  let callee =
+    "function transit_cost(int link_cost) -> int {\nreturn (link_cost + 1);\n}"
+  in
+  let caller =
+    "function adjusted_med(int link_cost) -> int {\n\
+     return (transit_cost(link_cost) + 10);\n\
+     }"
+  in
+  let filter = "filter set_med {\nbgp_med = adjusted_med(4);\naccept;\n}" in
+  let session = block ~policy:"filter set_med" [ remote ] in
+  let file declarations = lines (header :: links :: declarations) in
+  let expected = file [ callee; caller; filter; session ] in
+  if not (String.equal expected rendered)
+  then
+    failwith
+      (sprintf "Wrong dependency order\nExpected\n%s\nReceived\n%s" expected rendered);
+  native rendered;
+  let mutual =
+    "function transit_cost(int link_cost) -> int { return adjusted_med(link_cost); }"
+  in
+  List.iter
+    (fun declarations -> native ~reject:"CF_SYM_UNDEFINED" (file declarations))
+    [ [ caller; callee; filter; session ]
+    ; [ filter; callee; caller; session ]
+    ; [ callee; caller; session; filter ]
+    ; [ mutual; caller ]
+    ];
+  native
+    ~reject:"not a function"
+    (file
+       [ callee
+       ; "function adjusted_med(int transit_cost) -> int { return transit_cost(1); }"
+       ]);
+  (* BIRD defines a function before parsing its body *)
+  native
+    (file
+       [ "function halve_to_unit(int link_cost) -> int { if link_cost > 1 then return \
+          halve_to_unit(link_cost / 2); return link_cost; }"
+       ])
 ;;
 
 let () =
@@ -63,15 +101,15 @@ let () =
     | _ -> failwith "Usage: check_bird SCHEMA RENDERS_JSON"
   in
   let check ?reject ?(wrap = Fun.id) name input expected =
-    let compare source text =
-      if not (matches expected text)
+    let compare source expected text =
+      if not (String.equal expected text)
       then
         failwith (sprintf "%s %s\nExpected\n%s\nReceived\n%s" source name expected text);
       native ?reject (wrap text)
     in
-    compare "Nix" Yojson.Safe.Util.(member name renders |> to_string);
+    compare "Nix" expected Yojson.Safe.Util.(member name renders |> to_string);
     match Probe.render schema input with
-    | Ok output -> compare "Polyglot" output
+    | Ok output -> compare "Polyglot" (expected ^ "\n") output
     | Error (out, err) -> failwith (sprintf "Cannot render %s\n%s%s" name out err)
   in
   let invalid input =
@@ -89,6 +127,7 @@ let () =
     (doc "root" [ router; device "links"; peer ~import:"none" session ])
     (lines
        [ header; links; block ~policy:"none" [ remote; "hold time 30;"; "passive on;" ] ]);
+  dependencies Yojson.Safe.Util.(member "dependencies" renders |> to_string);
   let adjusted_med =
     {|
 function adjusted_med(int base_med; int link_cost) -> int {
@@ -136,10 +175,12 @@ return (total_med / 2);
        ; adjusted_med
        ; "filter invalid_arity { bgp_med = adjusted_med(10); accept; }"
        ]);
-  check
-    "omitted"
-    (doc "root" [ router; peer [ neighbor ]; device "links" ])
-    (lines [ header; block [ remote ]; links ]);
+  check "omitted" (root [ neighbor ]) (file [ remote ]);
+  let explicit = doc "root" [ router; peer [ neighbor ]; device "links" ] in
+  let expected = lines [ header; block [ remote ]; links; "" ] in
+  (match Probe.render schema explicit with
+   | Ok rendered when rendered = expected -> native rendered
+   | _ -> failwith "CLI changed explicit declaration order");
   check ~reject:"Neighbor must be configured" "missing" (root []) (file []);
   check
     ~wrap:enclose
@@ -168,11 +209,11 @@ return (total_med / 2);
   List.iter
     (fun changed ->
        native changed;
-       if matches full changed then failwith ("Missed mutation\n" ^ changed))
+       if String.equal full changed then failwith ("Missed mutation\n" ^ changed))
     [ file [ "neighbor 192.0.2.11 as 64514;"; "hold time 30;"; "passive on;"; delay ]
     ; file [ remote; "hold time 30;"; "passive on;"; "error wait time 60, 5;" ]
     ];
   print_endline
-    "BIRD passed ten cases per emitter, six hold time boundaries, call arity and two \
-     mutations"
+    "BIRD passed ten cases per emitter, dependency ordering, six hold time boundaries, \
+     call arity and two mutations"
 ;;

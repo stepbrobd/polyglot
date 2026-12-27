@@ -43,17 +43,15 @@ let
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (program != null) program.kinds;
   argType = arg: kinds.${arg.kind} arg;
+  arguments = form: byName
+    (arg: mkOption ({
+      type = argType arg;
+      description = "Argument `${arg.name}` of `${form.id}`.";
+    } // (program.defaults.${arg.kind} or { })))
+    form.args;
   formType = form:
     if scalar form then argType (builtins.head form.args)
-    else
-      types.submodule {
-        options = byName
-          (arg: mkOption ({
-            type = argType arg;
-            description = "Argument `${arg.name}` of `${form.id}`.";
-          } // (program.defaults.${arg.kind} or { })))
-          form.args;
-      };
+    else types.submodule { options = arguments form; };
 
   # reject unsupported operations even when the user omits the corresponding setting
   supported = form:
@@ -128,6 +126,7 @@ let
       in
       {
         inherit options;
+        fields = byName arguments spec.forms;
         type = if ordered then types.listOf (types.attrTag options) else types.submodule { inherit options; };
         render = values: lib.concatStringsSep "\n" (items spec.forms values);
       })

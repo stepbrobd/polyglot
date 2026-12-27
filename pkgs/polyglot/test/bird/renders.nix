@@ -13,13 +13,15 @@ let
     ];
   };
   example = (import ../../../../examples/bird/import-med.nix).services.bird;
-  adjusted_med = (builtins.elemAt example.settings 2).function;
-  invalid = exec: rejects (root.render [{ function = adjusted_med // { inherit exec; }; }]);
-  router = { router-id = "192.0.2.10"; };
-  device = { protocol-device.name = "links"; };
-  peer = body: { protocol-bgp = { inherit body; name = "transit4"; }; };
+  inherit (example.settings.function) adjusted_med;
+  invalid = exec: rejects (root.render { function.adjusted_med = adjusted_med // { inherit exec; }; });
+  base = {
+    router-id = "192.0.2.10";
+    protocol.device.links = { };
+  };
+  peer = body: root.eval [{ settings = base; } { settings.protocol.bgp.transit4 = body; }];
   channel = {
-    local-as = 64512;
+    local.as = 64512;
     ipv4 = { import = "all"; export = "none"; };
   };
   session = channel // { neighbor = { address = "192.0.2.11"; as = 64513; }; };
@@ -28,32 +30,64 @@ let
     hold-time = 30;
     error-wait-time = { lower = 5; upper = 60; };
   };
+  call = name: args: { call = { inherit name args; }; };
+  unary = result: {
+    return = "int";
+    args = [{ name = "link_cost"; type = "int"; }];
+    exec = [{ return = result; }];
+  };
+  caller = unary { plus = [ (call "transit_cost" [ "link_cost" ]) 10 ]; };
+  functions.settings.function = {
+    adjusted_med = caller;
+    transit_cost = unary { plus = [ "link_cost" 1 ]; };
+  };
+  policy.settings = {
+    filter.set_med.exec = [
+      { assign = [{ attribute = "bgp_med"; } (call "adjusted_med" [ 4 ])]; }
+      "accept"
+    ];
+    protocol.bgp.transit4 = example.settings.protocol.bgp.transit4;
+  };
+  dependencies = root.eval [{ settings = base; } policy functions];
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
 in
 assert lib.all (n: rejects (bgp.render { hold-time = n; })) [ 1 2 65536 ];
 assert rejects (bgp.render { error-wait-time = { lower = 5; }; });
 assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }; });
-assert lib.all (v: rejects (root.render [ v ])) [
-  { hold-time = 30; }
-  { protocol-device.name = "bad ;"; }
-  (router // device)
-  (peer { router-id = "192.0.2.10"; })
-];
-assert rejects (root.render [ router router ]);
+assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
 assert peers.config.peers.transit4.neighbor == session.neighbor;
 assert named == root.eval [ transit routing ];
 assert named == root.eval [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
+assert dependencies == root.eval [ functions policy { settings = base; } ];
+assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_cost" ]); }
+  == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
 assert root.render { protocol.device.links = { }; } == "protocol device links { }";
 assert root.render { } == "";
 assert root.render { protocol.bgp = { west = { }; east = { }; }; }
   == "protocol bgp east {\n\n}\nprotocol bgp west {\n\n}";
-assert lib.all (v: rejects (root.render v)) [
+assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD settings ${builtins.toJSON v}") [
+  { hold-time = 30; }
+  { protocol.bgp.transit4.router-id = "192.0.2.10"; }
   { protocol.device."bad ;" = { }; }
   { protocol.device.links.unknown = true; }
   { protocol.bgp.transit4.local.as = 4294967296; }
   { protocol.bgp.transit4.neighbor.address = "192.0.2.11"; }
   { protocol.bgp.transit4.local-as = 64512; }
   { protocol.device.links = { }; protocol.bgp.links = { }; }
+  { function."bad ;" = adjusted_med; }
+  { filter."bad ;".exec = [ "reject" ]; }
+  { function.adjusted_med = adjusted_med // { name = "alternate"; }; }
+  { filter.set_med = { name = "alternate"; exec = [ "accept" ]; }; }
+  { function.adjusted_med = caller; }
+  { function.adjusted_med = unary (call 42 [ ]); }
+  { function.link_cost = unary (call "link_cost" [ 1 ]); }
+  { function.adjusted_med = caller; filter.transit_cost.exec = [ "reject" ]; }
+  { function.adjusted_med = caller; function.transit_cost = unary (call "adjusted_med" [ "link_cost" ]); }
+  { function.transit_cost = unary (call "transit_cost" [ ]); }
+  { function.transit_cost = unary (call "transit_cost" [ (call "unknown" [ ]) ]); }
+  { filter.set_med.exec = [{ assign = [{ attribute = "bgp_med"; } (call "unknown" [ ])]; } "accept"]; }
+  { protocol.bgp.transit4.ipv4.import.filter = "unknown"; }
+  { protocol.bgp.transit4.ipv4.export.filter = "adjusted_med"; function = { inherit adjusted_med; }; }
 ];
 assert lib.all invalid [
   (lib.reverseList adjusted_med.exec)
@@ -63,21 +97,16 @@ assert lib.all invalid [
   [{ return = "base_med + link_cost"; }]
 ];
 {
-  inherit named;
+  inherit named dependencies;
   adjusted_med = root.eval [ example ];
   adjustedMedInput = lib.importJSON ../../../../examples/bird/import-med.json;
-  constant = root.render [
-    router
-    device
-    { function = { name = "maxval"; return = "int"; exec = [{ return = 4294967295; }]; }; }
-    { filter = { name = "drop_route"; exec = [ "reject" ]; }; }
-  ];
-  full = root.eval [
-    { settings = lib.mkAfter [ (peer (session // timers)) ]; }
-    { settings = lib.mkBefore [ router device ]; }
-  ];
-  omitted = root.render [ router (peer session) device ];
-  missing = root.render [ router device (peer channel) ];
+  constant = root.render (base // {
+    function.maxval = { return = "int"; exec = [{ return = 4294967295; }]; };
+    filter.drop_route.exec = [ "reject" ];
+  });
+  full = peer (session // timers);
+  omitted = peer session;
+  missing = peer channel;
   disabled = bgp.eval [
     { settings = timers; }
     { settings.passive = lib.mkForce false; }

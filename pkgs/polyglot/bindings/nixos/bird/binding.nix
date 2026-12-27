@@ -3,7 +3,8 @@
 let
   cfg = config.services.bird;
   api = runtime { inherit lib schema; };
-  active = cfg.settings != null;
+  rendered = if cfg.settings == null then "" else api.render cfg.settings;
+  active = rendered != "";
   major = lib.versions.major schema.version;
 in
 assert schema.language == "bird" && schema.root == "root" && builtins.elem major [ "2" "3" ];
@@ -16,7 +17,7 @@ assert schema.language == "bird" && schema.root == "root" && builtins.elem major
         else if lib.versions.major (lib.getVersion cfg.package) != major then
           throw "services.bird.package must match the BIRD ${major} settings"
         else if raw != "" then throw "services.bird.settings conflicts with services.bird.config"
-        else api.render cfg.settings;
+        else rendered;
     };
   };
 
