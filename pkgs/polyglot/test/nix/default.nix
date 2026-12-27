@@ -154,6 +154,11 @@ assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
 assert rejects (file.render { source = ""; });
 assert rejects (file.render { source = "a\\"; });
 assert (body.eval [ ]).declared == null;
+assert (body.eval [{ settings = { }; }]).declared == { };
+assert (body.eval [{ settings.item = [ ]; }]).declared == { item = [ ]; };
+assert (file.eval [{ settings.group = [ group ]; }]).declared == { group = [ group ]; };
+assert (file.eval [{ settings.accept = [{ negate.endpoint = { inherit address; }; }]; }]).declared
+  == { accept = [{ negate.endpoint = { inherit address; }; }]; };
 assert (body.eval [ ]).document == { scope = "body"; items = [ ]; };
 assert (body.eval [ common local extra ]).declared.item == [ "b" "a" "a" ];
 assert (file.eval [{ settings.listen.address = "::1"; }]).document == {

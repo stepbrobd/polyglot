@@ -45,7 +45,7 @@ let
         || check [ "${field.sequence}[${toString i}]" form.name ] entry.${form.name};
     in
     check path (lib.attrByPath path null body)
-    && (!(field ? sequence) || lib.all lib.id (lib.imap0 update body.${field.sequence}));
+    && (!(field ? sequence) || lib.all lib.id (lib.imap0 update (lib.defaultTo [ ] body.${field.sequence})));
   checkNumber = at: input: arg:
     let
       number = values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}");

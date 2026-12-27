@@ -130,14 +130,17 @@ let
       in
       types.attrTag (byName tag scopes.${id}.forms);
 
+  payloadFields = form: {
+    inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
+    args = builtins.filter (arg: arg.name != form.key && arg.name != form.inline) form.args;
+  };
   payloadType = visited: form:
     let
       fieldType = arg:
         if arg.kind == "series" then types.listOf (variantType visited arg.scope)
         else if arg.kind == "variant" then variantType visited arg.scope
         else argType arg;
-      inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
-      args = builtins.filter (arg: arg.name != form.key && arg.name != form.inline) form.args;
+      inherit (payloadFields form) inline args;
       option = arg: mkOption ({
         type = if arg ? optional_prefix then types.nullOr (fieldType arg) else fieldType arg;
         description = "Argument `${arg.name}` of `${form.id}`.";
@@ -208,11 +211,22 @@ let
   lowerChoice = id: entry:
     let name = builtins.head (builtins.attrNames entry); in
     lower scopes.${id}.tags.${name} null entry.${name};
-  lowerArg = arg: value:
-    if arg.kind == "block" then scopes.${arg.scope}.lower value
-    else if arg.kind == "variant" then lowerChoice arg.scope value
-    else if arg.kind == "series" then map (lowerChoice arg.scope) value
+  projectArg = block: choice: arg: value:
+    if arg.kind == "block" then block scopes.${arg.scope} value
+    else if arg.kind == "variant" then choice arg.scope value
+    else if arg.kind == "series" then map (choice arg.scope) value
     else value;
+  lowerArg = projectArg (scope: scope.lower) lowerChoice;
+  declaredArg = projectArg (scope: scope.declared)
+    (id: lib.mapAttrs (name: declaredPayload scopes.${id}.tags.${name}));
+  declaredPayload = form: value:
+    let
+      inherit (payloadFields form) inline args;
+      present = builtins.filter (arg: value.${arg.name} != null) args;
+      headers = byName (arg: declaredArg arg value.${arg.name}) present;
+      body = declaredArg inline value;
+    in
+    if inline == null then headers else if args == [ ] then body else headers // body;
   lower = form: identity: value:
     let
       get = arg:
@@ -287,18 +301,35 @@ let
       forms = builtins.filter (form: !(service && form.delegated != null)) configured;
       groups = lib.groupBy (f: f.sequence) (builtins.filter (f: f ? sequence) forms);
       sequence = _: group: mkOption {
-        type = types.listOf (types.attrTag (byName
+        type = types.nullOr (types.listOf (types.attrTag (byName
           (f: mkOption {
             type = payloadType [ ] f;
             inherit (formOption f) description;
           })
-          group));
-        default = [ ];
+          group)));
+        default = null;
         description = "Explicitly ordered writes. Keep each destination here or in its named options.";
       };
       options = lib.foldl' lib.recursiveUpdate (lib.mapAttrs sequence groups)
         (map (form: lib.setAttrByPath form.path (formOption form)) forms);
       writes = builtins.filter (f: f ? assigns) forms;
+      # remove absent options while retaining named empty bodies and explicit empty lists
+      declared = merged:
+        let
+          sequences = lib.filterAttrs (_: v: v != null) (lib.getAttrs (builtins.attrNames groups) merged);
+          field = form:
+            let
+              value = lib.getAttrFromPath form.path merged;
+              payload = declaredPayload form;
+              result =
+                if form.key != null then lib.mapAttrs (_: payload) value
+                else if repeated form then map payload value
+                else payload value;
+            in
+            lib.optionalAttrs (value != null && (form.key == null || value != { }))
+              (lib.setAttrByPath form.path result);
+        in
+        lib.foldl' lib.recursiveUpdate sequences (map field forms);
       occurrencesIn = merged:
         let
           values = byName (form: lib.getAttrFromPath form.path merged) forms;
@@ -310,7 +341,7 @@ let
                   let tag = builtins.head (builtins.attrNames entry); in
                   { form = tags.${tag}; name = null; value = entry.${tag}; };
               in
-              map update merged.${name})
+              map update (lib.defaultTo [ ] merged.${name}))
             groups);
           # avoid inventing an order between a named write and another spelling
           active = builtins.filter (f: values.${f.name} != null) writes;
@@ -344,7 +375,7 @@ let
           || throw "Invalid schedule for ${id}";
         map lowerAt order;
     in
-    { type = types.submodule { inherit options; }; inherit options forms; lower = occurrencesIn; tags = byName lib.id forms; };
+    { type = types.submodule { inherit options; }; inherit options forms declared; lower = occurrencesIn; tags = byName lib.id forms; };
   scopes = lib.mapAttrs makeScope schema.scopes;
 
   byId = builtins.listToAttrs (map (f: lib.nameValuePair f.id f)
@@ -356,9 +387,10 @@ let
     description = "Structured settings for `${schema.language}` scope `${scope}`.";
   };
   # service bindings already have values merged with this option type
-  fromMerged = declared:
+  fromMerged = merged:
     let
-      document = { inherit scope; items = if declared == null then [ ] else selected.lower declared; };
+      declared = if merged == null then null else selected.declared merged;
+      document = { inherit scope; items = if merged == null then [ ] else selected.lower merged; };
     in
     { inherit declared document; text = emitItems document.items; }
     // lib.optionalAttrs (resolver != null) { resolved = resolver { inherit lib document byId ipv6Words; }; };

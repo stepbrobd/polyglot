@@ -3,6 +3,7 @@ let
   evaluate = scope: modules: ((runtime { inherit lib schema scope; }).eval modules).text;
   inspect = settings:
     let sample = (runtime { inherit lib schema; }).eval [{ inherit settings; }]; in
+    assert sample.declared == settings;
     { inherit (sample) document text; };
   secondary = import ../../../../examples/bind/secondary.nix;
   named = settings: evaluate "named" [{ inherit settings; }];

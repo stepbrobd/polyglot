@@ -129,6 +129,14 @@ assert malformed { presentation = _: [ 0 0 ]; };
 assert malformed { plan = lib.recursiveUpdate plan { "bgp.neighbor".path = [ "from" ]; }; };
 assert rejects (symbolic 2);
 assert bgp.render { start-delay-time = 10; } == "start delay time 10;";
+assert (root.eval [{ settings = base; }]).declared == base;
+assert (root.eval [
+  { settings.protocol.bgp.transit6 = session; }
+  { settings.protocol.bgp.transit6.updates = [ ]; }
+  { settings.protocol.bgp.unused = lib.mkIf false { }; }
+]).declared == { protocol.bgp.transit6 = session // { updates = [ ]; }; };
+assert (bgp.eval [{ settings.neighbor.port = 179; }]).declared == { neighbor.port = 179; };
+assert root.render (root.eval [ upstream transit6 ]).declared == inherited;
 assert bgp.render { connect-delay-time = 20; } == "connect delay time 20;";
 assert rejects (evaluate bgp [{ settings.start-delay-time = 10; } { settings.connect-delay-time = 20; }]);
 assert rejects (peer { start-delay-time = 10; connect-delay-time = 20; });
