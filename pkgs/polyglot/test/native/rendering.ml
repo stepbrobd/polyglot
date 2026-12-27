@@ -1,0 +1,128 @@
+open Polyglot
+open Schema
+
+let ok = function
+  | Ok x -> x
+  | Error message -> Alcotest.fail message
+;;
+
+let schema =
+  let form = form ~origins:[ origin "example" 1 ] in
+  let field key kind =
+    form key [ "value", kind ] [ Literal (key ^ " "); Argument "value"; Literal ";" ]
+  in
+  let member =
+    form
+      ~cardinality:Many
+      "member"
+      [ "label", Identifier { max_length = 4 }; "fields", Block "fields" ]
+      [ Literal "member "
+      ; Argument "label"
+      ; Literal " {"
+      ; Argument "fields"
+      ; Literal "}"
+      ]
+  in
+  let fields =
+    [ field "port" (Integer [ 0L, 0L; 3L, 65535L ])
+    ; field "word" Word
+    ; field "address" Ipv4
+    ; field "tag" (Enum [ "a"; "b" ])
+    ; field "enable" (Boolean { yes = "on"; no = "off" })
+    ]
+  in
+  check
+    { language = "test"
+    ; version = "1"
+    ; build = build 0
+    ; files = [ "example", Source.digest "example" ]
+    ; root = "root"
+    ; scopes =
+        [ { id = "root"; view = Ordered; forms = [ member ] }
+        ; { id = "fields"; view = Named; forms = fields }
+        ]
+    ; excluded = []
+    }
+  |> ok
+  |> Schema_json.encode
+  |> Schema_json.decode
+  |> ok
+;;
+
+let item form args = `Assoc [ "form", `String form; "args", `Assoc args ]
+let field key value = item ("fields." ^ key) [ "value", value ]
+
+let member label fields =
+  item "root.member" [ "fields", `List fields; "label", `String label ]
+;;
+
+let render scope items =
+  Polyglot_native.Render.document
+    schema
+    (`Assoc [ "scope", `String scope; "items", `List items ])
+;;
+
+let order () =
+  let first = member "a_1" [ field "tag" (`String "b"); field "port" (`Int 0) ] in
+  let second = member "b" [ field "enable" (`Bool false) ] in
+  Alcotest.(check string)
+    "nested, interleaved, repeated"
+    "member a_1 {tag b;\nport 0;}\nmember b {enable off;}\nmember a_1 {tag b;\nport 0;}"
+    (render "root" [ first; second; first ] |> ok);
+  Alcotest.(check string)
+    "empty block"
+    "member _ {}"
+    (render "root" [ member "_" [] ] |> ok);
+  Alcotest.(check string) "empty scope" "" (render "root" [] |> ok)
+;;
+
+let invalid () =
+  let bad scope items =
+    match render scope items with
+    | Error _ -> ()
+    | Ok output -> Alcotest.failf "unexpectedly printed %S" output
+  in
+  let wrong key strings =
+    List.iter (fun s -> bad "fields" [ field key (`String s) ]) strings
+  in
+  wrong "address" [ "01.1.1.1"; "0.0.0.256"; "127.0"; "127.0.0.-1"; "0x1.2.3.4" ];
+  wrong "word" [ ""; "two words"; "a\n"; "a;"; "\\n"; "a{" ];
+  wrong "tag" [ "c"; "a " ];
+  List.iter (fun s -> bad "root" [ member s [] ]) [ ""; "123"; "a\n"; "a:b"; "abcde" ];
+  List.iter
+    (bad "fields")
+    [ [ field "port" (`Float 3.) ]
+    ; [ field "enable" (`String "true") ]
+    ; [ field "port" (`Int 0); field "port" (`Int 0) ]
+    ; [ item "fields.word" [ "value", `String "a"; "value", `String "b" ] ]
+    ; [ item "fields.word" [ "value", `String "a"; "extra", `Int 0 ] ]
+    ; [ item "fields.word" [] ]
+    ; [ member "a" [] ]
+    ];
+  bad "root" [ member "x" [ member "y" [] ] ]
+;;
+
+let ranges =
+  let open QCheck2 in
+  Test.make
+    ~name:"disjoint intervals admit only canonical integers"
+    ~count:1000
+    ~print:Print.int
+    Gen.(oneof [ int_range (-10) 10; int_range 0 65535; int_range 65530 65540 ])
+    (fun n ->
+       let valid = n = 0 || (n >= 3 && n <= 65535) in
+       match render "fields" [ field "port" (`Int n) ] with
+       | Ok s -> valid && s = Printf.sprintf "port %d;" n
+       | Error _ -> not valid)
+;;
+
+let () =
+  Alcotest.run
+    "native"
+    [ ( "values"
+      , [ Alcotest.test_case "ordered occurrences" `Quick order
+        ; Alcotest.test_case "invalid data" `Quick invalid
+        ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) ranges
+        ] )
+    ]
+;;

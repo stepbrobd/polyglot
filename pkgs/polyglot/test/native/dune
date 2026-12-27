@@ -1,0 +1,3 @@
+(test
+ (name rendering)
+ (libraries polyglot polyglot_native alcotest qcheck-core qcheck-alcotest))

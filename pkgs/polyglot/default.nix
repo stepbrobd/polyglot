@@ -26,6 +26,7 @@ buildDunePackage {
       ../../dune-project
       ../../dune-workspace
       ./dune-project
+      ./backends
       ./bin
       ./hosts
       ./lib
