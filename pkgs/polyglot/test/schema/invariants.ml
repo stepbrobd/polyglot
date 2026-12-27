@@ -82,7 +82,7 @@ let test_candidate () =
     "invalid source"
     { limits with docs = Some { docs with origin = origin path 0 } };
   invalid "assignment" { limits with assigns = Some "invalid.field" };
-  invalid "assignment" { limits with cardinality = Many };
+  invalid "assignment" { limits with identity = Some "min" };
   invalid "identity" { limits with identity = Some "min"; assigns = None };
   invalid "identity" { limits with identity = Some "missing"; assigns = None };
   invalid "duplicate" { limits with args = [ "a", Word; "a", Word ] };

@@ -4,6 +4,7 @@ type field =
   { path : string list
   ; key : string option
   ; inline : string option
+  ; sequence : string option
   ; delegated : string list option
   ; notice : string option
   ; paths : string list list

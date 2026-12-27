@@ -96,10 +96,11 @@ let
     "${o.path}:${toString o.line}"
     + lib.optionalString ((o.column or null) != null) ":${toString o.column}"
     + lib.optionalString (o.line != o.last) "-${toString o.last}";
+  repeated = form: form.cardinality == "many" && !(form ? sequence);
   formOption = form:
     let
       item = payloadType form;
-      field = if form.cardinality == "many" then types.listOf item else item;
+      field = if repeated form then types.listOf item else item;
       keyed = form.key != null;
       key = lib.findFirst (arg: arg.name == form.key) null form.args;
       grammar = builtins.head form.origins;
@@ -159,14 +160,19 @@ let
           payload = builtins.filter (arg: arg.name != field.key) f.args;
           inline = lib.findFirst (arg: arg.name == field.inline) null payload;
           headers = map (arg: arg.name) (builtins.filter (arg: arg.name != field.inline) payload);
-          distinct = child: !builtins.elem (builtins.head plan.${child.id}.path) headers;
+          distinct = child:
+            let path = plan.${child.id}; in
+            !builtins.elem (builtins.head path.path) headers && !builtins.elem (path.sequence or null) headers;
         in
         supported f && plan ? ${f.id} && field.path != [ ]
         && field.key == (f.identity or null)
+        && (!(field ? sequence) || (field.sequence != "" && f.cardinality == "many" && f ? assigns && field.key == null))
         && (field.inline == null || (inline != null && !(inline ? optional_prefix) && (
           headers == [ ] || (inline.kind == "block" && lib.all distinct schema.scopes.${inline.scope}.forms)
         )));
-      paths = builtins.sort builtins.lessThan (map (f: plan.${f.id}.path) spec.forms);
+      fields = map (f: plan.${f.id}) spec.forms;
+      sequences = lib.unique (lib.concatMap (p: lib.optional (p ? sequence) [ p.sequence ]) fields);
+      paths = builtins.sort builtins.lessThan (map (p: p.path) fields ++ sequences);
       separate = prev: path: lib.take (builtins.length prev) path != prev;
     in
     lib.allUnique (map (f: f.name) spec.forms) && lib.all valid spec.forms
@@ -177,18 +183,38 @@ let
     let
       configured = map (form: form // plan.${form.id}) spec.forms;
       forms = builtins.filter (form: !(service && form.delegated != null)) configured;
-      options = lib.foldl' lib.recursiveUpdate { }
+      groups = lib.groupBy (f: f.sequence) (builtins.filter (f: f ? sequence) forms);
+      sequence = _: group: mkOption {
+        type = types.listOf (types.attrTag (byName
+          (f: mkOption {
+            type = payloadType f;
+            inherit (formOption f) description;
+          })
+          group));
+        default = [ ];
+        description = "Explicitly ordered writes. Keep each destination here or in its named options.";
+      };
+      options = lib.foldl' lib.recursiveUpdate (lib.mapAttrs sequence groups)
         (map (form: lib.setAttrByPath form.path (formOption form)) forms);
-      # named options cannot express an order between two writes to the same field
-      aliases = builtins.filter (xs: builtins.length xs > 1)
-        (builtins.attrValues (lib.groupBy (f: f.assigns) (builtins.filter (f: f ? assigns) forms)));
+      writes = builtins.filter (f: f ? assigns) forms;
       render = merged:
         let
           values = byName (form: lib.getAttrFromPath form.path merged) forms;
-          unambiguous = group:
-            let active = builtins.filter (form: values.${form.name} != null) group; in
-            builtins.length active <= 1
-            || throw "Conflicting writes to ${(builtins.head group).assigns} by ${lib.concatMapStringsSep ", " (f: f.id) active}";
+          explicit = lib.concatLists (lib.mapAttrsToList
+            (name: group:
+              let
+                tags = byName lib.id group;
+                update = entry:
+                  let tag = builtins.head (builtins.attrNames entry); in
+                  { form = tags.${tag}; name = null; value = entry.${tag}; };
+              in
+              map update merged.${name})
+            groups);
+          # avoid inventing an order between a named write and another spelling
+          active = builtins.filter (f: values.${f.name} != null) writes;
+          destinations = map (f: f.assigns) active ++ lib.unique (map (item: item.form.assigns) explicit);
+          conflicts = builtins.attrNames (lib.filterAttrs (_: xs: builtins.length xs > 1)
+            (lib.groupBy lib.id destinations));
           occurrences = form:
             let
               value = values.${form.name};
@@ -196,9 +222,9 @@ let
             in
             if form.key != null then lib.mapAttrsToList item value
             else if value == null then [ ]
-            else if form.cardinality == "many" then map (item null) value
+            else if repeated form then map (item null) value
             else [ (item null value) ];
-          items = lib.imap0 (index: item: item // { inherit index; }) (lib.concatMap occurrences forms);
+          items = lib.imap0 (index: item: item // { inherit index; }) (lib.concatMap occurrences forms ++ explicit);
           indices = map (item: item.index) items;
           order =
             if id == scope && presentation != null
@@ -210,7 +236,7 @@ let
             let item = builtins.elemAt items index; in
             emit item.form item.name item.value;
         in
-        assert lib.all unambiguous aliases;
+        assert conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
           && lib.all lib.id (lib.zipListsWith valid order indices)
           || throw "Invalid schedule for ${id}";

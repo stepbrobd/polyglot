@@ -1,149 +1,195 @@
 {
   "bgp.advertise-hostname": {
+    "sequence": "updates",
     "path": [ "advertise-hostname" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.allow-as-sets": {
+    "sequence": "updates",
     "path": [ "allow-as-sets" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.allow-bgp_local_pref": {
+    "sequence": "updates",
     "path": [ "allow-bgp_local_pref" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.allow-bgp_med": {
+    "sequence": "updates",
     "path": [ "allow-bgp_med" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.allow-local-as": {
+    "sequence": "updates",
     "path": [ "allow-local-as" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "bgp.allow-local-as-default": {
+    "sequence": "updates",
+    "path": [ "allow-local-as-default" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "bgp.bfd": {
+    "sequence": "updates",
     "path": [ "bfd" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "bgp.bfd-graceful": {
+    "sequence": "updates",
+    "path": [ "bfd-graceful" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "bgp.capabilities": {
+    "sequence": "updates",
     "path": [ "capabilities" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.check-link": {
+    "sequence": "updates",
     "path": [ "check-link" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.confederation": {
+    "sequence": "updates",
     "path": [ "confederation" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.confederation-member": {
+    "sequence": "updates",
     "path": [ "confederation-member" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.connect-delay-time": {
+    "sequence": "updates",
     "path": [ "connect-delay-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.connect-retry-time": {
+    "sequence": "updates",
     "path": [ "connect-retry-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.default-bgp_local_pref": {
+    "sequence": "updates",
     "path": [ "default-bgp_local_pref" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.default-bgp_med": {
+    "sequence": "updates",
     "path": [ "default-bgp_med" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.deterministic-med": {
+    "sequence": "updates",
     "path": [ "deterministic-med" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "bgp.direct": {
+    "sequence": "updates",
+    "path": [ "direct" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "bgp.disable-after-error": {
+    "sequence": "updates",
     "path": [ "disable-after-error" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.disable-rx": {
+    "sequence": "updates",
     "path": [ "disable-rx" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.dynamic-name": {
+    "sequence": "updates",
     "path": [ "dynamic-name" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.dynamic-name-digits": {
+    "sequence": "updates",
     "path": [ "dynamic-name-digits" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.enable-as4": {
+    "sequence": "updates",
     "path": [ "enable-as4" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.enable-enhanced-route-refresh": {
+    "sequence": "updates",
     "path": [ "enable-enhanced-route-refresh" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.enable-extended-messages": {
+    "sequence": "updates",
     "path": [ "enable-extended-messages" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.enable-route-refresh": {
+    "sequence": "updates",
     "path": [ "enable-route-refresh" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.enforce-first-as": {
+    "sequence": "updates",
     "path": [ "enforce-first-as" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.error-forget-time": {
+    "sequence": "updates",
     "path": [ "error-forget-time" ],
     "key": null,
     "inline": "value",
@@ -174,42 +220,56 @@
     "delegated": null
   },
   "bgp.free-bind": {
+    "sequence": "updates",
     "path": [ "free-bind" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.graceful-restart": {
+    "sequence": "updates",
     "path": [ "graceful-restart" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "bgp.graceful-restart-aware": {
+    "sequence": "updates",
+    "path": [ "graceful-restart-aware" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "bgp.graceful-restart-time": {
+    "sequence": "updates",
     "path": [ "graceful-restart-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.hold-time": {
+    "sequence": "updates",
     "path": [ "hold-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.igp-metric": {
+    "sequence": "updates",
     "path": [ "igp-metric" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.interface": {
+    "sequence": "updates",
     "path": [ "interface" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.interpret-communities": {
+    "sequence": "updates",
     "path": [ "interpret-communities" ],
     "key": null,
     "inline": "value",
@@ -252,87 +312,115 @@
     "delegated": null
   },
   "bgp.keepalive-time": {
+    "sequence": "updates",
     "path": [ "keepalive-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.local-address": {
+    "sequence": "updates",
     "path": [ "local", "address" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.local-as": {
+    "sequence": "updates",
     "path": [ "local", "as" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.local-port": {
+    "sequence": "updates",
     "path": [ "local", "port" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.long-lived-graceful-restart": {
+    "sequence": "updates",
     "path": [ "long-lived-graceful-restart" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
+  "bgp.long-lived-graceful-restart-aware": {
+    "sequence": "updates",
+    "path": [ "long-lived-graceful-restart-aware" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
   "bgp.long-lived-stale-time": {
+    "sequence": "updates",
     "path": [ "long-lived-stale-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.max-graceful-restart-time": {
+    "sequence": "updates",
     "path": [ "max-graceful-restart-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.max-long-lived-stale-time": {
+    "sequence": "updates",
     "path": [ "max-long-lived-stale-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.med-metric": {
+    "sequence": "updates",
     "path": [ "med-metric" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.min-graceful-restart-time": {
+    "sequence": "updates",
     "path": [ "min-graceful-restart-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.min-hold-time": {
+    "sequence": "updates",
     "path": [ "min-hold-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.min-keepalive-time": {
+    "sequence": "updates",
     "path": [ "min-keepalive-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.min-long-lived-stale-time": {
+    "sequence": "updates",
     "path": [ "min-long-lived-stale-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.multihop": {
+    "sequence": "updates",
     "path": [ "multihop" ],
     "key": null,
     "inline": "value",
+    "delegated": null
+  },
+  "bgp.multihop-default": {
+    "sequence": "updates",
+    "path": [ "multihop-default" ],
+    "key": null,
+    "inline": null,
     "delegated": null
   },
   "bgp.neighbor": {
@@ -342,12 +430,14 @@
     "delegated": null
   },
   "bgp.onlink": {
+    "sequence": "updates",
     "path": [ "onlink" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.passive": {
+    "sequence": "updates",
     "path": [ "passive" ],
     "key": null,
     "inline": "value",
@@ -355,120 +445,140 @@
   },
   "bgp.password": {
     "notice": "Use public test values only. BIRD settings enter the Nix store and can appear in build logs.",
+    "sequence": "updates",
     "path": [ "password" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.path-metric": {
+    "sequence": "updates",
     "path": [ "path-metric" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.prefer-older": {
+    "sequence": "updates",
     "path": [ "prefer-older" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-as4": {
+    "sequence": "updates",
     "path": [ "require-as4" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-enhanced-route-refresh": {
+    "sequence": "updates",
     "path": [ "require-enhanced-route-refresh" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-extended-messages": {
+    "sequence": "updates",
     "path": [ "require-extended-messages" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-graceful-restart": {
+    "sequence": "updates",
     "path": [ "require-graceful-restart" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-hostname": {
+    "sequence": "updates",
     "path": [ "require-hostname" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-long-lived-graceful-restart": {
+    "sequence": "updates",
     "path": [ "require-long-lived-graceful-restart" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-roles": {
+    "sequence": "updates",
     "path": [ "require-roles" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.require-route-refresh": {
+    "sequence": "updates",
     "path": [ "require-route-refresh" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.rr-client": {
+    "sequence": "updates",
     "path": [ "rr-client" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.rs-client": {
+    "sequence": "updates",
     "path": [ "rs-client" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.send-hold-time": {
+    "sequence": "updates",
     "path": [ "send-hold-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.setkey": {
+    "sequence": "updates",
     "path": [ "setkey" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.source-address": {
+    "sequence": "updates",
     "path": [ "source-address" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.start-delay-time": {
+    "sequence": "updates",
     "path": [ "start-delay-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.startup-hold-time": {
+    "sequence": "updates",
     "path": [ "startup-hold-time" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.strict-bind": {
+    "sequence": "updates",
     "path": [ "strict-bind" ],
     "key": null,
     "inline": "value",
     "delegated": null
   },
   "bgp.ttl-security": {
+    "sequence": "updates",
     "path": [ "ttl-security" ],
     "key": null,
     "inline": "value",

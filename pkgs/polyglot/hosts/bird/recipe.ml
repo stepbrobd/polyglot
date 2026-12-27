@@ -70,6 +70,7 @@ let project source build docs (evidence : Evidence.t) =
   ignore (bgp "HOLD TIME expr");
   ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
   let scalars = Scalars.derive source build evidence docs in
+  let flags = Scalars.flags build evidence docs scalars in
   let wait =
     make
       "error-wait-time"
@@ -235,7 +236,7 @@ let project source build docs (evidence : Evidence.t) =
   , [ { id = "root"
       ; forms = [ router; define ] @ tables @ devices @ [ fn; filter ] @ peers
       }
-    ; { id = "bgp"; forms = session @ scalars @ [ wait ] @ channels }
+    ; { id = "bgp"; forms = session @ scalars @ flags @ [ wait ] @ channels }
     ; { id = "channel"; forms = [ table_ref; import; export ] }
     ] )
 ;;

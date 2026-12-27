@@ -438,6 +438,66 @@ let () =
       ]
     ];
   let root fields = doc "root" [ router; device "links"; peer fields ] in
+  let updates =
+    [ hold 31, "hold time 31;"
+    ; hold 32, "hold time 32;"
+    ; item "bgp.direct" [], "direct;"
+    ; value "bgp.multihop" (`Int 3), "multihop 3;"
+    ; value "bgp.start-delay-time" (`Int 10), "start delay time 10;"
+    ; value "bgp.connect-delay-time" (`Int 20), "connect delay time 20;"
+    ]
+  in
+  let writes name updates state =
+    let body, text = List.split updates in
+    let fields = [ local; neighbor; channel ~import:"all" "ipv4" ] @ body in
+    let input =
+      doc "root" [ router; device "links"; bgp ~name:"transit4" "protocol" fields ]
+    in
+    let expected =
+      lines
+        ([ header
+         ; links
+         ; "protocol bgp transit4 {"
+         ; "local as 64512;"
+         ; remote
+         ; "ipv4 {"
+         ; "import all;"
+         ; "export none;"
+         ; "};"
+         ]
+         @ text
+         @ [ "}" ])
+    in
+    check name input expected;
+    observe "transit4" ("- 64512 192.0.2.11 64513 " ^ state ^ " all/none -") expected
+  in
+  writes "writes" updates "32 3 20";
+  writes "reverseWrites" (List.rev updates) "31 0 10";
+  let flags =
+    [ "direct"
+    ; "multihop-default"
+    ; "allow-local-as-default"
+    ; "graceful-restart-aware"
+    ; "long-lived-graceful-restart-aware"
+    ; "bfd-graceful"
+    ]
+    |> List.map (fun name -> item ("bgp." ^ name) [])
+  in
+  check
+    "keywords"
+    (doc "root" [ router; device "links"; bgp ~name:"edge_session" "template" flags ])
+    (lines
+       [ header
+       ; links
+       ; "template bgp edge_session {"
+       ; "direct;"
+       ; "multihop;"
+       ; "allow local as;"
+       ; "graceful restart aware;"
+       ; "long lived graceful restart aware;"
+       ; "bfd graceful;"
+       ; "}"
+       ]);
   let delay = "error wait time 5, 60;" in
   let full = file [ remote; "hold time 30;"; "passive on;"; delay ] in
   check "full" (root (neighbor :: timers true)) full;

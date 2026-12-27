@@ -95,7 +95,7 @@ prepared.overrideAttrs (old: {
       .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and
       .options["root.function"].origins[0].path == "filter/config.Y" and
       .program.attributes.bgp_med == {optional:true, writable:true} and
-      .coverage.bgp.direct == ${if name == "bird3" then "69" else "68"} and .coverage.bgp.enclosing == 15
+      .coverage.bgp.direct == ${if name == "bird3" then "71" else "70"} and .coverage.bgp.enclosing == 19
     ' "$out/docs/options.json"
     jq -e '
       any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","protocol","bgp","<name>","local","as"]) and

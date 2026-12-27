@@ -209,8 +209,7 @@ let check_form t scope (f : form) =
   Option.iter
     (fun field ->
        name "assignment" field;
-       if f.identity <> None || f.cardinality <> Optional
-       then fail "%s requires a single unnamed assignment" id)
+       if f.identity <> None then fail "%s requires an unnamed assignment" id)
     f.assigns;
   let declared = List.map fst f.args in
   distinct (id ^ " argument") declared;

@@ -40,9 +40,14 @@ let
   reference = pathPrefix: body: { form, arg }:
     let
       field = plan.${form.id};
+      check = path: input: checkNumber ("${pathPrefix}." + lib.concatStringsSep "." path) input arg;
       path = field.path ++ lib.optional (field.inline != arg.name) arg.name;
-      at = "${pathPrefix}.${lib.concatStringsSep "." path}";
-      input = lib.attrByPath path null body;
+      update = entry: !(entry ? ${form.name}) || check [ field.sequence form.name ] entry.${form.name};
+    in
+    check path (lib.attrByPath path null body)
+    && (!(field ? sequence) || lib.all update body.${field.sequence});
+  checkNumber = at: input: arg:
+    let
       number = values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}");
       inside = range: builtins.head range <= number && number <= builtins.elemAt range 1;
     in

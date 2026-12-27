@@ -259,6 +259,7 @@ let derive source build (evidence : Evidence.t) manual =
     in
     form
       ~assigns:(assigns rule)
+      ~cardinality:Many
       ~origins:((rule.origin :: children) @ spellings @ evidence.word)
       ~docs
       ~review
@@ -267,4 +268,55 @@ let derive source build (evidence : Evidence.t) manual =
       [ Literal (prefix ^ " "); Argument "value"; Literal ";" ]
   in
   List.filter_map (candidate build) build.rules |> List.map field
+;;
+
+(* An empty payload denotes a statement, as distinct from an absent option.
+   A keyword-only alternative may share the prefix of a numeric one. *)
+let flags build (evidence : Evidence.t) manual scalars =
+  let constant = Re.Perl.compile_pat {|^BGP_CFG->(\w+) = (-?[0-9]+|BGP_\w+);$|} in
+  let keyword token = List.exists (fun (t, _, _) -> token = t) build.Build.keywords in
+  let project (rule : Grammar.rule) tokens =
+    let words, spellings = List.split (List.map (Build.keyword build) tokens) in
+    let prefix = String.concat " " words in
+    let name = String.concat "-" words in
+    let name =
+      if List.exists (fun (f : form) -> f.name = name) scalars
+      then name ^ "-default"
+      else name
+    in
+    let assigns, review =
+      match tokens, Option.bind rule.action (Re.exec_opt constant) with
+      | [ "BFD"; "GRACEFUL" ], _ ->
+        Build.check
+          build
+          rule
+          ~action:"init_bfd_opts(&BGP_CFG->bfd); BGP_CFG->bfd->mode = BGP_BFD_GRACEFUL;";
+        "bfd", "Enable graceful BFD mode."
+      | _, Some groups ->
+        Build.check build rule;
+        let field = Re.Group.get groups 1
+        and value = Re.Group.get groups 2 in
+        field, Printf.sprintf "Assign %s to %s." value field
+      | _ -> Source.fail "unknown BIRD keyword action for %s" (Build.describe rule)
+    in
+    form
+      ~assigns
+      ~cardinality:Many
+      ~review
+      ~origins:((rule.origin :: spellings) @ evidence.word)
+      ~docs:(Manual.bgp manual prefix)
+      name
+      []
+      [ Literal (prefix ^ ";") ]
+  in
+  List.filter_map
+    (fun ((rule : Grammar.rule), active) ->
+       match active, rule.lhs, rule.rhs with
+       | true, "bgp_proto", "bgp_proto" :: tail ->
+         (match List.rev tail with
+          | "';'" :: (_ :: _ as tokens) when List.for_all keyword tokens ->
+            Some (project rule (List.rev tokens))
+          | _ -> None)
+       | _ -> None)
+    build.rules
 ;;

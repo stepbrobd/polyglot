@@ -35,6 +35,7 @@ let derive build (evidence : Evidence.t) ~manual =
     let field name assigns kind body origins =
       form
         ~assigns
+        ~cardinality:Many
         ~origins:(origins @ trailing @ (spelling :: evidence.word))
         ~docs:(manual "bgp-local")
         ("local-" ^ name)

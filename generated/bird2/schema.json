@@ -57,7 +57,7 @@
           "name": "local-address",
           "id": "bgp.local-address",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [ { "name": "value", "kind": "ip" } ],
           "emit": [ "local ", { "arg": "value" }, ";" ],
           "docs": {
@@ -124,7 +124,7 @@
           "name": "local-port",
           "id": "bgp.local-port",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -205,7 +205,7 @@
           "name": "local-as",
           "id": "bgp.local-as",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -430,7 +430,7 @@
           "name": "interface",
           "id": "bgp.interface",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [ { "name": "value", "kind": "quoted" } ],
           "emit": [ "interface ", { "arg": "value" }, ";" ],
           "docs": {
@@ -465,7 +465,7 @@
           "name": "onlink",
           "id": "bgp.onlink",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -509,7 +509,7 @@
           "name": "rr-client",
           "id": "bgp.rr-client",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -554,7 +554,7 @@
           "name": "rs-client",
           "id": "bgp.rs-client",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -599,7 +599,7 @@
           "name": "confederation",
           "id": "bgp.confederation",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -661,7 +661,7 @@
           "name": "confederation-member",
           "id": "bgp.confederation-member",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -706,7 +706,7 @@
           "name": "hold-time",
           "id": "bgp.hold-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -769,7 +769,7 @@
           "name": "min-hold-time",
           "id": "bgp.min-hold-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -833,7 +833,7 @@
           "name": "startup-hold-time",
           "id": "bgp.startup-hold-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -897,7 +897,7 @@
           "name": "multihop",
           "id": "bgp.multihop",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -959,7 +959,7 @@
           "name": "dynamic-name",
           "id": "bgp.dynamic-name",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [ { "name": "value", "kind": "quoted" } ],
           "emit": [ "dynamic name ", { "arg": "value" }, ";" ],
           "docs": {
@@ -997,7 +997,7 @@
           "name": "dynamic-name-digits",
           "id": "bgp.dynamic-name-digits",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1061,7 +1061,7 @@
           "name": "strict-bind",
           "id": "bgp.strict-bind",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -1106,7 +1106,7 @@
           "name": "free-bind",
           "id": "bgp.free-bind",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -1151,7 +1151,7 @@
           "name": "path-metric",
           "id": "bgp.path-metric",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -1196,7 +1196,7 @@
           "name": "med-metric",
           "id": "bgp.med-metric",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -1241,7 +1241,7 @@
           "name": "igp-metric",
           "id": "bgp.igp-metric",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -1286,7 +1286,7 @@
           "name": "prefer-older",
           "id": "bgp.prefer-older",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -1331,7 +1331,7 @@
           "name": "deterministic-med",
           "id": "bgp.deterministic-med",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -1376,7 +1376,7 @@
           "name": "default-bgp_med",
           "id": "bgp.default-bgp_med",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1439,7 +1439,7 @@
           "name": "default-bgp_local_pref",
           "id": "bgp.default-bgp_local_pref",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1502,7 +1502,7 @@
           "name": "source-address",
           "id": "bgp.source-address",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [ { "name": "value", "kind": "ip" } ],
           "emit": [ "source address ", { "arg": "value" }, ";" ],
           "docs": {
@@ -1546,7 +1546,7 @@
           "name": "start-delay-time",
           "id": "bgp.start-delay-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1610,7 +1610,7 @@
           "name": "connect-delay-time",
           "id": "bgp.connect-delay-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1674,7 +1674,7 @@
           "name": "connect-retry-time",
           "id": "bgp.connect-retry-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1738,7 +1738,7 @@
           "name": "keepalive-time",
           "id": "bgp.keepalive-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1801,7 +1801,7 @@
           "name": "min-keepalive-time",
           "id": "bgp.min-keepalive-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1865,7 +1865,7 @@
           "name": "send-hold-time",
           "id": "bgp.send-hold-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1930,7 +1930,7 @@
           "name": "error-forget-time",
           "id": "bgp.error-forget-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -1994,7 +1994,7 @@
           "name": "disable-after-error",
           "id": "bgp.disable-after-error",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2040,7 +2040,7 @@
           "name": "enable-route-refresh",
           "id": "bgp.enable-route-refresh",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2086,7 +2086,7 @@
           "name": "enable-enhanced-route-refresh",
           "id": "bgp.enable-enhanced-route-refresh",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2135,7 +2135,7 @@
           "name": "enable-as4",
           "id": "bgp.enable-as4",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2180,7 +2180,7 @@
           "name": "enable-extended-messages",
           "id": "bgp.enable-extended-messages",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2226,7 +2226,7 @@
           "name": "advertise-hostname",
           "id": "bgp.advertise-hostname",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2271,7 +2271,7 @@
           "name": "require-route-refresh",
           "id": "bgp.require-route-refresh",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2317,7 +2317,7 @@
           "name": "require-enhanced-route-refresh",
           "id": "bgp.require-enhanced-route-refresh",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2366,7 +2366,7 @@
           "name": "require-as4",
           "id": "bgp.require-as4",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2411,7 +2411,7 @@
           "name": "require-extended-messages",
           "id": "bgp.require-extended-messages",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2457,7 +2457,7 @@
           "name": "require-hostname",
           "id": "bgp.require-hostname",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2502,7 +2502,7 @@
           "name": "require-graceful-restart",
           "id": "bgp.require-graceful-restart",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2548,7 +2548,7 @@
           "name": "require-long-lived-graceful-restart",
           "id": "bgp.require-long-lived-graceful-restart",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2598,7 +2598,7 @@
           "name": "capabilities",
           "id": "bgp.capabilities",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2642,7 +2642,7 @@
           "name": "password",
           "id": "bgp.password",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [ { "name": "value", "kind": "quoted" } ],
           "emit": [ "password ", { "arg": "value" }, ";" ],
           "docs": {
@@ -2677,7 +2677,7 @@
           "name": "setkey",
           "id": "bgp.setkey",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2721,7 +2721,7 @@
           "name": "passive",
           "id": "bgp.passive",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2765,7 +2765,7 @@
           "name": "interpret-communities",
           "id": "bgp.interpret-communities",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2810,7 +2810,7 @@
           "name": "allow-local-as",
           "id": "bgp.allow-local-as",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -2876,7 +2876,7 @@
           "name": "allow-bgp_local_pref",
           "id": "bgp.allow-bgp_local_pref",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2921,7 +2921,7 @@
           "name": "allow-bgp_med",
           "id": "bgp.allow-bgp_med",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -2966,7 +2966,7 @@
           "name": "allow-as-sets",
           "id": "bgp.allow-as-sets",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3012,7 +3012,7 @@
           "name": "graceful-restart",
           "id": "bgp.graceful-restart",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3057,7 +3057,7 @@
           "name": "graceful-restart-time",
           "id": "bgp.graceful-restart-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -3121,7 +3121,7 @@
           "name": "min-graceful-restart-time",
           "id": "bgp.min-graceful-restart-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -3186,7 +3186,7 @@
           "name": "max-graceful-restart-time",
           "id": "bgp.max-graceful-restart-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -3251,7 +3251,7 @@
           "name": "long-lived-graceful-restart",
           "id": "bgp.long-lived-graceful-restart",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3298,7 +3298,7 @@
           "name": "long-lived-stale-time",
           "id": "bgp.long-lived-stale-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -3363,7 +3363,7 @@
           "name": "min-long-lived-stale-time",
           "id": "bgp.min-long-lived-stale-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -3429,7 +3429,7 @@
           "name": "max-long-lived-stale-time",
           "id": "bgp.max-long-lived-stale-time",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             {
               "name": "value",
@@ -3495,7 +3495,7 @@
           "name": "ttl-security",
           "id": "bgp.ttl-security",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3540,7 +3540,7 @@
           "name": "check-link",
           "id": "bgp.check-link",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3585,7 +3585,7 @@
           "name": "bfd",
           "id": "bgp.bfd",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3629,7 +3629,7 @@
           "name": "enforce-first-as",
           "id": "bgp.enforce-first-as",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3675,7 +3675,7 @@
           "name": "require-roles",
           "id": "bgp.require-roles",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3720,7 +3720,7 @@
           "name": "disable-rx",
           "id": "bgp.disable-rx",
           "identity": null,
-          "cardinality": "optional",
+          "cardinality": "many",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
           ],
@@ -3760,6 +3760,183 @@
             { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
           ],
           "assigns": "disable_rx"
+        },
+        {
+          "name": "direct",
+          "id": "bgp.direct",
+          "identity": null,
+          "cardinality": "many",
+          "args": [],
+          "emit": [ "direct;" ],
+          "docs": {
+            "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
+          },
+          "review": "Assign 0 to multihop.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 183,
+              "last": 183,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 409, "last": 409 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "multihop"
+        },
+        {
+          "name": "multihop-default",
+          "id": "bgp.multihop-default",
+          "identity": null,
+          "cardinality": "many",
+          "args": [],
+          "emit": [ "multihop;" ],
+          "docs": {
+            "text": "Configure multihop BGP session to a neighbor that isn't directly connected.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-multihop",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3269, "last": 3271 }
+          },
+          "review": "Assign 64 to multihop.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 184,
+              "last": 184,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 811, "last": 811 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "multihop"
+        },
+        {
+          "name": "allow-local-as-default",
+          "id": "bgp.allow-local-as-default",
+          "identity": null,
+          "cardinality": "many",
+          "args": [],
+          "emit": [ "allow local as;" ],
+          "docs": {
+            "text": "BGP prevents routing loops by rejecting received routes with the local AS number in the AS path.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-allow-local-as",
+            "relation": "direct",
+            "origin": { "path": "doc/bird.sgml", "line": 3489, "last": 3491 }
+          },
+          "review": "Assign -1 to allow_local_as.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 231,
+              "last": 231,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 975, "last": 975 },
+            { "path": "obj/conf/keywords.h", "line": 815, "last": 815 },
+            { "path": "obj/conf/keywords.h", "line": 187, "last": 187 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "allow_local_as"
+        },
+        {
+          "name": "graceful-restart-aware",
+          "id": "bgp.graceful-restart-aware",
+          "identity": null,
+          "cardinality": "many",
+          "args": [],
+          "emit": [ "graceful restart aware;" ],
+          "docs": {
+            "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
+          },
+          "review": "Assign BGP_GR_AWARE to gr_mode.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 237,
+              "last": 237,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "obj/conf/keywords.h", "line": 979, "last": 979 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "gr_mode"
+        },
+        {
+          "name": "long-lived-graceful-restart-aware",
+          "id": "bgp.long-lived-graceful-restart-aware",
+          "identity": null,
+          "cardinality": "many",
+          "args": [],
+          "emit": [ "long lived graceful restart aware;" ],
+          "docs": {
+            "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
+          },
+          "review": "Assign BGP_LLGR_AWARE to llgr_mode.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 242,
+              "last": 242,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 557, "last": 557 },
+            { "path": "obj/conf/keywords.h", "line": 989, "last": 989 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "obj/conf/keywords.h", "line": 461, "last": 461 },
+            { "path": "obj/conf/keywords.h", "line": 979, "last": 979 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "llgr_mode"
+        },
+        {
+          "name": "bfd-graceful",
+          "id": "bgp.bfd-graceful",
+          "identity": null,
+          "cardinality": "many",
+          "args": [],
+          "emit": [ "bfd graceful;" ],
+          "docs": {
+            "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+            "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp",
+            "relation": "enclosing",
+            "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
+          },
+          "review": "Enable graceful BFD mode.",
+          "origins": [
+            {
+              "path": "proto/bgp/config.Y",
+              "line": 249,
+              "last": 249,
+              "column": 4
+            },
+            { "path": "obj/conf/keywords.h", "line": 797, "last": 797 },
+            { "path": "obj/conf/keywords.h", "line": 565, "last": 565 },
+            { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+            { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+            { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          ],
+          "assigns": "bfd"
         },
         {
           "name": "error-wait-time",
@@ -8259,28 +8436,6 @@
     },
     {
       "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto DIRECT ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 183,
-        "last": 183,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto MULTIHOP ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 184,
-        "last": 184,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
       "name": "bgp_proto -> bgp_proto DISABLE AFTER CEASE bgp_cease_mask ';'",
       "reason": "outside recipe",
       "origin": {
@@ -8309,50 +8464,6 @@
         "path": "proto/bgp/config.Y",
         "line": 226,
         "last": 226,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto ALLOW LOCAL AS ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 231,
-        "last": 231,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto GRACEFUL RESTART AWARE ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 237,
-        "last": 237,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto LONG LIVED GRACEFUL RESTART AWARE ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 242,
-        "last": 242,
-        "column": 4
-      }
-    },
-    {
-      "scope": "bgp",
-      "name": "bgp_proto -> bgp_proto BFD GRACEFUL ';'",
-      "reason": "outside recipe",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 249,
-        "last": 249,
         "column": 4
       }
     },

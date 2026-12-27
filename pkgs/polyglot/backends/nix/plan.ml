@@ -6,6 +6,7 @@ type field =
   { path : string list
   ; key : string option
   ; inline : string option
+  ; sequence : string option
   ; delegated : string list option
   ; notice : string option
   ; paths : string list list
@@ -57,7 +58,12 @@ let local language scope (form : form) =
          in build logs."
     | _ -> None
   in
-  { path; key; inline; delegated; notice; paths = []; service_paths = [] }
+  let sequence =
+    match language, scope.id, form.cardinality, form.assigns with
+    | "bird", "bgp", Many, Some _ -> Some "updates"
+    | _ -> None
+  in
+  { path; key; inline; sequence; delegated; notice; paths = []; service_paths = [] }
 ;;
 
 let rec prefix xs ys =
@@ -123,6 +129,7 @@ let check_scheduler schema =
             then (
               match scope.id, f.identity, f.cardinality with
               | "bgp", None, Optional -> ()
+              | "bgp", None, Many when Option.is_some f.assigns -> ()
               | _ ->
                 Source.fail "unsupported BIRD integer reference in %s" (form_id scope f)))
          scope.forms)
@@ -176,6 +183,11 @@ let make schema =
     let add (plan, paths) f =
       let id = form_id s f in
       let field = local t.language s f in
+      let paths =
+        match field.sequence with
+        | None -> paths
+        | Some name -> ([ name; "*"; f.name ], id) :: paths
+      in
       Fields.add id field plan, (field.path, id) :: paths
     in
     let plan, paths = List.fold_left add (plan, []) s.forms in
@@ -190,13 +202,19 @@ let make schema =
       let field = find plan id in
       let path = parent @ field.path in
       let exposed = exposed && Option.is_none field.delegated in
+      let public =
+        match field.sequence with
+        | None -> [ path ]
+        | Some name -> [ path; parent @ [ name; "*"; f.name ] ]
+      in
       let service_paths =
         match service with
-        | Some base when exposed -> (base @ path) :: field.service_paths
+        | Some base when exposed ->
+          List.map (fun path -> base @ path) public @ field.service_paths
         | _ -> field.service_paths
       in
       let plan =
-        Fields.add id { field with paths = path :: field.paths; service_paths } plan
+        Fields.add id { field with paths = public @ field.paths; service_paths } plan
       in
       let payload =
         match field.key, f.cardinality with
@@ -247,14 +265,14 @@ let encode plan : Json.t =
   let text v = `String v in
   let path xs = `List (List.map text xs) in
   let field (id, f) =
-    let notice =
-      match f.notice with
-      | Some message -> [ "notice", text message ]
+    let optional name = function
+      | Some value -> [ name, text value ]
       | None -> []
     in
     ( id
     , `Assoc
-        (notice
+        (optional "notice" f.notice
+         @ optional "sequence" f.sequence
          @ [ "path", path f.path
            ; "key", option text f.key
            ; "inline", option text f.inline

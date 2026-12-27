@@ -125,4 +125,5 @@ let facts plan scope f =
   @ optional "notice" field.notice
   @ optional "key" field.key
   @ optional "inline" field.inline
+  @ optional "sequence" field.sequence
 ;;

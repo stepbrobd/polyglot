@@ -98,6 +98,15 @@ let
         neighbor = { as.symbol = "AS_INTERNAL"; peer-type = "internal"; };
       };
     }];
+  changes = [
+    { hold-time = 31; }
+    { hold-time = 32; }
+    { direct = { }; }
+    { multihop = 3; }
+    { start-delay-time = 10; }
+    { connect-delay-time = 20; }
+  ];
+  updates = writes: peer (session // { updates = writes; });
   plan = lib.importJSON (../../../../generated + "/bird${lib.versions.major schema.version}/nix.json");
   malformed = change:
     let api = import ../../backends/nix/runtime.nix ({ inherit lib schema plan; } // change); in
@@ -117,6 +126,19 @@ assert bgp.render { start-delay-time = 10; } == "start delay time 10;";
 assert bgp.render { connect-delay-time = 20; } == "connect delay time 20;";
 assert rejects (bgp.eval [{ settings.start-delay-time = 10; } { settings.connect-delay-time = 20; }]);
 assert rejects (peer { start-delay-time = 10; connect-delay-time = 20; });
+assert rejects (peer { direct = { }; multihop = 2; });
+assert rejects (peer { direct = { }; updates = [{ multihop = 3; }]; });
+assert rejects (peer { updates = [{ hold-time = 2; }]; });
+assert rejects (peer { updates = [{ hold-time.symbol = "MISSING"; }]; });
+assert rejects (peer { updates = [{ hold-time = 10; multihop = 3; }]; });
+assert rejects (peer { updates = [{ ipv4 = { }; }]; });
+assert bgp.eval [
+  { settings.updates = [{ multihop = 3; }]; }
+  { settings.updates = lib.mkBefore [{ direct = { }; }]; }
+] == "direct;\nmultihop 3;";
+assert bgp.render { multihop-default = { }; } == "multihop;";
+assert bgp.render { updates = [{ local-as = 64512; } { local-as = 64513; }]; }
+  == "local as 64512;\nlocal as 64513;";
 assert bgp.render { send-hold-time = 2147483647; } == "send hold time 2147483647;";
 assert bgp.render { allow-local-as = 2147483646; } == "allow local as 2147483646;";
 assert rejects (bgp.render { send-hold-time = 2147483648; });
@@ -204,6 +226,19 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies inherited;
+  writes = updates changes;
+  reverseWrites = updates (lib.reverseList changes);
+  keywords = root.eval [{ settings = base; }
+    {
+      settings.template.bgp.edge_session.updates = [
+        { direct = { }; }
+        { multihop-default = { }; }
+        { allow-local-as-default = { }; }
+        { graceful-restart-aware = { }; }
+        { long-lived-graceful-restart-aware = { }; }
+        { bfd-graceful = { }; }
+      ];
+    }];
   copyTemplate = copyAs "template";
   copyProtocol = copyAs "protocol";
   chain = root.eval [
