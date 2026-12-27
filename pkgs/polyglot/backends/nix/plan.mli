@@ -1,0 +1,16 @@
+(** The local layout determines Nix lowering. Paths through enclosing
+    blocks are derived separately for documentation and coverage. *)
+type field =
+  { path : string list
+  ; key : string option
+  ; inline : string option
+  ; delegated : string list option
+  ; paths : string list list
+  ; service_paths : string list list
+  }
+
+type t
+
+val make : Polyglot.Schema.t -> (t, string) result
+val find : t -> string -> field
+val encode : t -> Polyglot.Json.t

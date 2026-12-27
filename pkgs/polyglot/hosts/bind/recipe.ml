@@ -149,5 +149,5 @@ let project ~docs ~port scope rows =
       in
       Some { scope = id; name = row.name; origin = row.origin; reason; count = 1 })
   in
-  { id; view = Named; forms }, List.filter_map exclude rows
+  { id; forms }, List.filter_map exclude rows
 ;;

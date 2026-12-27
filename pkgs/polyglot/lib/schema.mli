@@ -6,7 +6,8 @@ val build : ?source_url:string -> ?profile:string -> int -> build
 val origin : ?column:int -> ?last:int -> string -> int -> origin
 
 val form
-  :  ?cardinality:cardinality
+  :  ?identity:string
+  -> ?cardinality:cardinality
   -> ?docs:doc
   -> ?review:string
   -> origins:origin list

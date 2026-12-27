@@ -39,13 +39,20 @@ let load input =
     Schema_json.decode json
 ;;
 
-let files schema = function
+let files schema target =
+  match target with
   | Schema -> Ok [ "schema.json", Json.encode (Schema_json.encode schema) ]
-  | Docs -> Ok [ "options.json", Json.encode (Polyglot_docs.Index.options schema) ]
-  | Nix -> Ok (Polyglot_nix.Emit.files schema)
-  | Nixos ->
-    let* binding = Polyglot_nixos.Binding.select schema in
-    Ok (Polyglot_nix.Emit.files ~binding schema)
+  | Docs ->
+    let* plan = Polyglot_nix.Plan.make schema in
+    Ok [ "options.json", Json.encode (Polyglot_docs.Index.options plan schema) ]
+  | Nix | Nixos ->
+    let* plan = Polyglot_nix.Plan.make schema in
+    let* binding =
+      if target = Nixos
+      then Result.map Option.some (Polyglot_nixos.Binding.select schema)
+      else Ok None
+    in
+    Ok (Polyglot_nix.Emit.files ?binding plan schema)
 ;;
 
 let rec mkdir path =
@@ -114,15 +121,21 @@ let diff left right =
     | `Assoc fields when List.mem_assoc "inventory" fields ->
       let* t = Inventory.decode value in
       Ok (`Evidence, t)
+    | `Assoc fields when List.mem_assoc "inspection" fields ->
+      let* t = Polyglot_docs.Index.snapshot value in
+      Ok (`Projection, t)
     | _ ->
       let* schema = Schema_json.decode value in
-      let* t = Inventory.of_schema schema in
+      let* plan = Polyglot_nix.Plan.make schema in
+      let* t =
+        Inventory.of_schema ~projection:(Polyglot_docs.Coverage.facts plan) schema
+      in
       Ok (`Schema, t)
   in
   let* kind, before = load left in
   let* other, after = load right in
   if kind <> other
-  then Error "cannot compare an inventory with a schema"
+  then Error "compare two inventories, two schemas or two inspection reports"
   else
     let* report = Inventory.diff before after in
     print_report report
@@ -132,7 +145,9 @@ let inspect input path =
   let* schema = load input in
   let* report =
     match path with
-    | None -> Ok (Polyglot_docs.Index.inventory schema)
+    | None ->
+      let* plan = Polyglot_nix.Plan.make schema in
+      Ok (Polyglot_docs.Index.inventory plan schema)
     | Some path ->
       let* values = Json.read path in
       let programs = ref [] in

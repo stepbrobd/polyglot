@@ -1,7 +1,8 @@
 { lib, pkgsFinal, polyglot, host, scope, name ? host }:
 
 let
-  runtime = import ../backends/nix;
+  plan = ../../../generated + "/${name}/nix.json";
+  runtime = args: import ../backends/nix (args // { plan = lib.importJSON plan; });
   checked = ../../../generated + "/${name}/schema.json";
   schema = lib.importJSON checked;
   renders = import (./. + "/${host}/renders.nix") { inherit lib runtime schema; };
@@ -12,7 +13,7 @@ let
     modules = (import ../../../modules/flake/modules.nix { inherit lib; }).flake.nixosModules;
   };
 in
-assert import ./nix { inherit lib runtime; };
+assert import ./nix { inherit lib; };
 {
   nativeBuildInputs = [ polyglot polyglot.tests pkgsFinal.jq ];
   installPhase = ''
@@ -21,6 +22,7 @@ assert import ./nix { inherit lib runtime; };
     mkdir -p "$out"
     cp -R "$TMPDIR/module/." "$out/"
     diff -u ${checked} "$out/schema.json"
+    diff -u ${plan} "$out/nix.json"
     polyglot generate --schema "$out/schema.json" --target nixos --out "$TMPDIR/reloaded"
     diff -r "$out" "$TMPDIR/reloaded"
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"

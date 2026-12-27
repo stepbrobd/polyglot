@@ -2,7 +2,7 @@
 { config, lib, options, ... }:
 let
   cfg = config.services.bind;
-  api = runtime { inherit lib schema; };
+  api = runtime { inherit lib schema; service = true; };
   fragment = api.render cfg.settings;
   # these directives are already in the options block emitted by nixpkgs
   reserved = [
@@ -17,7 +17,7 @@ let
   ];
 in
 assert schema.language == "bind" && schema.root == "options";
-assert lib.all (f: !(builtins.elem f.name reserved)) schema.scopes.options.forms
+assert lib.all (name: !(builtins.hasAttr name (api.type.getSubOptions [ ]))) reserved
   || throw "Polyglot cannot redefine an option owned by services.bind";
 {
   options.services.bind = {

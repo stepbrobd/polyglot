@@ -1,0 +1,167 @@
+open Polyglot
+open Schema
+module Fields = Map.Make (String)
+
+type field =
+  { path : string list
+  ; key : string option
+  ; inline : string option
+  ; delegated : string list option
+  ; paths : string list list
+  ; service_paths : string list list
+  }
+
+type t = field Fields.t
+
+let find plan id = Fields.find id plan
+
+let local language scope (form : form) =
+  let id = form_id scope form in
+  let path =
+    match language, id with
+    | "bird", "root.protocol-bgp" -> [ "protocol"; "bgp" ]
+    | "bird", "root.protocol-device" -> [ "protocol"; "device" ]
+    | "bird", "bgp.local-as" -> [ "local"; "as" ]
+    | _ -> [ form.name ]
+  in
+  let key = form.identity in
+  let inline =
+    let payload = List.filter (fun (name, _) -> Some name <> key) form.args in
+    match payload with
+    | [ ("value", _) ] -> Some "value"
+    | [ (arg, Block _) ] when Option.is_some key -> Some arg
+    | _ -> None
+  in
+  let delegated =
+    match language, id with
+    | "bind", "options.forward" -> Some [ "services"; "bind"; "forward" ]
+    | _ -> None
+  in
+  { path; key; inline; delegated; paths = []; service_paths = [] }
+;;
+
+let rec prefix xs ys =
+  match xs, ys with
+  | [], _ -> true
+  | x :: xs, y :: ys when x = y -> prefix xs ys
+  | _ -> false
+;;
+
+let check_paths entries =
+  let rec check = function
+    | (p, id) :: ((q, other) :: _ as rest) ->
+      if prefix p q then Source.fail "Nix option collision between %s and %s" id other;
+      check rest
+    | _ -> ()
+  in
+  check (List.sort compare entries)
+;;
+
+(* Validate the slot contracts used by the BIRD scheduler. *)
+let check_scheduler schema =
+  let require scope_id name =
+    let forms = (scope schema scope_id).forms in
+    match List.find_opt (fun (f : form) -> f.name = name) forms with
+    | Some f -> f
+    | None -> Source.fail "missing BIRD scheduler input %s.%s" scope_id name
+  in
+  let declaration name =
+    let f = require "root" name in
+    if f.identity <> Some "name" then Source.fail "expected a named BIRD %s" name;
+    f
+  in
+  let slot (f : form) name expected =
+    if List.assoc_opt name f.args <> Some expected
+    then Source.fail "unexpected BIRD scheduler slot %s.%s" f.name name
+  in
+  ignore (declaration "protocol-device");
+  slot (declaration "protocol-bgp") "body" (Block "bgp");
+  slot (require "bgp" "ipv4") "value" (Block "ipv4");
+  let fn = declaration "function" in
+  slot fn "args" Parameters;
+  slot fn "vars" Locals;
+  slot fn "exec" (Commands Return);
+  let filter = declaration "filter" in
+  slot filter "vars" Locals;
+  slot filter "exec" (Commands Decision);
+  List.iter
+    (fun name ->
+       match (require "ipv4" name).args with
+       | [ ("value", Named_choice { tag = "filter"; prefix = "filter "; _ }) ] -> ()
+       | _ -> Source.fail "expected a filter reference in ipv4.%s" name)
+    [ "import"; "export" ]
+;;
+
+let make schema =
+  let t = data schema in
+  let service =
+    match Polyglot_nixos.Binding.select schema with
+    | Ok _ -> Some [ "services"; t.language; "settings" ]
+    | Error _ -> None
+  in
+  let add_scope plan s =
+    let add (plan, paths) f =
+      let id = form_id s f in
+      let field = local t.language s f in
+      Fields.add id field plan, (field.path, id) :: paths
+    in
+    let plan, paths = List.fold_left add (plan, []) s.forms in
+    check_paths paths;
+    plan
+  in
+  (* Follow actual occurrences of blocks. A reusable scope can have several
+     public paths or no path from the selected root. *)
+  let rec walk plan parent exposed s =
+    let visit plan (f : form) =
+      let id = form_id s f in
+      let field = find plan id in
+      let path = parent @ field.path in
+      let exposed = exposed && Option.is_none field.delegated in
+      let service_paths =
+        match service with
+        | Some base when exposed -> (base @ path) :: field.service_paths
+        | _ -> field.service_paths
+      in
+      let plan =
+        Fields.add id { field with paths = path :: field.paths; service_paths } plan
+      in
+      let payload =
+        match field.key, f.cardinality with
+        | Some _, _ -> path @ [ "<name>" ]
+        | None, Many -> path @ [ "*" ]
+        | None, Optional -> path
+      in
+      let child plan = function
+        | arg, Block id ->
+          let prefix = if Some arg = field.inline then payload else payload @ [ arg ] in
+          walk plan prefix exposed (scope schema id)
+        | _ -> plan
+      in
+      List.fold_left child plan f.args
+    in
+    List.fold_left visit plan s.forms
+  in
+  Source.protect (fun () ->
+    let fields = List.fold_left add_scope Fields.empty t.scopes in
+    if t.language = "bird" && t.root = "root" then check_scheduler schema;
+    walk fields [] true (scope schema t.root))
+;;
+
+let encode plan : Json.t =
+  let option f = function
+    | None -> `Null
+    | Some v -> f v
+  in
+  let text v = `String v in
+  let path xs = `List (List.map text xs) in
+  let field (id, f) =
+    ( id
+    , `Assoc
+        [ "path", path f.path
+        ; "key", option text f.key
+        ; "inline", option text f.inline
+        ; "delegated", option path f.delegated
+        ] )
+  in
+  `Assoc (List.map field (Fields.bindings plan))
+;;

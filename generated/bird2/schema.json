@@ -1,5 +1,5 @@
 {
-  "format": 0,
+  "format": 1,
   "language": "bird",
   "version": "2.20.1",
   "build": {
@@ -47,11 +47,11 @@
   "root": "root",
   "scopes": {
     "bgp": {
-      "view": "named",
       "forms": [
         {
           "name": "local-as",
           "id": "bgp.local-as",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {
@@ -104,6 +104,7 @@
         {
           "name": "neighbor",
           "id": "bgp.neighbor",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             { "name": "address", "kind": "ipv4" },
@@ -172,6 +173,7 @@
         {
           "name": "hold-time",
           "id": "bgp.hold-time",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {
@@ -212,6 +214,7 @@
         {
           "name": "passive",
           "id": "bgp.passive",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
@@ -254,6 +257,7 @@
         {
           "name": "error-wait-time",
           "id": "bgp.error-wait-time",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {
@@ -306,6 +310,7 @@
         {
           "name": "ipv4",
           "id": "bgp.ipv4",
+          "identity": null,
           "cardinality": "optional",
           "args": [ { "name": "value", "kind": "block", "scope": "ipv4" } ],
           "emit": [ "ipv4 ", "{\n", { "arg": "value" }, "\n};" ],
@@ -374,11 +379,11 @@
       ]
     },
     "ipv4": {
-      "view": "named",
       "forms": [
         {
           "name": "import",
           "id": "ipv4.import",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {
@@ -461,6 +466,7 @@
         {
           "name": "export",
           "id": "ipv4.export",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {
@@ -543,11 +549,11 @@
       ]
     },
     "root": {
-      "view": "ordered",
       "forms": [
         {
           "name": "router-id",
           "id": "root.router-id",
+          "identity": null,
           "cardinality": "optional",
           "args": [ { "name": "value", "kind": "ipv4" } ],
           "emit": [ "router id ", { "arg": "value" }, ";" ],
@@ -606,6 +612,7 @@
         {
           "name": "protocol-device",
           "id": "root.protocol-device",
+          "identity": "name",
           "cardinality": "optional",
           "args": [
             { "name": "name", "kind": "identifier", "max_length": 64 }
@@ -692,6 +699,7 @@
         {
           "name": "function",
           "id": "root.function",
+          "identity": "name",
           "cardinality": "many",
           "args": [
             { "name": "name", "kind": "identifier", "max_length": 64 },
@@ -989,6 +997,7 @@
         {
           "name": "filter",
           "id": "root.filter",
+          "identity": "name",
           "cardinality": "many",
           "args": [
             { "name": "name", "kind": "identifier", "max_length": 64 },
@@ -1266,6 +1275,7 @@
         {
           "name": "protocol-bgp",
           "id": "root.protocol-bgp",
+          "identity": "name",
           "cardinality": "many",
           "args": [
             { "name": "name", "kind": "identifier", "max_length": 64 },

@@ -16,7 +16,7 @@ A generated library can move and supply the next invocation
   $ polyglot generate --schema moved/schema.json --target schema --out copy
   $ diff moved/schema.json copy/schema.json
   $ polyglot generate --schema copy/schema.json --target docs --out manual
-  $ grep '"missing"' manual/options.json
+  $ grep '"missing": 1' manual/options.json
         "missing": 1
   $ echo '{"scope":"main","items":[{"form":"main.item","args":{"value":"x"}}]}' > values
   $ polyglot render --schema moved/schema.json --values values

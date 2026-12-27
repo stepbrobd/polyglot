@@ -1,5 +1,5 @@
 {
-  "format": 0,
+  "format": 1,
   "language": "demo",
   "version": "1",
   "build": {"compiler": "test", "recipe": 1, "profile": null, "source_url": null},
@@ -7,10 +7,10 @@
   "root": "main",
   "scopes": {
     "main": {
-      "view": "named",
       "forms": [{
         "name": "item",
         "id": "main.item",
+        "identity": null,
         "cardinality": "many",
         "args": [{"name": "value", "kind": "word"}],
         "emit": ["item ", {"arg": "value"}, ";"],

@@ -79,23 +79,12 @@ let make ~host ~version ~features entries =
 
 (* compare published projections separately from upstream evidence. Line
    shifts affect provenance, not the identity or meaning of a form. *)
-let of_schema schema =
+let of_schema ~projection schema =
   let open Schema in
   let data = data schema in
   let of_scope scope =
     let order = List.map (fun (f : form) -> `String f.name) scope.forms in
-    let view =
-      match scope.view with
-      | Named -> "named"
-      | Ordered -> "ordered"
-    in
-    let header =
-      entry
-        ~kind:"scope"
-        ~scope:scope.id
-        scope.id
-        [ "view", `String view; "order", `List order ]
-    in
+    let header = entry ~kind:"scope" ~scope:scope.id scope.id [ "order", `List order ] in
     let of_form (f : form) =
       let origins =
         f.origins @ List.map (fun (d : doc) -> d.origin) (Option.to_list f.docs)
@@ -107,7 +96,12 @@ let of_schema schema =
           | "docs", `Assoc fields -> "docs", `Assoc (List.remove_assoc "origin" fields)
           | other -> other)
       in
-      entry ~kind:"form" ~scope:scope.id ~origins f.name facts
+      entry
+        ~kind:"form"
+        ~scope:scope.id
+        ~origins
+        f.name
+        (("projection", `Assoc (projection scope f)) :: facts)
     in
     header :: List.map of_form scope.forms
   in

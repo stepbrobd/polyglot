@@ -1,5 +1,16 @@
-{ lib, runtime ? import ../../backends/nix }:
+{ lib }:
 let
+  # Synthetic forms use the default field layout.
+  runtime = args: import ../../backends/nix (args // {
+    plan = builtins.listToAttrs (map
+      (f: lib.nameValuePair f.id {
+        path = [ f.name ];
+        key = null;
+        inline = if map (a: a.name) f.args == [ "value" ] then "value" else null;
+        delegated = null;
+      })
+      (lib.concatMap (s: s.forms) (builtins.attrValues args.schema.scopes)));
+  });
   origin = { path = "grammar"; line = 8; last = 9; };
   form = scope: name: cardinality: args: emit: {
     inherit name cardinality args emit;
@@ -23,28 +34,25 @@ let
     [ "pair " (slot "count") ", " (slot "policy") ";" ];
   name = { name = "name"; kind = "identifier"; max_length = 3; };
   schema = {
-    format = 0;
+    format = 1;
     language = "test";
     build.source_url = "https://example.test/release";
     root = "file";
-    scopes.body = { view = "named"; forms = [ switch word pair ]; };
-    scopes.file = {
-      view = "ordered";
-      forms = [
-        (form "file" "address" "optional" [{ name = "value"; kind = "ipv4"; }]
-          [ "address " (slot "value") ";" ])
-        (form "file" "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
-        (form "file" "group" "many" [ name { name = "body"; kind = "block"; scope = "body"; } ]
-          [ "group " (slot "name") " {\n" (slot "body") "\n}" ])
-      ];
-    };
+    scopes.body.forms = [ switch word pair ];
+    scopes.file.forms = [
+      (form "file" "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
+      (form "file" "address" "optional" [{ name = "value"; kind = "ipv4"; }]
+        [ "address " (slot "value") ";" ])
+      (form "file" "group" "many" [ name { name = "body"; kind = "block"; scope = "body"; } ]
+        [ "group " (slot "name") " {\n" (slot "body") "\n}" ])
+    ];
   };
   file = runtime { inherit lib schema; };
   body = runtime { inherit lib schema; scope = "body"; };
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
   unsupported = change: rejects (runtime {
     inherit lib;
-    schema = schema // { scopes.body = { view = "named"; forms = [ (switch // change) ]; }; root = "body"; };
+    schema = schema // { scopes.body.forms = [ (switch // change) ]; root = "body"; };
   }).settings;
 
   common.settings = { switch = lib.mkDefault false; item = [ "a" ]; };
@@ -55,16 +63,15 @@ let
   }).config.settings;
   finalize = module: { settings = merged [ module ]; };
   pairs = count: { pair = [{ inherit count; policy = "b"; }]; };
-  address = { address = "192.0.2.3"; };
-  empty = { empty.name = "x"; };
-  group = { group = { name = "g_1"; body = pairs 3; }; };
+  address = "192.0.2.3";
+  group = { name = "g_1"; body = pairs 3; };
   docs = lib.optionAttrSetToDocList (lib.evalModules {
     modules = [{ options.services.test.settings = body.settings; }];
   }).options.services.test;
   switchDoc = lib.findFirst (o: o.name == "services.test.settings.switch") null docs;
 in
 assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings)
-  [ 1 0.0 "0" ];
+  [ 0 2 1.0 "1" ];
 assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings;
 assert !unsupported { };
 assert unsupported { cardinality = "required"; };
@@ -105,19 +112,19 @@ assert rejects (body.render { switch = "on"; });
 assert rejects (body.render { pair = [{ count = 3; }]; });
 assert rejects (body.render { pair = [{ count = 3; policy = "c"; }]; });
 assert file.eval [
-  { settings = lib.mkAfter [ group empty ]; }
-  { settings = lib.mkBefore [ empty address ]; }
-] == "empty x { }\naddress 192.0.2.3;\ngroup g_1 {\npair 3, b;\n}\nempty x { }";
-assert file.eval [{ settings = [ address ]; } { settings = lib.mkForce [ ]; }] == "";
-assert rejects (file.eval [{ settings = [ address ]; } { settings = [ address ]; }]);
-assert lib.all (s: rejects (file.render [{ address = s; }])) [ "0.0.0.01" "256.0.0.0" "0.0.0" ];
-assert lib.all (v: rejects (file.render [ v ])) [
-  { }
-  (empty // address)
+  { settings = { empty = lib.mkAfter [{ name = "a"; }]; group = [ group ]; }; }
+  { settings = { empty = lib.mkBefore [{ name = "b"; }]; inherit address; }; }
+] == "empty b { }\nempty a { }\naddress 192.0.2.3;\ngroup g_1 {\npair 3, b;\n}";
+assert file.eval [{ settings.address = address; } { settings = lib.mkForce { }; }] == "";
+assert rejects (file.eval [{ settings.address = address; } { settings.address = "192.0.2.4"; }]);
+assert lib.all (s: rejects (file.render { address = s; })) [ "0.0.0.01" "256.0.0.0" "0.0.0" ];
+assert lib.all (v: rejects (file.render v)) [
+  [{ inherit address; }]
   { switch = true; }
   { empty = "x"; }
-  { empty.name = "0x"; }
-  { empty.name = "four"; }
-  { group = { name = "g"; body = pairs 1; }; }
+  { empty = [{ name = "0x"; }]; }
+  { empty = [{ name = "four"; }]; }
+  { inherit group; }
+  { group = [{ name = "g"; body = pairs 1; }]; }
 ];
 import ./program.nix { inherit lib runtime form slot rejects; }

@@ -1,0 +1,38 @@
+{
+  "options.check-mx": {
+    "path": [ "check-mx" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.check-names": {
+    "path": [ "check-names" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "options.disable-empty-zone": {
+    "path": [ "disable-empty-zone" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.port": {
+    "path": [ "port" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.recursion": {
+    "path": [ "recursion" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "zone.primary.check-names": {
+    "path": [ "check-names" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  }
+}

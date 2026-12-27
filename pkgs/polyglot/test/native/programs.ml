@@ -48,7 +48,7 @@ let candidate ?(args = args) program =
   ; files = [ "grammar", Source.digest "" ]
   ; root = "config"
   ; program
-  ; scopes = [ { id = "config"; view = Ordered; forms = [ fn ] } ]
+  ; scopes = [ { id = "config"; forms = [ fn ] } ]
   ; excluded = []
   }
 ;;

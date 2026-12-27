@@ -49,12 +49,18 @@ let
     protocol.bgp.transit4 = example.settings.protocol.bgp.transit4;
   };
   dependencies = root.eval [{ settings = base; } policy functions];
+  plan = lib.importJSON (../../../../generated + "/bird${lib.versions.major schema.version}/nix.json");
+  malformed = change:
+    let api = import ../../backends/nix/runtime.nix ({ inherit lib schema plan; } // change); in
+    rejects (api.render { protocol.device.links = { }; });
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
 in
 assert lib.all (n: rejects (bgp.render { hold-time = n; })) [ 1 2 65536 ];
 assert rejects (bgp.render { error-wait-time = { lower = 5; }; });
 assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }; });
 assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
+assert malformed { plan = lib.recursiveUpdate plan { "ipv4.export".path = [ "import" ]; }; };
+assert malformed { presentation = _: { protocol-device = [ ]; }; };
 assert peers.config.peers.transit4.neighbor == session.neighbor;
 assert named == root.eval [ transit routing ];
 assert named == root.eval [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];

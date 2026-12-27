@@ -1,0 +1,118 @@
+open Polyglot
+open Schema
+module Plan = Polyglot_nix.Plan
+
+let theorem = "Template.complete_spec"
+
+let claims : Json.t =
+  `Assoc
+    [ "inventory", `String "open"
+    ; ( "access"
+      , `String "The schema records selected forms without native acceptance witnesses." )
+    ; "structure", `String "Ordered document occurrences within each scope."
+    ; "typedness", `String "Counts cover individual slots and omit joint constraints."
+    ; ( theorem
+      , `String
+          "Schema.check uses the extracted Template.complete with string equality. It \
+           checks that template slots permute declared arguments. Slot roles, host \
+           syntax and target lowering are outside the theorem." )
+    ]
+;;
+
+let access f =
+  let restriction = function
+    | _, Word -> Some "Only unquoted words are represented."
+    | _, Commands _ -> Some "Only straight-line integer programs are represented."
+    | _ -> None
+  in
+  match List.find_map restriction f.args with
+  | Some reason -> "restricted", reason
+  | None -> "unknown", "The schema leaves the set of host alternatives open."
+;;
+
+let structure f =
+  match f.args with
+  | [] -> "literal"
+  | [ (_, Block _) ] -> "block"
+  | [ (_, (Parameters | Locals | Commands _)) ] -> "program"
+  | [ _ ] -> "leaf"
+  | _ -> "record"
+;;
+
+let typedness = function
+  | Boolean _ | Enum _ | Ipv4 -> "semantic"
+  | Word | Identifier _ -> "lexical"
+  | Integer _ -> "range"
+  | Named_choice _ -> "enum_or_reference"
+  | Block _ -> "child_scope"
+  | Parameters | Locals | Commands _ -> "program"
+;;
+
+let counts scope =
+  let module Counts = Map.Make (String) in
+  let count classify items =
+    let add totals item =
+      Counts.update
+        (classify item)
+        (function
+          | None -> Some 1
+          | Some n -> Some (n + 1))
+        totals
+    in
+    let totals = List.fold_left add Counts.empty items in
+    `Assoc (List.map (fun (k, n) -> k, `Int n) (Counts.bindings totals))
+  in
+  let args = List.concat_map (fun f -> f.args) scope.forms in
+  [ "access", count (fun f -> fst (access f)) scope.forms
+  ; "structure", count structure scope.forms
+  ; "typedness", count (fun (_, kind) -> typedness kind) args
+  ; "verification", `Assoc [ theorem, `Int (List.length scope.forms) ]
+  ]
+;;
+
+let path xs = `List (List.map (fun x -> `String x) xs)
+
+let target paths delegated missing =
+  let status, detail =
+    match delegated, paths with
+    | Some owner, _ ->
+      ( "delegated"
+      , [ "delegated", path owner
+        ; ( "reason"
+          , `String "The service owns this option. Its accepted variants are unverified."
+          )
+        ] )
+    | None, [] -> "missing", [ "reason", `String missing ]
+    | None, _ -> "generated", []
+  in
+  `Assoc (("status", `String status) :: ("paths", `List (List.map path paths)) :: detail)
+;;
+
+let facts plan scope f =
+  let field = Plan.find plan (form_id scope f) in
+  let status, reason = access f in
+  let slot (name, kind) = name, `String (typedness kind) in
+  let optional name = function
+    | None -> []
+    | Some s -> [ name, `String s ]
+  in
+  let unreachable = "The selected root does not reach this scope." in
+  let standalone = target field.paths None unreachable in
+  let nixos =
+    match field.paths with
+    | [] -> standalone
+    | _ ->
+      target field.service_paths field.delegated "No service binding exposes this form."
+  in
+  [ "access", `String status
+  ; "reason", `String reason
+  ; "structure", `String (structure f)
+  ; "typedness", `Assoc (List.map slot f.args)
+  ; "verification", `String theorem
+  ; "local_path", path field.path
+  ; "standalone", standalone
+  ; "nixos", nixos
+  ]
+  @ optional "key" field.key
+  @ optional "inline" field.inline
+;;

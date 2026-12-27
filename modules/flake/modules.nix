@@ -1,9 +1,10 @@
 { lib, ... }:
 
 let
-  runtime = import ../../pkgs/polyglot/backends/nix;
   module = name:
     let
+      plan = lib.importJSON (../../generated + "/${name}/nix.json");
+      runtime = args: import ../../pkgs/polyglot/backends/nix (args // { inherit plan; });
       schema = lib.importJSON (../../generated + "/${name}/schema.json");
       binding = import (../../pkgs/polyglot/bindings/nixos + "/${schema.language}/binding.nix");
     in

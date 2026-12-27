@@ -1,0 +1,80 @@
+{
+  "bgp.error-wait-time": {
+    "path": [ "error-wait-time" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "bgp.hold-time": {
+    "path": [ "hold-time" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.ipv4": {
+    "path": [ "ipv4" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.local-as": {
+    "path": [ "local", "as" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "bgp.neighbor": {
+    "path": [ "neighbor" ],
+    "key": null,
+    "inline": null,
+    "delegated": null
+  },
+  "bgp.passive": {
+    "path": [ "passive" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "ipv4.export": {
+    "path": [ "export" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "ipv4.import": {
+    "path": [ "import" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "root.filter": {
+    "path": [ "filter" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.function": {
+    "path": [ "function" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.protocol-bgp": {
+    "path": [ "protocol", "bgp" ],
+    "key": "name",
+    "inline": "body",
+    "delegated": null
+  },
+  "root.protocol-device": {
+    "path": [ "protocol", "device" ],
+    "key": "name",
+    "inline": null,
+    "delegated": null
+  },
+  "root.router-id": {
+    "path": [ "router-id" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  }
+}

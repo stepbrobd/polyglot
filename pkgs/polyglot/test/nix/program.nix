@@ -24,7 +24,7 @@ let
   inputs = { name = "inputs"; kind = "parameters"; };
   scratch = { name = "scratch"; kind = "locals"; };
   steps = finish: { name = "steps"; kind = "commands"; inherit finish; };
-  function = form "file" "fn" "many"
+  function = form "file" "fn" "optional"
     [ name inputs { name = "result"; kind = "enum"; tokens = [ "num" ]; } scratch (steps "return") ]
     [
       "fn "
@@ -52,8 +52,8 @@ let
     inherit program;
     language = "test";
     root = "file";
-    format = 0;
-    scopes.file = { view = "ordered"; forms = [ function rule choice ]; };
+    format = 1;
+    scopes.file.forms = [ function rule choice ];
   };
   file = runtime { inherit lib schema; };
   docs = lib.optionAttrSetToDocList (lib.evalModules {
@@ -65,12 +65,6 @@ let
   seen = { attribute = "seen"; };
   mark = { attribute = "mark"; };
   basic = { name = "f"; result = "num"; steps = [ (result 0) ]; };
-  named = runtime {
-    inherit lib;
-    schema = schema // {
-      scopes.file = { view = "named"; forms = [ (function // { cardinality = "optional"; }) ]; };
-    };
-  };
   read.settings.fn = basic // { scratch.x = "num"; steps = [ (result "x") ]; };
   write = order: { settings.fn.steps = order [ (assign "x" 1) ]; };
   example = basic // {
@@ -84,21 +78,21 @@ let
       (result { ratio = [ "z" 2 ]; })
     ];
   };
-  invalid = change: rejects (file.render [{ fn = basic // change; }]);
+  invalid = change: rejects (file.render { fn = basic // change; });
   programError = change: rejects ((runtime {
     inherit lib;
     schema = schema // { program = program // change; };
   }).eval [ ]);
 in
 assert lib.any (o: lib.hasSuffix ".fn.steps" o.name && lib.hasInfix "return" o.type) docs;
-assert named.eval [ read (write lib.mkBefore) ] == "fn f(): num {\nnum x;\nx := 1;\nyield x;\n}";
-assert rejects (named.eval [ read (write lib.mkAfter) ]);
-assert rejects (named.eval [ read ]);
-assert file.render [{ fn = basic; }] == "fn f(): num {\nyield 0;\n}";
-assert rejects (file.render [{ fn = builtins.removeAttrs basic [ "steps" ]; }]);
+assert file.eval [ read (write lib.mkBefore) ] == "fn f(): num {\nnum x;\nx := 1;\nyield x;\n}";
+assert rejects (file.eval [ read (write lib.mkAfter) ]);
+assert rejects (file.eval [ read ]);
+assert file.render { fn = basic; } == "fn f(): num {\nyield 0;\n}";
+assert rejects (file.render { fn = builtins.removeAttrs basic [ "steps" ]; });
 assert file.eval [
-  { settings = lib.mkBefore [{ fn = example; }]; }
-  { settings = [{ rule = { name = "r"; steps = [ (assign mark 4294967295) "no" ]; }; } { choice.use = "r"; }]; }
+  { settings.rule = [{ name = "r"; steps = [ (assign mark 4294967295) "no" ]; }]; }
+  { settings = { fn = example; choice.use = "r"; }; }
 ] == ''
   fn f(num z, num a): num {
   num c;
@@ -114,15 +108,15 @@ assert file.eval [
   stop;
   }
   choose apply r;'';
-assert file.render [{ choice = "always"; }] == "choose always;";
-assert file.render [{ rule = { name = "r"; steps = [ "yes" ]; }; }] == "rule r {\nok;\n}";
+assert file.render { choice = "always"; } == "choose always;";
+assert file.render { rule = [{ name = "r"; steps = [ "yes" ]; }]; } == "rule r {\nok;\n}";
 assert !programError { };
 assert programError { exits = { }; };
 assert programError { operators.call = binary "?" false; };
 assert programError { assign = [ (slot "target") ]; };
 assert programError { operators.bad = binary "?" false // { emit = [ (slot "right") (slot "right") ]; }; };
 assert rejects ((runtime { inherit lib; schema = schema // { program = null; }; }).eval [ ]);
-assert lib.all (v: rejects (file.render [{ choice = v; }])) [
+assert lib.all (v: rejects (file.render { choice = v; })) [
   "other"
   { use = "longer"; }
   { use = "a b"; }
@@ -171,7 +165,7 @@ assert lib.all (v: invalid { steps = [ (result v) ]; }) [
   { call.name = "x"; }
   { call = { name = "x"; args = [ "bad" ]; }; }
 ];
-assert lib.all (s: rejects (file.render [{ rule = { name = "r"; steps = s; }; }])) [
+assert lib.all (s: rejects (file.render { rule = [{ name = "r"; steps = s; }]; })) [
   [ ]
   [ "no" "yes" ]
   [ "maybe" ]

@@ -119,7 +119,7 @@ let diff =
   let path i docv = Arg.(required & pos i (some file) None & info [] ~docv) in
   command
     "diff"
-    "Compare two inventories or two published schemas from one host."
+    "Compare inventories, schemas or saved inspection reports from one host."
     Term.(const Compiler.diff $ path 0 "BEFORE" $ path 1 "AFTER")
 ;;
 

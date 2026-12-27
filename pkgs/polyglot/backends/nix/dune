@@ -1,6 +1,6 @@
 (library
  (name polyglot_nix)
- (libraries polyglot)
+ (libraries polyglot polyglot_nixos)
  (preprocess
   (pps ppx_blob))
  (preprocessor_deps

@@ -1,1 +1,1 @@
-val files : ?binding:string -> Polyglot.Schema.t -> (string * string) list
+val files : ?binding:string -> Plan.t -> Polyglot.Schema.t -> (string * string) list

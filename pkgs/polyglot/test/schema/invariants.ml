@@ -15,7 +15,7 @@ let limits =
     [ Literal "limits "; Argument "max"; Literal " "; Argument "min"; Literal ";" ]
 ;;
 
-let root = { id = "config"; view = Named; forms = [ limits ] }
+let root = { id = "config"; forms = [ limits ] }
 
 let candidate =
   { language = "test"
@@ -80,6 +80,8 @@ let test_candidate () =
   invalid
     "invalid source"
     { limits with docs = Some { docs with origin = origin path 0 } };
+  invalid "identity" { limits with identity = Some "min" };
+  invalid "identity" { limits with identity = Some "missing" };
   invalid "duplicate" { limits with args = [ "a", Word; "a", Word ] };
   List.iter
     (fun emit -> invalid "each argument once" { limits with emit })
@@ -128,7 +130,7 @@ let test_wire () =
   in
   let invalid msg v = rejects msg (Schema_json.decode v) in
   let set name value = change name (Fun.const value) json in
-  invalid "unsupported schema format" (set "format" (`Int 1));
+  invalid "unsupported schema format" (set "format" (`Int 0));
   invalid "inconsistent" (set "id" (`String "config.other"));
   invalid "argument reference" (set "emit" (`List [ `Assoc [ "call", `String "x" ] ]));
   invalid "unknown kind" (set "kind" (`String "unknown"));

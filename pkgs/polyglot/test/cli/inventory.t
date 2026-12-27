@@ -63,8 +63,15 @@ Reject incomplete or incompatible descriptors.
 Published schemas have their own comparison domain.
 
   $ polyglot diff before schema.json
-  polyglot: cannot compare an inventory with a schema
+  polyglot: compare two inventories, two schemas or two inspection reports
   [1]
   $ sed 's/"kind": "word"/"kind": "ipv4"/' schema.json > new.json
   $ polyglot diff schema.json new.json | grep '"kind": "form"'
         "kind": "form",
+
+A saved inspection retains paths chosen by the publishing compiler.
+
+  $ polyglot inspect --schema schema.json > published
+  $ sed 's/"local_path": \[ "item" \]/"local_path": [ "former" ]/' published > older
+  $ polyglot diff older published | grep '"kind": "projection"'
+        "kind": "projection",

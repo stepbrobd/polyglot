@@ -23,15 +23,18 @@ let service api =
     api
 ;;
 
-let files ?binding schema =
+let files ?binding plan schema =
   let open Polyglot in
   let data = Schema.data schema in
-  let api, assets =
+  let scheduler, assets =
     match data.language, data.root with
-    | "bird", "root" ->
-      ( "args: import ./runtime.nix (args // { presentation = import ./bird.nix; })"
-      , [ "bird.nix", bird ] )
-    | _ -> "import ./runtime.nix", []
+    | "bird", "root" -> "presentation = import ./bird.nix; ", [ "bird.nix", bird ]
+    | _ -> "", []
+  in
+  let api =
+    Printf.sprintf
+      "args: import ./runtime.nix (args // { %splan = args.lib.importJSON ./nix.json; })"
+      scheduler
   in
   let entry =
     match binding with
@@ -44,6 +47,7 @@ let files ?binding schema =
     | Some _ -> ("program.nix", program) :: assets
   in
   ("schema.json", Json.encode (Schema_json.encode schema))
+  :: ("nix.json", Json.encode (Plan.encode plan))
   :: ("runtime.nix", runtime)
   :: (entry @ assets)
 ;;

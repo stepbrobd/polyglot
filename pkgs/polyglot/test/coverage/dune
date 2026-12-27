@@ -1,0 +1,3 @@
+(test
+ (name traces)
+ (libraries polyglot polyglot_docs polyglot_nix alcotest))

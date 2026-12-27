@@ -6,6 +6,7 @@ let header t =
   ; "version", `String t.version
   ; "build", Schema_json.Encode.build t.build
   ; "root", `String t.root
+  ; "claims", Coverage.claims
   ]
   @ Schema_json.Encode.program_fields t.program
 ;;
@@ -20,42 +21,101 @@ let coverage t =
     let excluded = List.filter (fun e -> e.scope = s.id) t.excluded in
     ( s.id
     , `Assoc
-        [ "forms", `Int (List.length s.forms)
-        ; "exclusion_entries", `Int (List.length excluded)
-        ; "excluded_units", `Int (List.fold_left (fun n e -> n + e.count) 0 excluded)
-        ; "direct", count (Some Direct)
-        ; "enclosing", count (Some Enclosing)
-        ; "missing", count None
-        ] )
+        (Coverage.counts s
+         @ [ "forms", `Int (List.length s.forms)
+           ; "exclusion_entries", `Int (List.length excluded)
+           ; "excluded_units", `Int (List.fold_left (fun n e -> n + e.count) 0 excluded)
+           ; "direct", count (Some Direct)
+           ; "enclosing", count (Some Enclosing)
+           ; "missing", count None
+           ]) )
   in
   "coverage", `Assoc (List.map summarize t.scopes)
 ;;
 
-let inventory schema =
+let entries plan t project =
+  let of_scope s =
+    let of_form f =
+      let info = ("scope", `String s.id) :: Schema_json.Encode.form s f in
+      let trace = Coverage.facts plan s f in
+      form_id s f, `Assoc (project f info trace)
+    in
+    List.map of_form s.forms
+  in
+  List.concat_map of_scope t.scopes
+;;
+
+let inventory plan schema =
   let t = data schema in
-  let selected s = List.map (fun f -> `String (form_id s f)) s.forms in
+  let inspect _ info trace = trace @ List.remove_assoc "docs" info in
+  let traces = entries plan t inspect in
   `Assoc
     (header t
-     @ [ coverage t
-       ; "selected", `List (List.concat_map selected t.scopes)
+     @ [ "inspection", `Int 1
+       ; coverage t
+       ; "selected", `List (List.map (fun (id, _) -> `String id) traces)
+       ; "trace", `Assoc traces
        ; "excluded", `List (List.map Schema_json.Encode.exclusion t.excluded)
        ])
 ;;
 
-let options schema =
+let options plan schema =
   let t = data schema in
   let source f =
     match t.build.source_url, f.origins with
     | Some base, o :: _ -> `String (Printf.sprintf "%s/%s#L%d" base o.path o.line)
     | _ -> `Null
   in
-  let entries s =
-    List.map
-      (fun f ->
-         let fields = Schema_json.Encode.form s f in
-         let info = ("scope", `String s.id) :: ("source", source f) :: fields in
-         form_id s f, `Assoc info)
-      s.forms
-  in
-  `Assoc (header t @ [ coverage t; "options", `Assoc (List.concat_map entries t.scopes) ])
+  let option f info trace = ("source", source f) :: ("trace", `Assoc trace) :: info in
+  `Assoc (header t @ [ coverage t; "options", `Assoc (entries plan t option) ])
+;;
+
+(* compare the published target paths without replanning either input *)
+let snapshot value =
+  Source.protect (fun () ->
+    let fields = Json.fields "inspection" value in
+    let get = Json.get "inspection" fields in
+    if Json.int "inspection" (get "inspection") <> 1
+    then Source.fail "unknown inspection format";
+    let root = Json.string "root" (get "root") in
+    let row (id, value) =
+      let fields = Json.fields id value in
+      let arg = Json.get id fields in
+      let scope = Json.string id (arg "scope") in
+      let name = Json.string id (arg "name") in
+      if id <> scope ^ "." ^ name || Json.string id (arg "id") <> id
+      then Source.fail "inconsistent form in inspection: %s" id;
+      let origins = List.map Schema_json.Decode.origin (Json.list id (arg "origins")) in
+      Inventory.entry
+        ~kind:"projection"
+        ~scope
+        ~origins
+        name
+        (List.remove_assoc "origins" fields)
+    in
+    let entries = List.map row (Json.fields "trace" (get "trace")) in
+    let exclusion value =
+      let fields = Json.fields "exclusion" value in
+      let arg = Json.get "exclusion" fields in
+      Inventory.entry
+        ~kind:"excluded"
+        ~scope:(Json.string "scope" (arg "scope"))
+        ~origins:[ Schema_json.Decode.origin (arg "origin") ]
+        (Json.string "name" (arg "name"))
+        (List.remove_assoc "origin" fields)
+    in
+    let excluded = List.map exclusion (Json.list "excluded" (get "excluded")) in
+    let header =
+      let metadata =
+        List.filter
+          (fun (k, _) -> not (List.mem k [ "language"; "version"; "trace"; "excluded" ]))
+          fields
+      in
+      Inventory.entry ~kind:"inspection" ~scope:"root" root metadata
+    in
+    Inventory.make
+      ~host:(Json.string "language" (get "language"))
+      ~version:(Json.string "version" (get "version"))
+      ~features:[]
+      (header :: (entries @ excluded)))
 ;;

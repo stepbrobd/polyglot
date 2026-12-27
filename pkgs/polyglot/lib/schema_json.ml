@@ -1,6 +1,6 @@
 open Schema
 
-let format = 0
+let format = 1
 
 module Encode = struct
   let string s = `String s
@@ -116,6 +116,7 @@ module Encode = struct
   let form scope (f : form) =
     [ "name", string f.name
     ; "id", string (form_id scope f)
+    ; "identity", option string f.identity
     ; ( "cardinality"
       , string
           (match f.cardinality with
@@ -129,17 +130,7 @@ module Encode = struct
     ]
   ;;
 
-  let scope s =
-    ( s.id
-    , `Assoc
-        [ ( "view"
-          , string
-              (match s.view with
-               | Named -> "named"
-               | Ordered -> "ordered") )
-        ; "forms", list (fun f -> `Assoc (form s f)) s.forms
-        ] )
-  ;;
+  let scope s = s.id, `Assoc [ "forms", list (fun f -> `Assoc (form s f)) s.forms ]
 
   let exclusion e =
     `Assoc
@@ -321,7 +312,16 @@ module Decode = struct
     let r =
       record
         scope
-        [ "name"; "id"; "cardinality"; "args"; "emit"; "docs"; "review"; "origins" ]
+        [ "name"
+        ; "id"
+        ; "identity"
+        ; "cardinality"
+        ; "args"
+        ; "emit"
+        ; "docs"
+        ; "review"
+        ; "origins"
+        ]
         v
     in
     let name = text r "name" in
@@ -336,6 +336,7 @@ module Decode = struct
     in
     { name
     ; cardinality
+    ; identity = optional (string id) (r "identity")
     ; args = items id (arg id) (r "args")
     ; emit = items id (piece id) (r "emit")
     ; docs = optional doc (r "docs")
@@ -345,14 +346,8 @@ module Decode = struct
   ;;
 
   let scope (id, obj) =
-    let r = record id [ "view"; "forms" ] obj in
-    let view =
-      match text r "view" with
-      | "named" -> Named
-      | "ordered" -> Ordered
-      | v -> Source.fail "%s has unknown view %S" id v
-    in
-    { id; view; forms = items id (form id) (r "forms") }
+    let r = record id [ "forms" ] obj in
+    { id; forms = items id (form id) (r "forms") }
   ;;
 
   let exclusion obj =

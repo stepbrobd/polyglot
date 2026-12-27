@@ -1,0 +1,121 @@
+open Polyglot
+open Schema
+module Index = Polyglot_docs.Index
+
+let ok = function
+  | Ok x -> x
+  | Error msg -> Alcotest.fail msg
+;;
+
+let field name v = Json.get "report" (Json.fields "report" v) name
+let strings xs = `List (List.map (fun x -> `String x) xs)
+let expect label a b = Alcotest.(check string) label (Json.encode a) (Json.encode b)
+let origins = [ origin "grammar" 1 ]
+
+let schema language root scopes =
+  check
+    { language
+    ; version = "1"
+    ; build = build 1
+    ; files = [ "grammar", Source.digest "" ]
+    ; root
+    ; program = None
+    ; scopes
+    ; excluded = []
+    }
+  |> ok
+;;
+
+let reports language root scopes =
+  let schema = schema language root scopes in
+  let plan = ok (Polyglot_nix.Plan.make schema) in
+  let report = Index.inventory plan schema in
+  let options = field "options" (Index.options plan schema) in
+  let trace id =
+    let inspected = field "trace" report |> field id in
+    let docs = field id options |> field "trace" in
+    Json.fields id docs |> List.iter (fun (k, v) -> expect k v (field k inspected));
+    inspected
+  in
+  trace, field "coverage" report
+;;
+
+let bind () =
+  let scalar name tokens =
+    form ~origins name [ "value", Enum tokens ] [ Literal (name ^ " "); Argument "value" ]
+  in
+  let names =
+    form
+      ~origins
+      ~cardinality:Many
+      "check-names"
+      [ "class", Enum [ "primary"; "response" ]; "policy", Enum [ "warn"; "fail" ] ]
+      [ Literal "check-names "; Argument "class"; Literal " "; Argument "policy" ]
+  in
+  let scopes =
+    [ { id = "options"; forms = [ names; scalar "forward" [ "first"; "only" ] ] }
+    ; { id = "zone.primary"; forms = [ scalar "check-names" [ "warn"; "fail" ] ] }
+    ]
+  in
+  let trace, counts = reports "bind" "options" scopes in
+  let global = trace "options.check-names" in
+  expect "two slots" (`String "record") (field "structure" global);
+  expect
+    "slot count"
+    (`Int 3)
+    (field "options" counts |> field "typedness" |> field "semantic");
+  let zone = trace "zone.primary.check-names" in
+  expect "one slot" (`String "leaf") (field "structure" zone);
+  expect
+    "disconnected scope"
+    (`String "missing")
+    (field "standalone" zone |> field "status");
+  let forward = trace "options.forward" in
+  expect
+    "standalone"
+    (`List [ strings [ "forward" ] ])
+    (field "standalone" forward |> field "paths");
+  let service = field "nixos" forward in
+  expect "delegated" (`String "delegated") (field "status" service);
+  expect "owner" (strings [ "services"; "bind"; "forward" ]) (field "delegated" service);
+  expect "no shadow setting" (`List []) (field "paths" service);
+  let selected, _ = reports "bind" "zone.primary" scopes in
+  expect
+    "unselected service root"
+    (`String "missing")
+    (selected "options.forward" |> field "nixos" |> field "status");
+  let zone = selected "zone.primary.check-names" in
+  expect
+    "standalone zone"
+    (`String "generated")
+    (field "standalone" zone |> field "status");
+  expect "no zone binding" (`String "missing") (field "nixos" zone |> field "status")
+;;
+
+let missing () =
+  let router = form ~origins "router-id" [ "value", Ipv4 ] [ Argument "value" ] in
+  let s = schema "bird" "root" [ { id = "root"; forms = [ router ] } ] in
+  match Polyglot_nix.Plan.make s with
+  | Error e when String.starts_with ~prefix:"missing BIRD scheduler input" e -> ()
+  | _ -> Alcotest.fail "generated a BIRD binding without scheduler inputs"
+;;
+
+let collision () =
+  let setting name = form ~origins name [ "value", Word ] [ Argument "value" ] in
+  let forms = [ setting "local"; setting "local-as" ] in
+  let s = schema "bird" "bgp" [ { id = "bgp"; forms } ] in
+  match Polyglot_nix.Plan.make s with
+  | Error e when String.starts_with ~prefix:"Nix option collision" e -> ()
+  | _ -> Alcotest.fail "local and local.as overlap"
+;;
+
+let () =
+  Alcotest.run
+    "coverage"
+    [ ( "paths"
+      , [ Alcotest.test_case "BIND scopes and ownership" `Quick bind
+        ; Alcotest.test_case "missing BIRD declarations" `Quick missing
+        ; Alcotest.test_case "prefix collision" `Quick collision
+        ] )
+    ]
+;;

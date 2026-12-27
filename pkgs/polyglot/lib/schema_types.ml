@@ -67,10 +67,6 @@ type cardinality =
   | Optional
   | Many
 
-type view =
-  | Named
-  | Ordered
-
 type relation =
   | Direct
   | Enclosing
@@ -85,6 +81,7 @@ type doc =
 type form =
   { name : string
   ; args : (string * kind) list
+  ; identity : string option
   ; cardinality : cardinality
   ; emit : piece list
   ; origins : origin list
@@ -94,7 +91,6 @@ type form =
 
 type scope =
   { id : string
-  ; view : view
   ; forms : form list
   }
 

@@ -46,10 +46,7 @@ let schema =
     ; files = [ "example", Source.digest "example" ]
     ; root = "root"
     ; program = None
-    ; scopes =
-        [ { id = "root"; view = Ordered; forms = [ member ] }
-        ; { id = "fields"; view = Named; forms = fields }
-        ]
+    ; scopes = [ { id = "root"; forms = [ member ] }; { id = "fields"; forms = fields } ]
     ; excluded = []
     }
   |> ok

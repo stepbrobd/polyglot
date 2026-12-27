@@ -80,6 +80,17 @@ prepared.overrideAttrs (old: {
       .program.attributes.bgp_med == {optional:true, writable:true} and
       .coverage.bgp.direct == 5 and .coverage.bgp.enclosing == 1
     ' "$out/docs/options.json"
+    jq -e '
+      .trace["bgp.local-as"].nixos.paths == [["services","bird","settings","protocol","bgp","<name>","local","as"]] and
+      .trace["bgp.hold-time"].typedness.value != null and
+      .trace["root.function"].verification == "Template.complete_spec"
+    ' "$out/inventory.json"
+    jq '.scopes.ipv4.forms[0].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
+    if polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad" > /dev/null 2> rejection; then
+      echo "accepted a function as a channel filter" >&2
+      exit 1
+    fi
+    grep -F 'filter reference' rejection
     polyglot inspect --schema "$out/schema.json" --values ${../../../../examples/bird/import-med.json} > effects.json
     jq -e '
       .programs[0].direct_effects as $fn | .programs[1].direct_effects as $filter |

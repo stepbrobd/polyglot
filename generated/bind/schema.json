@@ -1,5 +1,5 @@
 {
-  "format": 0,
+  "format": 1,
   "language": "bind",
   "version": "9.20.32",
   "build": {
@@ -18,11 +18,11 @@
   "root": "options",
   "scopes": {
     "options": {
-      "view": "named",
       "forms": [
         {
           "name": "check-mx",
           "id": "options.check-mx",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {
@@ -50,6 +50,7 @@
         {
           "name": "check-names",
           "id": "options.check-names",
+          "identity": null,
           "cardinality": "many",
           "args": [
             {
@@ -86,6 +87,7 @@
         {
           "name": "disable-empty-zone",
           "id": "options.disable-empty-zone",
+          "identity": null,
           "cardinality": "many",
           "args": [ { "name": "value", "kind": "word" } ],
           "emit": [ "disable-empty-zone ", { "arg": "value" }, ";" ],
@@ -107,6 +109,7 @@
         {
           "name": "port",
           "id": "options.port",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {
@@ -136,6 +139,7 @@
         {
           "name": "recursion",
           "id": "options.recursion",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
@@ -159,11 +163,11 @@
       ]
     },
     "zone.primary": {
-      "view": "named",
       "forms": [
         {
           "name": "check-names",
           "id": "zone.primary.check-names",
+          "identity": null,
           "cardinality": "optional",
           "args": [
             {

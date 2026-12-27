@@ -55,12 +55,12 @@ let project source build ~version manual (evidence : Evidence.t) =
   let keyword = Build.keyword build in
   let number = [ rule "expr" "NUM"; evidence.number ] in
   let address = evidence.address in
-  let make ?cardinality ?review name anchor tokens origins args body =
+  let make ?identity ?cardinality ?review name anchor tokens origins args body =
     let words, spellings = List.split (List.map keyword tokens) in
     let origins = origins @ spellings @ evidence.word in
     let docs = manual anchor in
     let prefix = Literal (String.concat " " words ^ " ") in
-    form ?cardinality ?review ~docs ~origins name args (prefix :: body)
+    form ?identity ?cardinality ?review ~docs ~origins name args (prefix :: body)
   in
   let scalar ?review name anchor tokens origins kind =
     make
@@ -199,6 +199,7 @@ let project source build ~version manual (evidence : Evidence.t) =
   let protocol ?cardinality ?(extra = []) anchor token lhs args body =
     let start = lhs ^ "_start" in
     make
+      ~identity:"name"
       ?cardinality
       ~review:
         "Use an unquoted identifier. BIRD resolves reserved and previously defined names."
@@ -242,6 +243,7 @@ let project source build ~version manual (evidence : Evidence.t) =
   let functions, filters = Functions.read source build ~version ~evidence ~manual in
   let definition name origins review fields header finish =
     form
+      ~identity:"name"
       ~cardinality:Many
       ~review
       ~docs:(manual ("opt-" ^ name))
@@ -273,9 +275,9 @@ let project source build ~version manual (evidence : Evidence.t) =
       Decision
   in
   ( program
-  , [ { id = "root"; view = Ordered; forms = [ router; device; fn; filter; peer ] }
-    ; { id = "bgp"; view = Named; forms = [ local; neighbor; hold; passive; wait; ipv4 ] }
-    ; { id = "ipv4"; view = Named; forms = [ import; export ] }
+  , [ { id = "root"; forms = [ router; device; fn; filter; peer ] }
+    ; { id = "bgp"; forms = [ local; neighbor; hold; passive; wait; ipv4 ] }
+    ; { id = "ipv4"; forms = [ import; export ] }
     ] )
 ;;
 

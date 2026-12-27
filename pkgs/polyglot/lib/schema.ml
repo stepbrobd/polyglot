@@ -6,8 +6,8 @@ let origin ?column ?last path line =
   { path; line; last = Option.value ~default:line last; column }
 ;;
 
-let form ?(cardinality = Optional) ?docs ?review ~origins name args emit =
-  { name; args; cardinality; emit; origins; docs; review }
+let form ?identity ?(cardinality = Optional) ?docs ?review ~origins name args emit =
+  { name; args; identity; cardinality; emit; origins; docs; review }
 ;;
 
 let data t = t
@@ -189,6 +189,12 @@ let check_form t scope (f : form) =
        name "argument" arg;
        check_kind (id ^ "." ^ arg) kind)
     f.args;
+  Option.iter
+    (fun key ->
+       match List.assoc_opt key f.args with
+       | Some (Identifier _) -> ()
+       | _ -> fail "%s identity %s must name an identifier argument" id key)
+    f.identity;
   let roles =
     List.filter_map
       (function
