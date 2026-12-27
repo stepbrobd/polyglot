@@ -1,0 +1,76 @@
+#define _GNU_SOURCE
+#include <fcntl.h>
+#include <unistd.h>
+#include "test/birdtest.h"
+#include "test/bt-utils.h"
+#include "nest/protocol.h"
+#include "filter/filter.h"
+#include "proto/bgp/bgp.h"
+
+static int read_config(byte *buf, uint max, int fd)
+{
+  int n = read(fd, buf, max);
+  if (n < 0)
+    cf_error("Cannot read configuration");
+  return n;
+}
+
+static const char *policy(const struct filter *filter)
+{
+  if (filter == FILTER_ACCEPT)
+    return "all";
+  if (filter == FILTER_REJECT)
+    return "none";
+  if (filter == FILTER_UNDEF)
+    return "unset";
+  return "filter";
+}
+
+static void channel(struct proto_config *proto, uint family)
+{
+  struct channel_config *ch = proto_cf_find_channel(proto, family);
+  if (ch)
+    printf(" %s/%s", policy(ch->in_filter), policy(ch->out_filter));
+  else
+    printf(" -");
+}
+
+int main(int argc, char **argv)
+{
+  if (argc != 3)
+    return 2;
+
+  bt_init(1, argv);
+  bt_bird_init();
+
+  /* observe parser state before any configuration commit or protocol startup */
+  struct config *cfg = config_alloc(argv[1]);
+  cfg->file_fd = open(argv[1], O_RDONLY);
+  if (cfg->file_fd < 0)
+    return 2;
+  cf_read_hook = read_config;
+  int ok = config_parse(cfg);
+  close(cfg->file_fd);
+  if (!ok) {
+    fprintf(stderr, "line %d %s\n", cfg->err_lino, cfg->err_msg);
+    return 1;
+  }
+
+  struct symbol *sym = cf_find_symbol(cfg, argv[2]);
+  if (!sym || sym->class != SYM_PROTO || sym->proto->protocol != &proto_bgp) {
+    fprintf(stderr, "No BGP protocol named %s\n", argv[2]);
+    return 1;
+  }
+
+  struct bgp_config *p = (struct bgp_config *) sym->proto;
+  char source[128], remote[128];
+  bsprintf(source, "%I", p->local_ip);
+  bsprintf(remote, "%I", p->remote_ip);
+  printf("%s %u %s %u %u %d %u", ipa_zero(p->local_ip) ? "-" : source,
+         p->local_as, remote, p->remote_as, p->hold_time, p->multihop,
+         p->connect_delay_time);
+  channel(sym->proto, NET_IP4);
+  channel(sym->proto, NET_IP6);
+  putchar('\n');
+  return 0;
+}

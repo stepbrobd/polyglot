@@ -8,6 +8,20 @@ let
     scope = "bgp";
   };
 
+  observer = bird.overrideAttrs (_: {
+    pname = "polyglot-${name}-observer";
+    buildPhase = ''
+      runHook preBuild
+      cp ${../../test/bird/observe.c} test/observe.c
+      make -j"$NIX_BUILD_CORES" tests_targets=obj/test/observe obj/test/observe
+      runHook postBuild
+    '';
+    doCheck = false;
+    installPhase = ''
+      install -Dm755 obj/test/observe "$out/bin/bird-observe"
+    '';
+  });
+
   prepared = bird.overrideAttrs (old: {
     pname = "polyglot-${name}";
     nativeBuildInputs = old.nativeBuildInputs ++ integration.nativeBuildInputs;
@@ -58,7 +72,7 @@ let
 in
 prepared.overrideAttrs (old: {
   passthru = { inherit evidence; };
-  nativeBuildInputs = old.nativeBuildInputs ++ [ bird ];
+  nativeBuildInputs = old.nativeBuildInputs ++ [ bird observer ];
   inherit (integration) installPhase;
   postInstall = ''
     test -s ${withoutBgp}

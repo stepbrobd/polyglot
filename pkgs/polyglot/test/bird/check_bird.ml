@@ -52,6 +52,57 @@ let native ?reject config =
     | _, Error (out, err) -> failwith (sprintf "BIRD rejected\n%s\n%s%s" config out err))
 ;;
 
+let observe name expected config =
+  Probe.with_file (config ^ "\n") (fun path ->
+    match Probe.run "bird-observe" [ path; name ] with
+    | Ok output when String.trim output = expected -> ()
+    | Ok output ->
+      failwith (sprintf "BIRD stored %s\nExpected %s\n%s" output expected config)
+    | Error (out, err) ->
+      failwith (sprintf "BIRD observation failed\n%s%s\n%s" out err config))
+;;
+
+let copies () =
+  let base =
+    "local 2001:db8::2 as 64512; neighbor 2001:db8::1 as 64513; hold time 30; ipv6 { \
+     import none; export none; };"
+  in
+  let config kind statements =
+    lines
+      [ header
+      ; links
+      ; kind ^ " bgp original { " ^ base ^ " }"
+      ; "protocol bgp transit6 from original { " ^ statements ^ " }"
+      ]
+  in
+  let verify kind changes expected =
+    let text = config kind changes in
+    native text;
+    observe "transit6" expected text
+  in
+  verify "template" "" "2001:db8::2 64512 2001:db8::1 64513 30 0 5 - none/none";
+  verify
+    "template"
+    "neighbor as 64512;"
+    "2001:db8::2 64512 2001:db8::1 64512 30 64 5 - none/none";
+  verify
+    "protocol"
+    "neighbor as 64512;"
+    "2001:db8::2 64512 2001:db8::1 64512 30 0 5 - none/none";
+  verify
+    "template"
+    "hold time 31; hold time 32; direct; multihop 3; ipv6 { export all; };"
+    "2001:db8::2 64512 2001:db8::1 64513 32 3 5 - none/all";
+  verify
+    "template"
+    "hold time 32; hold time 31; multihop 3; direct;"
+    "2001:db8::2 64512 2001:db8::1 64513 31 0 5 - none/none";
+  native
+    ~reject:"Only one neighbor per BGP instance"
+    (config "template" "neighbor 2001:db8::4;");
+  native ~reject:"Multiple ipv6 channels" (config "template" "ipv6 {}; ipv6 {};")
+;;
+
 let dependencies rendered =
   let callee =
     "function transit_cost(int link_cost) -> int {\nreturn (link_cost + 1);\n}"
@@ -114,6 +165,7 @@ let () =
     | [| _; schema; file |] -> schema, Yojson.Safe.from_file file
     | _ -> failwith "Usage: check_bird SCHEMA RENDERS_JSON"
   in
+  copies ();
   let check ?reject ?(wrap = Fun.id) name input expected =
     let compare source expected text =
       if not (String.equal expected text)
