@@ -4,6 +4,7 @@ type t
 
 type entry
 
+(** Origins retain the order of the corresponding occurrences in [facts]. *)
 val entry
   :  ?origins:Schema.origin list
   -> kind:string

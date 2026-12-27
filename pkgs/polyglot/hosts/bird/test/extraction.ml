@@ -223,11 +223,15 @@ let inventory () =
   let value = Inventory.encode base in
   assert (list "features" value = []);
   let production = "conf_entries -> ROUTE $@ END %prec LOW" in
-  let facts name =
-    list "entries" value
-    |> List.find (fun e -> field "name" e = `String name)
-    |> field "facts"
+  let entry name =
+    list "entries" value |> List.find (fun e -> field "name" e = `String name)
   in
+  let facts name = field "facts" (entry name) in
+  Alcotest.(check (list string))
+    "origins follow action order across files"
+    [ "proto/static/config.Y"; "proto/bgp/config.Y" ]
+    (list "origins" (entry production)
+     |> List.map (fun x -> Json.string "path" (field "path" x)));
   assert (field "token" (facts "route") = `String "ROUTE");
   assert (field "type" (facts "NET_IP4") = `String "T_ENUM_NET_TYPE");
   assert (field "count" (facts production) = `Int 2);

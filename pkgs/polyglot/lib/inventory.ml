@@ -55,7 +55,7 @@ let entry ?(origins = []) ~kind ~scope name facts =
   { kind = label "kind" kind
   ; scope = label "scope" scope
   ; name = label "name" name
-  ; origins = List.sort compare origins
+  ; origins
   ; facts = canonical name (`Assoc facts)
   }
 ;;
@@ -128,7 +128,7 @@ let of_schema schema =
        @ Schema_json.Encode.program_fields data.program)
   in
   let file (path, hash) =
-    entry ~kind:"source" ~scope:"files" path [ "digest", `String hash ]
+    entry ~kind:"source" ~scope:"files" path [ "sha256", `String hash ]
   in
   Source.protect (fun () ->
     make
