@@ -23,23 +23,27 @@ buildDunePackage {
     head
   ];
 
-  src = lib.fileset.toSource {
-    root = ../../.;
-    fileset = lib.fileset.unions [
-      ../../dune-project
-      ../../dune-workspace
-      ./dune-project
-      ./backends
-      ./bin
-      ./bindings
-      # upstream probes and Nix integration tests run outside Dune
-      (lib.fileset.fileFilter (f: !(f.hasExt "nix" || f.hasExt "c")) ./hosts)
-      ./lib
-      ./readers
-      ./theories
-      (lib.fileset.fileFilter (f: !(f.hasExt "nix" || f.hasExt "c")) ./test)
-    ];
-  };
+  src =
+    let
+      duneFiles = lib.fileset.fileFilter (f: !(lib.any f.hasExt [ "nix" "c" "sh" ]));
+    in
+    lib.fileset.toSource {
+      root = ../../.;
+      fileset = lib.fileset.unions [
+        ../../dune-project
+        ../../dune-workspace
+        ./dune-project
+        ./backends
+        ./bin
+        ./bindings
+        # upstream probes and Nix integration tests run outside Dune
+        (duneFiles ./hosts)
+        ./lib
+        ./readers
+        ./theories
+        (duneFiles ./test)
+      ];
+    };
 
   env.DUNE_CACHE = "disabled";
 
