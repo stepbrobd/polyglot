@@ -16,6 +16,7 @@
 
 buildDunePackage {
   pname = "polyglot";
+  outputs = [ "out" "tests" ];
   version = with lib; pipe ./dune-project [
     readFile
     (match ".*\\(version ([^\n]+)\\).*")
@@ -45,6 +46,13 @@ buildDunePackage {
   nativeCheckInputs = [ pkgsFinal.bison ];
   checkInputs = [ alcotest qcheck-core qcheck-alcotest ];
   doCheck = true;
+  postInstall = ''
+    for host in bind bird; do
+      driver="pkgs/polyglot/test/$host/check_$host.exe"
+      dune build -p polyglot "$driver"
+      install -Dm755 "_build/default/$driver" "$tests/bin/check_$host"
+    done
+  '';
   meta = {
     description = "Trying to speak many configuration languages";
     license = lib.licenses.mit;

@@ -1,0 +1,3 @@
+(library
+ (name probe)
+ (libraries unix yojson))

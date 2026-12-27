@@ -1,0 +1,124 @@
+open Printf
+
+let item form args = `Assoc [ "form", `String form; "args", `Assoc args ]
+let value form arg = item form [ "value", arg ]
+let doc scope items = `Assoc [ "scope", `String scope; "items", `List items ]
+let router = value "root.router-id" (`String "192.0.2.10")
+let device name = item "root.protocol-device" [ "name", `String name ]
+let local = value "bgp.local-as" (`Int 64512)
+let neighbor = item "bgp.neighbor" [ "address", `String "192.0.2.11"; "as", `Int 64513 ]
+let hold time = value "bgp.hold-time" (`Int time)
+
+let timers passive =
+  [ hold 30
+  ; value "bgp.passive" (`Bool passive)
+  ; item "bgp.error-wait-time" [ "lower", `Int 5; "upper", `Int 60 ]
+  ]
+;;
+
+let peer fields =
+  let policy name mode = value ("ipv4." ^ name) (`String mode) in
+  let channel =
+    value "bgp.ipv4" (`List [ policy "import" "all"; policy "export" "none" ])
+  in
+  item
+    "root.protocol-bgp"
+    [ "name", `String "transit4"; "body", `List ((local :: fields) @ [ channel ]) ]
+;;
+
+(* hand-written expectations also supply a complete file for BGP fragments *)
+let header = "router id 192.0.2.10;"
+let links = "protocol device links { }"
+let remote = "neighbor 192.0.2.11 as 64513;"
+let lines = String.concat "\n"
+
+let block fields =
+  lines
+    ([ "protocol bgp transit4 {"; "local as 64512;" ]
+     @ fields
+     @ [ "ipv4 {"; "import all;"; "export none;"; "};"; "}" ])
+;;
+
+let file fields = lines [ header; links; block fields ]
+let enclose fragment = file [ remote; fragment ]
+let hold_line time = sprintf "hold time %d;" time
+
+let native ?reject config =
+  Probe.with_file (config ^ "\n") (fun path ->
+    match reject, Probe.run "bird" [ "-p"; "-c"; path ] with
+    | None, Ok _ -> ()
+    | Some affix, Error (out, err) when String.includes ~affix (out ^ err) -> ()
+    | Some reason, Ok _ -> failwith (sprintf "BIRD accepted %s\n%s" reason config)
+    | _, Error (out, err) -> failwith (sprintf "BIRD rejected\n%s\n%s%s" config out err))
+;;
+
+let matches expected text =
+  String.equal expected text || String.equal (expected ^ "\n") text
+;;
+
+let () =
+  let schema, renders =
+    match Sys.argv with
+    | [| _; schema; file |] -> schema, Yojson.Safe.from_file file
+    | _ -> failwith "Usage: check_bird SCHEMA RENDERS_JSON"
+  in
+  let check ?reject ?(wrap = Fun.id) name input expected =
+    let compare source text =
+      if not (matches expected text)
+      then
+        failwith (sprintf "%s %s\nExpected\n%s\nReceived\n%s" source name expected text);
+      native ?reject (wrap text)
+    in
+    compare "Nix" Yojson.Safe.Util.(member name renders |> to_string);
+    match Probe.render schema input with
+    | Ok output -> compare "Polyglot" output
+    | Error (out, err) -> failwith (sprintf "Cannot render %s\n%s%s" name out err)
+  in
+  let invalid input =
+    match Probe.render schema input with
+    | Error ("", err) when String.trim err <> "" -> ()
+    | _ -> failwith ("Expected a render error for " ^ Yojson.Safe.to_string input)
+  in
+  let root fields = doc "root" [ router; device "links"; peer fields ] in
+  let delay = "error wait time 5, 60;" in
+  let full = file [ remote; "hold time 30;"; "passive on;"; delay ] in
+  check "full" (root (neighbor :: timers true)) full;
+  check
+    "omitted"
+    (doc "root" [ router; peer [ neighbor ]; device "links" ])
+    (lines [ header; block [ remote ]; links ]);
+  check ~reject:"Neighbor must be configured" "missing" (root []) (file []);
+  check
+    ~wrap:enclose
+    "disabled"
+    (doc "bgp" (timers false))
+    (lines [ "hold time 30;"; "passive off;"; delay ]);
+  List.iter
+    (fun (name, n) -> check ~wrap:enclose name (doc "bgp" [ hold n ]) (hold_line n))
+    [ "zero", 0; "minimum", 3; "maximum", 65535 ];
+  List.iter
+    (fun n ->
+       invalid (doc "bgp" [ hold n ]);
+       native ~reject:"Hold time must be in range" (enclose (hold_line n)))
+    [ 1; 2; 65536 ];
+  List.iter
+    invalid
+    [ doc "root" [ hold 30 ]
+    ; doc "root" [ router; router ]
+    ; doc "root" [ device "bad ;" ]
+    ; doc "root" [ device (String.make 65 'x') ]
+    ; root [ router ]
+    ; root [ item "bgp.error-wait-time" [ "lower", `Int 5 ] ]
+    ; root [ item "bgp.neighbor" [ "address", `String "192.0.2.256"; "as", `Int 64513 ] ]
+    ];
+  (* BIRD accepts both edits, while the requested values distinguish them *)
+  List.iter
+    (fun changed ->
+       native changed;
+       if matches full changed then failwith ("Missed mutation\n" ^ changed))
+    [ file [ "neighbor 192.0.2.11 as 64514;"; "hold time 30;"; "passive on;"; delay ]
+    ; file [ remote; "hold time 30;"; "passive on;"; "error wait time 60, 5;" ]
+    ];
+  print_endline
+    "BIRD passed seven cases per emitter, six hold time boundaries and two mutations"
+;;

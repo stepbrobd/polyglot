@@ -1,0 +1,3 @@
+(executable
+ (name check_bird)
+ (libraries probe yojson))
