@@ -129,10 +129,7 @@ let diff left right =
       Ok (`Projection, t)
     | _ ->
       let* schema = Schema_json.decode value in
-      let* plan = Polyglot_nix.Plan.make schema in
-      let* t =
-        Inventory.of_schema ~projection:(Polyglot_docs.Coverage.facts plan) schema
-      in
+      let* t = Inventory.of_schema schema in
       Ok (`Schema, t)
   in
   let* kind, before = load left in

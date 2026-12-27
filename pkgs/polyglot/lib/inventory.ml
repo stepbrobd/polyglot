@@ -77,9 +77,8 @@ let make ~host ~version ~features entries =
   }
 ;;
 
-(* compare published projections separately from upstream evidence. Line
-   shifts affect provenance, not the identity or meaning of a form. *)
-let of_schema ~projection schema =
+(* line shifts affect provenance, not the identity of a form *)
+let of_schema schema =
   let open Schema in
   let data = data schema in
   let of_scope scope =
@@ -96,12 +95,7 @@ let of_schema ~projection schema =
           | "docs", `Assoc fields -> "docs", `Assoc (List.remove_assoc "origin" fields)
           | other -> other)
       in
-      entry
-        ~kind:"form"
-        ~scope:scope.id
-        ~origins
-        f.name
-        (("projection", `Assoc (projection scope f)) :: facts)
+      entry ~kind:"form" ~scope:scope.id ~origins f.name facts
     in
     header :: List.map of_form scope.forms
   in

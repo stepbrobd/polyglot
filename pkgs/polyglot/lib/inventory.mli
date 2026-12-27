@@ -14,12 +14,7 @@ val entry
   -> entry
 
 val make : host:string -> version:string -> features:string list -> entry list -> t
-
-val of_schema
-  :  projection:(Schema.scope -> Schema.form -> Json.fields)
-  -> Schema.t
-  -> (t, string) result
-
+val of_schema : Schema.t -> (t, string) result
 val encode : t -> Json.t
 val decode : Json.t -> (t, string) result
 val diff : t -> t -> (Json.t, string) result
