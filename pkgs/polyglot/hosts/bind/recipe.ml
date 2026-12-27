@@ -44,7 +44,7 @@ let select
          ?review
          ?identity
          ~cardinality
-         ?docs:(docs name)
+         ?docs:(Manual.lookup docs id name)
          ~origins:(row.origin :: extra)
          name
          args
@@ -58,7 +58,12 @@ let select
   in
   let named kind =
     let args, body = clauses kind [ "name", Word ] in
-    make ~identity:"name" args ([ Literal "\""; Argument "name"; Literal "\" " ] @ body)
+    let identity, review =
+      if name = "dlz"
+      then None, Some "BIND searches these databases in declaration order."
+      else Some "name", None
+    in
+    make ?identity ?review args ([ Literal "\""; Argument "name"; Literal "\" " ] @ body)
   in
   let collection entries =
     make [ "value", entries ] [ Literal "{ "; Argument "value"; Literal " }" ]
@@ -86,6 +91,7 @@ let select
       ([ Literal "\""; Argument "name"; Literal "\""; Argument "class"; Literal " " ]
        @ body)
   | Named, ("acl" | "options" | "view"), _, _, _ -> stale "with its configured header"
+  | Zone "in-view", "in-view", String, [], _ -> exclude "scope discriminator"
   | Zone kind, "type", Enum values, [], [ Atom atom ]
     when atom = kind && List.mem kind values -> exclude "scope discriminator"
   | Zone _, "type", _, _, _ -> stale "with a zone discriminator"
@@ -106,11 +112,18 @@ let select
       [ Argument "class"; Literal " "; Argument "policy" ]
   | (Options | View), "check-names", _, _, _ ->
     stale "with repeated class and policy choice groups in that order"
+  | Options, _, codec, flags, body when List.mem name ports ->
+    (match codec, flags, body with
+     | Uint32, [], [ Atom "<integer>" ] ->
+       scalar
+         ~review:"check_port rejects values at or above UINT16_MAX in global options."
+         ~extra:evidence
+         (Integer [ 0L, 65534L ])
+     | _ -> stale "with one unsigned integer port")
   | _, _, codec, flags, body ->
     (match List.filter (( <> ) "multi") flags with
      | _ :: _ as flags -> exclude (String.concat ", " (List.map reason flags))
      | [] ->
-       let port = scope = Options && List.mem name ports in
        (match codec, body with
         | Aml, [ Address_match_list ] -> collection Matches.list
         | String, [ Atom "<string>" ] | Quoted, [ Atom "<quoted_string>" ] ->
@@ -128,12 +141,6 @@ let select
         | Prefix_map, [ Atom "<netprefix>"; Complex ] ->
           let args, body = clauses (id ^ "." ^ name) [ "prefix", Network ] in
           make args ([ Argument "prefix"; Literal " " ] @ body)
-        | Uint32, [ Atom "<integer>" ] when port && cardinality = Optional ->
-          scalar
-            ~review:"check_port rejects values at or above UINT16_MAX in global options."
-            ~extra:evidence
-            (Integer [ 0L, 65534L ])
-        | _ when port -> stale "with one unsigned integer port"
         | Uint32, [ Atom "<integer>" ] -> scalar (Integer [ 0L, 4294967295L ])
         | Boolean, [ Atom "<boolean>" ] ->
           scalar
@@ -151,7 +158,12 @@ let select
 let project ~docs ~ports scope rows =
   let id = Export.id scope in
   let forms, excluded = List.partition_map (select ~docs ~ports scope) rows in
-  if scope = Options && not (List.exists (fun (f : form) -> f.name = "port") forms)
-  then Source.fail "missing required options.port descriptor";
+  if scope = Options
+  then
+    List.iter
+      (fun port ->
+         if not (List.exists (fun (f : form) -> f.name = port) forms)
+         then Source.fail "missing required options.%s descriptor" port)
+      (fst ports);
   { id; forms }, excluded
 ;;

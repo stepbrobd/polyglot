@@ -153,7 +153,7 @@ let
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
       description = lib.optionalString (form ? notice) "**${form.notice}**\n\n"
-        + lib.optionalString (form.docs != null) "${form.docs.text}\n\n"
+        + lib.optionalString (form.docs != null && (form.docs.relation or "direct") == "direct") "${form.docs.text}\n\n"
         + lib.optionalString (form ? review && form.review != null) "${form.review}\n\n"
         + "`${form.id}` from ${sources}."
         + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);

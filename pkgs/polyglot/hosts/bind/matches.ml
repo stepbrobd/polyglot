@@ -14,9 +14,10 @@ let scopes source ~docs =
   let branch = origin "parse_addrmatchelt" in
   let series = origin "cfg_parse_bracketed_list" in
   let docs = Option.map (fun d -> { d with relation = Enclosing }) (docs "acl") in
-  let tag ?(extra = []) name kind prefix suffix =
+  let tag ?(extra = []) name kind prefix suffix review =
     form
       ?docs
+      ~review
       ~origins:(branch :: series :: extra)
       name
       [ "value", kind ]
@@ -30,10 +31,23 @@ let scopes source ~docs =
             Network
             ""
             ""
-        ; tag ~extra:[ origin "cfg_parse_astring" ] "acl" Word "\"" "\""
-        ; tag "key" quoted "key " ""
-        ; tag "group" list "{ " " }"
-        ; tag ~extra:[ origin "print_negated" ] "negate" (Variant "match") "!" ""
+            "Match this IP address or network prefix."
+        ; tag
+            ~extra:[ origin "cfg_parse_astring" ]
+            "acl"
+            Word
+            "\""
+            "\""
+            "Match a named or built-in ACL."
+        ; tag "key" quoted "key " "" "Match the name of the signing key."
+        ; tag "group" list "{ " " }" "Match an ordered group of address match elements."
+        ; tag
+            ~extra:[ origin "print_negated" ]
+            "negate"
+            (Variant "match")
+            "!"
+            ""
+            "Negate the matching element."
         ]
     }
   ; { id = "strings"

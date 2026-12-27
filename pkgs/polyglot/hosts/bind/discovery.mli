@@ -24,6 +24,7 @@ type configured =
   ; scopes : Export.scope list
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
+  ; unexported : (string * string * string) list
   }
 
 val configured : Source.t -> Json.t -> configured

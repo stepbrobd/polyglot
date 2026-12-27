@@ -11,6 +11,7 @@
   "files": {
     "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
     "descriptors.json": "a4b9d521ad7e453c04077b8c5ef25d7f1e665796748ebd264be683e89ade5812",
+    "doc/arm/dlz.inc.rst": "acce4f9d3b88fdb2f679206129779695bf2bffaad425c38dafbb194b20d1e320",
     "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
     "doc/misc/Makefile.am": "e1b37475c58fec3871d867b0d280c323ac82619b53f34b747e380cd5f6b038ed",
     "doc/misc/forward.zoneopt": "0620ee3003e69ec7a88d8dbd7ed25a57b1b4f34669b7405327c9ba704f5efeee",
@@ -49,7 +50,7 @@
               "last": 457
             }
           },
-          "review": null,
+          "review": "Match this IP address or network prefix.",
           "origins": [
             { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
             { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
@@ -74,7 +75,7 @@
               "last": 457
             }
           },
-          "review": null,
+          "review": "Match a named or built-in ACL.",
           "origins": [
             { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
             { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
@@ -100,7 +101,7 @@
               "last": 457
             }
           },
-          "review": null,
+          "review": "Match the name of the signing key.",
           "origins": [
             { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
             { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 }
@@ -131,7 +132,7 @@
               "last": 457
             }
           },
-          "review": null,
+          "review": "Match an ordered group of address match elements.",
           "origins": [
             { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
             { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 }
@@ -156,7 +157,7 @@
               "last": 457
             }
           },
-          "review": null,
+          "review": "Negate the matching element.",
           "origins": [
             { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
             { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
@@ -207,7 +208,7 @@
         {
           "name": "dlz",
           "id": "named.dlz",
-          "identity": "name",
+          "identity": null,
           "cardinality": "many",
           "args": [
             { "name": "name", "kind": "word" },
@@ -223,8 +224,17 @@
             "\n}",
             ";"
           ],
-          "docs": null,
-          "review": null,
+          "docs": {
+            "text": "Configures a Dynamically Loadable Zone (DLZ) database in `named.conf`.",
+            "anchor": "https://github.com/isc-projects/bind9/blob/v9.20.32/doc/arm/dlz.inc.rst#L36",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/dlz.inc.rst",
+              "line": 36,
+              "last": 38
+            }
+          },
+          "review": "BIND searches these databases in declaration order.",
           "origins": [
             { "path": "doc/misc/options", "line": 8, "last": 11 }
           ]
@@ -430,7 +440,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype primary;\n",
+            " {\n",
+            "type primary;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -465,7 +476,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype secondary;\n",
+            " {\n",
+            "type secondary;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -500,7 +512,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype mirror;\n",
+            " {\n",
+            "type mirror;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -535,7 +548,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype forward;\n",
+            " {\n",
+            "type forward;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -570,7 +584,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype hint;\n",
+            " {\n",
+            "type hint;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -605,7 +620,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype stub;\n",
+            " {\n",
+            "type stub;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -640,7 +656,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype static-stub;\n",
+            " {\n",
+            "type static-stub;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -675,7 +692,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype redirect;\n",
+            " {\n",
+            "type redirect;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -694,41 +712,6 @@
             { "path": "doc/misc/redirect.zoneopt", "line": 1, "last": 1 },
             { "path": "doc/misc/redirect.zoneopt", "line": 2, "last": 2 }
           ]
-        },
-        {
-          "name": "zone-in-view",
-          "id": "named.zone-in-view",
-          "identity": "name",
-          "cardinality": "many",
-          "args": [
-            { "name": "name", "kind": "word" },
-            { "name": "class", "kind": "word", "optional_prefix": " " },
-            { "name": "body", "kind": "block", "scope": "zone.in-view" }
-          ],
-          "emit": [
-            "zone \"",
-            { "arg": "name" },
-            "\"",
-            { "arg": "class" },
-            " {\n",
-            { "arg": "body" },
-            "\n};"
-          ],
-          "docs": {
-            "text": "Specifies the zone in a BIND 9 configuration.",
-            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zone",
-            "relation": "direct",
-            "origin": {
-              "path": "doc/arm/reference.rst",
-              "line": 7056,
-              "last": 7058
-            }
-          },
-          "review": null,
-          "origins": [
-            { "path": "doc/misc/in-view.zoneopt", "line": 1, "last": 1 },
-            { "path": "doc/misc/in-view.zoneopt", "line": 2, "last": 2 }
-          ]
         }
       ]
     },
@@ -745,13 +728,13 @@
           ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the type of database to be used to store zone data.",
-            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-database",
-            "relation": "direct",
+            "text": "Configures a Dynamically Loadable Zone (DLZ) database in `named.conf`.",
+            "anchor": "https://github.com/isc-projects/bind9/blob/v9.20.32/doc/arm/dlz.inc.rst#L36",
+            "relation": "enclosing",
             "origin": {
-              "path": "doc/arm/reference.rst",
-              "line": 7457,
-              "last": 7459
+              "path": "doc/arm/dlz.inc.rst",
+              "line": 36,
+              "last": 38
             }
           },
           "review": null,
@@ -766,7 +749,16 @@
             { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
           ],
           "emit": [ "search ", { "arg": "value" }, ";" ],
-          "docs": null,
+          "docs": {
+            "text": "Specifies whether a Dynamically Loadable Zone (DLZ) module is queried for an answer to a query name.",
+            "anchor": "https://github.com/isc-projects/bind9/blob/v9.20.32/doc/arm/dlz.inc.rst#L55",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/dlz.inc.rst",
+              "line": 55,
+              "last": 57
+            }
+          },
           "review": "Use yes and no as canonical Boolean spellings.",
           "origins": [
             { "path": "doc/misc/options", "line": 10, "last": 10 }
@@ -1036,13 +1028,13 @@
           ],
           "emit": [ "directory ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Sets the server's working directory.",
-            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-directory",
-            "relation": "direct",
+            "text": "Configures a DNSSEC key store.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-key-store",
+            "relation": "enclosing",
             "origin": {
               "path": "doc/arm/reference.rst",
-              "line": 1157,
-              "last": 1159
+              "line": 596,
+              "last": 598
             }
           },
           "review": null,
@@ -1221,7 +1213,7 @@
           ],
           "emit": [ "edns ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the use of the EDNS0 (:rfc:`2671`) feature.",
+            "text": "Controls the use of the EDNS0 (RFC 2671) feature.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-edns",
             "relation": "direct",
             "origin": {
@@ -1305,7 +1297,7 @@
           ],
           "emit": [ "max-udp-size ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Sets the maximum EDNS UDP message size sent by :iscman:`named`.",
+            "text": "Sets the maximum EDNS UDP message size sent by `named`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-udp-size",
             "relation": "direct",
             "origin": {
@@ -1860,7 +1852,7 @@
           ],
           "emit": [ "allow-new-zones ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the ability to add zones at runtime via :option:`rndc addzone`.",
+            "text": "Controls the ability to add zones at runtime via `rndc addzone`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-new-zones",
             "relation": "direct",
             "origin": {
@@ -1890,7 +1882,7 @@
           ],
           "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the :any:`primaries` option for the zone.",
+            "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-notify",
             "relation": "direct",
             "origin": {
@@ -2044,7 +2036,7 @@
           ],
           "emit": [ "allow-recursion ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of clients that are allowed to perform recursive queries.",
+            "text": "Defines an `address_match_list` of clients that are allowed to perform recursive queries.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-recursion",
             "relation": "direct",
             "origin": {
@@ -2106,7 +2098,7 @@
           ],
           "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
+            "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update",
             "relation": "direct",
             "origin": {
@@ -2138,7 +2130,7 @@
             "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
           ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
+            "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update-forwarding",
             "relation": "direct",
             "origin": {
@@ -2264,7 +2256,7 @@
           ],
           "emit": [ "blackhole ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts to ignore. The server will neither respond to queries from nor send queries to these addresses.",
+            "text": "Defines an `address_match_list` of hosts to ignore. The server will neither respond to queries from nor send queries to these addresses.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-blackhole",
             "relation": "direct",
             "origin": {
@@ -2646,7 +2638,7 @@
             ";"
           ],
           "docs": {
-            "text": "Instructs :iscman:`named` to return mapped IPv4 addresses to AAAA queries when there are no AAAA records.",
+            "text": "Instructs `named` to return mapped IPv4 addresses to AAAA queries when there are no AAAA records.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dns64",
             "relation": "direct",
             "origin": {
@@ -2670,7 +2662,7 @@
           ],
           "emit": [ "dns64-contact ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the name of the contact for :any:`dns64` zones.",
+            "text": "Specifies the name of the contact for `dns64` zones.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dns64-contact",
             "relation": "direct",
             "origin": {
@@ -2694,7 +2686,7 @@
           ],
           "emit": [ "dns64-server ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the name of the server for :any:`dns64` zones.",
+            "text": "Specifies the name of the server for `dns64` zones.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dns64-server",
             "relation": "direct",
             "origin": {
@@ -2794,7 +2786,7 @@
           ],
           "emit": [ "dump-file ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Indicates the pathname of the file where the server dumps the database after :option:`rndc dumpdb`.",
+            "text": "Indicates the pathname of the file where the server dumps the database after `rndc dumpdb`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dump-file",
             "relation": "direct",
             "origin": {
@@ -2946,7 +2938,7 @@
           ],
           "emit": [ "forward ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
             "relation": "direct",
             "origin": {
@@ -3266,7 +3258,7 @@
           ],
           "emit": [ "ipv4only-contact ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the contact for the IPV4ONLY.ARPA zone created by :any:`dns64`.",
+            "text": "Specifies the contact for the IPV4ONLY.ARPA zone created by `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ipv4only-contact",
             "relation": "direct",
             "origin": {
@@ -3290,7 +3282,7 @@
           ],
           "emit": [ "ipv4only-enable ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Enables automatic IPv4 zones if a :any:`dns64` block is configured.",
+            "text": "Enables automatic IPv4 zones if a `dns64` block is configured.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ipv4only-enable",
             "relation": "direct",
             "origin": {
@@ -3314,7 +3306,7 @@
           ],
           "emit": [ "ipv4only-server ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the name of the server for the IPV4ONLY.ARPA zone created by :any:`dns64`.",
+            "text": "Specifies the name of the server for the IPV4ONLY.ARPA zone created by `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ipv4only-server",
             "relation": "direct",
             "origin": {
@@ -3414,7 +3406,7 @@
           ],
           "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
             "relation": "direct",
             "origin": {
@@ -3886,7 +3878,7 @@
           ],
           "emit": [ "max-udp-size ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Sets the maximum EDNS UDP message size sent by :iscman:`named`.",
+            "text": "Sets the maximum EDNS UDP message size sent by `named`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-udp-size",
             "relation": "direct",
             "origin": {
@@ -3910,7 +3902,7 @@
           ],
           "emit": [ "memstatistics ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls whether memory statistics are written to the file specified by :any:`memstatistics-file` at exit.",
+            "text": "Controls whether memory statistics are written to the file specified by `memstatistics-file` at exit.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-memstatistics",
             "relation": "direct",
             "origin": {
@@ -4086,7 +4078,7 @@
           ],
           "emit": [ "new-zones-directory ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the directory where configuration parameters are stored for zones added by :option:`rndc addzone`.",
+            "text": "Specifies the directory where configuration parameters are stored for zones added by `rndc addzone`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-new-zones-directory",
             "relation": "direct",
             "origin": {
@@ -4390,7 +4382,7 @@
           ],
           "emit": [ "querylog ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies whether query logging should be active when :iscman:`named` first starts.",
+            "text": "Specifies whether query logging should be active when `named` first starts.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-querylog",
             "relation": "direct",
             "origin": {
@@ -4442,7 +4434,7 @@
           ],
           "emit": [ "recursing-file ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the pathname of the file where the server dumps queries that are currently recursing via :option:`rndc recursing`.",
+            "text": "Specifies the pathname of the file where the server dumps queries that are currently recursing via `rndc recursing`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-recursing-file",
             "relation": "direct",
             "origin": {
@@ -4666,7 +4658,7 @@
           ],
           "emit": [ "responselog ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies whether response logging should be active when :iscman:`named` first starts.",
+            "text": "Specifies whether response logging should be active when `named` first starts.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-responselog",
             "relation": "direct",
             "origin": {
@@ -4738,7 +4730,7 @@
           ],
           "emit": [ "secroots-file ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the pathname of the file where the server dumps security roots, when using :option:`rndc secroots`.",
+            "text": "Specifies the pathname of the file where the server dumps security roots, when using `rndc secroots`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-secroots-file",
             "relation": "direct",
             "origin": {
@@ -5106,7 +5098,7 @@
           ],
           "emit": [ "statistics-file ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the pathname of the file where the server appends statistics, when using :option:`rndc stats`.",
+            "text": "Specifies the pathname of the file where the server appends statistics, when using `rndc stats`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-statistics-file",
             "relation": "direct",
             "origin": {
@@ -5130,7 +5122,7 @@
           ],
           "emit": [ "synth-from-dnssec ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Enables support for :rfc:`8198`, Aggressive Use of DNSSEC-Validated Cache.",
+            "text": "Enables support for RFC 8198, Aggressive Use of DNSSEC-Validated Cache.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-synth-from-dnssec",
             "relation": "direct",
             "origin": {
@@ -5606,7 +5598,7 @@
           ],
           "emit": [ "trust-anchor-telemetry ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Instructs :iscman:`named` to send specially formed queries once per day to domains for which trust anchors have been configured.",
+            "text": "Instructs `named` to send specially formed queries once per day to domains for which trust anchors have been configured.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-trust-anchor-telemetry",
             "relation": "direct",
             "origin": {
@@ -5848,7 +5840,7 @@
           ],
           "emit": [ "break-dnssec ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Enables :any:`dns64` synthesis even if the validated result would cause a DNSSEC validation failure.",
+            "text": "Enables `dns64` synthesis even if the validated result would cause a DNSSEC validation failure.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-break-dnssec",
             "relation": "direct",
             "origin": {
@@ -5878,7 +5870,7 @@
           ],
           "emit": [ "clients ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Specifies an access control list (ACL) of clients that are affected by a given :any:`dns64` directive.",
+            "text": "Specifies an access control list (ACL) of clients that are affected by a given `dns64` directive.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-clients",
             "relation": "direct",
             "origin": {
@@ -5908,7 +5900,7 @@
           ],
           "emit": [ "exclude ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Allows a list of IPv6 addresses to be ignored if they appear in a domain name's AAAA records in :any:`dns64`.",
+            "text": "Allows a list of IPv6 addresses to be ignored if they appear in a domain name's AAAA records in `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-exclude",
             "relation": "direct",
             "origin": {
@@ -5938,7 +5930,7 @@
           ],
           "emit": [ "mapped ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Specifies an access control list (ACL) of IPv4 addresses that are to be mapped to the corresponding A RRset in :any:`dns64`.",
+            "text": "Specifies an access control list (ACL) of IPv4 addresses that are to be mapped to the corresponding A RRset in `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-mapped",
             "relation": "direct",
             "origin": {
@@ -5962,7 +5954,7 @@
           ],
           "emit": [ "recursive-only ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Toggles whether :any:`dns64` synthesis occurs only for recursive queries.",
+            "text": "Toggles whether `dns64` synthesis occurs only for recursive queries.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-recursive-only",
             "relation": "direct",
             "origin": {
@@ -6432,7 +6424,7 @@
           ],
           "emit": [ "allow-new-zones ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the ability to add zones at runtime via :option:`rndc addzone`.",
+            "text": "Controls the ability to add zones at runtime via `rndc addzone`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-new-zones",
             "relation": "direct",
             "origin": {
@@ -6462,7 +6454,7 @@
           ],
           "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the :any:`primaries` option for the zone.",
+            "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-notify",
             "relation": "direct",
             "origin": {
@@ -6616,7 +6608,7 @@
           ],
           "emit": [ "allow-recursion ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of clients that are allowed to perform recursive queries.",
+            "text": "Defines an `address_match_list` of clients that are allowed to perform recursive queries.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-recursion",
             "relation": "direct",
             "origin": {
@@ -6678,7 +6670,7 @@
           ],
           "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
+            "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update",
             "relation": "direct",
             "origin": {
@@ -6710,7 +6702,7 @@
             "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
           ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
+            "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update-forwarding",
             "relation": "direct",
             "origin": {
@@ -7100,7 +7092,7 @@
         {
           "name": "dlz",
           "id": "view.dlz",
-          "identity": "name",
+          "identity": null,
           "cardinality": "many",
           "args": [
             { "name": "name", "kind": "word" },
@@ -7116,8 +7108,17 @@
             "\n}",
             ";"
           ],
-          "docs": null,
-          "review": null,
+          "docs": {
+            "text": "Configures a Dynamically Loadable Zone (DLZ) database in `named.conf`.",
+            "anchor": "https://github.com/isc-projects/bind9/blob/v9.20.32/doc/arm/dlz.inc.rst#L36",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/dlz.inc.rst",
+              "line": 36,
+              "last": 38
+            }
+          },
+          "review": "BIND searches these databases in declaration order.",
           "origins": [
             { "path": "doc/misc/options", "line": 422, "last": 425 }
           ]
@@ -7141,7 +7142,7 @@
             ";"
           ],
           "docs": {
-            "text": "Instructs :iscman:`named` to return mapped IPv4 addresses to AAAA queries when there are no AAAA records.",
+            "text": "Instructs `named` to return mapped IPv4 addresses to AAAA queries when there are no AAAA records.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dns64",
             "relation": "direct",
             "origin": {
@@ -7165,7 +7166,7 @@
           ],
           "emit": [ "dns64-contact ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the name of the contact for :any:`dns64` zones.",
+            "text": "Specifies the name of the contact for `dns64` zones.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dns64-contact",
             "relation": "direct",
             "origin": {
@@ -7189,7 +7190,7 @@
           ],
           "emit": [ "dns64-server ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the name of the server for :any:`dns64` zones.",
+            "text": "Specifies the name of the server for `dns64` zones.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dns64-server",
             "relation": "direct",
             "origin": {
@@ -7393,7 +7394,7 @@
           ],
           "emit": [ "forward ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
             "relation": "direct",
             "origin": {
@@ -7417,7 +7418,7 @@
           ],
           "emit": [ "ipv4only-contact ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the contact for the IPV4ONLY.ARPA zone created by :any:`dns64`.",
+            "text": "Specifies the contact for the IPV4ONLY.ARPA zone created by `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ipv4only-contact",
             "relation": "direct",
             "origin": {
@@ -7441,7 +7442,7 @@
           ],
           "emit": [ "ipv4only-enable ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Enables automatic IPv4 zones if a :any:`dns64` block is configured.",
+            "text": "Enables automatic IPv4 zones if a `dns64` block is configured.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ipv4only-enable",
             "relation": "direct",
             "origin": {
@@ -7465,7 +7466,7 @@
           ],
           "emit": [ "ipv4only-server ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the name of the server for the IPV4ONLY.ARPA zone created by :any:`dns64`.",
+            "text": "Specifies the name of the server for the IPV4ONLY.ARPA zone created by `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ipv4only-server",
             "relation": "direct",
             "origin": {
@@ -7541,7 +7542,7 @@
           ],
           "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
             "relation": "direct",
             "origin": {
@@ -8047,7 +8048,7 @@
           ],
           "emit": [ "max-udp-size ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Sets the maximum EDNS UDP message size sent by :iscman:`named`.",
+            "text": "Sets the maximum EDNS UDP message size sent by `named`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-udp-size",
             "relation": "direct",
             "origin": {
@@ -8199,7 +8200,7 @@
           ],
           "emit": [ "new-zones-directory ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the directory where configuration parameters are stored for zones added by :option:`rndc addzone`.",
+            "text": "Specifies the directory where configuration parameters are stored for zones added by `rndc addzone`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-new-zones-directory",
             "relation": "direct",
             "origin": {
@@ -8932,7 +8933,7 @@
           ],
           "emit": [ "synth-from-dnssec ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Enables support for :rfc:`8198`, Aggressive Use of DNSSEC-Validated Cache.",
+            "text": "Enables support for RFC 8198, Aggressive Use of DNSSEC-Validated Cache.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-synth-from-dnssec",
             "relation": "direct",
             "origin": {
@@ -8984,7 +8985,7 @@
           ],
           "emit": [ "trust-anchor-telemetry ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Instructs :iscman:`named` to send specially formed queries once per day to domains for which trust anchors have been configured.",
+            "text": "Instructs `named` to send specially formed queries once per day to domains for which trust anchors have been configured.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-trust-anchor-telemetry",
             "relation": "direct",
             "origin": {
@@ -9143,7 +9144,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype primary;\n",
+            " {\n",
+            "type primary;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9178,7 +9180,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype secondary;\n",
+            " {\n",
+            "type secondary;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9213,7 +9216,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype mirror;\n",
+            " {\n",
+            "type mirror;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9248,7 +9252,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype forward;\n",
+            " {\n",
+            "type forward;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9283,7 +9288,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype hint;\n",
+            " {\n",
+            "type hint;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9318,7 +9324,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype stub;\n",
+            " {\n",
+            "type stub;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9353,7 +9360,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype static-stub;\n",
+            " {\n",
+            "type static-stub;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9388,7 +9396,8 @@
             { "arg": "name" },
             "\"",
             { "arg": "class" },
-            " {\ntype redirect;\n",
+            " {\n",
+            "type redirect;\n",
             { "arg": "body" },
             "\n};"
           ],
@@ -9416,7 +9425,7 @@
           "args": [
             { "name": "name", "kind": "word" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
-            { "name": "body", "kind": "block", "scope": "zone.in-view" }
+            { "name": "view", "kind": "quoted", "allow_backslash": false }
           ],
           "emit": [
             "zone \"",
@@ -9424,7 +9433,9 @@
             "\"",
             { "arg": "class" },
             " {\n",
-            { "arg": "body" },
+            "in-view ",
+            { "arg": "view" },
+            ";",
             "\n};"
           ],
           "docs": {
@@ -9457,13 +9468,13 @@
           ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the type of database to be used to store zone data.",
-            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-database",
-            "relation": "direct",
+            "text": "Configures a Dynamically Loadable Zone (DLZ) database in `named.conf`.",
+            "anchor": "https://github.com/isc-projects/bind9/blob/v9.20.32/doc/arm/dlz.inc.rst#L36",
+            "relation": "enclosing",
             "origin": {
-              "path": "doc/arm/reference.rst",
-              "line": 7457,
-              "last": 7459
+              "path": "doc/arm/dlz.inc.rst",
+              "line": 36,
+              "last": 38
             }
           },
           "review": null,
@@ -9480,7 +9491,16 @@
             { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
           ],
           "emit": [ "search ", { "arg": "value" }, ";" ],
-          "docs": null,
+          "docs": {
+            "text": "Specifies whether a Dynamically Loadable Zone (DLZ) module is queried for an answer to a query name.",
+            "anchor": "https://github.com/isc-projects/bind9/blob/v9.20.32/doc/arm/dlz.inc.rst#L55",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/dlz.inc.rst",
+              "line": 55,
+              "last": 57
+            }
+          },
           "review": "Use yes and no as canonical Boolean spellings.",
           "origins": [
             { "path": "doc/misc/options", "line": 424, "last": 424 }
@@ -9500,7 +9520,7 @@
           ],
           "emit": [ "break-dnssec ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Enables :any:`dns64` synthesis even if the validated result would cause a DNSSEC validation failure.",
+            "text": "Enables `dns64` synthesis even if the validated result would cause a DNSSEC validation failure.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-break-dnssec",
             "relation": "direct",
             "origin": {
@@ -9530,7 +9550,7 @@
           ],
           "emit": [ "clients ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Specifies an access control list (ACL) of clients that are affected by a given :any:`dns64` directive.",
+            "text": "Specifies an access control list (ACL) of clients that are affected by a given `dns64` directive.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-clients",
             "relation": "direct",
             "origin": {
@@ -9560,7 +9580,7 @@
           ],
           "emit": [ "exclude ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Allows a list of IPv6 addresses to be ignored if they appear in a domain name's AAAA records in :any:`dns64`.",
+            "text": "Allows a list of IPv6 addresses to be ignored if they appear in a domain name's AAAA records in `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-exclude",
             "relation": "direct",
             "origin": {
@@ -9590,7 +9610,7 @@
           ],
           "emit": [ "mapped ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Specifies an access control list (ACL) of IPv4 addresses that are to be mapped to the corresponding A RRset in :any:`dns64`.",
+            "text": "Specifies an access control list (ACL) of IPv4 addresses that are to be mapped to the corresponding A RRset in `dns64`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-mapped",
             "relation": "direct",
             "origin": {
@@ -9614,7 +9634,7 @@
           ],
           "emit": [ "recursive-only ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Toggles whether :any:`dns64` synthesis occurs only for recursive queries.",
+            "text": "Toggles whether `dns64` synthesis occurs only for recursive queries.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-recursive-only",
             "relation": "direct",
             "origin": {
@@ -10116,7 +10136,7 @@
           ],
           "emit": [ "edns ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Controls the use of the EDNS0 (:rfc:`2671`) feature.",
+            "text": "Controls the use of the EDNS0 (RFC 2671) feature.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-edns",
             "relation": "direct",
             "origin": {
@@ -10200,7 +10220,7 @@
           ],
           "emit": [ "max-udp-size ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Sets the maximum EDNS UDP message size sent by :iscman:`named`.",
+            "text": "Sets the maximum EDNS UDP message size sent by `named`.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-udp-size",
             "relation": "direct",
             "origin": {
@@ -10508,7 +10528,7 @@
           ],
           "emit": [ "forward ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
             "relation": "direct",
             "origin": {
@@ -10580,34 +10600,7 @@
         }
       ]
     },
-    "zone.in-view": {
-      "forms": [
-        {
-          "name": "in-view",
-          "id": "zone.in-view.in-view",
-          "identity": null,
-          "cardinality": "optional",
-          "args": [
-            { "name": "value", "kind": "quoted", "allow_backslash": false }
-          ],
-          "emit": [ "in-view ", { "arg": "value" }, ";" ],
-          "docs": {
-            "text": "Specifies the view in which a given zone is defined.",
-            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-in-view",
-            "relation": "direct",
-            "origin": {
-              "path": "doc/arm/reference.rst",
-              "line": 7351,
-              "last": 7353
-            }
-          },
-          "review": null,
-          "origins": [
-            { "path": "doc/misc/in-view.zoneopt", "line": 2, "last": 2 }
-          ]
-        }
-      ]
-    },
+    "zone.in-view": { "forms": [] },
     "zone.mirror": {
       "forms": [
         {
@@ -10626,7 +10619,7 @@
           ],
           "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the :any:`primaries` option for the zone.",
+            "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-notify",
             "relation": "direct",
             "origin": {
@@ -10718,7 +10711,7 @@
             "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
           ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
+            "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update-forwarding",
             "relation": "direct",
             "origin": {
@@ -10894,7 +10887,7 @@
           ],
           "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
             "relation": "direct",
             "origin": {
@@ -11472,7 +11465,7 @@
           ],
           "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
+            "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update",
             "relation": "direct",
             "origin": {
@@ -11879,7 +11872,7 @@
           ],
           "emit": [ "forward ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
             "relation": "direct",
             "origin": {
@@ -12027,7 +12020,7 @@
           ],
           "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
             "relation": "direct",
             "origin": {
@@ -12538,7 +12531,7 @@
           ],
           "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
             "relation": "direct",
             "origin": {
@@ -12656,7 +12649,7 @@
           ],
           "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the :any:`primaries` option for the zone.",
+            "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-notify",
             "relation": "direct",
             "origin": {
@@ -12748,7 +12741,7 @@
             "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
           ],
           "docs": {
-            "text": "Defines an :any:`address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
+            "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update-forwarding",
             "relation": "direct",
             "origin": {
@@ -12919,7 +12912,7 @@
           ],
           "emit": [ "forward ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
             "relation": "direct",
             "origin": {
@@ -13067,7 +13060,7 @@
           ],
           "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
             "relation": "direct",
             "origin": {
@@ -13751,7 +13744,7 @@
           ],
           "emit": [ "forward ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
             "relation": "direct",
             "origin": {
@@ -14037,7 +14030,7 @@
           ],
           "emit": [ "forward ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the :any:`forwarders` statement.",
+            "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
             "relation": "direct",
             "origin": {
@@ -14089,7 +14082,7 @@
           ],
           "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
           "docs": {
-            "text": "Specifies the format of zone files during a dump, when the :any:`masterfile-format` is ``text``.",
+            "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
             "relation": "direct",
             "origin": {
@@ -14383,6 +14376,708 @@
     }
   },
   "excluded": [
+    {
+      "scope": "named",
+      "name": "lwres",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "named",
+      "name": "masters",
+      "reason": "hidden registration",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "named",
+      "name": "parental-agents",
+      "reason": "hidden registration",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "named",
+      "name": "primaries",
+      "reason": "hidden registration",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "named.dnssec-policy",
+      "name": "parent-registration-delay",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "named.server",
+      "name": "request-sit",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "named.server",
+      "name": "support-ixfr",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "acache-cleaning-interval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "acache-enable",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "additional-from-auth",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "additional-from-cache",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "allow-v6-synthesis",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "auto-dnssec",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "cache-file",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "cleaning-interval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "coresize",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "datasize",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "deallocate-on-exit",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-enable",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "dnssec-lookaside",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "dscp",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "fake-iquery",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "fetch-glue",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "files",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "filter-aaaa",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "filter-aaaa-on-v4",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "filter-aaaa-on-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "geoip-use-ecs",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "glue-cache",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "has-old-clients",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "host-statistics",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "host-statistics-max",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "lock-file",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "maintain-ixfr-base",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "max-acache-size",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "max-ixfr-log-size",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "min-roots",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "multiple-cnames",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "named-xfer",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "nosit-udp-size",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "queryport-pool-ports",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "queryport-pool-updateinterval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "random-device",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "request-sit",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "reserved-sockets",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "resolver-nonbackoff-tries",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "resolver-retry-interval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "rfc2308-type1",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "root-delegation-only",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "serial-queries",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "sit-secret",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "stacksize",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "statistics-interval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "suppress-initial-notify",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "tkey-dhkey",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "topology",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "treat-cr-as-space",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "use-id-pool",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "use-ixfr",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "options",
+      "name": "use-queryport-pool",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "acache-cleaning-interval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "acache-enable",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "additional-from-auth",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "additional-from-cache",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "allow-v6-synthesis",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "auto-dnssec",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "cache-file",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "cleaning-interval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "dnssec-enable",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "dnssec-lookaside",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "fetch-glue",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "filter-aaaa",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "filter-aaaa-on-v4",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "filter-aaaa-on-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "glue-cache",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "maintain-ixfr-base",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "max-acache-size",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "max-ixfr-log-size",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "min-roots",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "nosit-udp-size",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "queryport-pool-ports",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "queryport-pool-updateinterval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "request-sit",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "resolver-nonbackoff-tries",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "resolver-retry-interval",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "rfc2308-type1",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "root-delegation-only",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "suppress-initial-notify",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "topology",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view",
+      "name": "use-queryport-pool",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view.server",
+      "name": "request-sit",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "view.server",
+      "name": "support-ixfr",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.forward",
+      "name": "delegation-only",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.hint",
+      "name": "delegation-only",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.mirror",
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.mirror",
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.mirror",
+      "name": "masters",
+      "reason": "hidden registration",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.mirror",
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.primary",
+      "name": "auto-dnssec",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.redirect",
+      "name": "masters",
+      "reason": "hidden registration",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.secondary",
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.secondary",
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.secondary",
+      "name": "auto-dnssec",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.secondary",
+      "name": "masters",
+      "reason": "hidden registration",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.secondary",
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.stub",
+      "name": "delegation-only",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.stub",
+      "name": "masters",
+      "reason": "hidden registration",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "zone.stub",
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+    },
+    {
+      "scope": "named",
+      "name": "zone-in-view",
+      "reason": "in-view requires an earlier view",
+      "origin": { "path": "doc/misc/in-view.zoneopt", "line": 1, "last": 1 }
+    },
     {
       "scope": "named",
       "name": "controls",
@@ -15444,6 +16139,12 @@
       "name": "type",
       "reason": "scope discriminator",
       "origin": { "path": "doc/misc/hint.zoneopt", "line": 2, "last": 2 }
+    },
+    {
+      "scope": "zone.in-view",
+      "name": "in-view",
+      "reason": "scope discriminator",
+      "origin": { "path": "doc/misc/in-view.zoneopt", "line": 2, "last": 2 }
     },
     {
       "scope": "zone.mirror",

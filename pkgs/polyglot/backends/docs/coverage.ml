@@ -31,7 +31,8 @@ let access f =
       Some "Only literal addresses and numeric prefix lengths are represented."
     | _, Ip -> Some "Only literal IPv4 and IPv6 addresses are represented."
     | _, Ipv4 -> Some "Only dotted decimal IPv4 literals are represented."
-    | _, Word -> Some "Only unquoted words are represented."
+    | _, Word ->
+      Some "Word values use ASCII letters, digits, underscores, dots and hyphens."
     | _, Commands _ -> Some "Only straight-line integer programs are represented."
     | _ -> None
   in
@@ -91,6 +92,11 @@ let path xs = `List (List.map (fun x -> `String x) xs)
 let target paths delegated missing =
   let status, detail =
     match delegated, paths with
+    | Some ([ "services"; "bind"; "configFile" ] as owner), _ ->
+      ( "missing"
+      , [ "owner", path owner
+        ; "reason", `String "The stock service fixes this directive."
+        ] )
     | Some owner, _ ->
       ( "delegated"
       , [ "delegated", path owner
@@ -135,8 +141,8 @@ let facts plan scope f =
   @ optional "sequence" field.sequence
 ;;
 
-let exclusion language (e : exclusion) =
-  let owner = Plan.delegated language (e.scope ^ "." ^ e.name) in
+let exclusion schema (e : exclusion) =
+  let owner = Plan.service_owner schema (e.scope ^ "." ^ e.name) in
   let data = Json.fields "exclusion" (Schema_json.Encode.exclusion e) in
   `Assoc (("nixos", target [] owner e.reason) :: data)
 ;;

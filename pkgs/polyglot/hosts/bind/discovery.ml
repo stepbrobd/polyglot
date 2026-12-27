@@ -290,6 +290,7 @@ type configured =
   ; scopes : Export.scope list
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
+  ; unexported : (string * string * string) list
   }
 
 let configured source json =
@@ -315,7 +316,20 @@ let configured source json =
   let scopes =
     List.map (fun ((id, _), _) -> scope id) clauses |> List.sort_uniq compare
   in
-  { version; scopes; rows; headers }
+  let unexported =
+    List.filter_map
+      (function
+        | (id, name), (None, Some d, _) ->
+          let reason =
+            if List.mem "ancient" d.descriptor.flags
+            then "ancient"
+            else "hidden registration"
+          in
+          Some (id, name, reason)
+        | _ -> None)
+      clauses
+  in
+  { version; scopes; rows; headers; unexported }
 ;;
 
 let entry

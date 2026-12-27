@@ -31,6 +31,12 @@ let delegated language id =
   | _ -> None
 ;;
 
+let service_owner schema id =
+  match Polyglot_nixos.Binding.select schema with
+  | Ok _ -> delegated (data schema).language id
+  | Error _ -> None
+;;
+
 let local language scope (form : form) =
   let id = form_id scope form in
   let path =

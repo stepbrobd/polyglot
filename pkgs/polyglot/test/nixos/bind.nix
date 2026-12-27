@@ -22,6 +22,16 @@ let
   composed = nested.config.services.bind;
   zone.settings.zone.primary."example.test".file = "${../../../../examples/bind/example.test.zone}";
   original.zones."public.test" = { master = true; file = "db.public"; };
+  secondary.settings.view = lib.mkAfter [{
+    name = "public";
+    match-clients = [{ acl = "any"; }];
+    zone.in-view."example.test".view = "staff";
+  }];
+  dlz.settings.dlz = [
+    { name = "zebra"; database = "test-driver first"; }
+    { name = "apple"; database = "test-driver second"; }
+  ];
+  mutable.settings.zone.primary."example.test".file = "/var/lib/zones/db.test";
   prefix.settings.view = lib.mkBefore [{
     name = "blocked";
     match-clients = [{ network = "192.0.2.9"; }];
@@ -60,6 +70,10 @@ assert builtins.hasContext composed.extraConfig;
 assert lib.hasInfix (builtins.unsafeDiscardStringContext composed.extraConfig) composed.configFile.text;
 assert lib.hasInfix composed.extraOptions composed.configFile.text;
 assert lib.hasInfix "view \"blocked\" {\nmatch-clients { 192.0.2.9; };\n};\nview \"staff\"" (get [ staff prefix ]).extraConfig;
+assert lib.hasPrefix "dlz \"zebra\"" (get [ dlz ]).extraConfig;
+assert !builtins.elem "-/var/lib/zones" (lib.flatten (eval [ mutable ]).config.systemd.services.bind.serviceConfig.ReadWritePaths);
+assert documents nested "acl.<name>.*.network" "match.network" "Match this IP address";
+assert !(documents nested "acl.<name>.*.network" "match.network" "Assigns a symbolic name");
 assert documents nested "view.*.zone.primary.<name>.file" "zone.primary.file" "doc/misc/primary.zoneopt";
 assert documents sys "options.check-names" "options.check-names" "doc/misc/options:98";
-[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile ]
+[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile (get [ staff secondary ]).configFile ]

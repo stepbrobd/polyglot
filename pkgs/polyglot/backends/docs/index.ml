@@ -45,7 +45,10 @@ let entries plan t project =
   List.concat_map of_scope t.scopes
 ;;
 
-let excluded t = "excluded", `List (List.map (Coverage.exclusion t.language) t.excluded)
+let excluded schema =
+  let t = data schema in
+  "excluded", `List (List.map (Coverage.exclusion schema) t.excluded)
+;;
 
 let inventory plan schema =
   let t = data schema in
@@ -57,7 +60,7 @@ let inventory plan schema =
        ; coverage t
        ; "selected", `List (List.map (fun (id, _) -> `String id) traces)
        ; "trace", `Assoc traces
-       ; excluded t
+       ; excluded schema
        ])
 ;;
 
@@ -69,7 +72,8 @@ let options plan schema =
     | _ -> `Null
   in
   let option f info trace = ("source", source f) :: ("trace", `Assoc trace) :: info in
-  `Assoc (header t @ [ coverage t; excluded t; "options", `Assoc (entries plan t option) ])
+  `Assoc
+    (header t @ [ coverage t; excluded schema; "options", `Assoc (entries plan t option) ])
 ;;
 
 (* compare the published target paths without replanning either input *)

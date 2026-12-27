@@ -237,6 +237,11 @@ let projection () =
   let form = project repeated in
   check bool "repetition" true (form.cardinality = Many);
   let doc = Option.get form.docs in
+  check
+    string
+    "manual roles"
+    "RFC 2671 and `named`"
+    (Manual.summary ":rfc:`2671` and :iscman:`named`");
   check string "summary" "Check names." doc.text;
   check (pair int int) "manual span" (1, 3) (doc.origin.line, doc.origin.last);
   check
@@ -358,6 +363,9 @@ let scalars () =
     ; "future <integer>;", descriptor Boolean
     ; "future <boolean>; // obsolete", descriptor Boolean
     ; "port <boolean>;", descriptor Boolean
+    ; "port <quoted_string>;", descriptor Quoted
+    ; "port <string>;", descriptor String
+    ; "port <integer>; // obsolete", descriptor ~flags:[ "obsolete" ] Uint32
     ; "port <integer>; // may occur multiple times", descriptor ~flags:[ "multi" ] Uint32
     ]
 ;;

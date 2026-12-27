@@ -40,7 +40,11 @@ assert lib.all (name: !(builtins.hasAttr name (global.type.getSubOptions [ ]))) 
   || throw "Polyglot cannot redefine an option owned by services.bind";
 {
   options.services.bind = {
-    settings = named.settings;
+    settings = named.settings // {
+      description = named.settings.description + ''
+        The service keeps its standard controls, directory and check phase. Use read-only zone files or the service's writable directory. Generated zones do not grant the daemon write access to additional files or journals.
+      '';
+    };
     extraOptions = fragment "extraOptions" optionText;
     extraConfig = fragment "extraConfig" (
       assert lib.unique acls == acls && lib.intersectLists acls reserved == [ ]

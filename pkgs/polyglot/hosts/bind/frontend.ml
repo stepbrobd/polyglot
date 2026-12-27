@@ -4,26 +4,34 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
   let open Schema in
   let scope = Export.Zone kind in
   let discriminator = if kind = "in-view" then "in-view" else "type" in
-  let row = Export.find scope discriminator (List.map fst (rows scope)) in
-  let prefix = if kind = "in-view" then "" else "type " ^ kind ^ ";\n" in
+  let entries = rows scope in
+  let row = Export.find scope discriminator (List.map fst entries) in
+  let descriptor : Discovery.descriptor = List.assoc row entries in
+  if descriptor.flags <> [] then Source.fail "disabled zone discriminator for %s" kind;
+  let argument, body =
+    if kind = "in-view"
+    then (
+      if List.length entries <> 1 then Source.fail "unexpected clauses in in-view zone";
+      ("view", Matches.quoted), [ Literal "in-view "; Argument "view"; Literal ";" ])
+    else
+      ( ("body", Block (Export.id scope))
+      , [ Literal ("type " ^ kind ^ ";\n"); Argument "body" ] )
+  in
   form
     ~identity:"name"
     ~cardinality:Many
     ?docs:(docs "zone")
     ~origins:[ header.origin; row.origin ]
     ("zone-" ^ kind)
-    [ "name", Word
-    ; "class", Optional_arg { prefix = " "; item = Word }
-    ; "body", Block (Export.id scope)
-    ]
-    [ Literal "zone \""
-    ; Argument "name"
-    ; Literal "\""
-    ; Argument "class"
-    ; Literal (" {\n" ^ prefix)
-    ; Argument "body"
-    ; Literal "\n};"
-    ]
+    [ "name", Word; "class", Optional_arg { prefix = " "; item = Word }; argument ]
+    ([ Literal "zone \""
+     ; Argument "name"
+     ; Literal "\""
+     ; Argument "class"
+     ; Literal " {\n"
+     ]
+     @ body
+     @ [ Literal "\n};" ])
 ;;
 
 let read ~descriptors root =
@@ -31,12 +39,27 @@ let read ~descriptors root =
     let source = Source.create root in
     let bytes = In_channel.with_open_bin descriptors In_channel.input_all in
     let configured = Yojson.Safe.from_string ~fname:descriptors bytes in
-    let Discovery.{ version; scopes; rows; headers } =
+    let Discovery.{ version; scopes; rows; headers; unexported } =
       Discovery.configured source configured
     in
     Recipe.check_version version;
     let ports = Port.read source in
-    let docs = Manual.find ~version (Manual.index (Source.read source Manual.path)) in
+    let docs = Manual.read ~version source in
+    let descriptor_origin =
+      let last =
+        String.fold_left
+          (fun n c -> if c = '\n' then n + 1 else n)
+          (if String.ends_with ~suffix:"\n" bytes then 0 else 1)
+          bytes
+      in
+      Schema.origin "descriptors.json" ~last 1
+    in
+    let hidden =
+      List.map
+        (fun (id, name, reason) ->
+           Schema.{ scope = id; name; reason; count = 1; origin = descriptor_origin })
+        unexported
+    in
     let zones = List.map (zone ~docs rows) headers in
     let project scope =
       match scope with
@@ -45,7 +68,21 @@ let read ~descriptors root =
           List.filter (fun (row, _) -> row.Export.name <> "zone") (rows scope)
         in
         let s, excluded = Recipe.project ~docs ~ports scope config in
-        Schema.{ s with forms = s.forms @ zones }, excluded
+        let available, blocked =
+          List.partition
+            (fun (f : Schema.form) -> scope = View || f.name <> "zone-in-view")
+            zones
+        in
+        let omit (f : Schema.form) =
+          Schema.
+            { scope = s.id
+            ; name = f.name
+            ; reason = "in-view requires an earlier view"
+            ; count = 1
+            ; origin = List.hd f.origins
+            }
+        in
+        Schema.{ s with forms = s.forms @ available }, List.map omit blocked @ excluded
       | _ -> Recipe.project ~docs ~ports scope (rows scope)
     in
     let scopes, excluded = List.split (List.map project scopes) in
@@ -62,6 +99,6 @@ let read ~descriptors root =
       ; root = "named"
       ; program = None
       ; scopes
-      ; excluded = List.concat excluded
+      ; excluded = hidden @ List.concat excluded
       })
 ;;

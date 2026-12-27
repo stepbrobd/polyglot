@@ -37,7 +37,7 @@
   },
   "named.dlz": {
     "path": [ "dlz" ],
-    "key": "name",
+    "key": null,
     "inline": "body",
     "delegated": null
   },
@@ -343,12 +343,6 @@
   },
   "named.zone-hint": {
     "path": [ "zone", "hint" ],
-    "key": "name",
-    "inline": "body",
-    "delegated": null
-  },
-  "named.zone-in-view": {
-    "path": [ "zone", "in-view" ],
     "key": "name",
     "inline": "body",
     "delegated": null
@@ -1549,7 +1543,7 @@
   },
   "view.dlz": {
     "path": [ "dlz" ],
-    "key": "name",
+    "key": null,
     "inline": "body",
     "delegated": null
   },
@@ -2258,7 +2252,7 @@
   "view.zone-in-view": {
     "path": [ "zone", "in-view" ],
     "key": "name",
-    "inline": "body",
+    "inline": null,
     "delegated": null
   },
   "view.zone-mirror": {
@@ -2311,12 +2305,6 @@
   },
   "zone.hint.file": {
     "path": [ "file" ],
-    "key": null,
-    "inline": "value",
-    "delegated": null
-  },
-  "zone.in-view.in-view": {
-    "path": [ "in-view" ],
     "key": null,
     "inline": "value",
     "delegated": null
