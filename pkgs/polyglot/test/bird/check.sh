@@ -107,6 +107,12 @@ if [[ $profile == bird3 ]]; then
   expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
   mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
 fi
+rejectReplacement lib/strtoul.c 'i<=(64/4)' 'i<=(32/4)' \
+  "lib/strtoul.c section bstrtoul16"
+cp conf/cf-lex.l "$TMPDIR/scanner"
+sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
+polyglot inspect --host "$profile" --source . | jq -e '.grammar.tokens.TEXT.pattern | contains("{0,1023}")'
+mv "$TMPDIR/scanner" conf/cf-lex.l
 rejectReplacement lib/ip.h '#define ipa_nonzero(x) ip6_nonzero(x)' '#define ipa_nonzero(x) ipa_nonzero2(x)' \
   "lib/ip.h section #define ipa_nonzero"
 rejectReplacement nest/rt-table.c '"master4"' '"primary4"' \

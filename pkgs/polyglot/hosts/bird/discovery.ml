@@ -142,6 +142,7 @@ let read ?major dir =
           ; "proto/bgp/bgp.c"
           ; "proto/bgp/bgp.h"
           ; "filter/f-inst.c"
+          ; "lib/strtoul.c"
           ; "lib/ip.c"
           ; "lib/ip.h"
           ; "nest/proto.c"

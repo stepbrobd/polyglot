@@ -366,6 +366,10 @@ let keywords () =
   let build = fixture ~keywords:{|{ "on", ON },|} "bfd_opts: '{' INVALID_TOKEN '}';" in
   Alcotest.(check string) "spelling" "on" (fst (Build.keyword build "ON"));
   rejects [ "missing"; "OFF" ] (fun () -> Build.keyword build "OFF");
+  rejects [ "ambiguous"; "NEQ" ] (fun () ->
+    Terminals.fixed [ "NEQ", "!="; "NEQ", "<>" ] "NEQ");
+  rejects [ "ambiguous"; "threads" ] (fun () ->
+    Terminals.fixed [ "THREADS", "threads"; "OSPF", "threads" ] "THREADS");
   match snd (Language.project build spell) with
   | [ exclusion ] ->
     Alcotest.(check string) "dummy" "dummy rule without a lexer token" exclusion.reason

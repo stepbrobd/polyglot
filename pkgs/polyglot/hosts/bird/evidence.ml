@@ -52,9 +52,8 @@ let excerpt source path expected =
   search 1 [] (lines (Source.read source path))
 ;;
 
-let identifier source =
-  let path = "conf/conf.h" in
-  let pattern = Re.Perl.compile_pat {|^#define SYM_MAX_LEN ([0-9]+)$|} in
+let bound source path name =
+  let pattern = Re.Perl.compile_pat ("^#define\\s+" ^ name ^ "\\s+([0-9]+)$") in
   Source.read source path
   |> String.split_on_char '\n'
   |> List.mapi (fun n line ->
@@ -62,11 +61,11 @@ let identifier source =
       (fun groups ->
          let digits = Re.Group.get groups 1 in
          match int_of_string_opt digits with
-         | Some max_length -> max_length, origin path (n + 1)
-         | None -> Source.fail "invalid SYM_MAX_LEN %s" digits)
+         | Some limit when limit > 0 -> limit, origin path (n + 1)
+         | _ -> Source.fail "invalid %s %s" name digits)
       (Re.exec_opt pattern line))
   |> List.filter_map Fun.id
-  |> Build.unique "SYM_MAX_LEN"
+  |> Build.unique name
 ;;
 
 type t =
@@ -83,7 +82,7 @@ type t =
 let read source =
   let review path = section path (Source.read source path) in
   let lex = review Build.lexer_path in
-  let max_length, limit = identifier source in
+  let max_length, limit = bound source "conf/conf.h" "SYM_MAX_LEN" in
   { word =
       [ lex
           "ALPHA [a-zA-Z_]"

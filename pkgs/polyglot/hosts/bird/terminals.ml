@@ -82,7 +82,7 @@ let bytes =
 
 let up_to n piece = Printf.sprintf "(%s){0,%d}" piece n
 
-let symbol limit =
+let symbol ~quoted limit =
   let other = "[G-Zg-z_]" in
   let any = "[A-Za-z0-9_]" in
   (* a non-hex digit prevents the earlier BYTETEXT rule from matching *)
@@ -94,7 +94,7 @@ let symbol limit =
   alt
     [ other ^ up_to rest any
     ; "[A-Fa-f]" ^ alt (up_to (min rest 18) hex :: up_to (rest / 2) byte :: nonhex)
-    ; "'" ^ up_to limit "[A-Za-z0-9_.:-]" ^ "'"
+    ; "'" ^ up_to (min quoted limit) "[A-Za-z0-9_.:-]" ^ "'"
     ]
 ;;
 
@@ -150,12 +150,22 @@ let rd =
   alt [ "(0:)?0*" ^ u16 ^ ":0*" ^ u32; "(2:)?0*" ^ u32 ^ ":0*" ^ u16; ipv4 ^ ":0*" ^ u16 ]
 ;;
 
-let classify ~punctuation ~operators ~keywords ~constants ~max_length ~bare ~args
+let fixed spellings name =
+  let matches =
+    List.filter_map (fun (t, word) -> if t = name then Some word else None) spellings
+  in
+  let word = Build.unique ("spelling for " ^ name) matches in
+  if List.exists (fun (t, w) -> t <> name && w = word) spellings
+  then Source.fail "ambiguous BIRD terminal spelling %S" word;
+  Schema.Fixed word
+;;
+
+let classify ~punctuation ~literals ~constants ~max_length ~quoted ~bare ~args
   : string -> Schema.token
   = function
   | "$@" | "END" -> Fixed ""
-  | "TEXT" -> Pattern "\"[^\"\n]{0,4095}\""
-  | "CF_SYM_KNOWN" | "CF_SYM_UNDEFINED" -> Pattern (symbol max_length)
+  | "TEXT" -> Pattern (Printf.sprintf "\"[^\"\n]{0,%d}\"" quoted)
+  | "CF_SYM_KNOWN" | "CF_SYM_UNDEFINED" -> Pattern (symbol ~quoted max_length)
   | "CF_SYM_METHOD_BARE" -> Choices (spellings bare)
   | "CF_SYM_METHOD_ARGS" -> Choices (spellings args)
   | "ENUM_TOKEN" -> Choices (spellings constants)
@@ -170,10 +180,7 @@ let classify ~punctuation ~operators ~keywords ~constants ~max_length ~bare ~arg
          && name.[0] = '\''
          && name.[2] = '\''
          && Re.execp punctuation (String.sub name 1 1) -> Fixed (String.sub name 1 1)
-  | name ->
-    (match List.assoc_opt name operators, List.assoc_opt name keywords with
-     | Some s, None | None, Some s -> Fixed s
-     | _ -> Source.fail "unrecognized or ambiguous BIRD terminal %S" name)
+  | name -> fixed literals name
 ;;
 
 let read source (build : Build.t) ~max_length =
@@ -181,5 +188,25 @@ let read source (build : Build.t) ~max_length =
   let bare, args = methods source in
   let keywords = List.map (fun (t, w, _) -> t, w) build.keywords in
   let constants = List.map (fun (name, _, _, _) -> name) build.constants in
-  classify ~punctuation ~operators ~keywords ~constants ~bare ~args ~max_length
+  let buffer, _ = Evidence.bound source Build.lexer_path "QUOTED_BUFFER_SIZE" in
+  (* the symbol and text scanners both reserve a byte for the trailing zero *)
+  let quoted = buffer - 1 in
+  (* hex conversion counts leading zeros against its sixteen-digit limit *)
+  ignore
+    (Evidence.excerpt
+       source
+       "lib/strtoul.c"
+       {|bstrtoul16(const char *str, char **end)
+{
+  u64 out = 0;
+  for (int i=0; i<=(64/4); i++) {
+    switch (str[i]) {|});
+  classify
+    ~punctuation
+    ~literals:(operators @ keywords)
+    ~constants
+    ~bare
+    ~args
+    ~max_length
+    ~quoted
 ;;
