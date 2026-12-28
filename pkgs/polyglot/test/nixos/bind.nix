@@ -72,6 +72,14 @@ assert (get [ handwritten ]).extraOptions == handwritten.extraOptions;
 assert (get [ handwritten { settings = { }; } ]).extraOptions == handwritten.extraOptions;
 assert (get [ custom ]).configFile == custom.configFile;
 assert rejects (get [ common custom ]).configFile;
+assert (get [{ extraArgs = [ "-c" "/etc/second.conf" ]; }]).extraArgs == [ "-c" "/etc/second.conf" ];
+assert (get [ common { extraArgs = [ "-n" "4" ]; } ]).extraArgs == [ "-n" "4" ];
+assert lib.all (extraArgs: rejects (get [ common { inherit extraArgs; } ]).extraArgs) [
+  [ "-c" "/etc/second.conf" ]
+  [ "-4c/etc/second.conf" ]
+  [ "-n 4 -c /etc/second.conf" ]
+  [ "'-c'" "/etc/second.conf" ]
+];
 assert rejects (get [ common handwritten ]).extraOptions;
 assert rejects (get [{ settings.options.forward = "first"; }]).extraOptions;
 assert rejects (get [{ settings.options.pid-file.keyword = "none"; }]).extraOptions;
