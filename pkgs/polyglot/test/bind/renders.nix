@@ -28,7 +28,13 @@ let
   pair = class: policy: { inherit class policy; };
   checkNames = entries: options [{ settings.check-names = entries; }];
   rejects = settings: !(builtins.tryEval (builtins.deepSeq (named settings) true)).success;
+  invalid = settings:
+    let sample = (runtime { inherit lib schema; }).eval [{ inherit settings; }]; in
+    lib.all (value: !(builtins.tryEval (builtins.deepSeq value true)).success) [ sample.declared sample.text ];
 in
+assert invalid { zone.primary.example.update-policy.local.bad = 1; };
+assert invalid { continue = [{ file = "start"; tail = [{ slash.invalid = 1; }]; }]; };
+assert rejects { order = [{ outPath = "include"; }]; include = [ "one" ]; };
 assert rejects { order = [ "include" "include" ]; include = [ "one" ]; };
 assert rejects { order = [ ]; include = [ "one" ]; };
 assert rejects { order = [{ acl = "unknown"; }]; acl.a = [ ]; };

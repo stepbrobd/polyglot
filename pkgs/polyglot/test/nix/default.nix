@@ -122,6 +122,11 @@ assert rejects (runtime {
   inherit lib schema;
   plan = (plan schema) // { file = { }; };
 }).settings.description;
+assert lib.all
+  (variants: rejects (runtime {
+    inherit lib;
+    schema = schema // { scopes = schema.scopes // { match = variants; }; };
+  }).settings.description) [ [ ] [ ((builtins.head schema.scopes.match) // { assigns = "thing"; }) ] ];
 assert !unsupported { };
 assert unsupported { path = [ "foreign" ]; };
 assert unsupported { id = "unrelated"; };

@@ -205,7 +205,7 @@ let
   # reject unsupported operations even when the user omits the corresponding setting
   validVariant = form:
     form.path == [ form.name ] && form.delegated == null && form.identity == null
-    && form.cardinality == "optional" && !(form ? sequence);
+    && form.cardinality == "optional" && !(form ? sequence) && !(form ? assigns);
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
     && lib.all
@@ -217,7 +217,9 @@ let
       form.args
     && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
     && lib.all
-      (arg: !builtins.elem arg.kind [ "variant" "series" ] || lib.all validVariant definitions.${arg.scope})
+      (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
+        let variants = definitions.${arg.scope}; in variants != [ ] && lib.all validVariant variants
+      ))
       form.args
     && lib.all
       (arg: !(arg ? optional) || (
@@ -298,7 +300,7 @@ let
       headers = byName (arg: declaredArg arg value.${arg.name}) present;
       body = declaredArg inline value;
     in
-    if inline == null then headers else if args == [ ] then body else headers // body;
+    builtins.seq value (if inline == null then headers else if args == [ ] then body else headers // body);
   lower = form: identity: value:
     let
       get = arg:
@@ -375,21 +377,20 @@ let
   # repeated names consume occurrences in their merged list order
   arrange = id: items: requested:
     let
-      key = item: builtins.toJSON (
+      selectorFor = item:
         if item.name == null then lib.concatStringsSep "." item.form.path
-        else lib.setAttrByPath item.form.path item.name
-      );
+        else lib.setAttrByPath item.form.path item.name;
       take = state: selector:
         let
           k = builtins.toJSON selector;
           queue = state.queues.${k} or [ ];
         in
-        if queue == [ ] then throw "Unknown or exhausted order selector ${k} in ${id}"
+        if queue == [ ] || selectorFor (builtins.head queue) != selector then throw "Unknown or exhausted order selector ${k} in ${id}"
         else {
           queues = state.queues // { ${k} = builtins.tail queue; };
           reversed = [ (builtins.head queue).index ] ++ state.reversed;
         };
-      result = lib.foldl' take { queues = lib.groupBy key items; reversed = [ ]; } requested;
+      result = lib.foldl' take { queues = lib.groupBy (item: builtins.toJSON (selectorFor item)) items; reversed = [ ]; } requested;
     in
     lib.reverseList result.reversed;
 
@@ -402,7 +403,7 @@ let
           type = types.nullOr (types.listOf (types.either types.str (types.attrsOf types.raw)));
           default = null;
           description = ''
-            Optional complete declaration order. Use the option name for each occurrence in a list and a selector such as `{ acl = "clients"; }` for a named declaration. Repeated names keep their list order.
+            Optional complete declaration order. List each option name once per occurrence. Use a nested attribute set mapping the option path to its name for a named declaration. Repeated names keep their list order.
           '';
         };
       };
