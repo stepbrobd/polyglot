@@ -1,4 +1,4 @@
-From Stdlib Require Import List Bool Arith.PeanoNat Lia Utf8.
+From Stdlib Require Import List Bool Arith.PeanoNat Utf8.
 From Polyglot Require Import Closure Derivation.
 Import ListNotations.
 
@@ -22,7 +22,7 @@ Definition bottom p := (needed p, [lhs p]).
 Definition top p := ([lhs p], slots (body p)).
 Definition live known rows := filter (fun p => covered index known (needed p)) rows.
 Definition trim rows roots :=
-  let fuel := S (length rows) in
+  let fuel := length rows in
   match closure index fuel (map bottom rows) [] with
   | None => None
   | Some known =>
@@ -234,12 +234,10 @@ Proof.
   enough (∃ kept, trim rows roots = Some kept) as [kept E].
   { exists kept. split; [exact E|now apply trim_spec]. }
   unfold trim.
-  assert (B : length (map bottom rows) ≤ S (length rows)) by (rewrite length_map; lia).
+  assert (B : length (map bottom rows) ≤ length rows) by (rewrite length_map; reflexivity).
   destruct (closure_exists index laws _ _ [] B) as [known E]. rewrite E.
-  assert (D : length (map top (live known rows)) ≤ S (length rows)).
-  { rewrite length_map.
-    unfold live. clear E B table. induction rows as [|p rest IH]; simpl; [lia|].
-    destruct (covered _ _ _); simpl; lia. }
+  assert (D : length (map top (live known rows)) ≤ length rows).
+  { rewrite length_map. apply filter_length_le. }
   destruct (closure_exists index laws _ _ roots D) as [seen F]. rewrite F. eauto.
 Qed.
 

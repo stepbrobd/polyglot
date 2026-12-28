@@ -159,16 +159,10 @@ Proof.
   - apply IH. lia.
 Qed.
 
-Local Lemma count_bound seeds rules : count seeds rules ≤ length rules.
-Proof.
-  unfold count. induction rules as [|a rest IH]; simpl; [lia|].
-  destruct (pending seeds a); simpl; lia.
-Qed.
-
 Theorem closure_exists fuel rules seeds :
   length rules ≤ fuel → ∃ result, closure fuel rules seeds = Some result.
 Proof.
   intro H. unfold closure. apply run_exists.
-  eapply Nat.le_trans; [apply count_bound | assumption].
+  eapply Nat.le_trans; [apply filter_length_le | assumption].
 Qed.
 End Closure.
