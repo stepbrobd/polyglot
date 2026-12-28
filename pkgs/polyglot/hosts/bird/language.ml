@@ -2,11 +2,11 @@ open Polyglot
 open Polyglot_bison
 
 let outside (a : Grammar.alternative) =
-  if List.mem "INVALID_TOKEN" a.rule.rhs
+  if a.active
+  then None
+  else if List.mem "INVALID_TOKEN" a.rule.rhs
   then Some "dummy rule without a lexer token"
-  else if not a.active
-  then Some "outside the configuration entry point"
-  else None
+  else Some "outside the configuration entry point"
 ;;
 
 (* the document list implements these three productions directly *)

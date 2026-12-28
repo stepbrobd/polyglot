@@ -132,6 +132,11 @@ let configured () =
     ; true
     ]
     (List.map snd (Build.join (report rows) branches));
+  let concrete = parse "config: conf END; conf: INVALID_TOKEN; INVALID_TOKEN: NUM;" in
+  let concrete_report =
+    report (List.map (fun (r : Grammar.rule) -> r.lhs, r.rhs) concrete)
+  in
+  assert (List.for_all snd (Build.join concrete_report concrete));
   let extra =
     fixture "config: conf_entries END | CLI_MARKER cli_cmd | NUM conf_entries END;"
   in
@@ -511,7 +516,19 @@ let keywords () =
     Terminals.fixed [ "NEQ", "!="; "NEQ", "<>" ] "NEQ");
   rejects [ "ambiguous"; "threads" ] (fun () ->
     Terminals.fixed [ "THREADS", "threads"; "OSPF", "threads" ] "THREADS");
-  match snd (Language.project build spell) with
+  let operators = [ "\\"; "\\="; "^"; "[="; "=]" ] in
+  let tokens =
+    ("NUM", Schema.Pattern "[0-9]+") :: List.map (fun op -> op, Schema.Fixed op) operators
+  in
+  let pattern =
+    match Terminals.fragment { tokens; rules = [] } with
+    | Lexeme pattern -> pattern
+    | _ -> Alcotest.fail "missing token pattern"
+  in
+  let matches = Lexical.compile pattern in
+  assert (List.for_all matches operators && not (List.exists matches [ "="; "["; "word" ]));
+  let dummy = { build with rules = List.map (fun (r, _) -> r, false) build.rules } in
+  match snd (Language.project dummy spell) with
   | [ exclusion ] ->
     Alcotest.(check string) "dummy" "dummy rule without a lexer token" exclusion.reason
   | _ -> Alcotest.fail "unclassified dummy rule"

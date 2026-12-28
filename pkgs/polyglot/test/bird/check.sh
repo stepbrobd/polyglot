@@ -173,6 +173,9 @@ rejectReplacement lib/strtoul.c 'i<=(64/4)' 'i<=(32/4)' \
 rejectReplacement conf/cf-lex.l 'quoted_buffer.size = QUOTED_BUFFER_SIZE;' \
   'quoted_buffer.size = QUOTED_BUFFER_SIZE / 2;' 'section static char quoted_buffer_data'
 rejectReplacement conf/cf-lex.l '<APOSTROPHED>{ALNUM}|[-]|[.:]' '<APOSTROPHED>{ALNUM}|[-]' "section [']"
+rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\! return NEQ;' 'ambiguous BIRD punctuation'
+rejectReplacement conf/cf-lex.l 'return ELSECOL;' 'return DDOT;' 'ambiguous'
+rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\@ return INVALID_TOKEN;' 'reserved terminal'
 rejectReplacement proto/bmp/bmp.h '#define MIB_II_STR_LEN 255' '#define MIB_II_STR_LEN 0100' 'MIB_II_STR_LEN'
 rejectReplacement nest/iface.c 'strncpy(i->name, name, sizeof(i->name)-1);' \
   $'/*\nstrncpy(i->name, name, sizeof(i->name)-1);\n*/\nstrncpy(i->name, name, 12);' 'section strncpy'

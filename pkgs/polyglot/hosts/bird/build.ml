@@ -15,10 +15,15 @@ type t =
 let join (report : Report.t) rules =
   if report.start <> "config" || report.filename <> grammar_path
   then Source.fail "expected a BIRD report for %s starting at config" grammar_path;
+  let token name =
+    List.exists (fun (t : Report.symbol) -> t.name = name) report.terminals
+  in
+  let cli = token "CLI_MARKER"
+  and dummy = token "INVALID_TOKEN" in
   let keep (p : Report.production) =
     match p.lhs, p.rhs with
-    | "config", "CLI_MARKER" :: _ -> false
-    | _ -> not (List.mem "INVALID_TOKEN" p.rhs)
+    | "config", "CLI_MARKER" :: _ -> not cli
+    | _ -> not (dummy && List.mem "INVALID_TOKEN" p.rhs)
   in
   let rules = Grammar.join ~keep report rules in
   if
