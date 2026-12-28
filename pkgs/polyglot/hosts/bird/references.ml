@@ -83,7 +83,7 @@ let declarations doc =
   let word = Re.Perl.compile_pat "[A-Za-z_][A-Za-z_0-9]*" in
   let keyword at name =
     match Hashtbl.find_opt names name with
-    | Some { form = { name = "define"; _ }; _ } ->
+    | Some { form = { name = "define" | "syntax-define"; _ }; _ } ->
       Source.fail "%s uses shadowed BIRD keyword %s" at name
     | _ -> ()
   in

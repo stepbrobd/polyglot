@@ -380,6 +380,7 @@
       "declaration": { "inline": "value" }
     }
   },
+  "instruction": { "fields": { "command": { "inline": "value" } } },
   "kernel": {
     "fields": {
       "kernel-table": { "inline": "value" },
@@ -484,6 +485,7 @@
     },
     "order": "order"
   },
+  "parameter": { "fields": { "binding": {} } },
   "pipe": {
     "fields": {
       "disabled": { "inline": "value" },
@@ -556,6 +558,7 @@
       "include": { "inline": "value" },
       "router-id": { "inline": "value" },
       "define": { "inline": "value" },
+      "syntax-define": { "path": [ "syntax", "define" ], "inline": "value" },
       "declarations": { "inline": "value" },
       "splice": {},
       "table-ipv4": { "path": [ "table", "ipv4" ], "inline": "value" },
@@ -587,7 +590,9 @@
         "inline": "body"
       },
       "function": {},
+      "syntax-function": { "path": [ "syntax", "function" ] },
       "filter": {},
+      "syntax-filter": { "path": [ "syntax", "filter" ] },
       "template-direct": {
         "path": [ "template", "direct" ],
         "inline": "body"

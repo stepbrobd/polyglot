@@ -160,6 +160,8 @@ let
         neighbor = { as.symbol = "AS_INTERNAL"; peer-type = "internal"; };
       };
     }];
+  filters = import ./filters.nix { inherit lib schema; };
+  conditional = root.eval filters;
   queries = import ./queries.nix { inherit lib root query copyAs upstream transit6 base session; };
   changes = [
     { hold-time = 31; }
@@ -300,6 +302,22 @@ assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
     order = [ "anonymous.template.bgp" { protocol.bgp = "bgp1"; } ];
   }
 ];
+assert conditional.document == (root.eval (lib.reverseList filters)).document;
+assert conditional.document == (root.eval [{ settings = conditional.declared; }]).document;
+assert conditional.resolved.membership == { state = "known"; value = [ "transit4" ]; };
+assert conditional.resolved.protocol.bgp.transit4.parsed.local.as.value == 64512;
+assert lib.all (settings: rejects (root.render settings)) [
+  { syntax.filter.policy.exec = [ ]; filter.policy.exec = [ "reject" ]; }
+  { syntax.define.off.constant = [{ NUM = [ "1" ]; }]; protocol.bgp.transit4.disabled = false; }
+  { syntax.define.LIMIT.constant = [{ NUM = [ "31" ]; }]; protocol.bgp.transit4.hold-time.symbol = "LIMIT"; }
+  { syntax.filter.example.exec = [{ cmd = [{ "RETURN term ';'" = [ ]; }]; }]; }
+  { syntax.function.route_class.exec = [ ]; protocol.bgp.transit4.ipv4.import.filter = "route_class"; }
+  {
+    syntax.filter.example.exec = [ ];
+    protocol.bgp.transit4.ipv4.import.filter = "example";
+    order = [{ protocol.bgp = "transit4"; } { syntax.filter = "example"; }];
+  }
+];
 assert splice.resolved.membership.state == "unknown";
 assert lib.all (v: rejects (root.render { splice = [ v ]; })) [
   { before = fragment [ "two tokens" ]; file = "middle.conf"; }
@@ -403,6 +421,7 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // {
     inherit splice placed;
+    conditional = { inherit (conditional) text document resolved; };
     inherit (queries) forwarding directives tables;
     special =
       let

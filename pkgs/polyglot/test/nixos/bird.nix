@@ -18,6 +18,10 @@ let
   ];
   example = (import ../../../../examples/bird/import-med.nix).services.bird;
   program = eval [ example ];
+  conditional = eval (import ../bird/filters.nix {
+    inherit lib;
+    schema = lib.importJSON (../../../../generated + "/${name}/schema.json");
+  });
   declarations.settings = removeAttrs example.settings [ "function" ];
   signature.settings.function.adjusted_med = removeAttrs example.settings.function.adjusted_med [ "exec" ];
   body.settings.function.adjusted_med = { inherit (example.settings.function.adjusted_med) exec; };
@@ -104,4 +108,6 @@ assert get [ declarations signature body ] == program.config.services.bird.confi
 assert get [ body signature declarations ] == program.config.services.bird.config;
 assert documents program "function" "root.function" "filter/config.Y:";
 assert documents program "filter" "root.filter" "filter/config.Y:";
-map (system: system.config.environment.etc."bird/bird.conf".source) [ program named inherited channel ]
+assert documents conditional "syntax.function" "root.syntax-function" "filter/config.Y:";
+assert conditional.config.services.bird.resolved.membership.value == [ "transit4" ];
+map (system: system.config.environment.etc."bird/bird.conf".source) [ program named inherited channel conditional ]

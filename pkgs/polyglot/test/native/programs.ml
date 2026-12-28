@@ -110,8 +110,11 @@ let defaults () =
 
 let ordered () =
   let effects = ref [] in
-  let visit _ _ spec (body : Program.t) =
-    effects := List.map (Program.accesses spec) body.commands :: !effects
+  let visit item =
+    Option.iter
+      (fun ({ spec; body } : Document.program) ->
+         effects := List.map (Program.accesses spec) body.commands :: !effects)
+      (Document.program item)
   in
   let document =
     decode
@@ -125,7 +128,7 @@ let ordered () =
   |}
     |> get
   in
-  Document.iter_programs visit document;
+  Document.iter visit document;
   Alcotest.(check string)
     "render"
     "(num z, num a)\nnum d;\nnum c;\nc := a/z;\nmark := f(c; seen);\nyield mark/2;"

@@ -54,7 +54,7 @@ let
     lib.concatMap check (accesses "${pathOf item}.exec" body.exec);
 
   # inspect the lowered document so path overrides and ordered writes agree
-  constants = lib.filterAttrs (_: item: item.form.name == "define") declared;
+  constants = lib.filterAttrs (_: item: builtins.elem item.form.name [ "define" "syntax-define" ]) declared;
   keyword = path: word:
     lib.optional (builtins.isString word && constants ? ${word} && builtins.match "[A-Za-z_][A-Za-z_0-9]*" word != null)
       { inherit word path; };

@@ -34,6 +34,9 @@ let supported schema =
     && List.for_all
          (fun kind -> header true kind && header false kind)
          [ "template"; "protocol" ]
+    && List.for_all
+         (fun decl -> matches (Declarations.id decl) (Declarations.layout decl))
+         Declarations.[ Define; Function; Filter ]
     && matches
          "define"
          ( Some "name"
@@ -136,6 +139,7 @@ let supported schema =
   in
   data.language = "bird"
   && data.root = "root"
+  && Declarations.supports data.scopes
   && List.exists declarations data.scopes
   && List.exists accepts data.scopes
 ;;
@@ -444,6 +448,9 @@ let resolve declarations =
     | ( ( "router-id"
         | "function"
         | "filter"
+        | "syntax-define"
+        | "syntax-function"
+        | "syntax-filter"
         | "anonymous-template-device"
         | "anonymous-protocol-device" )
       , _ ) -> None

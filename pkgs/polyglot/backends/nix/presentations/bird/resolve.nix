@@ -118,6 +118,9 @@ let
     || lib.hasPrefix "root.template-" form
     || builtins.elem form [
     "root.define"
+    "root.syntax-define"
+    "root.syntax-function"
+    "root.syntax-filter"
     "root.router-id"
     "root.function"
     "root.filter"

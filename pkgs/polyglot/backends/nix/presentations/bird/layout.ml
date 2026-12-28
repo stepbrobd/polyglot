@@ -3,7 +3,8 @@ open Schema
 
 let path scope (form : form) =
   match scope.id, String.split_on_char '-' form.name with
-  | "root", (("protocol" | "template" | "anonymous") :: _ :: _ as parts) -> parts
+  | "root", (("protocol" | "template" | "anonymous" | "syntax") :: _ :: _ as parts) ->
+    parts
   | "root", "table" :: (_ :: _ as family) -> [ "table"; String.concat "-" family ]
   | ("static" | "bgp.channel"), [ "igp"; "table"; family ] -> [ "igp-table"; family ]
   | "bgp", [ "local"; (("as" | "address" | "port") as what) ] -> [ "local"; what ]
@@ -102,6 +103,7 @@ let check_scheduler schema =
     | Optional_arg { item; _ } | Or_token { item; _ } -> symbolic item
     | _ -> false
   in
+  let filter_types = Symbol [ "root.filter"; "root.syntax-filter" ] in
   let uses_constant (f : form) = List.exists (fun (_, k) -> symbolic k) f.args in
   List.iter
     (fun scope ->
@@ -109,8 +111,9 @@ let check_scheduler schema =
          (fun (f : form) ->
             List.iter
               (function
-                | "value", Symbol [ "root.filter" ]
-                  when scope.id = "policy" && f.name = "filter" -> ()
+                | "value", kind
+                  when scope.id = "policy" && f.name = "filter" && kind = filter_types ->
+                  ()
                 | _, Symbol targets
                   when List.for_all (fun target -> List.mem target tables) targets
                        && List.mem scope.id blocks -> ()
@@ -129,8 +132,8 @@ let check_scheduler schema =
   (* ordinary declarations and generated names have distinct default positions *)
   let phase (f : form) =
     match f.name with
-    | "function" -> 1
-    | "filter" -> 2
+    | "function" | "syntax-function" -> 1
+    | "filter" | "syntax-filter" -> 2
     | name when String.starts_with ~prefix:"anonymous-" name -> 4
     | _ when Option.is_some (body f) && body f <> Some "device" -> 3
     | _ -> 0
@@ -199,7 +202,7 @@ let check_scheduler schema =
          | _ -> Source.fail "expected a filter reference in %s.%s" channel name)
       [ "import"; "export" ]
   in
-  slot (require "policy" "filter") "value" (Symbol [ "root.filter" ]);
+  slot (require "policy" "filter") "value" filter_types;
   List.iter check_references channels
 ;;
 

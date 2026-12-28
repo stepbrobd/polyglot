@@ -187,19 +187,25 @@ let decode schema value =
     items schema scope "items" (read "items"))
 ;;
 
-let rec iter_programs visit document =
-  let occurrence { at; args; _ } =
-    let field = function
-      | _, Block nested -> iter_programs visit nested
-      | _, Commands { spec; body } ->
-        let name = function
-          | key, Identifier s -> Some (key, `String s)
-          | _ -> None
-        in
-        visit at (List.filter_map name args) spec body
-      | _ -> ()
-    in
-    List.iter field args
+let program item =
+  List.find_map
+    (function
+      | _, Commands body -> Some body
+      | _ -> None)
+    item.args
+;;
+
+let iter visit document =
+  let rec occurrence entry =
+    visit entry;
+    List.iter
+      (fun (_, value) ->
+         match value with
+         | Block nested -> List.iter occurrence nested.items
+         | Variant child -> occurrence child
+         | Series { entries; _ } -> List.iter occurrence entries
+         | _ -> ())
+      entry.args
   in
   List.iter occurrence document.items
 ;;

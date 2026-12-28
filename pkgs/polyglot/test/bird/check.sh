@@ -204,12 +204,20 @@ withoutQuery remote '(.scopes.bgp[] | select(.name == "passive")).assigns = "rem
 withoutQuery template '(.scopes.root[] | select(.name == "protocol-bgp")).emit[0] = "template bgp"'
 withoutQuery parent '(.scopes.root[] | select(.name == "anonymous-template-bgp")).args[0].optional.prefix = " "'
 withoutQuery constant '(.scopes.root[] | select(.name == "define")).emit[4] = " + 1;"'
+withoutQuery term '(.scopes.root[] | select(.name == "syntax-define")).emit[4] = " + 1;"'
+withoutQuery command '.scopes.instruction[0].emit += [" reject;"]'
 invalidPlan '(.scopes.bgp[] | select(.name == "neighbor")).cardinality = "many"' \
   'expected a single BIRD setting at bgp.neighbor'
 expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema invalid.json --values empty.json
 
 jq '(.scopes.policy[] | select(.name == "filter")).args[0].targets = ["root.function"]' "$out/schema.json" > wrong-reference.json
 expectFailure 'unsupported BIRD symbol reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
+jq '.documents.conditional.document' "$renders" > conditional.json
+polyglot inspect --schema "$out/schema.json" --values conditional.json | jq -e '
+  [.programs[].identifiers.name] == ["is_customer","prefer_customer","reject_transit"] and
+  .programs[0].parameters == ["class_name"] and .programs[0].locals == ["selected"] and
+  all(.programs[]; .effects == {state:"unknown", reason:"syntax"})
+'
 polyglot inspect --schema "$out/schema.json" --values "$medExample" > effects.json
 jq -e '
   .programs[0].effects.direct as $fn | .programs[1].effects.direct as $filter |

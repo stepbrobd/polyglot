@@ -384,6 +384,9 @@ let project source build docs (evidence : Evidence.t) grammar =
       rules = grammar.rules @ table_rules @ common_rules @ bgp_rules @ List.concat extra
     }
   in
+  let constant, function_syntax, filter_syntax, helpers =
+    Declarations.derive build evidence ~manual ~root
+  in
   let functions, filters = Functions.read source build ~evidence ~manual in
   let definition name origins review fields header finish =
     form
@@ -424,10 +427,10 @@ let project source build docs (evidence : Evidence.t) grammar =
   , program
   , [ { id = "root"
       ; forms =
-          [ include_file; router; define; declarations; splice ]
+          [ include_file; router; define; constant; declarations; splice ]
           @ tables
           @ devices
-          @ [ fn; filter ]
+          @ [ fn; function_syntax; filter; filter_syntax ]
           @ protocols
           @ peers
           @ device_defaults
@@ -436,6 +439,7 @@ let project source build docs (evidence : Evidence.t) grammar =
     ; fragment
     ; policy
     ]
+    @ helpers
     @ tables_body
     @ common
     @ specific

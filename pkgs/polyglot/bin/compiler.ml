@@ -177,11 +177,18 @@ let inspect input path =
     | Some path ->
       let* values = Json.read path in
       let programs = ref [] in
-      let visit at names spec body =
-        programs := Polyglot_docs.Effects.program at names spec body :: !programs
+      let signature =
+        match (Schema.data schema).language with
+        | "bird" -> Polyglot_bird.Declarations.signature
+        | _ -> Fun.const None
+      in
+      let visit entry =
+        Option.iter
+          (fun p -> programs := p :: !programs)
+          (Polyglot_docs.Effects.program signature entry)
       in
       let* document = document schema values in
-      Document.iter_programs visit document;
+      Document.iter visit document;
       Ok (`Assoc [ "programs", `List (List.rev !programs) ])
   in
   print_report report

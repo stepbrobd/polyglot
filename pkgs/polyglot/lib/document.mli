@@ -44,8 +44,7 @@ and value = private
 
 val decode : Schema.t -> Json.t -> (t, string) result
 
-(** Visit each program once, after validation of the whole document. *)
-val iter_programs
-  :  (string -> Json.fields -> Schema.program -> Program.t -> unit)
-  -> t
-  -> unit
+(** Visit occurrences in pre-order, including choices and list entries. *)
+val iter : (occurrence -> unit) -> t -> unit
+
+val program : occurrence -> program option

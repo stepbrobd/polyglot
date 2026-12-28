@@ -8358,6 +8358,31 @@
         "review": "One tree per BIRD declaration, in order. The host checks symbol classes, parser actions and context."
       }
     ],
+    "instruction": [
+      {
+        "name": "command",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "cmd_var" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "filter/config.Y", "line": 646, "column": 19 },
+          { "path": "filter/config.Y", "line": 647, "column": 4 },
+          { "path": "filter/config.Y", "line": 660, "column": 11 },
+          {
+            "path": "filter/config.Y",
+            "line": 661,
+            "last": 671,
+            "column": 4
+          },
+          {
+            "path": "filter/config.Y",
+            "line": 652,
+            "last": 657,
+            "column": 11
+          }
+        ]
+      }
+    ],
     "kernel": [
       {
         "name": "kernel-table",
@@ -10478,6 +10503,35 @@
         "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
+    "parameter": [
+      {
+        "name": "binding",
+        "cardinality": "optional",
+        "args": [
+          { "name": "type", "kind": "syntax", "start": "type" },
+          { "name": "name", "kind": "identifier" }
+        ],
+        "emit": [ { "arg": "type" }, " ", { "arg": "name" } ],
+        "origins": [
+          {
+            "path": "filter/config.Y",
+            "line": 541,
+            "last": 546,
+            "column": 4
+          },
+          {
+            "path": "filter/config.Y",
+            "line": 560,
+            "last": 563,
+            "column": 4
+          },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 }
+        ]
+      }
+    ],
     "pipe": [
       {
         "name": "disabled",
@@ -10817,7 +10871,11 @@
         "name": "filter",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "symbol", "targets": [ "root.filter" ] }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "targets": [ "root.filter", "root.syntax-filter" ]
+          }
         ],
         "emit": [ "filter ", { "arg": "value" } ],
         "origins": [
@@ -11685,6 +11743,43 @@
           "origin": { "path": "doc/bird.sgml", "line": 761, "last": 762 }
         },
         "review": "Define an unsigned integer constant before referring to it."
+      },
+      {
+        "name": "syntax-define",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "syntax", "start": "term" }
+        ],
+        "emit": [
+          "define ", { "arg": "name" }, " = ", { "arg": "value" }, ";"
+        ],
+        "origins": [
+          {
+            "path": "conf/confbase.Y",
+            "line": 234,
+            "last": 237,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 231, "column": 7 },
+          { "path": "obj/conf/keywords.h", "line": 152 },
+          { "path": "conf/confbase.Y", "line": 248, "column": 9 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 }
+        ],
+        "identity": "name",
+        "docs": {
+          "text": "Define a constant.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-define",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 761, "last": 762 }
+        },
+        "review": "BIRD evaluates this term. Use define for a checked integer reference."
       },
       {
         "name": "declarations",
@@ -12743,6 +12838,125 @@
         "review": "Parameters are positional. Initialize each local before reading it and end with return. Reading an absent bgp_med can fail at runtime."
       },
       {
+        "name": "syntax-function",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": {},
+            "scope": "parameter",
+            "separator": "; ",
+            "terminator": ""
+          },
+          {
+            "name": "return",
+            "kind": "syntax",
+            "optional": { "prefix": " -> " },
+            "start": "type"
+          },
+          {
+            "name": "vars",
+            "kind": "series",
+            "optional": { "prefix": "\n" },
+            "scope": "parameter",
+            "separator": "\n",
+            "terminator": ";"
+          },
+          {
+            "name": "exec",
+            "kind": "series",
+            "scope": "instruction",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "function ",
+          { "arg": "name" },
+          "(",
+          { "arg": "args" },
+          ")",
+          { "arg": "return" },
+          { "arg": "vars" },
+          " {\n",
+          { "arg": "exec" },
+          "\n}"
+        ],
+        "origins": [
+          {
+            "path": "filter/config.Y",
+            "line": 612,
+            "last": 641,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 609, "column": 7 },
+          { "path": "filter/config.Y", "line": 550, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 551,
+            "last": 555,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 540, "column": 16 },
+          {
+            "path": "filter/config.Y",
+            "line": 541,
+            "last": 546,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 567, "column": 16 },
+          { "path": "filter/config.Y", "line": 568, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 403 },
+          {
+            "path": "filter/config.Y",
+            "line": 603,
+            "last": 606,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 559, "column": 16 },
+          {
+            "path": "filter/config.Y",
+            "line": 560,
+            "last": 563,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 646, "column": 19 },
+          { "path": "filter/config.Y", "line": 647, "column": 4 },
+          { "path": "filter/config.Y", "line": 660, "column": 11 },
+          {
+            "path": "filter/config.Y",
+            "line": 661,
+            "last": 671,
+            "column": 4
+          },
+          {
+            "path": "filter/config.Y",
+            "line": 652,
+            "last": 657,
+            "column": 11
+          },
+          { "path": "obj/conf/keywords.h", "line": 250 },
+          { "path": "conf/confbase.Y", "line": 248, "column": 9 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 }
+        ],
+        "identity": "name",
+        "docs": {
+          "text": "Define a function.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-function",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 740, "last": 741 }
+        },
+        "review": "Commands run in list order. BIRD checks the types and control flow. Use order for dependencies inside grammar trees."
+      },
+      {
         "name": "filter",
         "cardinality": "many",
         "args": [
@@ -12885,6 +13099,91 @@
           "origin": { "path": "doc/bird.sgml", "line": 736, "last": 737 }
         },
         "review": "Assignments to bgp_med modify the current route. End with accept or reject. BIRD resolves function names and checks call arity."
+      },
+      {
+        "name": "syntax-filter",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          {
+            "name": "vars",
+            "kind": "series",
+            "optional": { "prefix": "\n" },
+            "scope": "parameter",
+            "separator": "\n",
+            "terminator": ";"
+          },
+          {
+            "name": "exec",
+            "kind": "series",
+            "scope": "instruction",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "filter ",
+          { "arg": "name" },
+          { "arg": "vars" },
+          " {\n",
+          { "arg": "exec" },
+          "\n}"
+        ],
+        "origins": [
+          {
+            "path": "filter/config.Y",
+            "line": 425,
+            "last": 437,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 423, "column": 7 },
+          { "path": "filter/config.Y", "line": 571, "column": 14 },
+          {
+            "path": "filter/config.Y",
+            "line": 603,
+            "last": 606,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 559, "column": 16 },
+          {
+            "path": "filter/config.Y",
+            "line": 560,
+            "last": 563,
+            "column": 4
+          },
+          { "path": "filter/config.Y", "line": 646, "column": 19 },
+          { "path": "filter/config.Y", "line": 647, "column": 4 },
+          { "path": "filter/config.Y", "line": 660, "column": 11 },
+          {
+            "path": "filter/config.Y",
+            "line": 661,
+            "last": 671,
+            "column": 4
+          },
+          {
+            "path": "filter/config.Y",
+            "line": 652,
+            "last": 657,
+            "column": 11
+          },
+          { "path": "obj/conf/keywords.h", "line": 362 },
+          { "path": "conf/confbase.Y", "line": 248, "column": 9 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 }
+        ],
+        "identity": "name",
+        "docs": {
+          "text": "Define a filter.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-filter",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 736, "last": 737 }
+        },
+        "review": "Commands run in list order. BIRD checks the types and control flow. Use order for dependencies inside grammar trees."
       },
       {
         "name": "template-direct",
