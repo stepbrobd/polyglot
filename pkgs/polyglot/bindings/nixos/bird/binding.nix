@@ -37,6 +37,15 @@ assert schema.host.name == "bird" && schema.root == "root" && builtins.elem majo
         These observations describe declarations before protocol startup.
       '';
     };
+    peers = lib.mkOption {
+      type = lib.types.raw;
+      readOnly = true;
+      description = ''
+        The fields of each BGP peer in the structured settings, by name, with inherited values
+        and parser defaults. An absent field is null. Reading a field with an unknown value fails.
+        An included file can declare other peers, which only `resolved.membership` reports.
+      '';
+    };
   };
 
   config.services.bird = {
@@ -48,5 +57,8 @@ assert schema.host.name == "bird" && schema.root == "root" && builtins.elem majo
       if evaluation.document.items == [ ] then {
         membership = { state = "unknown"; reason = "no structured BIRD configuration"; };
       } else evaluation.resolved;
+    peers =
+      if evaluation.document.items == [ ] then throw "services.bird.peers requires services.bird.settings"
+      else evaluation.peers;
   };
 }

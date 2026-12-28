@@ -143,13 +143,22 @@ let
   states = builtins.listToAttrs (map (peer: lib.nameValuePair peer.name peer.state) named);
   group = template: builtins.listToAttrs (map (peer: lib.nameValuePair peer.name peer.state.result)
     (builtins.filter (peer: peer.template == template) named));
+  # a fact becomes its value, and an unknown one fails when it is read
+  plain = path: fact:
+    if !(fact ? state) then lib.mapAttrs (key: plain "${path}.${key}") fact
+    else if fact.state == "known" then fact.value
+    else if fact.state == "absent" then null
+    else throw "${path} is unknown (${fact.reason})";
 in
 # check every structured declaration in parser order even when membership is unknown
 assert lib.all (peer: builtins.seq peer.state true) peers;
-{
-  membership =
-    if opaque != [ ] then { state = "unknown"; reason = "unmodeled root effects"; forms = opaque; }
-    else { state = "known"; value = map (p: p.name) (builtins.filter (p: !p.template) named); };
-  protocol.bgp = group false;
-  template.bgp = group true;
+rec {
+  resolved = {
+    membership =
+      if opaque != [ ] then { state = "unknown"; reason = "unmodeled root effects"; forms = opaque; }
+      else { state = "known"; value = map (p: p.name) (builtins.filter (p: !p.template) named); };
+    protocol.bgp = group false;
+    template.bgp = group true;
+  };
+  peers = lib.mapAttrs (name: peer: plain name peer.parsed) resolved.protocol.bgp;
 }

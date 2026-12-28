@@ -660,7 +660,9 @@ let
       document = builtins.seq text { inherit scope items; };
     in
     { inherit declared document text; }
-    // lib.optionalAttrs (resolver != null) { resolved = resolver { inherit lib document byId ipv6Words; }; };
+    // lib.optionalAttrs (resolver != null) {
+      inherit (resolver { inherit lib document byId ipv6Words; }) resolved peers;
+    };
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in

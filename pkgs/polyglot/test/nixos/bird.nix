@@ -34,14 +34,15 @@ let
   signature.settings.function.adjusted_med = { inherit (adjusted_med) return args vars; };
   body.settings.function.adjusted_med = { inherit (adjusted_med) exec; };
   cfg = named.config.services.bird;
-  peers = import ../../../../examples/bird/peers.nix { inherit lib; };
   query = defs: (eval defs).config.services.bird.resolved;
-  fromTemplate = query [
+  addresses = defs: import ../../../../examples/bird/peers.nix { inherit lib; } (eval defs).config.services.bird.peers;
+  fromTemplate = [
     upstream
     transit6
     { settings.template.bgp.upstream.source-address = "2001:db8::2"; }
     { settings.protocol.bgp.standby = { from = "transit6"; disabled = true; }; }
   ];
+  inherit (query fromTemplate) protocol;
   expected = lib.concatStringsSep "\n" [
     "router id 192.0.2.10;"
     "protocol device links {\n\n}"
@@ -60,12 +61,15 @@ let
   handwritten.config = "router id 192.0.2.1;";
   other.package = if name == "bird2" then named.pkgs.bird3 else named.pkgs.bird2;
 in
-assert fromTemplate.protocol.bgp.transit6.local.as.value == 64512;
-assert fromTemplate.protocol.bgp.transit6.hold-time.value == 30;
-assert peers fromTemplate == { neighbors = [ "2001:db8::1" ]; sources = [ "2001:db8::2" ]; };
+assert protocol.bgp.transit6.local.as.value == 64512;
+assert protocol.bgp.transit6.hold-time.value == 30;
+assert addresses fromTemplate == { neighbors = [ "2001:db8::1" ]; sources = [ "2001:db8::2" ]; };
+assert (eval fromTemplate).config.services.bird.peers.transit6.neighbor == { address = "2001:db8::1"; as = 64513; port = 179; peer-type = null; };
 assert (query [ handwritten ]).membership.state == "unknown";
-assert rejects (peers (query [ handwritten ]));
-assert rejects (peers (query [ upstream transit6 { settings.include = [ "peers.conf" ]; } ]));
+assert rejects (addresses [ handwritten ]);
+# an included file can add peers but does not hide the declared ones
+assert (addresses [ upstream transit6 { settings.include = [ "peers.conf" ]; } ]).neighbors == [ "2001:db8::1" ];
+assert rejects (addresses [ upstream transit6 { settings = { include = [ "names.conf" ]; protocol.bgp.edge.from = "core"; }; } ]);
 assert cfg.package == named.pkgs.${name};
 assert cfg.checkConfig;
 assert inherited.config.services.bird.config == get [ transit6 upstream ];

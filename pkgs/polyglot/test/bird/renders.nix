@@ -179,7 +179,7 @@ let
   accept = command { "break_command var_list_r ';'" = [{ ACCEPT = [ ]; } { "" = [ ]; }]; };
   number = value: { constant = [{ NUM = [ value ]; }]; };
   globals = import ./globals.nix { inherit base lib query rejects root schema session; };
-  queries = (import ./queries.nix { inherit lib root query copyAs upstream transit6 base session; }) // {
+  queries = (import ./queries.nix { inherit lib root copyAs upstream transit6 base session; }) // {
     inherit (globals) global;
   };
   changes = [

@@ -1,6 +1,7 @@
-{ lib, root, query, copyAs, upstream, transit6, base, session }:
+{ lib, root, copyAs, upstream, transit6, base, session }:
 let
-  peers = import ../../../../examples/bird/peers.nix { inherit lib; };
+  sides = result: import ../../../../examples/bird/peers.nix { inherit lib; } result.peers;
+  query = modules: { inherit (root.eval modules) document text resolved peers; };
   run = settings: query [{ settings = base; } { inherit settings; }];
   template = copyAs "template";
   protocol = copyAs "protocol";
@@ -216,16 +217,18 @@ assert forwarding.resolved == inherited.resolved;
 assert lib.hasInfix "import none;\nnext hop self ibgp;\nexport none;" forwarding.text;
 assert mixed.resolved.membership.value == [ "transit4" ];
 assert partial.hold-time.state == "unknown" && partial.multihop.state == "unknown";
+assert mixed.peers.transit4.neighbor.as == 64513 && !(builtins.tryEval mixed.peers.transit4.hold-time).success;
+assert inherited.peers.transit6.local == { address = null; as = 64512; port = 179; };
 assert partial.disabled.value == false && partial.disabled.origin.index == 3;
 assert partial.local.as.value == 64512 && partial.neighbor.address.value == "192.0.2.11";
-assert !(builtins.tryEval (builtins.deepSeq (peers mixed.resolved) true)).success;
+assert !(builtins.tryEval (builtins.deepSeq (sides mixed) true)).success;
 assert direct.local.as.value == 64512 && direct.local.as.origin.declaration == "upstream";
 assert direct.hold-time.value == 30 && direct.neighbor.as.value == 64513;
 assert direct.multihop.state == "absent" && direct.parsed.multihop.value == 0;
-assert (peers inherited.resolved).sources == [ ];
+assert (sides inherited).sources == [ ];
 assert addresses.resolved.protocol.bgp.mapped.neighbor.address.value == "::ffff:c000:20b";
 assert addresses.resolved.protocol.bgp.mapped.parsed.neighbor.address.value == "192.0.2.11";
-assert (peers addresses.resolved).neighbors == [
+assert (sides addresses).neighbors == [
   "2001:db8::1"
   "2001::1234:0:0:f:1"
   "192.0.2.11"
@@ -240,11 +243,14 @@ assert ordered.resolved.protocol.bgp.reserve.local.address.state == "absent";
 assert ordered.resolved.protocol.bgp.transit4.connect-delay-time.value == 10;
 assert ordered.resolved.protocol.bgp.transit4.disabled.value == false;
 assert ordered.resolved.protocol.bgp.transit4.hold-time.value == 45;
-assert (peers ordered.resolved) == { neighbors = [ "192.0.2.11" ]; sources = [ "192.0.2.9" ]; };
+assert (sides ordered) == { neighbors = [ "192.0.2.11" ]; sources = [ "192.0.2.9" ]; };
 assert numbered.resolved.protocol.bgp.campus.hold-time.value == 15;
 assert numbered.resolved.protocol.bgp.campus.connect-delay-time.value == 10;
 assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
-assert chain.template.bgp.bgp15000.parsed.hold-time.origin.declaration == "bgp10001";
+assert chain.resolved.template.bgp.bgp15000.parsed.hold-time.origin.declaration == "bgp10001";
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
-assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit tables directives forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile borrowed; }
+assert (sides anonymous).neighbors == [ "192.0.2.11" ];
+# an unknown field makes the plain view fail, so publish only the facts
+lib.mapAttrs (_: result: removeAttrs result [ "peers" ]) {
+  inherit tables directives forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile borrowed;
+}
