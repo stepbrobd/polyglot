@@ -456,7 +456,7 @@ let
           })
           group)));
         default = null;
-        description = "Explicitly ordered writes. Keep each destination here or in its named options.";
+        description = "Explicitly ordered writes. Use the complete order when mixing these writes with named settings for the same destination.";
       };
       options = lib.foldl' lib.recursiveUpdate (ordering // lib.mapAttrs sequence groups)
         (map (form: lib.setAttrByPath form.path (formOption form)) forms);
@@ -519,7 +519,7 @@ let
           valid = index: original:
             index == original || (requested == null && (builtins.elemAt items index).name != null);
         in
-        assert conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
+        assert requested != null || conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
         assert builtins.length placed == builtins.length original || throw "Incomplete order for ${id}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
           && lib.all lib.id (lib.zipListsWith valid order indices)

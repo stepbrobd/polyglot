@@ -1,7 +1,7 @@
 { lib, byId, items, explicit }:
 let
   named = builtins.filter (item: item.name != null) items;
-  declarations = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
+  declared = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
   devices = builtins.filter (item: lib.hasSuffix "-device" item.form.name) items;
   peers = builtins.filter (item: lib.hasSuffix "-bgp" item.form.name) items;
   pathOf = item: lib.concatStringsSep "." item.form.path
@@ -12,20 +12,36 @@ let
     || throw "${pathOf item} conflicts with BIRD table ${item.name}";
 
   # an earlier anonymous template or protocol can take a later explicit name
-  reserve = counters: item:
+  anonymous = builtins.filter (item: lib.hasPrefix "anonymous-" item.form.name) items;
+  reserve = { key, counters, ... }:
+    if key == builtins.length anonymous then [ ] else
     let
+      item = builtins.elemAt anonymous key;
       prefix = lib.last (lib.splitString "-" item.form.name);
       fresh = n:
         let
           name = "${prefix}${toString n}";
-          owner = declarations.${name} or null;
+          owner = declared.${name} or null;
         in
         if owner == null then n
         else if owner.index < item.index then fresh (n + 1)
         else throw "${pathOf item} would take the name ${name}";
       n = fresh ((counters.${prefix} or 0) + 1);
+      name = "${prefix}${toString n}";
+      form = byId."root.${lib.removePrefix "anonymous-" item.form.name}";
     in
-    if lib.hasPrefix "anonymous-" item.form.name then builtins.seq n (counters // { ${prefix} = n; }) else counters;
+    builtins.seq n [{
+      key = key + 1;
+      counters = counters // { ${prefix} = n; };
+      inherit name;
+      value = item // { inherit form; };
+    }];
+  allocated = builtins.tail (builtins.genericClosure {
+    startSet = [{ key = 0; counters = { }; }];
+    operator = reserve;
+  });
+  # a reference to a generated name needs a fixed declaration order
+  declarations = declared // lib.optionalAttrs explicit (builtins.listToAttrs allocated);
 
   # calls can occur in either operand and inside other calls
   calls = path: value:
@@ -123,9 +139,9 @@ let
     address item == null || !(item.entry.args ? from) || !hasAddress declarations.${item.entry.args.from}
     || throw "${pathOf item}.neighbor.address repeats an inherited address";
 in
-assert builtins.length named == builtins.length (builtins.attrNames declarations) || throw "Repeated BIRD declaration name";
+assert builtins.length named == builtins.length (builtins.attrNames declared) || throw "Repeated BIRD declaration name";
 assert lib.all validName named;
-assert builtins.seq (lib.foldl' reserve { } items) true;
+assert builtins.seq allocated true;
 assert builtins.length devices <= 1 || throw "Only one BIRD device declaration is allowed";
 assert builtins.deepSeq edges true;
 assert order ? result || throw "Cyclic BIRD dependencies: ${lib.concatStringsSep " -> " cycle}";

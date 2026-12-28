@@ -175,7 +175,13 @@ let
   };
   relocatedPolicy = value: relocated.render { protocol.bgp.transit4 = session // { ipv4 = { inherit (session.ipv4) export; policy = value; }; }; };
   malformed = change:
-    let api = import ../../backends/nix/runtime.nix ({ inherit lib schema plan; } // change); in
+    let
+      api = import ../../backends/nix/runtime.nix ({
+        inherit lib schema plan;
+        presentation = import ../../backends/nix/presentations/bird;
+        resolvers.bgp = import ../../backends/nix/presentations/bird/resolve.nix;
+      } // change);
+    in
     rejects (api.render { protocol.device.links = { }; });
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
 in
@@ -183,6 +189,7 @@ assert lib.all (n: rejects (bgp.render { hold-time = n; })) [ 1 2 65536 ];
 assert rejects (bgp.render { error-wait-time = { lower = 5; }; });
 assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }; });
 assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
+assert !malformed { };
 assert malformed { plan = lib.recursiveUpdate plan { channel.fields.export.path = [ "import" ]; }; };
 assert malformed { plan = lib.recursiveUpdate plan { bgp.fields.direct.sequence = "extra"; }; };
 assert lib.hasInfix "import all;" (relocatedPolicy "all");
@@ -280,6 +287,10 @@ assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
   {
     settings = { table.ipv4.routes = { }; protocol.bgp.edge.ipv4.table = "routes"; };
     order = [{ protocol.bgp = "edge"; } { table.ipv4 = "routes"; }];
+  }
+  {
+    settings = { anonymous.template.bgp = [{ }]; protocol.bgp.campus.from = "bgp1"; };
+    order = [{ protocol.bgp = "campus"; } "anonymous.template.bgp"];
   }
   {
     settings = { anonymous.template.bgp = [{ }]; protocol.bgp.bgp1 = { }; };
@@ -391,6 +402,23 @@ assert lib.all invalid [
           template.bgp.transit4.ipv4.table = "master4";
           table.ipv4.master4 = { };
           order = [ "router-id" { protocol.device = "links"; } { template.bgp = "transit4"; } { table.ipv4 = "master4"; } ];
+        };
+      }
+    ];
+    inherit (queries) numbered;
+    aliases = inspect [
+      { settings = base; }
+      {
+        settings.template.ospf.core = {
+          area = [ 0 ];
+          ecmp = false;
+          ecmp-limit = { enabled = true; limit = 22; };
+          order = [ "area" "ecmp" "ecmp-limit" ];
+        };
+        settings.template.direct.local_net = {
+          vrf = "lab";
+          vrf-default = { };
+          order = [ "vrf" "vrf-default" ];
         };
       }
     ];

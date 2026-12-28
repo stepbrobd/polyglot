@@ -17,6 +17,17 @@ let
     anonymous.template.bgp = [{ disabled = true; }];
     anonymous.protocol.bgp = [ session (session // { disabled = true; }) ];
   };
+  numbered = run {
+    define.bgp1 = 1;
+    anonymous.template.bgp = [ (session // { hold-time = 15; }) ];
+    protocol.bgp.campus = {
+      from = "bgp2";
+      connect-delay-time = 10;
+      start-delay-time = 20;
+      order = [ "start-delay-time" "connect-delay-time" ];
+    };
+    order = [ "router-id" { protocol.device = "links"; } { define = "bgp1"; } "anonymous.template.bgp" { protocol.bgp = "campus"; } ];
+  };
   ordered = run {
     define.HOLD_INTERVAL = 45;
     template.bgp.upstream = {
@@ -131,7 +142,9 @@ assert ordered.resolved.protocol.bgp.transit4.connect-delay-time.value == 10;
 assert ordered.resolved.protocol.bgp.transit4.disabled.value == false;
 assert ordered.resolved.protocol.bgp.transit4.hold-time.value == 45;
 assert (peers ordered.resolved) == { neighbors = [ "192.0.2.11" ]; sources = [ "192.0.2.9" ]; };
+assert numbered.resolved.protocol.bgp.campus.hold-time.value == 15;
+assert numbered.resolved.protocol.bgp.campus.connect-delay-time.value == 10;
 assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit withRoutes mixed wideTimer addresses anonymous external inherited internal ordered protocol template openFile; }
+{ inherit withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile; }
