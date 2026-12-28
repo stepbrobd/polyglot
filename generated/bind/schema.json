@@ -8,7 +8,7 @@
       "bin/named/config.c": "e18f5ae259ab0df12ceef5841a6a7fc99561523b1a51fb6f019b5329ece5ab8a",
       "bin/named/server.c": "ff5c98b249ed2c20c5e3498cc6472089de44117f304eccc1a88b687d887f0114",
       "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
-      "descriptors.json": "a52bc0cd57f39d24590ce16e967daf903538065c5476ba80dfcedc22b9f0e339",
+      "descriptors.json": "c3657ed9353d45afb73051de5a79a814c14e7df1936ff764df9153a8d690ae83",
       "doc/arm/dlz.inc.rst": "acce4f9d3b88fdb2f679206129779695bf2bffaad425c38dafbb194b20d1e320",
       "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
       "doc/misc/Makefile.am": "e1b37475c58fec3871d867b0d280c323ac82619b53f34b747e380cd5f6b038ed",
@@ -1136,7 +1136,7 @@
           ";"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17434 },
+          { "path": "descriptors.json", "line": 1, "last": 17441 },
           { "path": "bin/named/config.c", "line": 624, "last": 637 }
         ],
         "identity": "name",
@@ -1209,7 +1209,7 @@
           ";"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17434 },
+          { "path": "descriptors.json", "line": 1, "last": 17441 },
           { "path": "bin/named/config.c", "line": 624, "last": 637 }
         ],
         "identity": "name",
@@ -1290,7 +1290,7 @@
           ";"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17434 },
+          { "path": "descriptors.json", "line": 1, "last": 17441 },
           { "path": "bin/named/config.c", "line": 624, "last": 637 }
         ],
         "identity": "name",
@@ -18061,7 +18061,7 @@
         ],
         "origins": [
           { "path": "bin/named/config.c", "line": 624, "last": 637 },
-          { "path": "descriptors.json", "line": 1, "last": 17434 }
+          { "path": "descriptors.json", "line": 1, "last": 17441 }
         ],
         "review": "BIND flags this declaration as nodoc."
       },
@@ -19943,7 +19943,7 @@
           ";"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17434 },
+          { "path": "descriptors.json", "line": 1, "last": 17441 },
           { "path": "bin/named/config.c", "line": 624, "last": 637 }
         ],
         "review": "BIND flags this declaration as nodoc."
@@ -22241,7 +22241,7 @@
           ";"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17434 },
+          { "path": "descriptors.json", "line": 1, "last": 17441 },
           { "path": "bin/named/config.c", "line": 624, "last": 637 }
         ],
         "review": "BIND flags this declaration as nodoc."
@@ -23108,7 +23108,7 @@
           ";"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17434 },
+          { "path": "descriptors.json", "line": 1, "last": 17441 },
           { "path": "bin/named/config.c", "line": 624, "last": 637 }
         ],
         "review": "BIND flags this declaration as nodoc."
@@ -24638,7 +24638,7 @@
           ";"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17434 },
+          { "path": "descriptors.json", "line": 1, "last": 17441 },
           { "path": "bin/named/config.c", "line": 624, "last": 637 }
         ],
         "review": "BIND flags this declaration as nodoc."
@@ -25080,85 +25080,85 @@
       "scope": "named",
       "name": "lwres",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "coresize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "datasize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "deallocate-on-exit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
@@ -25182,55 +25182,55 @@
       "scope": "options",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "dscp",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "fake-iquery",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "files",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
@@ -25242,31 +25242,31 @@
       "scope": "options",
       "name": "geoip-use-ecs",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "has-old-clients",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "host-statistics",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "host-statistics-max",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
@@ -25278,235 +25278,235 @@
       "scope": "options",
       "name": "lock-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "multiple-cnames",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "named-xfer",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "random-device",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "reserved-sockets",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "serial-queries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "sit-secret",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "stacksize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "statistics-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "tkey-dhkey",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "treat-cr-as-space",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "use-id-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "use-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "options",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
@@ -25524,43 +25524,43 @@
       "scope": "view",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
@@ -25572,103 +25572,103 @@
       "scope": "view",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.forward",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.forward",
@@ -25680,7 +25680,7 @@
       "scope": "zone.hint",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.hint",
@@ -25698,13 +25698,13 @@
       "scope": "zone.mirror",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.mirror",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.mirror",
@@ -25716,25 +25716,25 @@
       "scope": "zone.mirror",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.primary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.primary",
@@ -25752,19 +25752,19 @@
       "scope": "zone.secondary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.secondary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.secondary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.secondary",
@@ -25776,7 +25776,7 @@
       "scope": "zone.secondary",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.static-stub",
@@ -25788,7 +25788,7 @@
       "scope": "zone.stub",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "zone.stub",
@@ -25800,37 +25800,37 @@
       "scope": "zone.stub",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "named.dnssec-policy",
       "name": "parent-registration-delay",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "named.server",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "named.server",
       "name": "support-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view.server",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     },
     {
       "scope": "view.server",
       "name": "support-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17434 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17441 }
     }
   ]
 }

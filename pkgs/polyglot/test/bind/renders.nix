@@ -166,6 +166,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       };
       options = {
         query-source.none = { };
+        forwarders = { addresses = [{ address = "192.0.2.1"; port = 0; }]; };
         fetch-quota-params = { frequency = 100; low = ".5"; high = "1."; discount = ".55"; };
       };
     };

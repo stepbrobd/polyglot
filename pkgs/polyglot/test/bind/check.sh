@@ -77,9 +77,10 @@ rejectPortEvidence() {
 }
 rejectPortEvidence '.source.files["lib/isc/parseint.c"] = ("0" * 64)' 'lib/isc/parseint.c: stale BIND probe'
 rejectPortEvidence 'del(.ports)' 'BIND descriptors is missing field "ports"'
-rejectPortEvidence 'del(.ports["tls-port"])' 'options.port tests is missing field "tls-port"'
-rejectPortEvidence '.ports.port.exact -= 1' 'unexpected native port results for options.port'
-rejectPortEvidence '.ports["http-port"].rejected[0] = 65534' 'unexpected native port results for options.http-port'
+rejectPortEvidence 'del(.ports["tls-port"])' 'port observations is missing field "tls-port"'
+rejectPortEvidence '.ports.socket.rejected += [0]' 'unexpected native port results for socket'
+rejectPortEvidence '.ports.port.exact -= 1' 'unexpected native port results for port'
+rejectPortEvidence '.ports["http-port"].rejected[0] = 65534' 'unexpected native port results for http-port'
 
 cp doc/misc/options "$TMPDIR/options"
 sed '/^[[:space:]]*server-id /{p;s/server-id/future-id/;}' "$TMPDIR/options" > doc/misc/options

@@ -25,20 +25,19 @@ let sections path lines directives =
     origin, body
 ;;
 
-(* check every printable decimal and three rejected uint32 values in libisccfg *)
+(* socket parsing rejects out-of-range values before the global option checker *)
 let verify descriptors names =
   let at = "BIND descriptors" in
   let ports = Json.get at (Json.fields at descriptors) "ports" in
-  let tests = Json.record "options.port tests" names ports in
-  List.iter
-    (fun name ->
-       let test = Json.record name [ "exact"; "rejected" ] (tests name) in
-       let rejected = Json.list name (test "rejected") |> List.map (Json.int64 name) in
-       if
-         Json.int name (test "exact") <> 65538
-         || rejected <> [ 65535L; 65536L; 4294967295L ]
-       then Source.fail "unexpected native port results for options.%s" name)
-    names
+  let tests = Json.record "port observations" ("socket" :: names) ports in
+  let check exact rejected name =
+    let test = Json.record name [ "exact"; "rejected" ] (tests name) in
+    let failures = Json.list name (test "rejected") |> List.map (Json.int64 name) in
+    if Json.int name (test "exact") <> exact || failures <> rejected
+    then Source.fail "unexpected native port results for %s" name
+  in
+  check 65536 [ 65536L; 4294967295L ] "socket";
+  List.iter (check 65538 [ 65535L; 65536L; 4294967295L ]) names
 ;;
 
 let read source ~parser ~descriptors =
