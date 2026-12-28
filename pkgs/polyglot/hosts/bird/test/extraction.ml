@@ -520,7 +520,13 @@ Common scope.|}
   assert (doc.relation = Direct);
   assert (String.ends_with ~suffix:"#bgp-first" doc.anchor);
   let check bgp line text =
-    let entry = Option.get (Manual.channel manual ~bgp "new switch") in
+    let entry =
+      Option.get
+        (Manual.option
+           manual
+           (if bgp then "bgp_channel_item" else "channel_item")
+           "new switch")
+    in
     Alcotest.(check string) "channel text" text entry.text;
     assert (entry.origin.line = line && entry.origin.last = line + 1);
     assert (String.ends_with ~suffix:("bird.sgml#L" ^ string_of_int line) entry.anchor)

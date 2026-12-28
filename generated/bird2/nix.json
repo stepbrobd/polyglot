@@ -564,20 +564,26 @@
       "define": { "inline": "value" },
       "declarations": { "inline": "value" },
       "splice": {},
-      "table-ipv4": { "path": [ "table", "ipv4" ] },
-      "table-ipv6": { "path": [ "table", "ipv6" ] },
-      "table-ipv6-sadr": { "path": [ "table", "ipv6-sadr" ] },
-      "table-vpn4": { "path": [ "table", "vpn4" ] },
-      "table-vpn6": { "path": [ "table", "vpn6" ] },
-      "table-roa4": { "path": [ "table", "roa4" ] },
-      "table-roa6": { "path": [ "table", "roa6" ] },
-      "table-flow4": { "path": [ "table", "flow4" ] },
-      "table-flow6": { "path": [ "table", "flow6" ] },
-      "table-eth": { "path": [ "table", "eth" ] },
-      "table-aspa": { "path": [ "table", "aspa" ] },
-      "table-evpn": { "path": [ "table", "evpn" ] },
-      "table-mpls": { "path": [ "table", "mpls" ] },
-      "table-neighbor": { "path": [ "table", "neighbor" ] },
+      "table-ipv4": { "path": [ "table", "ipv4" ], "inline": "value" },
+      "table-ipv6": { "path": [ "table", "ipv6" ], "inline": "value" },
+      "table-ipv6-sadr": {
+        "path": [ "table", "ipv6-sadr" ],
+        "inline": "value"
+      },
+      "table-vpn4": { "path": [ "table", "vpn4" ], "inline": "value" },
+      "table-vpn6": { "path": [ "table", "vpn6" ], "inline": "value" },
+      "table-roa4": { "path": [ "table", "roa4" ], "inline": "value" },
+      "table-roa6": { "path": [ "table", "roa6" ], "inline": "value" },
+      "table-flow4": { "path": [ "table", "flow4" ], "inline": "value" },
+      "table-flow6": { "path": [ "table", "flow6" ], "inline": "value" },
+      "table-eth": { "path": [ "table", "eth" ], "inline": "value" },
+      "table-aspa": { "path": [ "table", "aspa" ], "inline": "value" },
+      "table-evpn": { "path": [ "table", "evpn" ], "inline": "value" },
+      "table-mpls": { "path": [ "table", "mpls" ], "inline": "value" },
+      "table-neighbor": {
+        "path": [ "table", "neighbor" ],
+        "inline": "value"
+      },
       "template-device": {
         "path": [ "template", "device" ],
         "inline": "body"
@@ -732,6 +738,31 @@
       "evpn": { "inline": "value" },
       "check-link": { "inline": "value" },
       "igp-table": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
+  },
+  "table": {
+    "fields": {
+      "sorted": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "min-settle-time": { "inline": "value" },
+      "max-settle-time": { "inline": "value" },
+      "gc-threshold": { "inline": "value" },
+      "gc-period": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
+  },
+  "table.prefix": {
+    "fields": {
+      "sorted": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "trie": { "inline": "value" },
+      "min-settle-time": { "inline": "value" },
+      "max-settle-time": { "inline": "value" },
+      "gc-threshold": { "inline": "value" },
+      "gc-period": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"

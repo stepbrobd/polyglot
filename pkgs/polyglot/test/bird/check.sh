@@ -11,6 +11,13 @@ else
   bird -p -c "$PWD/master.conf"
 fi
 
+# templates skip checks that link channel options to table properties
+jq -r '.documents.tables.text' "$renders" > tables.conf
+sed 's/sorted on;/sorted off;/' tables.conf > unsorted.conf
+expectFailure "requires sorted table" bird -p -c "$PWD/unsorted.conf"
+sed 's/trie on;/trie off;/' tables.conf > plain.conf
+expectFailure "with trie" bird -p -c "$PWD/plain.conf"
+
 # disabling a compiled protocol must change discovery even with its grammar present
 test -s "$staticSource/proto/bgp/config.Y"
 polyglot inventory --host "$profile" --source "$staticSource" > static.json

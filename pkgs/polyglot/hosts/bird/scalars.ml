@@ -337,3 +337,62 @@ let flags build (evidence : Evidence.t) manual scalars directives =
        | _ -> None)
     directives
 ;;
+
+let field build (evidence : Evidence.t) operand =
+  let keyword = Build.is_keyword build in
+  (* a leading assignment identifies one shared destination *)
+  let assignment = Re.Perl.compile_pat {|^(\w+)->(\w+)\s*=\s*[^=;]+;|} in
+  fun ?(labels = []) (rule : Grammar.rule) origins tokens ->
+    let arg rest token =
+      let last = List.length rule.rhs - if rule.rhs = tokens then 0 else 1 in
+      let slot = last - List.length rest in
+      Option.map (fun read -> read rule slot) (operand token)
+    in
+    let rec parts names args emit sources = function
+      | [] when names <> [] ->
+        let name = String.concat "-" (List.rev names) in
+        let assigns =
+          Option.bind rule.Grammar.action (fun code ->
+            Re.exec_opt assignment (String.trim (Polyglot_c.active code)))
+          |> Option.map (fun m -> Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
+        in
+        let emit = List.rev (Literal ";" :: emit) in
+        let review = Limits.description (rule.lhs, name) in
+        Some
+          (form
+             ?assigns
+             ?review
+             ~origins:(sources @ evidence.word)
+             name
+             (List.rev args)
+             emit)
+      | [] -> None
+      | token :: rest ->
+        let sep = if emit = [] || token = "','" then emit else Literal " " :: emit in
+        if keyword token
+        then (
+          let word, at = Build.keyword build token in
+          parts (word :: names) args (Literal word :: sep) (sources @ [ at ]) rest)
+        else if token = "','"
+        then parts names args (Literal "," :: sep) sources rest
+        else
+          Option.bind (arg rest token) (fun (kind, evidence) ->
+            let name =
+              match List.nth_opt labels (List.length args) with
+              | Some label -> label
+              | None ->
+                (match args, emit with
+                 | [], _ when token = "bool" && rest <> [] -> "enabled"
+                 | [], _ -> "value"
+                 | _, Literal name :: _ when Schema.word name -> name
+                 | _ -> "value" ^ string_of_int (List.length args + 1))
+            in
+            parts
+              names
+              ((name, kind) :: args)
+              (Argument name :: sep)
+              (sources @ evidence)
+              rest)
+    in
+    parts [] [] [] origins tokens
+;;

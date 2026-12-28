@@ -101,7 +101,9 @@ let channels schema cases =
          doc
            "root"
            [ router
-           ; item ("root.table-" ^ table) [ "name", `String "routes_a" ]
+           ; item
+               ("root.table-" ^ table)
+               [ "name", `String "routes_a"; "value", `List [] ]
            ; device "links"
            ; session
            ]
@@ -109,7 +111,7 @@ let channels schema cases =
        let expected =
          lines
            [ header
-           ; table ^ " table routes_a;"
+           ; table ^ " table routes_a {\n\n};"
            ; links
            ; "protocol bgp transit6 {"
            ; "local as 64512;"
@@ -550,7 +552,9 @@ let () =
     | Ok output -> native output
     | Error (_, err) -> failwith ("Unexpected rejection of BIRD symbols: " ^ err)
   in
-  let table family name = item ("root.table-" ^ family) [ "name", `String name ] in
+  let table family name =
+    item ("root.table-" ^ family) [ "name", `String name; "value", `List [] ]
+  in
   let report name =
     item
       "root.template-aggregator"

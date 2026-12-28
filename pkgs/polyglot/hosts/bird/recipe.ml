@@ -171,13 +171,15 @@ let project source build docs (evidence : Evidence.t) grammar =
       [ "value", Syntax "conf" ]
       [ Argument "value" ]
   in
+  let networks = Registration.networks source build in
+  let table_profile = Families.table_profiles build networks in
   let table (name, tokens, origins) =
+    let id, evidence_mask = table_profile tokens in
     make
       ~identity:"name"
       ~cardinality:Many
       ~review:
-        "Declare a named routing table with its default options. Specify the channel \
-         table explicitly when several tables have the same type."
+        "Specify the channel table explicitly when several tables have the same type."
       ("table-" ^ name)
       "opt-table"
       (tokens @ [ "TABLE" ])
@@ -190,13 +192,16 @@ let project source build docs (evidence : Evidence.t) grammar =
        ; rule "symbol" "CF_SYM_UNDEFINED"
        ; rule "table" "table_start table_sorted table_opt_list"
        ; rule "table_sorted" ""
-       ; rule "table_opt_list" ""
+       ; Build.plain build "table_opt_list" "'{' table_opts '}'"
+       ; Build.plain build "table_opts" ""
+       ; Build.plain build "table_opts" "table_opts table_opt ';'"
        ]
+       @ evidence_mask
        @ origins
        @ evidence.bounds
        @ root)
-      [ "name", identifier ]
-      [ Argument "name"; Literal ";" ]
+      [ "name", identifier; "value", Block id ]
+      [ Argument "name"; Literal " {\n"; Argument "value"; Literal "\n};" ]
   in
   let tables = List.map table (Families.tables build) in
   let targets = List.map (fun (t : form) -> "root." ^ t.name) tables in
@@ -321,7 +326,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let devices, peers, protocols, bodies, registration =
     Headers.derive source build evidence ~manual:docs ~root
   in
-  let allowed = Registration.channels source build in
+  let allowed = Registration.channels source networks in
   let body =
     Protocols.body
       source
@@ -350,6 +355,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let peers, peer_defaults = named peers in
   let policy, policies = Channels.policies build evidence docs in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
+  let tables_body, table_rules = Channels.tables build evidence read docs grammar in
   let known = table_ref :: policies in
   let channel prefix ids =
     let statements, extra = Language.statements grammar (prefix ^ "channel_opts") in
@@ -373,7 +379,9 @@ let project source build docs (evidence : Evidence.t) grammar =
     if bgp then channel "bgp_" [ "bgp.channel"; "bgp.flow" ] else [], []
   in
   let grammar =
-    { grammar with rules = grammar.rules @ common_rules @ bgp_rules @ List.concat extra }
+    { grammar with
+      rules = grammar.rules @ table_rules @ common_rules @ bgp_rules @ List.concat extra
+    }
   in
   let functions, filters = Functions.read source build ~evidence ~manual in
   let definition name origins review fields header finish =
@@ -427,6 +435,7 @@ let project source build docs (evidence : Evidence.t) grammar =
     ; fragment
     ; policy
     ]
+    @ tables_body
     @ common
     @ specific
     @ bodies )

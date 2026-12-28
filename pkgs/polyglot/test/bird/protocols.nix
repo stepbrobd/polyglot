@@ -127,6 +127,8 @@ assert lib.all (v: rejects (root.render v)) [
   { template.ospf.backbone.rfc5838 = true; }
   { template.ospfv2.core_v4.rfc5838 = false; }
   { template.static.defaults.statements = [{ "HOLD TIME expr ';'" = [{ NUM = [ "45" ]; }]; }]; }
+  { table.flow4.invalid.trie = false; }
+  { table.ipv4.backup.gc-threshold.symbol = "MISSING"; }
   { template.bgp.test_peer.flow4.base-table = "master6"; }
   { template.bgp.test_peer.flow6.igp-table = [ "master6" ]; }
   { template.bgp.test_peer.ipv4.validate = true; }

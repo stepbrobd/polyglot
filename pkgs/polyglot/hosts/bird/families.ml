@@ -38,6 +38,23 @@ let tables build =
       (alternatives build "net_type" ~symbol)
 ;;
 
+let table_profiles build networks =
+  let trie = Build.find build "table_opt" "TRIE bool" in
+  let allowed =
+    Re.Perl.compile_pat
+      {|^if\(!net_val_match\(this_table->addr_type,([A-Z0-9_|]+)\)\)cf_error\(,net_label\[this_table->addr_type\]\);this_table->trie_used=\$2;$|}
+  in
+  let check =
+    match Re.exec_opt allowed (Build.code trie) with
+    | Some m -> networks (Re.Group.get m 1)
+    | None -> Source.fail "unknown table trie condition"
+  in
+  fun tokens ->
+    match check (network tokens) with
+    | Some origins -> "table.prefix", trie.origin :: origins
+    | None -> "table", [ trie.origin ]
+;;
+
 let require_lookup start prefix =
   if not (String.starts_with ~prefix:(Build.compact prefix) (Build.code start))
   then Source.fail "unknown channel lookup in %s" (Grammar.describe start)

@@ -9,6 +9,7 @@ type t =
   { version : string
   ; lines : (int * string) list
   ; labels : label list
+  ; tables : label list
   ; common : label list
   ; channel : label list
   }
@@ -35,6 +36,7 @@ let parse ~version text =
   { version
   ; lines
   ; labels = section "bgp-proto-config"
+  ; tables = section "rtable-opts"
   ; common = section "channel-opts"
   ; channel = section "bgp-channel-config"
   }
@@ -143,8 +145,14 @@ let entry ?whole manual labels words =
     Some (lookup ~at ?whole manual id)
 ;;
 
-let channel manual ~bgp words =
-  entry ~whole:true manual (if bgp then manual.channel else manual.common) words
+let option manual lhs words =
+  let labels =
+    match lhs with
+    | "table_opt" -> manual.tables
+    | "bgp_channel_item" -> manual.channel
+    | _ -> manual.common
+  in
+  entry ~whole:true manual labels words
 ;;
 
 let bgp manual words =

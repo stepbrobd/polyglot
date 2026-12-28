@@ -119,27 +119,14 @@ let read source word =
 ;;
 
 (* net.h defines a bit per network and aliases for unions of those bits *)
-let channels source (build : Build.t) =
+let networks source (build : Build.t) =
   let net = "lib/net.h" in
-  let guards =
-    [ Evidence.excerpt
-        source
-        net
-        {|static inline int net_val_match(u8 type, u32 mask)
+  let check =
+    Evidence.excerpt
+      source
+      net
+      {|static inline int net_val_match(u8 type, u32 mask)
 { return !!((1 << type) & mask); }|}
-    ; Evidence.excerpt
-        source
-        "nest/proto.c"
-        "return channel_config_new(cc, name, net_type, proto);"
-    ; Evidence.excerpt
-        source
-        "nest/proto.c"
-        {|if (!net_val_match(net_type, proto->protocol->channel_mask))
-  cf_error("Unsupported channel type");
-
-if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) && (net_type != NET_NEIGHBOR))
-  cf_error("Different channel type");|}
-    ]
   in
   let definition = macros source net {|NB_\w+|} in
   let kernel =
@@ -205,20 +192,39 @@ if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) &
     in
     String.split_on_char '|' s |> List.concat_map (fun v -> member (trim v))
   in
-  fun registration ->
-    let text, at =
-      match registration.mask with
-      | Some mask -> mask
-      | None -> Source.fail "missing protocol channel mask"
-    in
+  fun text ->
     let choices = expand [] text in
     fun bit ->
       if bit = "NET_MPLS" && List.mem_assoc "MAYBE_MPLS" choices
       then Source.fail "conditional kernel MPLS channel needs configured evidence";
       List.find_map
         (fun (network, evidence) ->
-           if network = "*" || network = bit
-           then Some ((at :: guards) @ evidence)
-           else None)
+           if network = "*" || network = bit then Some (check :: evidence) else None)
         choices
+;;
+
+let channels source networks =
+  let guards =
+    [ Evidence.excerpt
+        source
+        "nest/proto.c"
+        "return channel_config_new(cc, name, net_type, proto);"
+    ; Evidence.excerpt
+        source
+        "nest/proto.c"
+        {|if (!net_val_match(net_type, proto->protocol->channel_mask))
+  cf_error("Unsupported channel type");
+
+if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) && (net_type != NET_NEIGHBOR))
+  cf_error("Different channel type");|}
+    ]
+  in
+  fun registration ->
+    let text, at =
+      match registration.mask with
+      | Some mask -> mask
+      | None -> Source.fail "missing protocol channel mask"
+    in
+    let available = networks text in
+    fun bit -> Option.map (fun origins -> (at :: guards) @ origins) (available bit)
 ;;

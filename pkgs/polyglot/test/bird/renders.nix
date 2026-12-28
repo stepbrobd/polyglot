@@ -254,7 +254,7 @@ assert bgp.render { local = { address = "2001:db8::2"; as = 64512; port = 179; }
 assert inherited == evaluate root [ transit6 upstream ];
 assert inherited == evaluate root [ transit6 upstream { settings.template.bgp.deactivated = lib.mkIf false { }; } ];
 assert root.render { table = { ipv4.master4 = { }; ipv6.master6 = { }; }; }
-  == "ipv4 table master4;\nipv6 table master6;";
+  == "ipv4 table master4 {\n\n};\nipv6 table master6 {\n\n};";
 assert named == evaluate root [ transit routing ];
 assert named == evaluate root [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
 assert dependencies == evaluate root [ functions policy { settings = base; } ];
@@ -402,7 +402,7 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
     inherit splice placed;
-    inherit (queries) forwarding directives;
+    inherit (queries) forwarding directives tables;
     special =
       let
         result = query [{ settings = base; }

@@ -147,7 +147,7 @@ let check_scheduler schema =
   let bgp = List.exists (fun scope -> scope.id = "bgp") (data schema).scopes in
   let bgp_channels = [ "bgp.channel"; "bgp.flow" ] in
   let channels = "channel" :: (if bgp then bgp_channels else []) in
-  let blocks = channels @ protocols in
+  let blocks = ("table" :: "table.prefix" :: channels) @ protocols in
   let tables =
     List.filter_map
       (fun (f : form) ->

@@ -502,9 +502,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/babel/babel.c", "line": 2692, "last": 2696 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -530,9 +530,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/babel/babel.c", "line": 2692, "last": 2696 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -559,9 +559,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/babel/babel.c", "line": 2692, "last": 2696 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 42 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -3478,9 +3478,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 },
           { "path": "obj/conf/keywords.h", "line": 428 },
@@ -3532,9 +3532,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 },
           { "path": "obj/conf/keywords.h", "line": 430 },
@@ -3586,9 +3586,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 },
           { "path": "obj/conf/keywords.h", "line": 428 },
@@ -3641,9 +3641,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 },
           { "path": "obj/conf/keywords.h", "line": 430 },
@@ -3696,9 +3696,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 },
           { "path": "obj/conf/keywords.h", "line": 428 },
@@ -3751,9 +3751,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 },
           { "path": "obj/conf/keywords.h", "line": 430 },
@@ -3806,9 +3806,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 36 },
           { "path": "obj/conf/keywords.h", "line": 432 },
@@ -3861,9 +3861,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 37 },
           { "path": "obj/conf/keywords.h", "line": 434 },
@@ -3916,9 +3916,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 36 },
           { "path": "obj/conf/keywords.h", "line": 432 },
@@ -3971,9 +3971,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 37 },
           { "path": "obj/conf/keywords.h", "line": 434 },
@@ -4023,9 +4023,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 52 },
           { "path": "lib/net.h", "line": 40 },
           { "path": "obj/conf/keywords.h", "line": 196 },
@@ -4074,9 +4074,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 52 },
           { "path": "lib/net.h", "line": 41 },
           { "path": "obj/conf/keywords.h", "line": 198 },
@@ -4128,9 +4128,9 @@
           { "path": "proto/bgp/packets.c", "line": 2691 },
           { "path": "proto/bgp/packets.c", "line": 2832, "last": 2837 },
           { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 46 },
           { "path": "obj/conf/keywords.h", "line": 186 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -7092,9 +7092,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/bridge/bridge.c", "line": 981, "last": 984 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 43 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -7795,9 +7795,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "nest/rt-dev.c", "line": 211, "last": 215 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -7822,9 +7822,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "nest/rt-dev.c", "line": 211, "last": 215 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -7850,9 +7850,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "nest/rt-dev.c", "line": 211, "last": 215 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 42 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -8075,9 +8075,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/evpn/evpn.c", "line": 1248, "last": 1251 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 43 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -8107,9 +8107,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/evpn/evpn.c", "line": 1248, "last": 1251 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 46 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -8506,9 +8506,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1105 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -8535,9 +8535,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1105 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -8565,9 +8565,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1105 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "sysdep/cf/linux.h", "line": 12 },
           { "path": "sysdep/unix/krt.c", "line": 1089, "last": 1099 },
           { "path": "lib/net.h", "line": 42 }
@@ -8811,9 +8811,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -8844,9 +8844,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -8877,9 +8877,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 36 }
         ],
@@ -8910,9 +8910,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 37 }
         ],
@@ -9330,9 +9330,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -9366,9 +9366,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -9880,9 +9880,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -9916,9 +9916,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -9951,9 +9951,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -9987,9 +9987,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -10919,9 +10919,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/radv/radv.c", "line": 942, "last": 945 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 35 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -11095,9 +11095,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rip/rip.c", "line": 1399, "last": 1403 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
         ],
@@ -11364,9 +11364,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rip/rip.c", "line": 1399, "last": 1403 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -11654,8 +11654,17 @@
       {
         "name": "table-ipv4",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "ipv4 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table.prefix" }
+        ],
+        "emit": [
+          "ipv4 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11663,7 +11672,13 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 },
           { "path": "nest/config.Y", "line": 225, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11686,13 +11701,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-ipv6",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "ipv6 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table.prefix" }
+        ],
+        "emit": [
+          "ipv6 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11700,7 +11724,13 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 },
           { "path": "nest/config.Y", "line": 226, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11723,13 +11753,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-ipv6-sadr",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "ipv6 sadr table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table.prefix" }
+        ],
+        "emit": [
+          "ipv6 sadr table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11737,7 +11776,12 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "lib/net.h", "line": 42 },
           { "path": "nest/config.Y", "line": 227, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11761,13 +11805,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-vpn4",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "vpn4 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table.prefix" }
+        ],
+        "emit": [
+          "vpn4 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11775,7 +11828,13 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 36 },
           { "path": "nest/config.Y", "line": 228, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11798,13 +11857,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-vpn6",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "vpn6 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table.prefix" }
+        ],
+        "emit": [
+          "vpn6 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11812,7 +11880,13 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 37 },
           { "path": "nest/config.Y", "line": 229, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11835,13 +11909,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-roa4",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "roa4 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table.prefix" }
+        ],
+        "emit": [
+          "roa4 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11849,7 +11932,13 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "lib/net.h", "line": 51 },
+          { "path": "lib/net.h", "line": 38 },
           { "path": "nest/config.Y", "line": 230, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11872,13 +11961,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-roa6",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "roa6 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table.prefix" }
+        ],
+        "emit": [
+          "roa6 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11886,7 +11984,13 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "lib/net.h", "line": 51 },
+          { "path": "lib/net.h", "line": 39 },
           { "path": "nest/config.Y", "line": 231, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11909,13 +12013,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-flow4",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "flow4 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table" }
+        ],
+        "emit": [
+          "flow4 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11923,7 +12036,10 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
           { "path": "nest/config.Y", "line": 232, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11946,13 +12062,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-flow6",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "flow6 table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table" }
+        ],
+        "emit": [
+          "flow6 table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11960,7 +12085,10 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
           { "path": "nest/config.Y", "line": 233, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -11983,13 +12111,18 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-eth",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "eth table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table" }
+        ],
+        "emit": [
+          "eth table ", { "arg": "name" }, " {\n", { "arg": "value" }, "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -11997,7 +12130,10 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
           { "path": "nest/config.Y", "line": 234, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -12020,13 +12156,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-aspa",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "aspa table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table" }
+        ],
+        "emit": [
+          "aspa table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -12034,7 +12179,10 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
           { "path": "nest/config.Y", "line": 235, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -12057,13 +12205,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-evpn",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "evpn table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table" }
+        ],
+        "emit": [
+          "evpn table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -12071,7 +12228,10 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
           { "path": "nest/config.Y", "line": 236, "column": 4 },
           { "path": "nest/config.Y", "line": 240, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
@@ -12094,13 +12254,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-mpls",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "mpls table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table" }
+        ],
+        "emit": [
+          "mpls table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -12108,7 +12277,10 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
           { "path": "nest/config.Y", "line": 241, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
@@ -12130,13 +12302,22 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "table-neighbor",
         "cardinality": "many",
-        "args": [ { "name": "name", "kind": "identifier" } ],
-        "emit": [ "neighbor table ", { "arg": "name" }, ";" ],
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          { "name": "value", "kind": "block", "scope": "table" }
+        ],
+        "emit": [
+          "neighbor table ",
+          { "arg": "name" },
+          " {\n",
+          { "arg": "value" },
+          "\n};"
+        ],
         "origins": [
           { "path": "nest/config.Y", "line": 252, "last": 254, "column": 14 },
           { "path": "nest/config.Y", "line": 248, "column": 7 },
@@ -12144,7 +12325,10 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "nest/config.Y", "line": 250, "column": 8 },
           { "path": "nest/config.Y", "line": 257, "column": 1 },
-          { "path": "nest/config.Y", "line": 291, "column": 1 },
+          { "path": "nest/config.Y", "line": 293, "column": 4 },
+          { "path": "nest/config.Y", "line": 286, "column": 1 },
+          { "path": "nest/config.Y", "line": 288, "column": 4 },
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
           { "path": "nest/config.Y", "line": 242, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
@@ -12166,7 +12350,7 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 820, "last": 821 }
         },
-        "review": "Declare a named routing table with its default options. Specify the channel table explicitly when several tables have the same type."
+        "review": "Specify the channel table explicitly when several tables have the same type."
       },
       {
         "name": "template-device",
@@ -15207,9 +15391,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rpki/rpki.c", "line": 1072, "last": 1082 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 38 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15234,9 +15418,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rpki/rpki.c", "line": 1072, "last": 1082 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 39 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15261,9 +15445,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rpki/rpki.c", "line": 1072, "last": 1082 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 45 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15567,9 +15751,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15593,9 +15777,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15620,9 +15804,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15646,9 +15830,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15672,9 +15856,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15698,9 +15882,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15724,9 +15908,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15750,9 +15934,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15776,9 +15960,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15802,9 +15986,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15828,9 +16012,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15854,9 +16038,9 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
-          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
           { "path": "lib/net.h", "line": 54 }
         ],
         "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
@@ -15941,6 +16125,549 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 7085, "last": 7088 }
         },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
+      }
+    ],
+    "table": [
+      {
+        "name": "sorted",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "sorted ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 263, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 572 },
+          { "path": "conf/confbase.Y", "line": 269, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 272, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 154 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Usually, a routing table just chooses the selected (best) route from a list of routes for each network, while keeping remaining routes unsorted. If enabled, these lists of routes are kept completely sorted (according to preference or some protocol-dependent metric).\n\nThis is needed for some protocol features (e.g. secondary option of BGP protocol, which allows to accept not just a selected route, but the first route (in the sorted list) that is accepted by filters), but it is incompatible with some other features (e.g. deterministic med option of BGP protocol, which activates a way of choosing selected route that cannot be described using comparison and ordering). Minor advantage is that routes are shown sorted in show route, minor disadvantage is that it is slightly more computationally expensive. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-sorted",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 910, "last": 923 }
+        }
+      },
+      {
+        "name": "debug",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "debug_mask" }
+        ],
+        "emit": [ "debug ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 264, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Set table debugging options. Each table can write some trace messages into log with category trace. You can request all trace messages or select some types: states for table state changes and auxiliary processes, routes for auxiliary route notifications (next hop update, flowspec revalidation) and events for more detailed auxiliary routine debug. See also channel debugging option. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-debug",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 986, "last": 993 }
+        }
+      },
+      {
+        "name": "gc-threshold",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "gc threshold ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 270, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 588 },
+          { "path": "obj/conf/keywords.h", "line": 590 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Specify a minimum amount of removed networks that triggers a garbage collection (GC) cycle. Default: 1000.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-gc-threshold",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 940, "last": 942 }
+        }
+      },
+      {
+        "name": "gc-period",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [ "gc period ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 271, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 588 },
+          { "path": "obj/conf/keywords.h", "line": 592 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Specify a period of time between consecutive GC cycles. When there is a significant amount of route withdraws, GC cycles are executed repeatedly with given period time (with some random factor). When there is just small amount of changes, GC cycles are not executed. In extensive route server setups, running GC on hundreds of full BGP routing tables can take significant amount of time, therefore they should use higher GC periods. Default: adaptive, based on number of routing tables in the configuration. From 10 s (with &lt;= 25 routing tables) up to 600 s (with &gt;= 1500 routing tables).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-gc-period",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 944, "last": 953 }
+        }
+      },
+      {
+        "name": "export-settle-time",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "settle" } ],
+        "emit": [ "export settle time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 276, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 410 },
+          { "path": "obj/conf/keywords.h", "line": 584 },
+          { "path": "obj/conf/keywords.h", "line": 586 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Minimum and maximum settle times, respectively, for export announcements. When multiple routes are changing, this mechanism waits for the changes to settle before waking up sleeping export threads but if the changes are coming steadily, BIRD isn't waiting forever; at most the maximum time. Default values: 1 ms 100 ms. You have to always provide both values.",
+          "anchor": "https://gitlab.nic.cz/labs/bird/-/blob/v3.4.1/doc/bird.sgml#L965",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 965, "last": 970 }
+        }
+      },
+      {
+        "name": "route-refresh-export-settle-time",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "settle" } ],
+        "emit": [
+          "route refresh export settle time ", { "arg": "value" }, ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 277, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 554 },
+          { "path": "obj/conf/keywords.h", "line": 582 },
+          { "path": "obj/conf/keywords.h", "line": 410 },
+          { "path": "obj/conf/keywords.h", "line": 584 },
+          { "path": "obj/conf/keywords.h", "line": 586 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Minimum and maximum settle times, respectively, for export announcements (the same as above), valid when any channel is currently doing a route refresh. This serves a purpose of even more aggresive change bundling, knowing that there is some active process generating changes in a fast pace. If you don't want this feature, set this to the same values as export settle time. Default values: 100 ms 3 s.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-route-refresh-export-settle-time",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 972, "last": 978 }
+        }
+      },
+      {
+        "name": "digest-settle-time",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "settle" } ],
+        "emit": [ "digest settle time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 278, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 580 },
+          { "path": "obj/conf/keywords.h", "line": 584 },
+          { "path": "obj/conf/keywords.h", "line": 586 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Minimum and maximum settle times, respectively, for table change digests. This settle time applies to ROA table changes where a trie is generated containing all changed ROAs to automatically reload depending channels. Default values: 1 s 20 s.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-digest-settle-time",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 980, "last": 984 }
+        }
+      },
+      {
+        "name": "thread-group",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "symbol" } ],
+        "emit": [ "thread group ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 279, "last": 283, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1420 },
+          { "path": "obj/conf/keywords.h", "line": 1424 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Assign this table's maintenance tasks to this thread group. Default: worker.",
+          "anchor": "https://gitlab.nic.cz/labs/bird/-/blob/v3.4.1/doc/bird.sgml#L995",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 995, "last": 997 }
+        }
+      },
+      {
+        "name": "cork-threshold",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "low",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "high",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "cork",
+          " ",
+          "threshold",
+          " ",
+          { "arg": "low" },
+          " ",
+          { "arg": "high" },
+          ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 272, "last": 275, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 570 },
+          { "path": "obj/conf/keywords.h", "line": 590 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Too many pending exports may lead to memory bloating. In such cases, BIRD tries to relieve the memory pressure by pausing some routines until the queue sizes get low enough. This option allows the user to set the thresholds; first value is the low threshold (when to resume), the second one is the high threshold (when to pause). The higher is the threshold, the more memory can get used. In most cases, the defaults should work for you but if you experience memory bloating on import surges, this knob is the first to turn down. Default: 333300 1011010.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-cork-threshold",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 955, "last": 963 }
+        }
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "table_opt" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [ { "path": "nest/config.Y", "line": 288, "column": 4 } ],
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
+      }
+    ],
+    "table.prefix": [
+      {
+        "name": "sorted",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "sorted ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 263, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 572 },
+          { "path": "conf/confbase.Y", "line": 269, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 272, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 154 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Usually, a routing table just chooses the selected (best) route from a list of routes for each network, while keeping remaining routes unsorted. If enabled, these lists of routes are kept completely sorted (according to preference or some protocol-dependent metric).\n\nThis is needed for some protocol features (e.g. secondary option of BGP protocol, which allows to accept not just a selected route, but the first route (in the sorted list) that is accepted by filters), but it is incompatible with some other features (e.g. deterministic med option of BGP protocol, which activates a way of choosing selected route that cannot be described using comparison and ordering). Minor advantage is that routes are shown sorted in show route, minor disadvantage is that it is slightly more computationally expensive. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-sorted",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 910, "last": 923 }
+        }
+      },
+      {
+        "name": "debug",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "debug_mask" }
+        ],
+        "emit": [ "debug ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 264, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Set table debugging options. Each table can write some trace messages into log with category trace. You can request all trace messages or select some types: states for table state changes and auxiliary processes, routes for auxiliary route notifications (next hop update, flowspec revalidation) and events for more detailed auxiliary routine debug. See also channel debugging option. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-debug",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 986, "last": 993 }
+        }
+      },
+      {
+        "name": "trie",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "trie ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 265, "last": 269, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 574 },
+          { "path": "conf/confbase.Y", "line": 269, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 272, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 154 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "BIRD routing tables are implemented with hash tables, which is efficient for exact-match lookups, but inconvenient for longest-match lookups or interval lookups (finding superprefix or subprefixes). This option activates additional trie structure that is used to accelerate these lookups, while using the hash table for exact-match lookups.\n\nThis has advantage for RPKI (on ROA tables), for recursive next-hops (on IGP tables), and is required for flowspec validation (on base IP tables). Another advantage is that interval results (like from show route in ... command) are lexicographically sorted. The disadvantage is that trie-enabled routing tables require more memory, which may be an issue especially in multi-table setups. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-trie",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 925, "last": 938 }
+        }
+      },
+      {
+        "name": "gc-threshold",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "gc threshold ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 270, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 588 },
+          { "path": "obj/conf/keywords.h", "line": 590 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Specify a minimum amount of removed networks that triggers a garbage collection (GC) cycle. Default: 1000.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-gc-threshold",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 940, "last": 942 }
+        }
+      },
+      {
+        "name": "gc-period",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [ "gc period ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 271, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 588 },
+          { "path": "obj/conf/keywords.h", "line": 592 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Specify a period of time between consecutive GC cycles. When there is a significant amount of route withdraws, GC cycles are executed repeatedly with given period time (with some random factor). When there is just small amount of changes, GC cycles are not executed. In extensive route server setups, running GC on hundreds of full BGP routing tables can take significant amount of time, therefore they should use higher GC periods. Default: adaptive, based on number of routing tables in the configuration. From 10 s (with &lt;= 25 routing tables) up to 600 s (with &gt;= 1500 routing tables).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-gc-period",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 944, "last": 953 }
+        }
+      },
+      {
+        "name": "export-settle-time",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "settle" } ],
+        "emit": [ "export settle time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 276, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 410 },
+          { "path": "obj/conf/keywords.h", "line": 584 },
+          { "path": "obj/conf/keywords.h", "line": 586 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Minimum and maximum settle times, respectively, for export announcements. When multiple routes are changing, this mechanism waits for the changes to settle before waking up sleeping export threads but if the changes are coming steadily, BIRD isn't waiting forever; at most the maximum time. Default values: 1 ms 100 ms. You have to always provide both values.",
+          "anchor": "https://gitlab.nic.cz/labs/bird/-/blob/v3.4.1/doc/bird.sgml#L965",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 965, "last": 970 }
+        }
+      },
+      {
+        "name": "route-refresh-export-settle-time",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "settle" } ],
+        "emit": [
+          "route refresh export settle time ", { "arg": "value" }, ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 277, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 554 },
+          { "path": "obj/conf/keywords.h", "line": 582 },
+          { "path": "obj/conf/keywords.h", "line": 410 },
+          { "path": "obj/conf/keywords.h", "line": 584 },
+          { "path": "obj/conf/keywords.h", "line": 586 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Minimum and maximum settle times, respectively, for export announcements (the same as above), valid when any channel is currently doing a route refresh. This serves a purpose of even more aggresive change bundling, knowing that there is some active process generating changes in a fast pace. If you don't want this feature, set this to the same values as export settle time. Default values: 100 ms 3 s.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-route-refresh-export-settle-time",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 972, "last": 978 }
+        }
+      },
+      {
+        "name": "digest-settle-time",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "settle" } ],
+        "emit": [ "digest settle time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 278, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 580 },
+          { "path": "obj/conf/keywords.h", "line": 584 },
+          { "path": "obj/conf/keywords.h", "line": 586 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Minimum and maximum settle times, respectively, for table change digests. This settle time applies to ROA table changes where a trie is generated containing all changed ROAs to automatically reload depending channels. Default values: 1 s 20 s.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-digest-settle-time",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 980, "last": 984 }
+        }
+      },
+      {
+        "name": "thread-group",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "symbol" } ],
+        "emit": [ "thread group ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 279, "last": 283, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1420 },
+          { "path": "obj/conf/keywords.h", "line": 1424 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Assign this table's maintenance tasks to this thread group. Default: worker.",
+          "anchor": "https://gitlab.nic.cz/labs/bird/-/blob/v3.4.1/doc/bird.sgml#L995",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 995, "last": 997 }
+        }
+      },
+      {
+        "name": "cork-threshold",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "low",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "high",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "cork",
+          " ",
+          "threshold",
+          " ",
+          { "arg": "low" },
+          " ",
+          { "arg": "high" },
+          ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 272, "last": 275, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 570 },
+          { "path": "obj/conf/keywords.h", "line": 590 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Too many pending exports may lead to memory bloating. In such cases, BIRD tries to relieve the memory pressure by pausing some routines until the queue sizes get low enough. This option allows the user to set the thresholds; first value is the low threshold (when to resume), the second one is the high threshold (when to pause). The higher is the threshold, the more memory can get used. In most cases, the defaults should work for you but if you experience memory bloating on import surges, this knob is the first to turn down. Default: 333300 1011010.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-cork-threshold",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 955, "last": 963 }
+        }
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "table_opt" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [ { "path": "nest/config.Y", "line": 288, "column": 4 } ],
         "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ]

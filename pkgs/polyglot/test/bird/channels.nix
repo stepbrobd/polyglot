@@ -24,6 +24,33 @@ let
       }];
     }];
   }];
+  tables = builtins.filter (f: lib.hasPrefix "table-" f.name) schema.scopes.root;
+  testTable = f:
+    let
+      family = lib.removePrefix "table-" f.name;
+      name = "routes_" + builtins.replaceStrings [ "-" ] [ "_" ] family;
+      ms = n: { "expr MS" = [{ NUM = [ n ]; }]; };
+      settle."expr_us expr_us" = map ms [ "10" "100" ];
+      threaded = builtins.any (field: field.name == "cork-threshold") schema.scopes.table;
+    in
+    lib.nameValuePair family {
+      ${name} = {
+        sorted = true;
+        debug.OFF = [ ];
+        gc-period."expr S" = [{ NUM = [ "60" ]; }];
+        statements = [{ "GC THRESHOLD expr" = [{ NUM = [ "5000" ]; }]; }];
+      } // lib.optionalAttrs ((builtins.elemAt f.args 1).scope == "table.prefix") {
+        trie = true;
+      } // (if threaded then {
+        cork-threshold = { low = 5000; high = 10000; };
+        export-settle-time = settle;
+        route-refresh-export-settle-time = settle;
+        digest-settle-time = settle;
+      } else {
+        min-settle-time = ms "10";
+        max-settle-time = ms "100";
+      });
+    };
   # each template exercises a single field without conflicts between settings
   sample = id: protocol: family:
     let
@@ -60,6 +87,10 @@ let
     };
 in
 {
+  fields-tables = evaluate {
+    protocol.device.links = { };
+    table = builtins.listToAttrs (map testTable tables);
+  };
   fields-channel = sample "channel" "static" "ipv4";
   fields-bgp = sample "bgp.channel" "bgp" "ipv4";
   fields-flow = sample "bgp.flow" "bgp" "flow6";

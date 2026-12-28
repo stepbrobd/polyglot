@@ -20,6 +20,26 @@ let
       };
     };
   };
+  tables = query [
+    { settings = base; }
+    {
+      settings = {
+        table.ipv4.best_routes.sorted = true;
+        table.ipv4.base_routes.gc-threshold.symbol = "GC_LIMIT";
+        table.flow4.flow_routes = { };
+        protocol.bgp.transit4 = session // {
+          ipv4 = session.ipv4 // { table = "best_routes"; secondary = true; gateway = "direct"; };
+          flow4 = { table = "flow_routes"; base-table = "base_routes"; validate = true; import = "none"; export = "none"; };
+        };
+      };
+    }
+    {
+      settings = {
+        table.ipv4.base_routes.trie = true;
+        define.GC_LIMIT = 8000;
+      };
+    }
+  ];
   forwarding = query [
     upstream
     transit6
@@ -198,4 +218,4 @@ assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
 assert chain.template.bgp.bgp15000.parsed.hold-time.origin.declaration == "bgp10001";
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit directives forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile; }
+{ inherit tables directives forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile; }

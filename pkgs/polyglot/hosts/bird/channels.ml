@@ -76,7 +76,7 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
       Option.bind (operand build read branches) (fun (kind, at) ->
         let (rule : Grammar.rule), _, _ = List.hd branches in
         let text = String.concat " " words in
-        let docs = Manual.channel manual ~bgp:(rule.lhs = "bgp_channel_item") text in
+        let docs = Manual.option manual rule.lhs text in
         let origins =
           List.concat_map (fun (_, _, locations) -> locations) branches
           @ spellings
@@ -104,6 +104,9 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
           if name <> String.lowercase_ascii (String.concat "-" tokens)
           then Source.fail "unexpected channel keyword for %s" (Grammar.describe rule)
         in
+        if rule.lhs = "table_opt" && tokens = [ "TRIE" ] then canonical ();
+        if rule.lhs = "table_opt" && tokens = [ "SORTED" ]
+        then require "this_table->sorted = $2;";
         match tokens, kind with
         | [ "IGP"; "TABLE" ], Symbol _ ->
           canonical ();
@@ -248,4 +251,29 @@ let policies build (evidence : Evidence.t) manual =
       "this_channel->out_filter = $2;"
   in
   { id = "policy"; forms = [ filter; inline; where ] }, import :: export :: subnet
+;;
+
+let tables build evidence read manual grammar =
+  let statements, extra = Language.statements grammar "table_opts" in
+  let common = fields build evidence ~read ~manual ~known:[] ~flow:false "table_opt" in
+  let more = Scalars.field build evidence read in
+  let pair (rule : Grammar.rule) =
+    match List.rev rule.rhs with
+    | "expr" :: "expr" :: _ ->
+      let labels =
+        if rule.rhs = [ "CORK"; "THRESHOLD"; "expr"; "expr" ]
+        then [ "low"; "high" ]
+        else []
+      in
+      more ~labels rule [ Build.checked build rule ] rule.rhs
+      |> Option.map (fun (f : form) ->
+        let words = String.concat " " (String.split_on_char '-' f.name) in
+        { f with docs = Manual.option manual rule.lhs words })
+    | _ -> None
+  in
+  let options =
+    common @ List.filter_map pair (Build.branches build "table_opt") @ [ statements ]
+  in
+  let plain = List.filter (fun (f : form) -> f.name <> "trie") options in
+  [ { id = "table"; forms = plain }; { id = "table.prefix"; forms = options } ], extra
 ;;

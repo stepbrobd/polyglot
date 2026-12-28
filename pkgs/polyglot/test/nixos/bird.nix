@@ -6,7 +6,16 @@ let
   transit6 = (import ../../../../examples/bird/transit6.nix).services.bird;
   inherited = eval [ upstream transit6 ];
   named = eval [ routing transit ];
-  channel = eval [ transit6 upstream { settings.protocol.bgp.transit6.ipv6.next-hop-self = true; } ];
+  channel = eval [
+    transit6
+    upstream
+    {
+      settings = {
+        table.ipv6.selected_routes.sorted = true;
+        protocol.bgp.transit6.ipv6 = { table = "selected_routes"; gateway = "direct"; secondary = true; next-hop-self = true; };
+      };
+    }
+  ];
   example = (import ../../../../examples/bird/import-med.nix).services.bird;
   program = eval [ example ];
   declarations.settings = removeAttrs example.settings [ "function" ];
@@ -68,7 +77,8 @@ assert inherited.config.services.bird.config == lib.concatStringsSep "\n" [
   "}"
 ];
 assert rejects (get [ transit6 upstream { settings.template.bgp.upstream.from = "transit6"; } ]);
-assert lib.hasInfix "import none;\nexport none;\nnext hop self on;" channel.config.services.bird.config;
+assert lib.hasInfix "next hop self on;" channel.config.services.bird.config;
+assert documents channel "table.ipv6.<name>.sorted" "table.prefix.sorted" "nest/config.Y:";
 assert documents channel "protocol.bgp.<name>.ipv6.next-hop-self" "bgp.channel.next-hop-self" "proto/bgp/config.Y:";
 assert documents inherited "template.bgp.<name>.hold-time" "bgp.hold-time" "proto/bgp/config.Y:";
 assert documents inherited "protocol.bgp.<name>.from" "from" "root.protocol-bgp";
