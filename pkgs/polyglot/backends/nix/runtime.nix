@@ -384,26 +384,29 @@ let
     && lib.all (xs: lib.all (f: f.sequence == (builtins.head xs).sequence) xs) (builtins.attrValues groups)
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
-  # repeated names consume occurrences in their merged list order
+  # zip each selector's occurrence list with its requested positions
   arrange = id: items: requested:
     let
       selectorFor = item:
         if item ? sequence then item.sequence
         else if item.name == null then lib.concatStringsSep "." item.form.path
         else lib.setAttrByPath item.form.path item.name;
-      take = state: selector:
+      available = lib.groupBy (item: builtins.toJSON (selectorFor item)) items;
+      needed = lib.groupBy (slot: builtins.toJSON slot.selector)
+        (lib.imap0 (index: selector: { inherit index selector; }) requested);
+      place = key: slots:
         let
-          k = builtins.toJSON selector;
-          queue = state.queues.${k} or [ ];
+          occurrences = available.${key} or [ ];
+          pair = slot: item:
+            assert selectorFor item == slot.selector || throw "Unknown order selector ${key} in ${id}";
+            lib.nameValuePair (toString slot.index) item;
         in
-        if queue == [ ] || selectorFor (builtins.head queue) != selector then throw "Unknown or exhausted order selector ${k} in ${id}"
-        else {
-          queues = state.queues // { ${k} = builtins.tail queue; };
-          reversed = [ (builtins.head queue) ] ++ state.reversed;
-        };
-      result = lib.foldl' take { queues = lib.groupBy (item: builtins.toJSON (selectorFor item)) items; reversed = [ ]; } requested;
+        assert builtins.length slots <= builtins.length occurrences
+          || throw "Unknown or exhausted order selector ${key} in ${id}";
+        lib.zipListsWith pair slots occurrences;
+      positions = builtins.listToAttrs (lib.concatLists (lib.mapAttrsToList place needed));
     in
-    lib.reverseList result.reversed;
+    lib.imap0 (index: _: positions.${toString index}) requested;
 
   # lower once after module merging
   makeScope = id: configured:
