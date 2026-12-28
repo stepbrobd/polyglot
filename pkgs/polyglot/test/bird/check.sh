@@ -1,7 +1,15 @@
 # shellcheck shell=bash
 # Bison positional references such as $4 are literal grammar text
 # shellcheck disable=SC2016
-: "${out:?}" "${profile:?}" "${staticSource:?}" "${medExample:?}"
+: "${out:?}" "${profile:?}" "${staticSource:?}" "${medExample:?}" "${renders:?}"
+
+# BIRD 3 creates the built-in table on first use
+jq -r '.documents.late.text' "$renders" > master.conf
+if [[ $profile == bird3 ]]; then
+  expectFailure "Duplicate configuration of table master4" bird -p -c "$PWD/master.conf"
+else
+  bird -p -c "$PWD/master.conf"
+fi
 
 # disabling a compiled protocol must change discovery even with its grammar present
 test -s "$staticSource/proto/bgp/config.Y"

@@ -343,6 +343,16 @@ assert lib.all invalid [
   ];
   documents = {
     inherit splice placed;
+    late = inspect [
+      { settings = base; }
+      {
+        settings = {
+          template.bgp.transit4.ipv4.table = "master4";
+          table.ipv4.master4 = { };
+          order = [ "router-id" { protocol.device = "links"; } { template.bgp = "transit4"; } { table.ipv4 = "master4"; } ];
+        };
+      }
+    ];
     program = inspect [ example ];
     copy = inspect [ transit6 upstream ];
     calls = inspect [{ settings = base; } policy functions];

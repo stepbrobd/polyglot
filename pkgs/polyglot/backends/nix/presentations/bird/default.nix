@@ -1,4 +1,4 @@
-{ lib, byId, items }:
+{ lib, byId, items, explicit }:
 let
   named = builtins.filter (item: item.name != null) items;
   declarations = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
@@ -61,7 +61,8 @@ let
           kind = masters.${name} or ((lookup path name).form.name);
         in
         assert kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
-        lib.optional (declarations ? ${name}) { inherit name path; };
+        # built-in tables exist before their optional configuration
+        lib.optional (!(masters ? ${name})) { inherit name path; };
       child = x:
         references "${path}.${byId.${x.form}.name}" x
         ++ lib.optionals (x.form == "channel.table") (table x.args.value);
@@ -96,7 +97,9 @@ let
   edges = map dependencies items;
   before = i: j: lib.any (ref: ref.name == (builtins.elemAt items i).name) (builtins.elemAt edges j);
   indices = map (item: item.index) items;
-  ready = i: lib.all (ref: declarations.${ref.name}.index < i) (builtins.elemAt edges i);
+  ready = i: lib.all
+    (ref: declarations.${ref.name}.index < i || (explicit && throw "${ref.path} must follow ${ref.name}"))
+    (builtins.elemAt edges i);
   order = if lib.all ready indices then { result = indices; } else lib.toposort before indices;
   back = builtins.head order.loops;
   loop = lib.drop (lib.lists.findFirstIndex (index: index == back) null order.cycle) order.cycle;
