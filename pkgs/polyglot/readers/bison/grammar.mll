@@ -2,16 +2,7 @@
 open Polyglot
 open Lexing
 open Polyglot_c
-
-type token =
-  | Head of string
-  | Symbol of string
-  | Action of string
-  | Prec of string
-  | Empty
-  | Bar
-  | Stop
-  | End
+open Productions
 
 type rule =
   { lhs : string
@@ -69,23 +60,23 @@ rule header tokens aliases = parse
   | id | _ { header tokens aliases lexbuf }
 
 and next text = parse
-  | "%%" | eof { End }
+  | "%%" | eof { END }
   | space+ { next text lexbuf }
   | line_comment { advance lexbuf; next text lexbuf }
   | '\n' { new_line lexbuf; next text lexbuf }
   | marker { set_line lexbuf number file; next text lexbuf }
   | "/*" { comment lexbuf; next text lexbuf }
-  | (id as lhs) space* ':' { Head lhs }
-  | (id | literal) as name { advance lexbuf; Symbol name }
-  | "%empty" { Empty }
-  | "%prec" space+ ((id | literal) as name) { advance lexbuf; Prec name }
-  | '|' { Bar }
-  | ';' { Stop }
+  | (id as lhs) space* ':' { HEAD lhs }
+  | (id | literal) as name { advance lexbuf; SYMBOL name }
+  | "%empty" { EMPTY }
+  | "%prec" space+ ((id | literal) as name) { advance lexbuf; PREC name }
+  | '|' { BAR }
+  | ';' { STOP }
   | '{' {
       let start = lexeme_start_p lexbuf in
       let finish = code (Braces 0) lexbuf in
       lexbuf.lex_start_p <- start;
-      Action (String.sub text (start.pos_cnum + 1) (finish - start.pos_cnum - 1) |> String.trim)
+      ACTION (String.sub text (start.pos_cnum + 1) (finish - start.pos_cnum - 1) |> String.trim)
     }
   | _ { fail lexbuf ("unexpected grammar token " ^ lexeme lexbuf) }
 
@@ -148,56 +139,42 @@ let read ?(require_epilogue = false) ~filename text =
     let stop = Option.value (String.index_from_opt text last.pos_bol '\n') ~default:(String.length text) in
     String.sub text first.pos_bol (stop - first.pos_bol)
   in
-  let finish (lhs, heading) first last parts precedence =
+  let finish ((lhs, head), delimiter, items) =
+    let first = match items with [] -> delimiter | (_, start, _) :: _ -> start in
+    let last = List.fold_left (fun _ (_, _, stop) -> stop) delimiter items in
     let column = first.pos_cnum - first.pos_bol + 1 in
     let origin = Schema.origin ~column first.pos_fname first.pos_lnum ~last:last.pos_lnum in
     let physical = Schema.origin ~column filename (physical_line first) ~last:(physical_line last) in
-    let lines = span first last in
+    let precedence, parts =
+      List.partition_map (fun (part, _, _) ->
+        match part with
+        | `Prec name -> Left name
+        | (`Symbol _ | `Action _ | `Empty) as part -> Right part) items
+    in
     let action, parts =
-      match parts with
-      | [Empty; Action a] -> Some a, []
-      | Action a :: rest -> Some a, rest
+      match List.rev parts with
+      | [ `Empty; `Action body ] -> Some body, []
+      | `Action body :: rest -> Some body, List.rev rest
       | _ -> None, parts
     in
-    let rhs = match parts with
-      | [Empty] -> []
-      | _ -> List.rev_map (function
-        | Symbol s -> canonical s
-        | Action _ -> "$@"
-        | _ -> fail lexbuf "unexpected %empty in a nonempty rule") parts
+    let rhs =
+      match parts with
+      | [ `Empty ] -> []
+      | parts ->
+        List.map (function
+          | `Symbol name -> canonical name
+          | `Action _ -> "$@"
+          | `Empty -> fail lexbuf "unexpected %empty in a nonempty rule") parts
     in
-    let midrules = List.rev parts |> List.filter_map (function Action a -> Some a | _ -> None) in
-    { lhs; heading; rhs; precedence = Option.map canonical precedence; midrules; action; origin; physical; lines }
+    let midrules = List.filter_map (function `Action body -> Some body | _ -> None) parts in
+    let heading = Schema.origin head.pos_fname head.pos_lnum, span head head in
+    { lhs; heading; rhs; precedence = List.fold_left (fun _ p -> Some (canonical p)) None precedence
+    ; midrules; action; origin; physical; lines = span first last }
   in
-  let rec loop acc head start last parts prec =
-    let token = next text lexbuf in
-    let here = lexeme_start_p lexbuf in
-    let first = Option.value start ~default:here in
-    match token with
-    | (Symbol _ | Action _ | Empty | Prec _ | Bar) when head = None ->
-      fail lexbuf "expected a production"
-    | Symbol _ | Action _ | Empty ->
-      loop acc head (Some first) (lexeme_end_p lexbuf) (token :: parts) prec
-    | Prec p -> loop acc head (Some first) (lexeme_end_p lexbuf) parts (Some p)
-    | Head _ | Stop | Bar | End ->
-      let acc =
-        match head with
-        | None -> acc
-        | Some label -> finish label (Option.value start ~default:last) last parts prec :: acc
-      in
-      match token with
-      | End -> List.rev acc
-      | _ ->
-        let head = match token with
-          | Head name ->
-            let at = Schema.origin here.pos_fname here.pos_lnum in
-            Some (name, (at, span here here))
-          | Bar -> head
-          | _ -> None
-        in
-        loop acc head None here [] None
+  let rules =
+    try List.map finish (productions (next text) lexbuf) with
+    | Productions.Error -> fail lexbuf ("unexpected grammar token " ^ lexeme lexbuf)
   in
-  let rules = loop [] None None lexbuf.lex_curr_p [] None in
   if require_epilogue && lexeme lexbuf = "" then fail lexbuf "missing epilogue delimiter";
   let stop = lexeme_end lexbuf in
   let epilogue = String.sub text stop (String.length text - stop) in
