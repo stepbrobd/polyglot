@@ -8,7 +8,7 @@
       "bin/named/config.c": "e18f5ae259ab0df12ceef5841a6a7fc99561523b1a51fb6f019b5329ece5ab8a",
       "bin/named/server.c": "ff5c98b249ed2c20c5e3498cc6472089de44117f304eccc1a88b687d887f0114",
       "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
-      "descriptors.json": "a4b9d521ad7e453c04077b8c5ef25d7f1e665796748ebd264be683e89ade5812",
+      "descriptors.json": "737d04da0fdf4324ec805e058062bbf6a39efe8a002df8934bc7b1cdcefe874a",
       "doc/arm/dlz.inc.rst": "acce4f9d3b88fdb2f679206129779695bf2bffaad425c38dafbb194b20d1e320",
       "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
       "doc/misc/Makefile.am": "e1b37475c58fec3871d867b0d280c323ac82619b53f34b747e380cd5f6b038ed",
@@ -277,6 +277,25 @@
         }
       },
       {
+        "name": "controls",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "block", "scope": "named.controls" }
+        ],
+        "emit": [ "controls ", "{\n", { "arg": "value" }, "\n}", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 3, "last": 6 } ],
+        "docs": {
+          "text": "Specifies control channels to be used to manage the name server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-controls",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 482,
+            "last": 484
+          }
+        }
+      },
+      {
         "name": "dlz",
         "cardinality": "many",
         "args": [
@@ -512,6 +531,33 @@
             "path": "doc/arm/reference.rst",
             "line": 5826,
             "last": 5828
+          }
+        }
+      },
+      {
+        "name": "statistics-channels",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "block",
+            "scope": "named.statistics-channels"
+          }
+        ],
+        "emit": [
+          "statistics-channels ", "{\n", { "arg": "value" }, "\n}", ";"
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 366, "last": 368 }
+        ],
+        "docs": {
+          "text": "Specifies the communication channels to be used by system administrators to access statistics information on the name server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-statistics-channels",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5954,
+            "last": 5956
           }
         }
       },
@@ -844,7 +890,130 @@
         }
       }
     ],
-    "named.controls": [],
+    "named.controls": [
+      {
+        "name": "inet",
+        "cardinality": "many",
+        "args": [
+          { "name": "address", "kind": "ip", "alternatives": [ "*" ] },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "allow",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "keys",
+            "kind": "series",
+            "optional": { "prefix": " keys { ", "suffix": " }" },
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "read-only",
+            "kind": "boolean",
+            "optional": { "prefix": " read-only " },
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [
+          "inet",
+          " ",
+          { "arg": "address" },
+          { "arg": "port" },
+          " allow { ",
+          { "arg": "allow" },
+          " }",
+          { "arg": "keys" },
+          { "arg": "read-only" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 4 } ],
+        "docs": {
+          "text": "Specifies a TCP socket as a control channel.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-inet",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 500,
+            "last": 502
+          }
+        }
+      },
+      {
+        "name": "unix",
+        "cardinality": "many",
+        "args": [
+          { "name": "path", "kind": "escaped" },
+          {
+            "name": "perm",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "owner",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "group",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "keys",
+            "kind": "series",
+            "optional": { "prefix": " keys { ", "suffix": " }" },
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "read-only",
+            "kind": "boolean",
+            "optional": { "prefix": " read-only " },
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [
+          "unix",
+          " ",
+          { "arg": "path" },
+          " perm ",
+          { "arg": "perm" },
+          " owner ",
+          { "arg": "owner" },
+          " group ",
+          { "arg": "group" },
+          { "arg": "keys" },
+          { "arg": "read-only" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 5 } ],
+        "docs": {
+          "text": "Specifies a Unix domain socket as a control channel.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-unix",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 494,
+            "last": 496
+          }
+        },
+        "review": "This parser accepts Unix controls. The 9.20 configuration checker rejects them."
+      }
+    ],
     "named.dlz": [
       {
         "name": "database",
@@ -2022,7 +2191,49 @@
         }
       }
     ],
-    "named.statistics-channels": [],
+    "named.statistics-channels": [
+      {
+        "name": "inet",
+        "cardinality": "many",
+        "args": [
+          { "name": "address", "kind": "ip", "alternatives": [ "*" ] },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "allow",
+            "kind": "series",
+            "optional": { "prefix": " allow { ", "suffix": " }" },
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "inet",
+          " ",
+          { "arg": "address" },
+          { "arg": "port" },
+          { "arg": "allow" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 367 } ],
+        "docs": {
+          "text": "Specifies a TCP socket as a control channel.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-inet",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 500,
+            "last": 502
+          }
+        }
+      }
+    ],
     "named.tls": [
       {
         "name": "ca-file",
@@ -2946,6 +3157,86 @@
             "path": "doc/arm/reference.rst",
             "line": 2375,
             "last": 2377
+          }
+        }
+      },
+      {
+        "name": "deny-answer-addresses",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "acl",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "except-from",
+            "kind": "series",
+            "optional": { "prefix": " except-from { ", "suffix": " }" },
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "deny-answer-addresses",
+          " { ",
+          { "arg": "acl" },
+          " }",
+          { "arg": "except-from" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 107 } ],
+        "docs": {
+          "text": "Rejects A or AAAA records if the corresponding IPv4 or IPv6 addresses match a given `address_match_list`.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-deny-answer-addresses",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5047,
+            "last": 5049
+          }
+        }
+      },
+      {
+        "name": "deny-answer-aliases",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "name",
+            "kind": "series",
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "except-from",
+            "kind": "series",
+            "optional": { "prefix": " except-from { ", "suffix": " }" },
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "deny-answer-aliases",
+          " { ",
+          { "arg": "name" },
+          " }",
+          { "arg": "except-from" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 108 } ],
+        "docs": {
+          "text": "Rejects CNAME or DNAME records if the \"alias\" name matches a given list of `domain_name` elements.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-deny-answer-aliases",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5061,
+            "last": 5063
           }
         }
       },
@@ -7944,6 +8235,86 @@
             "path": "doc/arm/reference.rst",
             "line": 3786,
             "last": 3788
+          }
+        }
+      },
+      {
+        "name": "deny-answer-addresses",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "acl",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "except-from",
+            "kind": "series",
+            "optional": { "prefix": " except-from { ", "suffix": " }" },
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "deny-answer-addresses",
+          " { ",
+          { "arg": "acl" },
+          " }",
+          { "arg": "except-from" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 416 } ],
+        "docs": {
+          "text": "Rejects A or AAAA records if the corresponding IPv4 or IPv6 addresses match a given `address_match_list`.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-deny-answer-addresses",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5047,
+            "last": 5049
+          }
+        }
+      },
+      {
+        "name": "deny-answer-aliases",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "name",
+            "kind": "series",
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "except-from",
+            "kind": "series",
+            "optional": { "prefix": " except-from { ", "suffix": " }" },
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "deny-answer-aliases",
+          " { ",
+          { "arg": "name" },
+          " }",
+          { "arg": "except-from" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 417 } ],
+        "docs": {
+          "text": "Rejects CNAME or DNAME records if the \"alias\" name matches a given list of `domain_name` elements.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-deny-answer-aliases",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5061,
+            "last": 5063
           }
         }
       },
@@ -16390,709 +16761,703 @@
       "scope": "named",
       "name": "lwres",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named",
       "name": "masters",
       "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named",
       "name": "parental-agents",
       "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named",
       "name": "primaries",
       "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named.dnssec-policy",
       "name": "parent-registration-delay",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named.server",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named.server",
       "name": "support-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "coresize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "datasize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "deallocate-on-exit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "dscp",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "fake-iquery",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "files",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "geoip-use-ecs",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "has-old-clients",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "host-statistics",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "host-statistics-max",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "lock-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "multiple-cnames",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "named-xfer",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "random-device",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "reserved-sockets",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "serial-queries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "sit-secret",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "stacksize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "statistics-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "tkey-dhkey",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "treat-cr-as-space",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "use-id-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "use-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "options",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view.server",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view.server",
       "name": "support-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.forward",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.hint",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.mirror",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.mirror",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.mirror",
       "name": "masters",
       "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.mirror",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.primary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.redirect",
       "name": "masters",
       "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
       "name": "masters",
       "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.stub",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.stub",
       "name": "masters",
       "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.stub",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 14008 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named",
       "name": "zone-in-view",
       "reason": "in-view requires an earlier view",
       "origin": { "path": "doc/misc/in-view.zoneopt", "line": 1 }
-    },
-    {
-      "scope": "named",
-      "name": "controls",
-      "reason": "listener endpoints require a dedicated descriptor",
-      "origin": { "path": "doc/misc/options", "line": 3, "last": 6 }
     },
     {
       "scope": "named",
@@ -17117,12 +17482,6 @@
       "name": "plugin",
       "reason": "unsupported tuple field",
       "origin": { "path": "doc/misc/options", "line": 336 }
-    },
-    {
-      "scope": "named",
-      "name": "statistics-channels",
-      "reason": "listener endpoints require a dedicated descriptor",
-      "origin": { "path": "doc/misc/options", "line": 366, "last": 368 }
     },
     {
       "scope": "named",
@@ -17169,7 +17528,7 @@
     {
       "scope": "options",
       "name": "catalog-zones",
-      "reason": "unsupported syntax",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 93 }
     },
     {
@@ -17177,18 +17536,6 @@
       "name": "cookie-secret",
       "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 106 }
-    },
-    {
-      "scope": "options",
-      "name": "deny-answer-addresses",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 107 }
-    },
-    {
-      "scope": "options",
-      "name": "deny-answer-aliases",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 108 }
     },
     {
       "scope": "options",
@@ -17343,7 +17690,7 @@
     {
       "scope": "options",
       "name": "response-policy",
-      "reason": "unsupported syntax",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 269 }
     },
     {
@@ -17421,20 +17768,8 @@
     {
       "scope": "view",
       "name": "catalog-zones",
-      "reason": "unsupported syntax",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 404 }
-    },
-    {
-      "scope": "view",
-      "name": "deny-answer-addresses",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 416 }
-    },
-    {
-      "scope": "view",
-      "name": "deny-answer-aliases",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 417 }
     },
     {
       "scope": "view",
@@ -17577,7 +17912,7 @@
     {
       "scope": "view",
       "name": "response-policy",
-      "reason": "unsupported syntax",
+      "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 556 }
     },
     {
@@ -17821,18 +18156,6 @@
       "origin": { "path": "doc/misc/stub.zoneopt", "line": 2 }
     },
     {
-      "scope": "named.controls",
-      "name": "inet",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 4 }
-    },
-    {
-      "scope": "named.controls",
-      "name": "unix",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 5 }
-    },
-    {
       "scope": "named.dnssec-policy",
       "name": "keys",
       "reason": "unsupported list element",
@@ -17861,12 +18184,6 @@
       "name": "keys",
       "reason": "unsupported descriptor",
       "origin": { "path": "doc/misc/options", "line": 345 }
-    },
-    {
-      "scope": "named.statistics-channels",
-      "name": "inet",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 367 }
     },
     {
       "scope": "view.key",

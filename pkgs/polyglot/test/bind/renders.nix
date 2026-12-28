@@ -21,6 +21,14 @@ assert rejects { options.dual-stack-servers = { port = 65536; addresses = [ ]; }
 assert rejects { options.forwarders = { port = 70000; addresses = [ ]; }; };
 assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 65535; addresses = [ ]; }; });
 {
+  listeners = named {
+    controls = [{ inet = [{ address = "127.0.0.1"; port = 9954; allow = [{ acl = "localhost"; }]; read-only = true; }]; }];
+    statistics-channels = [{ inet = [{ address = "::1"; port = 8054; allow = [{ network = "::1/128"; }]; }]; }];
+    options.deny-answer-addresses = {
+      acl = [{ network = "192.0.2.0/24"; }];
+      except-from = [{ text = "example.test"; }];
+    };
+  };
   documents = {
     staff = inspect staff;
     secondary = inspect secondary;

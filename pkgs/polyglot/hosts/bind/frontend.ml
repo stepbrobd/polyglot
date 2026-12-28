@@ -66,7 +66,7 @@ let read ~descriptors root =
     let source = Source.create root in
     let bytes = In_channel.with_open_bin descriptors In_channel.input_all in
     let configured = Yojson.Safe.from_string ~fname:descriptors bytes in
-    let Discovery.{ version; scopes; rows; headers; unexported; registrations } =
+    let Discovery.{ version; scopes; rows; headers; hidden; registrations } =
       Discovery.configured source configured
     in
     Recipe.check_version version;
@@ -85,9 +85,12 @@ let read ~descriptors root =
     in
     let hidden =
       List.map
-        (fun (id, name, reason) ->
+        (fun (id, name, d) ->
+           let reason =
+             Option.value ~default:"hidden registration" (Discovery.unavailable d)
+           in
            Schema.{ scope = id; name; reason; count = 1; origin = descriptor_origin })
-        unexported
+        hidden
     in
     let zones = List.map (zone ~docs rows) headers in
     let project scope =

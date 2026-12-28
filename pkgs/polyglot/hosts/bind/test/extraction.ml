@@ -80,7 +80,9 @@ options {
 };
 view <string> [ <class> ] {
   match-clients { <address_match_element>; ... };
-}; // may occur multiple times|}
+}; // may occur multiple times
+routes { zone <string> [ size <integer> ] [ data { <unspecified-text> } ] [ kind <string> ]; ... };
+extra [ tag <integer> ] [ { <unspecified-text> } ];|}
       )
     ; ( "doc/misc/primary.zoneopt"
       , {|zone <string> [ <class> ] {
@@ -109,8 +111,17 @@ view <string> [ <class> ] {
 
 let discovery source =
   let strings xs = `List (List.map (fun x -> `String x) xs) in
-  let node ?(fields = []) ?(choices = []) ?(ty = "t") ?(syntax = "") name codec =
+  let node
+        ?(fields = [])
+        ?(choices = [])
+        ?(ty = "t")
+        ?(syntax = "")
+        ?(flags = [])
+        name
+        codec
+    =
     [ "name", `String name
+    ; "flags", strings flags
     ; "type", `String ty
     ; "codec", `String codec
     ; "fields", `List (List.map (fun x -> `Assoc x) fields)
@@ -119,7 +130,10 @@ let discovery source =
     ]
   in
   let clause ?(flags = []) scope fields =
-    `Assoc (("scope", `String scope) :: ("flags", strings flags) :: fields)
+    `Assoc
+      (("scope", `String scope)
+       :: ("flags", strings flags)
+       :: List.remove_assoc "flags" fields)
   in
   let multi = clause ~flags:[ "multi" ] "named" in
   let name = node "name" "string" in
@@ -131,12 +145,22 @@ let discovery source =
   in
   let aml name = node ~fields:[ item ] name "aml" in
   let future = clause "options.rate-limit" (node "future" "uint32") in
+  let start = node ~fields:[ node "zone" "string" ] "zone name" "keyword" in
+  let alias = node ~flags:[ "nodoc" ] "old-size" "uint32" in
+  let limit_field = node ~flags:[ "experimental" ] "size" "uint32" in
+  let data = node ~flags:[ "notconfigured" ] "data" "bracketed" in
+  let kind = node "kind" "unquoted" in
+  let tag = node ~fields:[ node "tag" "uint32" ] "id" "optional-keyword" in
+  let extra = [ tag; node "parameters" "optional-bracketed" ] in
   let read
         ?(acl = [ name; aml "value" ])
         ?(view = [ name; cls; map ])
         ?(inner = [ name; cls; zone ])
         ?(clients = aml "match-clients")
         ?(limit = [ future ])
+        ?(routes = [ start; alias; limit_field; data; kind ])
+        ?(extra = extra)
+        ?(private_ = node "private" "sensitive")
         ?(file = node "file" "quoted")
         ?(kinds = [ "primary"; "master" ])
         ?(registration = true)
@@ -155,6 +179,11 @@ let discovery source =
       ; clause "zone.primary" (node ~choices:kinds "type" "enum")
       ; clause "zone.primary" file
       ; clause "zone.in-view" (node "in-view" "string")
+      ; clause
+          "named"
+          (node ~fields:[ node ~fields:routes "item" "options-tuple" ] "routes" "list")
+      ; clause "named" (node ~fields:extra "extra" "tuple")
+      ; clause ~flags:[ "nodoc" ] "named" private_
       ]
       @ limit
       @ if registration then [ register "view" inner ] else []
@@ -163,7 +192,7 @@ let discovery source =
       source
       (`Assoc [ "version", `String "9.20.32"; "clauses", `List clauses ])
   in
-  let { Discovery.rows; headers; _ } = read () in
+  let { Discovery.rows; headers; hidden; registrations; _ } = read () in
   let inherited = List.assoc "in-view" headers in
   check int "shifted zone header" 3 inherited.origin.line;
   let get scope name = List.find (fun (row, _) -> row.Export.name = name) (rows scope) in
@@ -175,7 +204,76 @@ let discovery source =
   check bool "quoted file" true (file.codec = Quoted);
   let _, clients = get View "match-clients" in
   check bool "address match list" true (clients.codec = Aml);
+  check
+    bool
+    "hidden descriptor"
+    true
+    (hidden
+     = [ ("named", "private", Discovery.{ flags = [ "nodoc" ]; codec = Sensitive }) ]);
+  let _, routes = get Named "routes" in
+  check
+    bool
+    "positional header and keyed options"
+    true
+    (routes.codec
+     = List
+         (Keyed
+            [ "zone name", Keyword { optional = false; name = "zone"; item = String }
+            ; "old-size", Uint32
+            ; "size", Uint32
+            ; "data", Bracketed
+            ; "kind", Unquoted
+            ]));
+  let _, more = get Named "extra" in
+  check
+    bool
+    "optional keyword and text"
+    true
+    (more.codec
+     = Tuple
+         [ "id", Keyword { optional = true; name = "tag"; item = Uint32 }
+         ; "parameters", Optional_bracketed
+         ]);
+  let _, _, registration =
+    List.find (fun (key, _, _) -> key = ("named", "routes")) (Lazy.force registrations)
+  in
+  let get key json = Json.get key (Json.fields key json) key in
+  let fields = get "fields" in
+  let routes = Inventory.encode_entry registration |> get "facts" |> get "descriptor" in
+  let route = fields routes |> Json.list "routes" |> List.hd in
+  let flags = fields route |> Json.list "item" |> List.map (get "flags") in
+  check
+    bool
+    "retained nested flags"
+    true
+    (flags
+     = List.map strings [ []; [ "nodoc" ]; [ "experimental" ]; [ "notconfigured" ]; [] ]);
   let reject prefix f = reject prefix (fun () -> ignore (f ())) in
+  reject "named.routes.item:" (read ~routes:[]);
+  reject "named.routes.item:" (read ~routes:[ start; node "bad key" "boolean" ]);
+  reject
+    "named.routes.item: duplicate"
+    (read ~routes:[ start; limit_field; node "SIZE" "uint32" ]);
+  reject "named.routes.item.old-size: unexpected" (read ~routes:[ alias ]);
+  reject
+    "named.routes.item.size: unexpected"
+    (read ~routes:[ start; node ~flags:[ "multi" ] "size" "uint32" ]);
+  reject "named.extra.old-size: unexpected" (read ~extra:[ alias ]);
+  reject "named.extra.id:" (read ~extra:[ node "id" "optional-keyword" ]);
+  reject "named.extra.id:" (read ~extra:[ node ~fields:[ name; item ] "id" "keyword" ]);
+  reject
+    "named.private.options:"
+    (read ~private_:(node ~fields:[ map; name ] "private" "tuple"));
+  reject
+    "named.private.options:"
+    (read ~private_:(node ~fields:[ map ] "private" "keyword"));
+  reject "doc/misc/options:10: named.routes" (read ~routes:[ start; limit_field; kind ]);
+  reject
+    "doc/misc/options:10: named.routes"
+    (read ~routes:[ start; node "old-size" "uint32"; limit_field; data; kind ]);
+  reject
+    "doc/misc/options:11: named.extra"
+    (read ~extra:[ tag; node "parameters" "bracketed" ]);
   reject "doc/misc/options:1: named.acl" (read ~acl:[ aml "value"; name ]);
   reject "doc/misc/options:7: named.view" (read ~view:[ name; map ]);
   reject "named.view.options:" (read ~view:[ name; cls; zone ]);
@@ -401,10 +499,12 @@ let tuples () =
     in
     Recipe.select ~docs:(docs "") ~ports Options (row, descriptor (Tuple fields))
   in
-  let fields syntax =
-    [ "limit", Discovery.Uint32; "attempts", Other ("optional_count", syntax) ]
+  let fields name =
+    [ "limit", Discovery.Uint32
+    ; "attempts", Keyword { name; optional = true; item = Uint32 }
+    ]
   in
-  let form = selected (derive (fields "[ attempts <integer> ]")) in
+  let form = selected (derive (fields "attempts")) in
   check
     bool
     "new tuple"
@@ -415,9 +515,10 @@ let tuples () =
        ]);
   check
     bool
-    "changed optional keyword"
+    "keyword spelling is independent of the slot label"
     true
-    (Either.is_right (derive (fields "[ count <integer> ]")));
+    (List.assoc "attempts" (selected (derive (fields "count"))).args
+     = Schema.optional ~prefix:" count " Fields.uint32);
   check
     bool
     "unrecognized placeholder"

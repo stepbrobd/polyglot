@@ -52,17 +52,17 @@ Reject incomplete or incompatible descriptors.
   $ polyglot inventory --host bind --source . --descriptors descriptors
   polyglot: BIND descriptor version 9.20.32 differs from source 9.20.31
   [1]
-  $ name='{"name":"name","type":"string","codec":"string","choices":[],"fields":[],"syntax":""}'
-  $ class='{"name":"class","type":"optional_class","codec":"other","choices":[],"fields":[],"syntax":"[ <class> ]"}'
-  $ zone='{"name":"options","type":"zoneopts","codec":"zone-map","choices":[],"fields":[],"syntax":""}'
+  $ name='{"name":"name","type":"string","codec":"string","flags":[],"choices":[],"fields":[],"syntax":""}'
+  $ class='{"name":"class","type":"optional_class","codec":"other","flags":[],"choices":[],"fields":[],"syntax":"[ <class> ]"}'
+  $ zone='{"name":"options","type":"zoneopts","codec":"zone-map","flags":[],"choices":[],"fields":[],"syntax":""}'
   $ cat > descriptors <<EOF
   > {"version":"9.20.31","clauses":[
   >   {"scope":"named","name":"options","type":"options","codec":"map","flags":[],"choices":[],"fields":[],"syntax":""},
   >   {"scope":"named","name":"acl","type":"acl","codec":"tuple","flags":["multi"],"choices":[],"syntax":"","fields":[
-  >     $name,{"name":"value","type":"bracketed_aml","codec":"aml","choices":[],"syntax":"","fields":[
-  >       {"name":"item","type":"address_match_element","codec":"other","choices":[],"fields":[],"syntax":"<address_match_element>"}]}]},
+  >     $name,{"name":"value","type":"bracketed_aml","codec":"aml","flags":[],"choices":[],"syntax":"","fields":[
+  >       {"name":"item","type":"address_match_element","codec":"other","flags":[],"choices":[],"fields":[],"syntax":"<address_match_element>"}]}]},
   >   {"scope":"named","name":"view","type":"view","codec":"tuple","flags":["multi"],"choices":[],"syntax":"","fields":[
-  >     $name,$class,{"name":"options","type":"view","codec":"map","choices":[],"fields":[],"syntax":""}]},
+  >     $name,$class,{"name":"options","type":"view","codec":"map","flags":[],"choices":[],"fields":[],"syntax":""}]},
   >   {"scope":"named","name":"zone","type":"zone","codec":"tuple","flags":["multi","nodoc"],"choices":[],"syntax":"","fields":[$name,$class,$zone]},
   >   {"scope":"view","name":"zone","type":"zone","codec":"tuple","flags":["multi","nodoc"],"choices":[],"syntax":"","fields":[$name,$class,$zone]},
   >   {"scope":"options","name":"port","type":"uint32","codec":"uint32","flags":[],"choices":[],"fields":[],"syntax":""},

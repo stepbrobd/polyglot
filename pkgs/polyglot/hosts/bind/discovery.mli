@@ -5,11 +5,21 @@ type codec =
   | Uint32
   | Quoted
   | String
+  | Sensitive
+  | Unquoted
+  | Bracketed
+  | Optional_bracketed
   | Aml
   | Map
   | Named_map
   | Prefix_map
   | Tuple of (string * codec) list
+  | Keyed of (string * codec) list
+  | Keyword of
+      { optional : bool
+      ; name : string
+      ; item : codec
+      }
   | List of codec
   | Enum of string list
   | Other of string * string
@@ -27,7 +37,7 @@ type configured =
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
   ; registrations : ((string * string) * descriptor * Inventory.entry) list Lazy.t
-  ; unexported : (string * string * string) list
+  ; hidden : (string * string * descriptor) list
   }
 
 val configured : Source.t -> Json.t -> configured

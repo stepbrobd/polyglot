@@ -161,6 +161,14 @@ let check_documents schema nix =
     ; "type stub;"
     ; "type static-stub;"
     ];
+  expect
+    "listeners"
+    [ "inet 127.0.0.1 port 9954"
+    ; "inet ::1 port 8054"
+    ; "read-only yes"
+    ; "except-from"
+    ; "\"example.test\";"
+    ];
   expect "roots" [ "type redirect;"; "type mirror;" ];
   expect "hints" [ "type hint;" ];
   expect

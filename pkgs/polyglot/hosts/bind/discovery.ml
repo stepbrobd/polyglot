@@ -40,11 +40,21 @@ type codec =
   | Uint32
   | Quoted
   | String
+  | Sensitive
+  | Unquoted
+  | Bracketed
+  | Optional_bracketed
   | Aml
   | Map
   | Named_map
   | Prefix_map
   | Tuple of (string * codec) list
+  | Keyed of (string * codec) list
+  | Keyword of
+      { optional : bool
+      ; name : string
+      ; item : codec
+      }
   | List of codec
   | Enum of string list
   | Other of string * string
@@ -95,22 +105,37 @@ let exported_flag path = function
 ;;
 
 let attributes = [ "type"; "codec"; "choices"; "fields"; "syntax" ]
-let descriptor_fields = "name" :: attributes
+let descriptor_fields = "name" :: "flags" :: attributes
 let word s = Schema.word s && not (String.contains s '.')
 
 (* derive syntax from the parser and its children, using cfg_print_grammar for opaque parsers *)
-let rec decode ?(ancient = false) path get =
+let rec decode ?(ancient = false) ?(allow_map = true) path get =
   let text k = Json.string path (get k) in
   let code = text "codec" in
   let invalid () = Source.fail "%s: invalid BIND descriptor for %s" path code in
-  let child value =
+  let keyed = code = "options-tuple" in
+  let children = Json.list path (get "fields") in
+  let last = List.length children - 1 in
+  let child i value =
     let f = Json.record path descriptor_fields value in
     let name = Json.string path (f "name") in
-    if not (word name) then invalid ();
-    name, decode (path ^ "." ^ name) f
+    (* only the first positional label of a keyword tuple can contain spaces *)
+    let names = if keyed && i = 0 then String.split_on_char ' ' name else [ name ] in
+    if not (List.for_all word names) then invalid ();
+    let child_path = path ^ "." ^ name in
+    let flags = strings child_path f "flags" in
+    List.iter
+      (function
+        | ("nodoc" | "experimental" | "notconfigured") when keyed && i > 0 -> ()
+        | flag -> Source.fail "%s: unexpected BIND field flag %S" child_path flag)
+      flags;
+    let allow_map = allow_map && code = "tuple" && i = last in
+    name, flags, decode ~allow_map child_path f
   in
-  let fields = List.map child (Json.list path (get "fields")) in
-  let names = List.map fst fields in
+  let fields = List.mapi child children in
+  let names =
+    List.map (fun (n, _, _) -> if keyed then String.lowercase_ascii n else n) fields
+  in
   if List.length names <> List.length (List.sort_uniq String.compare names)
   then Source.fail "%s: duplicate BIND descriptor field" path;
   let zone = List.mem path [ "named.zone.options"; "view.zone.options" ] in
@@ -120,18 +145,36 @@ let rec decode ?(ancient = false) path get =
   | "uint32", [], [], "" -> Uint32, "<integer>"
   | "quoted", [], [], "" -> Quoted, "<quoted_string>"
   | "string", [], [], "" -> String, "<string>"
+  | "sensitive", [], [], "" -> Sensitive, "<string>"
+  | "unquoted", [], [], "" -> Unquoted, "<string>"
+  | "bracketed", [], [], "" -> Bracketed, "{ <unspecified-text> }"
+  | "optional-bracketed", [], [], "" -> Optional_bracketed, "[ { <unspecified-text> } ]"
   | "enum", (_ :: _ as choices), [], "" when List.for_all word choices ->
     Enum choices, "( " ^ String.concat " | " choices ^ " )"
-  | ("map" | "zone-map"), [], [], "" -> Map, "{}"
-  | "named-map", [], [], "" -> Named_map, "<string> {}"
-  | "netprefix-map", [], [], "" -> Prefix_map, "<netprefix> {}"
-  | "tuple", [], (_ :: _ as fields), "" ->
-    let codecs = List.map (fun (name, (codec, _)) -> name, codec) fields in
-    Tuple codecs, String.concat " " (List.map (fun (_, (_, syntax)) -> syntax) fields)
-  | "list", [], [ ("item", (item, syntax)) ], "" -> List item, "{ " ^ syntax ^ "; ... }"
+  | ("map" | "zone-map"), [], [], "" when allow_map -> Map, "{}"
+  | "named-map", [], [], "" when allow_map -> Named_map, "<string> {}"
+  | "netprefix-map", [], [], "" when allow_map -> Prefix_map, "<netprefix> {}"
+  | ("keyword" | "optional-keyword"), [], [ (name, _, (item, syntax)) ], "" ->
+    let optional = code = "optional-keyword" in
+    let syntax = name ^ " " ^ syntax in
+    Keyword { optional; name; item }, if optional then "[ " ^ syntax ^ " ]" else syntax
+  | ("tuple" | "options-tuple"), [], ((_, _, (_, first)) :: rest as fields), "" ->
+    let codecs = List.map (fun (name, _, (codec, _)) -> name, codec) fields in
+    (* cfg_doc_kv_tuple hides aliases. cfg_parse_kv_tuple accepts them in any order *)
+    let field (name, flags, (_, syntax)) =
+      if List.mem "nodoc" flags
+      then None
+      else if keyed
+      then Some ("[ " ^ name ^ " " ^ syntax ^ " ]")
+      else Some syntax
+    in
+    ( (if keyed then Keyed codecs else Tuple codecs)
+    , String.concat " " (first :: List.filter_map field rest) )
+  | "list", [], [ ("item", _, (item, syntax)) ], "" ->
+    List item, "{ " ^ syntax ^ "; ... }"
   | ( "aml"
     , []
-    , [ ("item", (Other ("address_match_element", _), "<address_match_element>")) ]
+    , [ ("item", _, (Other ("address_match_element", _), "<address_match_element>")) ]
     , "" ) -> Aml, "{ <address_match_element>; ... }"
   | "other", [], [], syntax -> Other (text "type", Export.syntax syntax), syntax
   | _ -> invalid ()
@@ -150,7 +193,7 @@ let descriptors scopes version input =
   then Source.fail "BIND descriptor version %s differs from source %s" built version;
   let zones = List.filter_map zone_kind scopes |> List.filter (( <> ) "in-view") in
   let add map v =
-    let f = Json.record "clause" ("scope" :: "flags" :: descriptor_fields) v in
+    let f = Json.record "clause" ("scope" :: descriptor_fields) v in
     let scope = Json.string "scope" (f "scope") in
     let name = Json.string "name" (f "name") in
     let path = scope ^ "." ^ name in
@@ -202,6 +245,7 @@ let validate scope (row : Export.shape Export.row) { descriptor = d; exported; s
   if row.body = [ Address_match_list ] then check Aml;
   (match scope, name with
    | "named", "options" -> check Map
+   | ("named.key" | "view.key"), "secret" | "options", "cookie-secret" -> check Sensitive
    | "named", "acl" -> check (Tuple [ "name", String; "value", Aml ])
    | "named", "view" -> check header
    | ("named" | "view"), "zone" ->
@@ -332,7 +376,7 @@ type configured =
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
   ; registrations : ((string * string) * descriptor * Inventory.entry) list Lazy.t
-  ; unexported : (string * string * string) list
+  ; hidden : (string * string * descriptor) list
   }
 
 let configured source json =
@@ -358,14 +402,10 @@ let configured source json =
   let scopes =
     List.map (fun ((id, _), _) -> scope id) clauses |> List.sort_uniq compare
   in
-  let unexported =
+  let hidden =
     List.filter_map
       (function
-        | (id, name), (None, Some d, _) ->
-          let reason =
-            Option.value ~default:"hidden registration" (unavailable d.descriptor)
-          in
-          Some (id, name, reason)
+        | (id, name), (None, Some d, _) -> Some (id, name, d.descriptor)
         | _ -> None)
       clauses
   in
@@ -375,7 +415,7 @@ let configured source json =
     | None -> Source.fail "missing configured descriptor for %s.%s" (fst id) (snd id)
   in
   let registrations = lazy (List.map register clauses) in
-  { version; scopes; rows; headers; unexported; registrations }
+  { version; scopes; rows; headers; hidden; registrations }
 ;;
 
 let read ?configured dir =

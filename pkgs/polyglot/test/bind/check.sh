@@ -14,6 +14,10 @@ jq -e '
   clause("view"; "match-clients").codec == "aml" and
   clause("zone.primary"; "file").codec == "quoted" and
   clause("options"; "port").codec == "uint32" and
+  (clause("named.controls"; "inet").fields | map(.codec)) ==
+    ["other","keyword","optional-keyword","optional-keyword"] and
+  (clause("options"; "catalog-zones").fields[0].fields[0].fields[] |
+    select(.name == "default-masters") | .flags) == ["nodoc"] and
   clause("options"; "recursion").codec == "boolean" and
   clause("options"; "check-names").flags == ["multi"] and
   clause("zone.primary"; "check-names").choices == ["fail", "warn", "ignore"] and
@@ -87,7 +91,7 @@ jq -e '
   .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
   $o.docs.anchor == $z.docs.anchor and $o.source != $z.source and
   ($o.args | length) == 2 and ($z.args | length) == 1 and
-  .coverage.options.direct == 195 and .coverage["zone.primary"].direct == 47 and
+  .coverage.options.direct == 197 and .coverage["zone.primary"].direct == 47 and
   .options["options.forward"].trace.nixos.status == "delegated" and
   .options["zone.primary.check-names"].trace.nixos.status == "generated" and
   (.options["zone.primary.file"].trace.nixos.paths | length) == 2 and

@@ -70,58 +70,67 @@ let list_item (codec : Discovery.codec) =
             ( "remotes_element"
             , "( <server-list> | <ipv4_address> [ port <integer> ] | <ipv6_address> [ \
                port <integer> ] )" ) )
-      ; ("key", Other ("optional_keyref", "[ key <string> ]"))
-      ; ("tls", Other ("tlsoptional", "[ tls <string> ]"))
+      ; ("key", Keyword { optional = true; name = "key"; item = String })
+      ; ("tls", Keyword { optional = true; name = "tls"; item = String })
       ] -> Some "remote"
   | _ -> None
 ;;
 
 (* Each field consumes its own leading space, including optional keywords. *)
-let required name item = [ name, item ], [ Literal " "; Argument name ]
 let optional name prefix item = [ name, Schema.optional ~prefix item ], [ Argument name ]
 let keyword name item = optional name (" " ^ name ^ " ") item
-let group name item = [ name, item ], [ Literal " { "; Argument name; Literal " }" ]
 
 let join parts =
   let args, emit = List.split parts in
   List.concat args, List.concat emit
 ;;
 
-let field (name, (codec : Discovery.codec)) =
-  let scalar item = Some (required name item) in
-  let opt item = Some (keyword name item) in
+let rec field (name, (codec : Discovery.codec)) =
+  let value ?(prefix = " ") ?(omit = false) item =
+    let slot ?(left = "") ?(right = "") kind =
+      let before = prefix ^ left in
+      if omit
+      then
+        Some
+          ([ name, Schema.optional ~prefix:before ~suffix:right kind ], [ Argument name ])
+      else
+        Some
+          ( [ name, kind ]
+          , [ Literal before; Argument name ]
+            @ if right = "" then [] else [ Literal right ] )
+    in
+    let list series = slot ~left:"{ " ~right:" }" series in
+    match (item : Discovery.codec) with
+    | Boolean -> slot boolean
+    | String | Quoted -> slot Matches.quoted
+    | Uint32 -> slot uint32
+    | Enum choices -> slot (Enum choices)
+    | Aml -> list Matches.list
+    | List elem -> Option.bind (list_item elem) (fun id -> list (Matches.series id))
+    | Other ("sockaddr4wild", "( <ipv4_address> | * )") -> slot (wildcard Ipv4)
+    | Other ("v6addrportwild", "( <ipv6_address> | * )") -> slot (wildcard Ipv6)
+    | _ -> None
+  in
   match codec with
-  | Boolean -> scalar boolean
-  | String | Quoted -> scalar Matches.quoted
-  | Uint32 -> scalar uint32
-  | Enum choices -> scalar (Enum choices)
-  | Aml -> Some (group name Matches.list)
-  | List item -> Option.map (fun id -> group name (Matches.series id)) (list_item item)
+  | Keyword { optional; name = word; item } ->
+    value ~prefix:(" " ^ word ^ " ") ~omit:optional item
+  | Keyed (head :: rest) ->
+    let key (name, item) = name, Discovery.Keyword { optional = true; name; item } in
+    tuple (head :: List.map key rest)
+  | Other
+      ( "controls_sockaddr"
+      , "( <ipv4_address> | <ipv6_address> | * ) [ port ( <integer> | * ) ]" ) ->
+    Some
+      (join
+         [ [ name, wildcard Ip ], [ Literal " "; Argument name ]
+         ; keyword "port" (wildcard port)
+         ])
   | Other ("optional_uint32", "[ <integer> ]") -> Some (optional name " " uint32)
   | Other ("responsetype", "[ ( drop | fail ) ]") ->
     Some (optional name " " (Enum [ "drop"; "fail" ]))
-  | Other ("optional_sourceaddr4", "[ source ( <ipv4_address> | * ) ]")
-    when name = "source" -> opt (wildcard Ipv4)
-  | Other ("optional_sourceaddr6", "[ source-v6 ( <ipv6_address> | * ) ]")
-    when name = "source-v6" -> opt (wildcard Ipv6)
-  | Other ("transport-acl tuple", "[ port <integer> ] [ transport <string> ]") ->
-    Some (join [ keyword "port" uint32; keyword "transport" Matches.quoted ])
-  | Other
-      ( "listenon tuple"
-      , "[ port <integer> ] [ proxy <string> ] [ tls <string> ] [ http <string> ]" ) ->
-    Some
-      (join
-         (keyword "port" uint32
-          :: List.map (fun k -> keyword k Matches.quoted) [ "proxy"; "tls"; "http" ]))
-  | Other (_, syntax) when syntax = "[ " ^ name ^ " <integer> ]" -> opt uint32
-  | Other (_, syntax) when syntax = "[ " ^ name ^ " <boolean> ]" -> opt boolean
-  | Other (_, syntax) when syntax = "[ " ^ name ^ " <string> ]" -> opt Matches.quoted
-  | Other (_, syntax) when syntax = name ^ " <integer>" ->
-    Some ([ name, uint32 ], [ Literal (" " ^ name ^ " "); Argument name ])
-  | _ -> None
-;;
+  | _ -> value codec
 
-let tuple fields =
+and tuple fields =
   let rec derive acc = function
     | [] -> Some (join (List.rev acc))
     | item :: rest -> Option.bind (field item) (fun part -> derive (part :: acc) rest)

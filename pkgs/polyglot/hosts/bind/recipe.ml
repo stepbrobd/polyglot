@@ -37,6 +37,14 @@ let select
   let cardinality = if List.mem "multi" descriptor.flags then Many else Optional in
   let exported = List.filter (( <> ) "not configured") row.flags in
   let make ?(space = " ") ?review ?identity ?(extra = []) args pieces =
+    let review =
+      if id = "named.controls" && name = "unix"
+      then
+        Some
+          "This parser accepts Unix controls. The 9.20 configuration checker rejects \
+           them."
+      else review
+    in
     let expected = if cardinality = Many then [ "may occur multiple times" ] else [] in
     if exported <> expected then stale "without additional export flags";
     Either.Left
@@ -140,9 +148,6 @@ let select
           (match Fields.list_item item with
            | Some name -> collection (Matches.series name)
            | None -> exclude "unsupported list element")
-        | Map, [ Complex ]
-          when scope = Named && List.mem name [ "controls"; "statistics-channels" ] ->
-          exclude "listener endpoints require a dedicated descriptor"
         | Map, [ Complex ] ->
           make
             [ "value", Block (id ^ "." ^ name) ]
@@ -189,6 +194,8 @@ let select
           when String.starts_with ~prefix:"[ address ] " syntax -> alternatives tokens
         | Other _, _ when List.mem Export.Complex body -> exclude "unsupported syntax"
         | (Other _ | String | Quoted), _ -> exclude "unsupported descriptor"
+        | (Keyed _ | Keyword _ | Sensitive | Bracketed | Optional_bracketed | Unquoted), _
+          -> exclude "unsupported descriptor"
         | _ -> stale "to match its configured scalar descriptor"))
 ;;
 

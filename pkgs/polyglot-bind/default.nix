@@ -16,11 +16,11 @@ let
     jq -Rn --arg version "$version" '
       def descriptor:
         split("\t") as $d |
-        {name: $d[1], type: $d[3], codec: $d[4], syntax: $d[6], choices: $d[7:],
+        {flags: ($d[2] | split(",")), name: $d[1], type: $d[3], codec: $d[4], syntax: $d[6], choices: $d[7:],
          fields: [range($d[5] | tonumber) | input | descriptor]};
       {version: $version, clauses: [
         inputs | split("\t") as $d |
-        {scope: $d[0], flags: ($d[2] | split(","))} + descriptor
+        {scope: $d[0]} + descriptor
       ]}
     ' clauses.tsv > "$out"
   '';

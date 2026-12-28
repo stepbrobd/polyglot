@@ -64,10 +64,48 @@ struct ancestor {
   const struct ancestor *parent;
 };
 
+/* namedconf.c keeps cfg_parse_kv_tuple and parse_optional_keyvalue static */
+static const cfg_type_t *keyed;
+static cfg_parsefunc_t optional;
+
+static const cfg_type_t *clause(const cfg_type_t *map, const char *name) {
+  if (!map->of || map->rep != &cfg_rep_map ||
+      (map->parse != cfg_parse_mapbody && map->parse != cfg_parse_map))
+    errx(1, "expected a map before %s", name);
+  for (const cfg_clausedef_t *const *sets = map->of; *sets; ++sets)
+    for (const cfg_clausedef_t *c = *sets; c->name; ++c)
+      if (!strcmp(c->name, name) && c->type)
+        return c->type;
+  errx(1, "missing clause %s", name);
+}
+
+static void identify_parsers(void) {
+  const cfg_type_t *servers = clause(&cfg_type_namedconf, "remote-servers");
+  const cfg_type_t *opts = clause(&cfg_type_namedconf, "options");
+  const cfg_type_t *catz = clause(opts, "catalog-zones");
+  keyed = clause(opts, "response-policy");
+  if (!keyed->parse || !keyed->print || !keyed->doc ||
+      keyed->parse == cfg_parse_tuple || keyed->parse != catz->parse ||
+      keyed->rep != &cfg_rep_tuple || catz->rep != &cfg_rep_tuple ||
+      keyed->print != catz->print || keyed->doc != catz->doc)
+    errx(1, "expected matching keyword tuple parsers");
+  if (servers->parse != cfg_parse_tuple || servers->rep != &cfg_rep_tuple ||
+      !servers->of)
+    errx(1, "expected a remote-servers tuple");
+  for (const cfg_tuplefielddef_t *t = servers->of; t->name; ++t)
+    if (!strcmp(t->name, "port") && t->type &&
+        t->type->print == cfg_type_keyref.print)
+      optional = t->type->parse;
+  if (!optional || !cfg_type_keyref.parse || !cfg_type_keyref.print ||
+      optional == cfg_type_keyref.parse || optional == keyed->parse)
+    errx(1, "expected an optional port keyword");
+}
+
 /* positional fields follow their parent in order, maps start a new scope */
 static const cfg_type_t *descriptor(const char *path, const cfg_type_t *type,
                                     const struct ancestor *parent) {
   const cfg_type_t *map = NULL, *item = NULL;
+  const keyword_type_t *keyword = NULL;
   const cfg_tuplefielddef_t *fields = NULL;
   const char *const *choices = NULL;
   const char *codec = "other";
@@ -86,13 +124,33 @@ static const cfg_type_t *descriptor(const char *path, const cfg_type_t *type,
     codec = "quoted";
   else if (type == &cfg_type_astring)
     codec = "string";
-  else if (type && type->parse == cfg_parse_enum) {
+  else if (type == &cfg_type_sstring)
+    codec = "sensitive";
+  else if (type == &cfg_type_ustring)
+    codec = "unquoted";
+  else if (type == &cfg_type_bracketed_text)
+    codec = "bracketed";
+  else if (type == &cfg_type_optional_bracketed_text)
+    codec = "optional-bracketed";
+  else if (type &&
+           (type->parse == optional || type->parse == cfg_type_keyref.parse)) {
+    keyword = type->of;
+    if (type->print != cfg_type_keyref.print || !keyword || !keyword->type ||
+        !keyword->name || type->rep != keyword->type->rep)
+      errx(1, "%s has an invalid keyword", path);
+    codec = type->parse == optional ? "optional-keyword" : "keyword";
+    count = 1;
+  } else if (type && type->parse == cfg_parse_enum) {
     codec = "enum";
     choices = type->of;
     if (type->rep != &cfg_rep_string || !choices || !*choices)
       errx(1, "%s has an invalid enum", path);
-  } else if (type && type->parse == cfg_parse_tuple) {
-    codec = "tuple";
+  } else if (type &&
+             (type->parse == cfg_parse_tuple || type->parse == keyed->parse)) {
+    if (type->parse == keyed->parse &&
+        (type->print != keyed->print || type->doc != keyed->doc))
+      errx(1, "%s has an invalid keyword tuple", path);
+    codec = type->parse == keyed->parse ? "options-tuple" : "tuple";
     fields = type->of;
     if (type->rep != &cfg_rep_tuple || !fields || !fields->name)
       errx(1, "%s has an invalid tuple", path);
@@ -125,18 +183,25 @@ static const cfg_type_t *descriptor(const char *path, const cfg_type_t *type,
   putchar('\n');
 
   for (size_t i = 0; i < count; i++) {
-    const char *name = item ? "item" : fields[i].name;
-    const cfg_type_t *child = item ? item : fields[i].type;
+    const char *name = item ? "item" : keyword ? keyword->name : fields[i].name;
+    const cfg_type_t *child = item      ? item
+                              : keyword ? keyword->type
+                                        : fields[i].type;
     char nested[strlen(path) + strlen(name) + 2];
     snprintf(nested, sizeof nested, "%s.%s", path, name);
     if (!child)
       errx(1, "%s has no type", nested);
-    if (fields && fields[i].flags)
+    if (fields && fields[i].flags &&
+        (type->parse != keyed->parse || i == 0 ||
+         (fields[i].flags &
+          ~(CFG_CLAUSEFLAG_NOTCONFIGURED | CFG_CLAUSEFLAG_NODOC |
+            CFG_CLAUSEFLAG_EXPERIMENTAL))))
       errx(1, "%s has unknown field flags %#x", nested, fields[i].flags);
     field(name);
-    putchar('\t');
+    print_flags(fields ? fields[i].flags : 0);
     map = descriptor(nested, child, &here);
-    if (map && (item || i + 1 != count))
+    if ((map || child == &cfg_type_zoneopts) &&
+        (type->parse != cfg_parse_tuple || i + 1 != count))
       errx(1, "%s has a map outside the last tuple field", nested);
   }
   return map;
@@ -182,6 +247,7 @@ int main(void) {
   if (cfg_type_namedconf.parse != cfg_parse_mapbody ||
       cfg_type_zoneopts.parse != cfg_parse_map)
     errx(1, "expected BIND named.conf and zone maps");
+  identify_parsers();
   describe("named", &cfg_type_namedconf, 0, NULL);
   for (size_t i = 0; i < sizeof zones / sizeof zones[0]; i++)
     describe(zones[i].name, &cfg_type_zoneopts, zones[i].bit, NULL);
