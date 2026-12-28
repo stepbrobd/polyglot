@@ -132,6 +132,40 @@ let lines ~string ~comment ~stop ~word =
     && List.fold_left nest (Some 0) words = Some 0
 ;;
 
+(* The same for a language where [terminator] or a block ends a statement and a line break
+   only separates words. A string ends its word, so another word cannot touch it *)
+let statements ~string ~comment ~stop ~word ~terminator =
+  let quoted = compile string
+  and hidden = compile comment in
+  let stop = Re.compile (parse stop) in
+  let marks = Re.alt [ Re.str terminator; Re.set "{}" ] in
+  let pieces = Re.compile (Re.alt [ parse string; parse comment; parse word; marks ]) in
+  let blank = String.for_all (String.contains " \t\r\n") in
+  let step state piece =
+    match state, piece with
+    | None, _ | _, `Text "" -> state
+    | Some (depth, begun, _), `Text s ->
+      if blank s then Some (depth, begun, false) else None
+    | Some (depth, begun, closed), `Delim groups ->
+      (match Re.Group.get groups 0 with
+       | "{" -> if begun then Some (depth + 1, false, false) else None
+       | "}" -> if begun || depth = 0 then None else Some (depth - 1, false, false)
+       | s when s = terminator -> if begun then Some (depth, false, false) else None
+       | _ when closed -> None
+       | s when hidden s -> state
+       | s -> Some (depth, true, quoted s))
+  in
+  fun text ->
+    let words = Re.split_full pieces text in
+    let statement = function
+      | `Text _ -> false
+      | `Delim groups -> not (hidden (Re.Group.get groups 0))
+    in
+    (not (Re.execp stop text))
+    && List.exists statement words
+    && List.fold_left step (Some (0, false, false)) words = Some (0, false, false)
+;;
+
 (* Backslashes are preserved except for the one immediately escaping a quote.
    An odd run before a quote or the closing delimiter cannot round trip. *)
 let escaped s =
@@ -146,6 +180,9 @@ let escaped s =
 ;;
 
 let quote s = String.split_on_char '"' s |> String.concat "\\\""
+
+(* every backslash and quote is escaped *)
+let escape s = String.split_on_char '\\' s |> String.concat "\\\\" |> quote
 
 (* Braces in opaque plugin arguments nest even inside quotes and comments. *)
 let balanced s =

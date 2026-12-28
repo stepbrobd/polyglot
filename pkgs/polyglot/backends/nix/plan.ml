@@ -79,11 +79,18 @@ let option_key key =
   if List.mem key [ "_type"; "_module" ] then Source.fail "reserved Nix option %S" key
 ;;
 
-(* keep the record when a singleton value could collide with a bare keyword or native text *)
+(* keep the record when a singleton value could collide with a bare keyword or native text.
+   A list cannot *)
 let token_choices scopes =
+  let list id =
+    match List.find_opt (fun s -> s.id = id) scopes with
+    | Some { forms = [ { args = [ (_, Series _) ]; _ } ]; _ } -> true
+    | _ -> false
+  in
   let rec choice = function
     | Optional_arg { item; _ } -> choice item
-    | Or_token { item = Variant id; _ } | Series { scope = id; text = true; _ } -> Some id
+    | Or_token { item = Variant id; _ } -> Some id
+    | Series { scope = id; text = true; _ } when not (list id) -> Some id
     | _ -> None
   in
   List.concat_map
@@ -155,6 +162,7 @@ let make schema =
       let rec child path payload plan = function
         | arg, (Optional_arg { item; _ } | Or_token { item; _ }) ->
           child path payload plan (arg, item)
+        | _, Block id when List.mem id ancestors -> plan
         | arg, Block id ->
           let nested = scope schema id in
           let prefix =

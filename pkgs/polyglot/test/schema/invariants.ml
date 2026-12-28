@@ -136,8 +136,29 @@ let test_candidate () =
   kind "duplicate" (symbol [ "foo.bar"; "foo.bar" ]);
   kind "unknown scope" (Block "absent");
   kind "unknown scope" (optional (alternative (Variant "absent") [ "off" ]));
-  kind "cyclic" (Block root.id);
+  let block name id =
+    form name ~origins:[ source ] [ "value", Block id ] [ Argument "value" ]
+  in
+  ignore
+    (ok
+       (check
+          { candidate with scopes = [ { root with forms = [ block "nest" root.id ] } ] }));
+  rejects
+    "cyclic"
+    (check
+       { candidate with
+         scopes =
+           [ { root with forms = [ block "step" "step" ] }
+           ; { id = "step"; forms = [ block "back" root.id ] }
+           ]
+       });
   kind "invalid list punctuation" (Schema.series "items");
+  List.iter
+    (fun (min, max) ->
+       kind "invalid list bounds" (Schema.series ~separator:" " ~min ?max "items"))
+    [ -1, None; 0, Some 0; 3, Some 2 ];
+  kind "duplicate" (Enum [ "same=strict"; "same=strict" ]);
+  List.iter (fun token -> kind "invalid tokens" (Enum [ token ])) [ "="; "same="; "=a" ];
   let loop =
     form "loop" ~origins:[ source ] [ "value", Variant root.id ] [ Argument "value" ]
   in

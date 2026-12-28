@@ -78,6 +78,33 @@ let
     && length (builtins.split stop text) == 1
     && words != [ ] && !(builtins.elem (builtins.head words) [ "{" "{}" ])
     && builtins.foldl' nest 0 words == 0;
+  # The same for a language where [terminator] or a block ends a statement and a line break only
+  # separates words. A string ends its word, so another word cannot touch it.
+  terminated = text:
+    let
+      inherit (grammar.text) string comment stop word terminator;
+      pieces = builtins.split "(${string}|${comment}|${word}|${lib.escapeRegex terminator}|[{}])" text;
+      refused = { depth = -1; begun = false; closed = false; };
+      step = { depth, begun, closed }@state: part:
+        let token = builtins.head part; in
+        if depth < 0 then state
+        else if isString part then
+          if part == "" then state
+          else if builtins.match "[ \t\r\n]*" part == null then refused
+          else state // { closed = false; }
+        else if token == terminator || token == "{" then
+          if begun then { depth = if token == "{" then depth + 1 else depth; begun = false; closed = false; }
+          else refused
+        else if token == "}" then
+          if begun then refused else { depth = depth - 1; begun = false; closed = false; }
+        else if closed then refused
+        else if builtins.match comment token != null then state
+        else { inherit depth; begun = true; closed = builtins.match string token != null; };
+    in
+    length (builtins.split stop text) == 1
+    && lib.any (part: isList part && builtins.match comment (builtins.head part) == null) pieces
+    && builtins.foldl' step { depth = 0; begun = false; closed = false; } pieces
+    == { depth = 0; begun = false; closed = false; };
   outside = text: builtins.filter isString (builtins.split "(${opaque.string}|${opaque.comment})" text);
   fixed = symbol: let token = tokens.${symbol} or null; in if isString token then token else "";
   # each rule with the symbols outside brackets
@@ -204,7 +231,7 @@ in
   inherit outside rules;
   lines =
     if !lines then null
-    else lib.types.addCheck lib.types.str complete // {
+    else lib.types.addCheck lib.types.str (if grammar.text ? terminator then terminated else complete) // {
       description = "native text with complete statements";
       descriptionClass = "noun";
     };

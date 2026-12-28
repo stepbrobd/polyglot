@@ -50,6 +50,7 @@ let native (source : Polyglot_flex.t) =
       ; comment = "#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
       ; stop = "[\"#]|/[*]|include[ \t]*\""
       ; word = None
+      ; terminator = None
       }
   else None
 ;;

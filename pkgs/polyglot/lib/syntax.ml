@@ -182,7 +182,7 @@ let compile ~check ~starts ~reserved grammar : renderer =
   let native =
     match grammar.text with
     | None | Some { word = Some _; _ } -> fun ~whole:_ _ _ -> false
-    | Some { string; comment; stop; word = None } ->
+    | Some { string; comment; stop; word = None; _ } ->
       let enclosed = Lexical.enclosed ~string ~comment ~stop in
       let sets = List.map (fun token -> token, deriving table token) [ "{"; ","; ";" ] in
       let unfinished = unfinished table in
@@ -233,8 +233,13 @@ let compile ~check ~starts ~reserved grammar : renderer =
     | None -> Source.fail "%s: invalid derivation for %s" at start
   in
   let lines =
-    Option.bind grammar.text (fun { string; comment; stop; word } ->
-      Option.map (fun word -> Lexical.lines ~string ~comment ~stop ~word) word)
+    Option.bind grammar.text (fun { string; comment; stop; word; terminator } ->
+      match word, terminator with
+      | None, None -> None
+      | None, Some _ -> Source.fail "native text with a terminator needs a word pattern"
+      | Some word, None -> Some (Lexical.lines ~string ~comment ~stop ~word)
+      | Some word, Some terminator ->
+        Some (Lexical.statements ~string ~comment ~stop ~word ~terminator))
     |> Option.map (fun complete s -> valid s && complete s)
   in
   { render; reserved; lines }

@@ -101,6 +101,10 @@ let rec argument ?(whole = false) schema at (kind : Schema.kind) value =
     else if Option.fold ~none:false ~some:(fun pattern -> Lexical.compile pattern s) bare
     then Token s
     else Json.mismatch at "escapable text" value
+  | Text bare ->
+    let s = Json.string at value in
+    if String.contains s '\000' then Json.mismatch at "text without a zero byte" value;
+    if Lexical.compile bare s then Token s else Quoted (Lexical.escape s)
   | Braced ->
     Token ("{" ^ token at "text with balanced braces" Lexical.balanced value ^ "}")
   | Word -> Token (token at "an unquoted word" Schema.word value)
@@ -125,8 +129,12 @@ let rec argument ?(whole = false) schema at (kind : Schema.kind) value =
        | _ -> address)
   | Syntax start -> Phrase (Schema.render_syntax schema ~whole ~at ~start value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
-  | Series { scope; separator; terminator; text } ->
+  | Series { scope; separator; terminator; text; min; max } ->
     let scope = Schema.scope schema scope in
+    let values = Json.list at value in
+    let size = List.length values in
+    if size < min || Option.fold ~none:false ~some:(fun max -> size > max) max
+    then Source.fail "%s has %d entries, outside its bounds" at size;
     let read i value =
       let at = Printf.sprintf "%s[%d]" at i in
       match value, Schema.lines schema with
@@ -136,7 +144,7 @@ let rec argument ?(whole = false) schema at (kind : Schema.kind) value =
         else Source.fail "%s: native text must hold complete statements" at
       | _ -> Entry (select ~listed:true schema scope at value)
     in
-    Series { entries = List.mapi read (Json.list at value); separator; terminator }
+    Series { entries = List.mapi read values; separator; terminator }
   | Block name -> Block (items schema (Schema.scope schema name) at value)
 
 and occurrence ?(listed = false) schema at (form : Schema.form) args =

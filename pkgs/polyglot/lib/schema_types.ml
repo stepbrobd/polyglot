@@ -39,6 +39,7 @@ type kind =
   | Word
   | Lexeme of string
   | Escaped of string option
+  | Text of string (** any text, in quotes with escapes unless this pattern matches it *)
   | Braced
   | Identifier of
       { max_length : int option
@@ -57,6 +58,8 @@ type kind =
       ; separator : string
       ; terminator : string
       ; text : bool (** an entry can be native text *)
+      ; min : int
+      ; max : int option
       }
   | Block of string
 
@@ -89,12 +92,14 @@ type production =
 
 (* patterns for the lexemes whose characters have no structure, and for what native text
    cannot contain. With [word], lines end statements, white space separates words and only a
-   word can be a brace. The host then acts on [stop] before it reads any lexeme *)
+   word can be a brace. The host then acts on [stop] before it reads any lexeme. With
+   [terminator] as well, only that text or a block ends a statement *)
 type text =
   { string : string
   ; comment : string
   ; stop : string
   ; word : string option
+  ; terminator : string option
   }
 
 type grammar =

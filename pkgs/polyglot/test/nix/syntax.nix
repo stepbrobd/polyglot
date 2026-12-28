@@ -61,11 +61,11 @@ let
     };
   }).syntax;
   wait = name: form name "optional" [{ name = "value"; kind = "enum"; tokens = [ "on" ]; }] [ "${name} " (slot "value") ];
-  lined = steps: change: runtime {
+  lined = steps: change: text: runtime {
     inherit lib;
     schema = schema // {
       grammar = grammar // {
-        text = { string = "\"[^\"]*\""; comment = "#[^\n]*"; stop = "[$]"; word = "[a-z{}]+"; };
+        text = { string = "\"[^\"]*\""; comment = "#[^\n]*"; stop = "[$]"; word = "[a-z{}]+"; } // text;
       };
       scopes.file = [
         declaration
@@ -76,7 +76,8 @@ let
     };
   };
   steps = [ (wait "wait") (wait "stop") ];
-  lines = body: (lined steps { }).render { inherit body; };
+  lines = body: (lined steps { } { }).render { inherit body; };
+  statements = body: (lined steps { } { word = "[a-z]+"; terminator = ";"; }).render { inherit body; };
   aliases = extend [
     (rule [ "NAME" ] // { tag = "first"; })
     (rule [ "NAME" ] // { tag = "second"; })
@@ -168,11 +169,16 @@ assert lines [{ wait = "on"; } "wait off\nloop {\n  \"}\" # {\n}"] == "{\nwait o
 assert lines [ "wait \\\n off" ] == "{\nwait \\\n off\n}";
 assert lib.all (text: rejects (lines [ text ])) [ "" "# a" "{\na\n}" "{} a" "a {" "a\n}\n{\n" "a \"b" "a $" "a \\" "A" ];
 # only a language with a word pattern has such text, and it has no text in trees
-assert rejects ((lined steps { text = false; }).render { body = [ ]; });
-assert rejects ((lined steps { kind = "enum"; tokens = [ "on" ]; }).render { });
-assert rejects ((lined steps { }).render { declarations = [ "let x ;" ]; });
+assert rejects ((lined steps { text = false; } { }).render { body = [ ]; });
+assert rejects ((lined steps { kind = "enum"; tokens = [ "on" ]; } { }).render { });
+assert rejects ((lined steps { } { }).render { declarations = [ "let x ;" ]; });
 # an entry without a tag could be a string itself
-assert rejects ((lined [ (wait "wait") ] { }).render { body = [ ]; });
+assert rejects ((lined [ (wait "wait") ] { } { }).render { body = [ ]; });
+# with a terminator, a line break only separates words
+assert lib.all (text: statements [ text ] == "{\n${text}\n}")
+  [ "a b;" "a\n b;" "a { b; }" "a { } # note" "a \"}\" ;" "# ;\na;" ];
+assert lib.all (text: rejects (statements [ text ]))
+  [ "" "# a" ";" "a" "a; }" "a { b }" "{ a; }" "a { b;" "a \"b\"c;" "a $;" "A;" ];
 assert native.render { declarations = [ "let x;" { pair = [ "# }\nlet y;" second ]; } ]; block = "{ let x; }"; }
   == "let x;\n# }\nlet y; let y on ;\n{ let x; }";
 assert native.syntax.build.conf.conf "let x;" second == { pair = [ "let x;" second ]; };

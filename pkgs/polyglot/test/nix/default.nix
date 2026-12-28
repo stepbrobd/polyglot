@@ -40,6 +40,7 @@ let
     source.url = "https://example.test/release";
     root = "file";
     scopes.body = [ switch word pair ];
+    scopes.word = [ (form "word" "optional" [{ name = "value"; kind = "text"; bare = "[a-z0-9]+"; }] [ (slot "value") ]) ];
     scopes.match = [
       (form "endpoint" "optional" [
         { name = "address"; kind = "ip"; }
@@ -54,6 +55,12 @@ let
       (scalar "size" "optional" { kind = "lexeme"; pattern = "[0-9]+[KMG]?"; })
       (scalar "label" "optional" { kind = "escaped"; })
       (scalar "plugin" "optional" { kind = "braced"; })
+      (scalar "title" "optional" { kind = "text"; bare = "[a-z0-9]+"; })
+      (scalar "words" "optional" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length.min = 1; })
+      (scalar "range" "many" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length = { min = 1; max = 2; }; })
+      (scalar "limits" "optional" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length = { min = 1; max = 2; }; })
+      (form "nest" "many" [ (name // { kind = "text"; bare = "[a-z]+"; }) { name = "body"; kind = "block"; scope = "file"; } ]
+        [ "nest " (slot "name") " {\n" (slot "body") "\n}" ])
       (form "accept" "optional" [ matches ] [ "accept { " (slot "value") " };" ])
       (form "source" "optional" [{ name = "value"; kind = "quoted"; length = { min = 1; max = 12; }; forbid = "\\"; }] [ (slot "value") ])
       (form "listen" "optional" [
@@ -256,6 +263,25 @@ assert lib.all (v: rejects (file.render v)) [
   { character = "a"; }
   { size = "ten"; }
 ];
+assert file.render { title = "a \\ \"b\"\n"; } == "title \"a \\\\ \\\"b\\\"\n\";";
+assert file.render { title = 5; } == "title 5;";
+# one argument needs no list if the statement cannot be repeated
+assert file.render { words = "a"; } == "words a;";
+assert evaluate file [{ settings.words = [ "a" ]; } { settings.words = lib.mkBefore [ 1 "" ]; }] == "words 1 \"\" a;";
+assert file.render { range = [ [ "a" ] [ 1 "b" ] ]; } == "range a;\nrange 1 b;";
+# a list with a limit does not join
+assert evaluate file [{ settings.limits = 1; } { settings.limits = [ "1" ]; }] == "limits 1;";
+assert rejects (evaluate file [{ settings.limits = "a"; } { settings.limits = "b"; }]);
+assert lib.all (v: rejects (file.render v)) [
+  { words = [ ]; }
+  { limits = [ ]; }
+  { limits = [ "a" "b" "c" ]; }
+  { range = [ "a" "b" ]; }
+];
+# a block that contains itself documents its settings once
+assert file.render { nest = [{ name = "a b"; body = { title = "c"; nest = [{ name = "d"; body = { }; }]; }; }]; }
+  == "nest \"a b\" {\ntitle c;\nnest d {\n\n}\n}";
+assert builtins.elem "settings.nest" variantDocs && !(lib.any (lib.hasPrefix "settings.nest.*.body.") variantDocs);
 assert body.render null == "";
 assert evaluate body [ common local extra ] == "switch on;\nitem b;\nitem a;\nitem a;";
 assert evaluate body [ common { settings.item = lib.mkForce [ ]; } ] == "switch off;";

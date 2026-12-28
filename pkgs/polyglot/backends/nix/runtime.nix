@@ -109,6 +109,28 @@ let
   integer = arg: types.oneOf (map
     (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
     arg.ranges);
+  # hosts write numbers as text
+  number = types.coercedTo types.int toString;
+  # The arguments of one statement. A statement that cannot be repeated takes one argument
+  # without a list. Definitions join only if any number of arguments is possible
+  arguments = { min ? 0, max ? null }: single: entry:
+    let
+      list = types.listOf entry;
+      size =
+        if max == null then "at least ${toString min}"
+        else if min == max then toString min
+        else "${toString min} to ${toString max}";
+      bounded = types.addCheck list
+        (xs: builtins.length xs >= min && (max == null || builtins.length xs <= max)) // {
+        description = "list of ${size} arguments";
+        descriptionClass = "noun";
+      } // lib.optionalAttrs (max != null || min > 1) {
+        merge = loc: defs: lib.mergeEqualOption loc (map (def: def // { value = list.merge loc [ def ]; }) defs);
+      };
+    in
+    if single && min <= 1
+    then types.coercedTo entry lib.singleton bounded // { description = "argument or ${bounded.description}"; }
+    else bounded;
   canQuote = x: builtins.match "([^\\\\]|\\\\[^\"])*" x != null;
   kinds = visited: {
     identifier = arg: types.addCheck identifier (name:
@@ -131,9 +153,14 @@ let
           + lib.optionalString (arg ? forbid) " or characters in ${builtins.toJSON arg.forbid}";
       };
     enum = arg: types.enum arg.tokens;
-    lexeme = arg: types.strMatching arg.pattern // lib.optionalAttrs (builtins.stringLength arg.pattern > 80) {
-      description = "string with the spelling of one token";
-    };
+    lexeme = arg:
+      let
+        token = types.strMatching arg.pattern // lib.optionalAttrs (builtins.stringLength arg.pattern > 80) {
+          description = "string with the spelling of one token";
+        };
+      in
+      if builtins.match arg.pattern "0" == null then token else number token // { inherit (token) description; };
+    text = _: number types.str // { description = "string"; };
     escaped = arg: types.addCheck types.str (x: canQuote x || (arg ? bare && builtins.match arg.bare x != null));
     braced = _: types.addCheck types.str (s:
       let
@@ -157,11 +184,14 @@ let
     };
     variant = arg: variantType visited arg.scope;
     series = arg:
-      let entry = variantType visited arg.scope; in
-      types.listOf (
-        if arg.text or false then types.either syntax.lines entry // { inherit (entry) getSubOptions; }
-        else entry
-      );
+      let
+        entry = variantType visited arg.scope;
+        list = types.listOf (
+          if arg.text or false then types.either syntax.lines entry // { inherit (entry) getSubOptions; }
+          else entry
+        );
+      in
+      if arg ? length then arguments arg.length (arg.single or false) entry else list;
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
   constant = types.attrTag {
@@ -207,6 +237,8 @@ let
     inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
     args = builtins.filter (arg: arg.name != form.identity && arg.name != form.inline) form.args;
   };
+  # the enclosing block documents the same settings
+  recursive = form: lib.any (arg: arg.kind == "block" && form.id == "${arg.scope}.${form.name}") form.args;
   # true writes such a statement without its only operand
   bare = form: lib.any (arg: arg.name == form.inline && arg ? optional) form.args;
   # settings of one scope can compare their priorities
@@ -217,14 +249,17 @@ let
       inherit (payloadFields form) inline args;
       option = arg: mkOption ({
         type = if arg ? optional then types.nullOr (fieldType arg) else fieldType arg;
-        description = "Argument `${arg.name}` of ${cite form}" + contents arg;
+        description = "Argument `${arg.name}` of ${cite form}" + contents [ ] arg;
       } // (if arg ? optional then { default = null; } else { }));
       children = if inline == null then _: { } else scopes.${inline.scope}.options;
+      type =
+        if form.args == [ ] then types.enum [ true ]
+        else if bare form then types.either (types.enum [ true ]) (fieldType inline)
+        else if inline != null && args == [ ] then fieldType inline
+        else submodule (evaluated: byName option args // children evaluated);
     in
-    if form.args == [ ] then types.enum [ true ]
-    else if bare form then types.either (types.enum [ true ]) (fieldType inline)
-    else if inline != null && args == [ ] then fieldType inline
-    else submodule (evaluated: byName option args // children evaluated);
+    # the module system would rebuild a type with submodules, together with its options
+    if recursive form then type // { getSubOptions = _: { }; getSubModules = null; } else type;
 
   # the argument is a complete statement in a list, which others can follow
   lists = lib.concatMap (form: map (arg: arg.scope) (builtins.filter (arg: arg.kind == "series") form.args))
@@ -256,7 +291,10 @@ let
             path = [ form.name ];
           } // form // field // {
             id = "${scope}.${form.name}";
-            args = if statement scope form then map (arg: arg // { whole = true; }) form.args else form.args;
+            args =
+              if statement scope form then map (arg: arg // { whole = true; }) form.args
+              else if builtins.elem scope lists || form.cardinality == "many" && !(field ? sequence) then form.args
+              else map (arg: if arg.name == field.inline or null then arg // { single = true; } else arg) form.args;
           };
       in
       assert layout ? fields && builtins.isAttrs decisions
@@ -314,7 +352,8 @@ let
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
         let variants = definitions.${arg.scope}; in variants != [ ] && lib.all validVariant variants
-        && (!(arg ? alternatives || arg ? text) || builtins.length variants != 1 || (builtins.head variants).inline == null)
+        && (!(arg ? alternatives || arg ? text) || builtins.length variants != 1 || (builtins.head variants).inline == null
+        || arg ? text && (payloadFields (builtins.head variants)).inline.kind == "series")
       ))
       form.args
     && lib.all
@@ -349,16 +388,18 @@ let
     + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
   describe = form:
     lib.optionalString (form ? notice) "**${form.notice}**\n\n"
+    + lib.optionalString (recursive form) "This block takes the settings of the block that contains it.\n\n"
     + lib.optionalString (form ? docs && (form.docs.relation or "direct") == "direct") "${form.docs.text}\n\n"
     + lib.optionalString (form ? review) "${form.review}\n\n"
     + cite form;
-  contents = arg:
+  contents = seen: arg:
     if arg != null && arg.kind == "syntax" then
       "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace a nonterminal in a tree if its brackets balance. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences.${lib.optionalString (schema.grammar ? signatures) " `syntax.signatures` has the types that the host states for operands and results, which Polyglot does not check."} Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
     else
       lib.optionalString (arg != null && arg ? text) "\n\nAn entry can also be native text with complete statements, which only the host checks."
-      + lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
-        ("\n\n" + describe (only arg.scope));
+      + lib.optionalString
+        (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null && !(builtins.elem arg.scope seen))
+        (let form = only arg.scope; in "\n\n" + describe form + contents (seen ++ [ arg.scope ]) (payloadFields form).inline);
   formOption = form:
     let
       payload = payloadType [ ] form;
@@ -375,7 +416,7 @@ let
     mkOption ({
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
-      description = describe form + contents (payloadFields form).inline
+      description = describe form + contents [ ] (payloadFields form).inline
         + lib.optionalString (bare form) "\n\nTrue writes the statement without a value."
         + lib.optionalString (switch form) "\n\nFalse leaves the statement out. It does not undo an inherited setting."
         + lib.optionalString (calls ? ${form.id}) ("\n\n" + calls.${form.id}.description);
@@ -451,6 +492,9 @@ let
     else if arg.kind == "braced" then "{${value}}"
     else if arg.kind == "escaped" then if !canQuote value then value else "\"" + builtins.replaceStrings [ "\"" ] [ "\\\"" ] value + "\""
     else if arg.kind == "quoted" then "\"${value}\""
+    else if arg.kind == "text" then
+      if builtins.match arg.bare value != null then value
+      else "\"" + builtins.replaceStrings [ "\\" "\"" ] [ "\\\\" "\\\"" ] value + "\""
     else toString value;
   emit = item:
     let
@@ -480,7 +524,7 @@ let
             !builtins.elem (builtins.head child.path) headers && !builtins.elem (child.sequence or null) headers;
         in
         supported f && validPath f.path
-        && (f.identity == null || lib.any (arg: arg.name == f.identity && builtins.elem arg.kind [ "identifier" "word" "escaped" ]) f.args)
+        && (f.identity == null || lib.any (arg: arg.name == f.identity && builtins.elem arg.kind [ "identifier" "word" "lexeme" "escaped" "text" ]) f.args)
         && (!(f ? notice) || builtins.isString f.notice)
         && (!(f ? assigns) || f.identity == null)
         && (!(f ? sequence) || (validPath [ f.sequence ] && f.cardinality == "many" && f ? assigns && f.identity == null))

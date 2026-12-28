@@ -54,8 +54,8 @@ let render_syntax ?(whole = false) t ~at ~start value =
 let lines t = Option.bind t.syntax (fun (syntax : Syntax.renderer) -> syntax.lines)
 let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
 
-let series ?(separator = "") ?(terminator = "") ?(text = false) scope =
-  Series { scope; separator; terminator; text }
+let series ?(separator = "") ?(terminator = "") ?(text = false) ?(min = 0) ?max scope =
+  Series { scope; separator; terminator; text; min; max }
 ;;
 
 let identifier ?max_length ?except () = Identifier { max_length; except }
@@ -134,7 +134,9 @@ let check_origin t at o =
 ;;
 
 let check_tokens at tokens =
-  if tokens = [] || not (List.for_all word tokens) then fail "%s has invalid tokens" at;
+  (* a word can assign a value, such as samesite=strict *)
+  let valid token = List.for_all word (String.split_on_char '=' token) in
+  if tokens = [] || not (List.for_all valid tokens) then fail "%s has invalid tokens" at;
   distinct (at ^ " token") tokens
 ;;
 
@@ -194,11 +196,13 @@ let rec check_kind at = function
     if min_length < 0 || max_length < min_length then fail "%s has invalid text bounds" at;
     if not (String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '"') forbid)
     then fail "%s has invalid excluded characters" at
-  | Series { separator; terminator; _ } ->
+  | Series { separator; terminator; min; max; _ } ->
     let valid s = (not (String.contains s '\000')) && String.is_valid_utf_8 s in
     if (not (valid separator && valid terminator)) || (separator = "" && terminator = "")
-    then fail "%s has invalid list punctuation" at
-  | Lexeme pattern | Escaped (Some pattern) ->
+    then fail "%s has invalid list punctuation" at;
+    if min < 0 || Option.fold ~none:false ~some:(fun max -> max < Int.max min 1) max
+    then fail "%s has invalid list bounds" at
+  | Lexeme pattern | Escaped (Some pattern) | Text pattern ->
     text "lexeme pattern" pattern;
     let (_ : string -> bool) = Lexical.compile pattern in
     ()
@@ -265,8 +269,8 @@ let check_form t scope (f : form) =
   Option.iter
     (fun key ->
        match List.assoc_opt key f.args with
-       | Some (Identifier _ | Word | Escaped _) -> ()
-       | _ -> fail "%s identity %s must name an identifier, word or escaped string" id key)
+       | Some (Identifier _ | Word | Lexeme _ | Escaped _ | Text _) -> ()
+       | _ -> fail "%s identity %s must name an identifier, a word or text" id key)
     f.identity;
   check_template id declared f.emit
 ;;
@@ -323,6 +327,8 @@ let check_scopes t =
       List.iter (check_form t s) s.forms;
       let rec edge seen = function
         | key, (Optional_arg { item; _ } | Or_token { item; _ }) -> edge seen (key, item)
+        (* a block can contain itself, but not through another scope *)
+        | _, Block id when id = s.id -> seen
         | _, Block id -> visit path seen (find_scope t id)
         | _, (Variant id | Series { scope = id; _ }) ->
           choice id;
@@ -431,7 +437,7 @@ let check t =
       match starts, t.grammar with
       | [], None -> None
       | _, None -> fail "missing grammar for syntax arguments"
-      | [], Some _ -> fail "unused grammar"
+      | [], Some _ when Option.is_none native -> fail "unused grammar"
       | _, Some g -> Some (Syntax.compile ~check:(check_origin t) ~starts ~reserved g)
     in
     let data =

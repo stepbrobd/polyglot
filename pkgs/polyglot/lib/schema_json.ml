@@ -45,7 +45,8 @@ module Encode = struct
     let text t =
       `Assoc
         ([ "string", string t.string; "comment", string t.comment; "stop", string t.stop ]
-         @ optional "word" string t.word)
+         @ optional "word" string t.word
+         @ optional "terminator" string t.terminator)
     in
     `Assoc
       ([ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
@@ -53,9 +54,11 @@ module Encode = struct
        @ optional "text" text g.text)
   ;;
 
-  let length ?(min = 0) limit =
+  let length ?(min = 0) max =
     let lower = if min = 0 then [] else [ "min", `Int min ] in
-    "length", `Assoc (lower @ [ "max", `Int limit ])
+    match lower @ optional "max" (fun n -> `Int n) max with
+    | [] -> []
+    | bounds -> [ "length", `Assoc bounds ]
   ;;
 
   let arg (name, kind) =
@@ -77,16 +80,15 @@ module Encode = struct
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Quoted { min_length; max_length; forbid } ->
         let exclude = if forbid = "" then [] else [ token "forbid" forbid ] in
-        "quoted", length ~min:min_length max_length :: exclude
+        "quoted", length ~min:min_length (Some max_length) @ exclude
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
       | Word -> "word", []
       | Escaped bare -> "escaped", optional "bare" string bare
+      | Text bare -> "text", [ token "bare" bare ]
       | Braced -> "braced", []
       | Lexeme pattern -> "lexeme", [ token "pattern" pattern ]
       | Identifier { max_length; except } ->
-        ( "identifier"
-        , Option.to_list (Option.map length max_length) @ optional "except" string except
-        )
+        "identifier", length max_length @ optional "except" string except
       | Symbol targets -> "symbol", [ "targets", list string targets ]
       | Ip { family; prefix; zone } ->
         let family =
@@ -103,12 +105,13 @@ module Encode = struct
         "ip", family @ optional "prefix" mode prefix @ flag "zone" zone
       | Syntax start -> "syntax", [ token "start" start ]
       | Variant scope -> "variant", [ token "scope" scope ]
-      | Series { scope; separator; terminator; text } ->
+      | Series { scope; separator; terminator; text; min; max } ->
         ( "series"
         , [ token "scope" scope
           ; token "separator" separator
           ; token "terminator" terminator
           ]
+          @ length ~min max
           @ if text then [ "text", `Bool true ] else [] )
       | Block scope -> "block", [ token "scope" scope ]
     in
@@ -275,15 +278,16 @@ module Decode = struct
     let text value =
       let r =
         record
-          ~defaults:[ "word", `Null ]
+          ~defaults:[ "word", `Null; "terminator", `Null ]
           "text"
-          [ "string"; "comment"; "stop"; "word" ]
+          [ "string"; "comment"; "stop"; "word"; "terminator" ]
           value
       in
       { string = text r "string"
       ; comment = text r "comment"
       ; stop = text r "stop"
       ; word = optional (string "word") (r "word")
+      ; terminator = optional (string "terminator") (r "terminator")
       }
     in
     { tokens = List.map token (fields "tokens" (r "tokens"))
@@ -322,6 +326,7 @@ module Decode = struct
         (match List.assoc_opt "bare" fields with
          | Some v -> [ "bare" ], Escaped (Some (string at v))
          | None -> [], Escaped None)
+      | "text" -> [ "bare" ], Text (text r "bare")
       | "braced" -> [], Braced
       | "lexeme" -> [ "pattern" ], Lexeme (text r "pattern")
       | "identifier" ->
@@ -357,14 +362,22 @@ module Decode = struct
       | "syntax" -> [ "start" ], Syntax (text r "start")
       | "variant" -> [ "scope" ], Variant (text r "scope")
       | "series" ->
-        let native = List.assoc_opt "text" fields in
-        let extra = if Option.is_some native then [ "text" ] else [] in
+        let extra = List.filter (fun k -> List.mem_assoc k fields) [ "text"; "length" ] in
+        let field key default f =
+          Option.fold ~none:default ~some:f (List.assoc_opt key fields)
+        in
+        let bound =
+          field "length" (Fun.const `Null) (fun v ->
+            record ~defaults:[ "min", `Int 0; "max", `Null ] at [ "min"; "max" ] v)
+        in
         ( "scope" :: "separator" :: "terminator" :: extra
         , Series
             { scope = text r "scope"
             ; separator = text r "separator"
             ; terminator = text r "terminator"
-            ; text = Option.fold ~none:false ~some:(bool at) native
+            ; text = field "text" false (bool at)
+            ; min = Option.value ~default:0 (optional (int at) (bound "min"))
+            ; max = optional (int at) (bound "max")
             } )
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind

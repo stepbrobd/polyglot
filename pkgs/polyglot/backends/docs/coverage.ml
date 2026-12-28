@@ -114,7 +114,7 @@ let rec typedness = function
   | Variant _ -> "tagged_choice"
   | Series _ -> "ordered_choices"
   | Braced -> "balanced_text"
-  | Lexeme _ | Escaped _ | Word | Quoted _ | Identifier _ -> "lexical"
+  | Lexeme _ | Escaped _ | Text _ | Word | Quoted _ | Identifier _ -> "lexical"
   | Symbol _ -> "reference"
   | Or_symbol item -> typedness item ^ "_or_reference"
   | Integer _ -> "range"

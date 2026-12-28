@@ -5,7 +5,16 @@ type t
 val identifier : ?max_length:int -> ?except:string -> unit -> kind
 val address : ?family:family -> ?prefix:prefix -> ?zone:bool -> unit -> kind
 val optional : ?prefix:string -> ?suffix:string -> kind -> kind
-val series : ?separator:string -> ?terminator:string -> ?text:bool -> string -> kind
+
+val series
+  :  ?separator:string
+  -> ?terminator:string
+  -> ?text:bool
+  -> ?min:int
+  -> ?max:int
+  -> string
+  -> kind
+
 val origin : ?column:int -> ?last:int -> string -> int -> origin
 
 (** Merge adjacent literals. [form] applies this to its pieces. *)

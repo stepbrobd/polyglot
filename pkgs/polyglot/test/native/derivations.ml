@@ -187,6 +187,7 @@ let text =
   ; comment = "#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
   ; stop = "[\"#]|/[*]|include[ \t]*\""
   ; word = None
+  ; terminator = None
   }
 ;;
 
@@ -245,7 +246,13 @@ let native () =
 (* a language of lines has native text only in lists *)
 let lines () =
   let text word =
-    Some { string = "\"[^\"]*\""; comment = "#[^\n]*"; stop = "[$]"; word }
+    Some
+      { string = "\"[^\"]*\""
+      ; comment = "#[^\n]*"
+      ; stop = "[$]"
+      ; word
+      ; terminator = None
+      }
   in
   let using ?(text = text (Some "[a-z{}]+")) kind =
     let field = form ~origins:[ origin ] "wait" [ "value", kind ] [ Argument "value" ] in
@@ -278,6 +285,83 @@ let lines () =
   assert ((Polyglot_nix.Plan.find plan "step.step").inline = None);
   let refused = [ using ~text:(text None) body; using (series ~separator:"\n" "step") ] in
   assert (List.for_all Result.is_error refused)
+;;
+
+(* a language whose statements end with a token or a block, and whose words can be any text *)
+let statements () =
+  let native word =
+    Some
+      { string = {|"([^"\\]|\\.)*"|}
+      ; comment = "#[^\n]*"
+      ; stop = "[$]"
+      ; word
+      ; terminator = Some ";"
+      }
+  in
+  let using word =
+    let form = form ~origins:[ origin ] in
+    let quoted = Text "[a-z]+" in
+    let entry = form "word" [ "value", quoted ] [ Argument "value" ] in
+    let words = series ~separator:" " ~min:1 ~max:2 "word" in
+    let wait = form "wait" [ "value", words ] [ Argument "value"; Literal ";" ] in
+    let body = series ~separator:" " ~text:true "word" in
+    let text = form "text" [ "value", body ] [ Argument "value" ] in
+    let nested =
+      form
+        ~identity:"name"
+        ~cardinality:Many
+        "nested"
+        [ "name", quoted; "body", Block "file" ]
+        [ Argument "name"; Literal " { "; Argument "body"; Literal " }" ]
+    in
+    check
+      { candidate with
+        grammar = Some { tokens = []; rules = []; signatures = []; text = native word }
+      ; scopes =
+          [ { id = "file"; forms = [ wait; text; nested ] }
+          ; { id = "word"; forms = [ entry ] }
+          ]
+      }
+  in
+  let language =
+    using (Some "[a-z0-9]+") |> ok |> Schema_json.encode |> Schema_json.decode |> ok
+  in
+  let item form args = `Assoc [ "form", `String ("file." ^ form); "args", `Assoc args ] in
+  let render item =
+    Document.decode language (`Assoc [ "scope", `String "file"; "items", `List [ item ] ])
+    |> Result.map Polyglot_native.Render.document
+  in
+  let text s = render (item "text" [ "value", `List [ `String s ] ]) in
+  List.iter
+    (fun s -> assert (text s = Ok s))
+    [ "a b;"; "a\n b;"; "a { b; }"; "a { } # note"; "a \"} \\\" ;\";"; "# ;\na;" ];
+  List.iter
+    (fun s -> assert (Result.is_error (text s)))
+    [ ""
+    ; "# a"
+    ; ";"
+    ; "a"
+    ; "a; }"
+    ; "a { b }"
+    ; "{ a; }"
+    ; "a { b;"
+    ; "a \"b\"c;"
+    ; "a $;"
+    ; "A;"
+    ];
+  let word s =
+    `Assoc [ "form", `String "word.word"; "args", `Assoc [ "value", `String s ] ]
+  in
+  let wait words = item "wait" [ "value", `List (List.map word words) ] in
+  assert (render (wait [ "a"; "a \\ \"b\";" ]) = Ok {|a "a \\ \"b\";";|});
+  assert (render (wait [ "" ]) = Ok {|"";|});
+  List.iter
+    (fun words -> assert (Result.is_error (render (wait words))))
+    [ []; [ "a"; "b"; "c" ]; [ "\000" ] ];
+  let nested name items = item "nested" [ "name", `String name; "body", `List items ] in
+  assert (
+    render (nested "a" [ nested "b c" [ wait [ "d" ] ] ]) = Ok {|a { "b c" { d; } }|});
+  assert (Result.is_error (using None))
 ;;
 
 (* follow the scanner one character at a time *)
@@ -481,6 +565,7 @@ let () =
         ; Alcotest.test_case "tree and integer alternatives" `Quick alternatives
         ; Alcotest.test_case "native text" `Quick native
         ; Alcotest.test_case "native lines" `Quick lines
+        ; Alcotest.test_case "native statements" `Quick statements
         ; Alcotest.test_case "stated types" `Quick signatures
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 7 |]) isolation
         ; Alcotest.test_case "reserved words and length limits" `Quick identifiers
