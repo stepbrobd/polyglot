@@ -9375,18 +9375,6 @@
     },
     {
       "scope": "root",
-      "name": "grammar awaiting classification in conf/gen_parser.m4",
-      "reason": "grammar awaiting classification",
-      "origin": {
-        "path": "conf/gen_parser.m4",
-        "line": 61,
-        "last": 61,
-        "column": 10
-      },
-      "count": 609
-    },
-    {
-      "scope": "root",
       "name": "grammar awaiting classification in filter/config.Y",
       "reason": "grammar awaiting classification",
       "origin": {
@@ -9420,6 +9408,18 @@
         "column": 14
       },
       "count": 34
+    },
+    {
+      "scope": "root",
+      "name": "grammar awaiting classification in obj/conf/cf-parse.y",
+      "reason": "grammar awaiting classification",
+      "origin": {
+        "path": "obj/conf/cf-parse.y",
+        "line": 1506,
+        "last": 1506,
+        "column": 10
+      },
+      "count": 609
     },
     {
       "scope": "root",
@@ -9651,18 +9651,6 @@
     },
     {
       "scope": "root",
-      "name": "outside configuration in client/cmds.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "client/cmds.Y",
-        "line": 9,
-        "last": 9,
-        "column": 10
-      },
-      "count": 6
-    },
-    {
-      "scope": "root",
       "name": "outside configuration in conf/confbase.Y",
       "reason": "outside configuration",
       "origin": {
@@ -9679,11 +9667,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "nest/config.Y",
-        "line": 625,
-        "last": 625,
-        "column": 10
+        "line": 638,
+        "last": 638,
+        "column": 4
       },
-      "count": 139
+      "count": 79
     },
     {
       "scope": "root",
@@ -9695,19 +9683,19 @@
         "last": 152,
         "column": 4
       },
-      "count": 6
+      "count": 4
     },
     {
       "scope": "root",
-      "name": "outside configuration in proto/babel/config.Y",
+      "name": "outside configuration in obj/conf/cf-parse.y",
       "reason": "outside configuration",
       "origin": {
-        "path": "proto/babel/config.Y",
-        "line": 194,
-        "last": 194,
+        "path": "obj/conf/cf-parse.y",
+        "line": 2112,
+        "last": 2112,
         "column": 10
       },
-      "count": 8
+      "count": 120
     },
     {
       "scope": "root",
@@ -9715,11 +9703,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "proto/bfd/config.Y",
-        "line": 236,
-        "last": 236,
-        "column": 10
+        "line": 249,
+        "last": 249,
+        "column": 16
       },
-      "count": 12
+      "count": 10
     },
     {
       "scope": "root",
@@ -9727,11 +9715,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "proto/mrt/config.Y",
-        "line": 53,
-        "last": 53,
-        "column": 10
+        "line": 62,
+        "last": 62,
+        "column": 16
       },
-      "count": 8
+      "count": 6
     },
     {
       "scope": "root",
@@ -9739,47 +9727,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "proto/ospf/config.Y",
-        "line": 515,
-        "last": 515,
-        "column": 10
+        "line": 558,
+        "last": 560,
+        "column": 16
       },
-      "count": 25
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in proto/radv/config.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "proto/radv/config.Y",
-        "line": 205,
-        "last": 205,
-        "column": 10
-      },
-      "count": 2
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in proto/rip/config.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "proto/rip/config.Y",
-        "line": 199,
-        "last": 199,
-        "column": 10
-      },
-      "count": 4
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in proto/static/config.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "proto/static/config.Y",
-        "line": 206,
-        "last": 206,
-        "column": 10
-      },
-      "count": 2
+      "count": 9
     },
     {
       "scope": "root",
@@ -9787,11 +9739,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "sysdep/unix/config.Y",
-        "line": 169,
-        "last": 169,
-        "column": 10
+        "line": 201,
+        "last": 201,
+        "column": 16
       },
-      "count": 21
+      "count": 5
     }
   ],
   "program": {

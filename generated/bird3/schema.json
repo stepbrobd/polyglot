@@ -9422,27 +9422,15 @@
     },
     {
       "scope": "root",
-      "name": "grammar awaiting classification in client/cmds.Y",
-      "reason": "grammar awaiting classification",
-      "origin": {
-        "path": "client/cmds.Y",
-        "line": 9,
-        "last": 9,
-        "column": 10
-      },
-      "count": 3
-    },
-    {
-      "scope": "root",
       "name": "grammar awaiting classification in conf/confbase.Y",
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "conf/confbase.Y",
-        "line": 190,
-        "last": 190,
-        "column": 10
+        "line": 248,
+        "last": 248,
+        "column": 28
       },
-      "count": 100
+      "count": 78
     },
     {
       "scope": "root",
@@ -9450,23 +9438,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "conf/flowspec.Y",
-        "line": 27,
-        "last": 27,
-        "column": 10
+        "line": 37,
+        "last": 37,
+        "column": 4
       },
-      "count": 88
-    },
-    {
-      "scope": "root",
-      "name": "grammar awaiting classification in conf/gen_parser.m4",
-      "reason": "grammar awaiting classification",
-      "origin": {
-        "path": "conf/gen_parser.m4",
-        "line": 66,
-        "last": 66,
-        "column": 12
-      },
-      "count": 12
+      "count": 65
     },
     {
       "scope": "root",
@@ -9474,11 +9450,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "filter/config.Y",
-        "line": 373,
-        "last": 373,
-        "column": 10
+        "line": 442,
+        "last": 442,
+        "column": 4
       },
-      "count": 251
+      "count": 184
     },
     {
       "scope": "root",
@@ -9486,11 +9462,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "nest/config.Y",
-        "line": 154,
-        "last": 154,
-        "column": 10
+        "line": 215,
+        "last": 215,
+        "column": 20
       },
-      "count": 268
+      "count": 130
     },
     {
       "scope": "root",
@@ -9502,7 +9478,19 @@
         "last": 33,
         "column": 14
       },
-      "count": 35
+      "count": 34
+    },
+    {
+      "scope": "root",
+      "name": "grammar awaiting classification in obj/conf/cf-parse.y",
+      "reason": "grammar awaiting classification",
+      "origin": {
+        "path": "obj/conf/cf-parse.y",
+        "line": 2099,
+        "last": 2099,
+        "column": 12
+      },
+      "count": 575
     },
     {
       "scope": "root",
@@ -9510,11 +9498,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/aggregator/config.Y",
-        "line": 22,
-        "last": 22,
-        "column": 10
+        "line": 30,
+        "last": 37,
+        "column": 25
       },
-      "count": 17
+      "count": 13
     },
     {
       "scope": "root",
@@ -9522,11 +9510,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/babel/config.Y",
-        "line": 25,
-        "last": 25,
-        "column": 10
+        "line": 36,
+        "last": 41,
+        "column": 20
       },
-      "count": 145
+      "count": 43
     },
     {
       "scope": "root",
@@ -9534,11 +9522,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bfd/config.Y",
-        "line": 24,
-        "last": 24,
-        "column": 10
+        "line": 38,
+        "last": 56,
+        "column": 18
       },
-      "count": 72
+      "count": 52
     },
     {
       "scope": "root",
@@ -9546,11 +9534,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bgp/config.Y",
-        "line": 48,
-        "last": 48,
-        "column": 10
+        "line": 115,
+        "last": 115,
+        "column": 4
       },
-      "count": 65
+      "count": 52
     },
     {
       "scope": "root",
@@ -9558,11 +9546,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bmp/config.Y",
-        "line": 19,
-        "last": 19,
-        "column": 10
+        "line": 26,
+        "last": 32,
+        "column": 18
       },
-      "count": 20
+      "count": 13
     },
     {
       "scope": "root",
@@ -9570,11 +9558,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/bridge/config.Y",
-        "line": 22,
-        "last": 22,
-        "column": 10
+        "line": 31,
+        "last": 37,
+        "column": 18
       },
-      "count": 20
+      "count": 9
     },
     {
       "scope": "root",
@@ -9594,11 +9582,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/l3vpn/config.Y",
-        "line": 42,
-        "last": 42,
-        "column": 10
+        "line": 52,
+        "last": 63,
+        "column": 22
       },
-      "count": 20
+      "count": 19
     },
     {
       "scope": "root",
@@ -9606,11 +9594,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/mrt/config.Y",
-        "line": 20,
-        "last": 20,
-        "column": 10
+        "line": 28,
+        "last": 32,
+        "column": 18
       },
-      "count": 15
+      "count": 12
     },
     {
       "scope": "root",
@@ -9618,11 +9606,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/ospf/config.Y",
-        "line": 194,
-        "last": 194,
-        "column": 10
+        "line": 215,
+        "last": 215,
+        "column": 4
       },
-      "count": 171
+      "count": 127
     },
     {
       "scope": "root",
@@ -9642,11 +9630,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/radv/config.Y",
-        "line": 40,
-        "last": 40,
-        "column": 10
+        "line": 55,
+        "last": 65,
+        "column": 19
       },
-      "count": 117
+      "count": 85
     },
     {
       "scope": "root",
@@ -9654,11 +9642,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/rip/config.Y",
-        "line": 36,
-        "last": 36,
-        "column": 10
+        "line": 50,
+        "last": 50,
+        "column": 4
       },
-      "count": 71
+      "count": 50
     },
     {
       "scope": "root",
@@ -9670,7 +9658,7 @@
         "last": 53,
         "column": 19
       },
-      "count": 42
+      "count": 39
     },
     {
       "scope": "root",
@@ -9678,11 +9666,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "proto/static/config.Y",
-        "line": 51,
-        "last": 51,
-        "column": 10
+        "line": 58,
+        "last": 62,
+        "column": 21
       },
-      "count": 41
+      "count": 39
     },
     {
       "scope": "root",
@@ -9690,11 +9678,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "sysdep/linux/netlink.Y",
-        "line": 13,
-        "last": 13,
-        "column": 10
+        "line": 26,
+        "last": 26,
+        "column": 13
       },
-      "count": 55
+      "count": 22
     },
     {
       "scope": "root",
@@ -9702,11 +9690,11 @@
       "reason": "grammar awaiting classification",
       "origin": {
         "path": "sysdep/unix/config.Y",
-        "line": 24,
-        "last": 24,
-        "column": 10
+        "line": 36,
+        "last": 36,
+        "column": 12
       },
-      "count": 78
+      "count": 65
     },
     {
       "scope": "root",
@@ -9719,18 +9707,6 @@
         "column": 19
       },
       "count": 26
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in client/cmds.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "client/cmds.Y",
-        "line": 9,
-        "last": 9,
-        "column": 10
-      },
-      "count": 6
     },
     {
       "scope": "root",
@@ -9750,11 +9726,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "nest/config.Y",
-        "line": 697,
-        "last": 697,
-        "column": 10
+        "line": 710,
+        "last": 710,
+        "column": 4
       },
-      "count": 138
+      "count": 76
     },
     {
       "scope": "root",
@@ -9766,19 +9742,19 @@
         "last": 151,
         "column": 4
       },
-      "count": 6
+      "count": 4
     },
     {
       "scope": "root",
-      "name": "outside configuration in proto/babel/config.Y",
+      "name": "outside configuration in obj/conf/cf-parse.y",
       "reason": "outside configuration",
       "origin": {
-        "path": "proto/babel/config.Y",
-        "line": 193,
-        "last": 193,
+        "path": "obj/conf/cf-parse.y",
+        "line": 2782,
+        "last": 2782,
         "column": 10
       },
-      "count": 8
+      "count": 132
     },
     {
       "scope": "root",
@@ -9786,23 +9762,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "proto/bfd/config.Y",
-        "line": 245,
-        "last": 245,
-        "column": 10
+        "line": 258,
+        "last": 258,
+        "column": 16
       },
-      "count": 12
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in proto/bgp/config.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "proto/bgp/config.Y",
-        "line": 526,
-        "last": 526,
-        "column": 10
-      },
-      "count": 6
+      "count": 10
     },
     {
       "scope": "root",
@@ -9810,11 +9774,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "proto/mrt/config.Y",
-        "line": 54,
-        "last": 54,
-        "column": 10
+        "line": 63,
+        "last": 63,
+        "column": 16
       },
-      "count": 8
+      "count": 6
     },
     {
       "scope": "root",
@@ -9822,47 +9786,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "proto/ospf/config.Y",
-        "line": 511,
-        "last": 511,
-        "column": 10
+        "line": 554,
+        "last": 556,
+        "column": 16
       },
-      "count": 25
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in proto/radv/config.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "proto/radv/config.Y",
-        "line": 204,
-        "last": 204,
-        "column": 10
-      },
-      "count": 2
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in proto/rip/config.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "proto/rip/config.Y",
-        "line": 197,
-        "last": 197,
-        "column": 10
-      },
-      "count": 4
-    },
-    {
-      "scope": "root",
-      "name": "outside configuration in proto/static/config.Y",
-      "reason": "outside configuration",
-      "origin": {
-        "path": "proto/static/config.Y",
-        "line": 206,
-        "last": 206,
-        "column": 10
-      },
-      "count": 2
+      "count": 9
     },
     {
       "scope": "root",
@@ -9870,11 +9798,11 @@
       "reason": "outside configuration",
       "origin": {
         "path": "sysdep/unix/config.Y",
-        "line": 261,
-        "last": 261,
-        "column": 10
+        "line": 298,
+        "last": 298,
+        "column": 16
       },
-      "count": 25
+      "count": 5
     }
   ],
   "program": {

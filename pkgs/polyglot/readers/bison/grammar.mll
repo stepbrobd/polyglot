@@ -21,6 +21,7 @@ type rule =
   ; midrules : string list
   ; action : string option
   ; origin : Schema.origin
+  ; physical : Schema.origin
   ; lines : string
   }
 
@@ -156,9 +157,18 @@ let read ?(require_epilogue = false) ~filename text =
   let aliases = header false [] lexbuf in
   let canonical s = Option.value ~default:s (List.assoc_opt s aliases) in
   let prelude = String.sub text 0 (lexeme_end lexbuf) in
+  (* #line changes logical coordinates but leaves byte offsets intact *)
+  let physical_line =
+    let lines = Hashtbl.create 256 in
+    Hashtbl.add lines 0 1;
+    String.iteri (fun i c ->
+      if c = '\n' then Hashtbl.add lines (i + 1) (1 + Hashtbl.length lines)) text;
+    fun p -> Hashtbl.find lines p.pos_bol
+  in
   let finish lhs first last parts precedence =
     let column = first.pos_cnum - first.pos_bol + 1 in
     let origin = Schema.origin ~column first.pos_fname first.pos_lnum ~last:last.pos_lnum in
+    let physical = Schema.origin ~column filename (physical_line first) ~last:(physical_line last) in
     let lines =
       let stop = Option.value (String.index_from_opt text last.pos_bol '\n') ~default:(String.length text) in
       String.sub text first.pos_bol (stop - first.pos_bol)
@@ -177,7 +187,7 @@ let read ?(require_epilogue = false) ~filename text =
         | _ -> fail lexbuf "unexpected %empty in a nonempty rule") parts
     in
     let midrules = List.rev parts |> List.filter_map (function Action a -> Some a | _ -> None) in
-    { lhs; rhs; precedence = Option.map canonical precedence; midrules; action; origin; lines }
+    { lhs; rhs; precedence = Option.map canonical precedence; midrules; action; origin; physical; lines }
   in
   let rec loop acc lhs start last parts prec =
     let token = next text lexbuf in

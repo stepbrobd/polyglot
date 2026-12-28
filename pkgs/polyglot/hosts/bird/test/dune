@@ -4,7 +4,13 @@
  (deps release.y)
  (action
   (progn
-   (run mkdir -p fixture/obj/conf fixture/conf)
+   (run
+    mkdir
+    -p
+    fixture/obj/conf
+    fixture/conf
+    fixture/proto/static
+    fixture/proto/bgp)
    (no-infer
     (with-stdout-to
      fixture/obj/conf/cf-parse.y

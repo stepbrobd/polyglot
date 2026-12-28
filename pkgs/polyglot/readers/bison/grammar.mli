@@ -7,6 +7,7 @@ type rule =
   ; midrules : string list
   ; action : string option
   ; origin : Polyglot.Schema.origin
+  ; physical : Polyglot.Schema.origin
   ; lines : string
   }
 

@@ -29,7 +29,7 @@ let actions (r : Grammar.rule) =
     [ "final", optional digest r.action; "midrule", `List (List.map digest r.midrules) ]
 ;;
 
-let productions rules =
+let productions sources rules =
   let module Groups = Map.Make (struct
       type t = string * string
 
@@ -45,7 +45,7 @@ let productions rules =
   in
   let entry ((scope, name), occurrences) =
     let rules = List.rev occurrences in
-    let origins = List.map (fun (r : Grammar.rule) -> r.origin) rules in
+    let origins = List.map (Build.production_origin sources) rules in
     Inventory.entry
       ~origins
       ~kind:"production"
@@ -114,6 +114,7 @@ let read ?major dir =
     let source = Source.create dir in
     let version = Evidence.detect_version ?major source in
     let report, grammar, rules, table = Build.discover dir source in
+    let sources = Build.originals ~required:false dir source rules in
     let bgp = Build.has_bgp rules in
     let features = if bgp then [ "bgp" ] else [] in
     let section scope name hash =
@@ -158,6 +159,6 @@ let read ?major dir =
        @ dependencies
        @ initialization grammar.prelude
        @ symbols report
-       @ productions rules
+       @ productions sources rules
        @ keywords table))
 ;;

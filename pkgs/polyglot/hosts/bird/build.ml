@@ -48,20 +48,27 @@ let discover dir source =
   report, grammar, rules, table
 ;;
 
+let originals ~required dir source rules =
+  let path_pattern = Re.Perl.compile_pat {|^([a-z0-9_]+/)+[a-z0-9_]+\.Y$|} in
+  let read path =
+    let original = path = "conf/gen_parser.m4" || Re.execp path_pattern path in
+    if
+      (not required)
+      && ((not original) || not (Sys.file_exists (Filename.concat dir path)))
+    then None
+    else if not original
+    then Source.fail "unexpected grammar source in BIRD line directive %S" path
+    else Some (path, Array.of_list (lines (Source.read source path)))
+  in
+  rules
+  |> List.map (fun ((r : Grammar.rule), _) -> r.origin.path)
+  |> List.sort_uniq String.compare
+  |> List.filter_map read
+;;
+
 let read dir source =
   let _, grammar, rules, table = discover dir source in
-  let sources =
-    let path_pattern = Re.Perl.compile_pat {|^([a-z0-9_]+/)+[a-z0-9_]+\.Y$|} in
-    let read path =
-      if path <> "conf/gen_parser.m4" && not (Re.execp path_pattern path)
-      then Source.fail "unexpected grammar source in BIRD line directive %S" path;
-      path, Array.of_list (lines (Source.read source path))
-    in
-    rules
-    |> List.map (fun ((r : Grammar.rule), _) -> r.origin.path)
-    |> List.sort_uniq String.compare
-    |> List.map read
-  in
+  let sources = originals ~required:true dir source rules in
   { rules
   ; sources
   ; keywords = table.keywords
@@ -83,21 +90,27 @@ let keyword build token =
   spelling, origin
 ;;
 
-let verify_source sources (rule : Grammar.rule) expectation =
+let matches_source sources (rule : Grammar.rule) =
   let { Schema.path; line; last } = rule.origin in
-  let matches =
-    match List.assoc_opt path sources with
-    | Some file when line > 0 && line <= last && last <= Array.length file ->
-      let lines = Array.sub file (line - 1) (last - line + 1) in
-      rule.lines = String.concat "\n" (Array.to_list lines)
-    | _ -> false
-  in
-  if not matches
+  match List.assoc_opt path sources with
+  | Some file when line > 0 && line <= last && last <= Array.length file ->
+    let lines = Array.sub file (line - 1) (last - line + 1) in
+    rule.lines = String.concat "\n" (Array.to_list lines)
+  | _ -> false
+;;
+
+(* m4 can emit new productions under a line directive from an unrelated file *)
+let production_origin sources (rule : Grammar.rule) =
+  if matches_source sources rule then rule.origin else rule.physical
+;;
+
+let verify_source sources (rule : Grammar.rule) expectation =
+  if not (matches_source sources rule)
   then
     Source.fail
       "%s:%d does not match the assembled %s%s"
-      path
-      line
+      rule.origin.path
+      rule.origin.line
       (Grammar.describe rule)
       expectation
 ;;

@@ -322,7 +322,7 @@ let exclusions (build : Build.t) scopes =
   (* cited rules may still have unsupported alternatives *)
   let module Counts = Map.Make (String) in
   let add (entries, counts) ((r : Grammar.rule), active) =
-    let origin = r.origin in
+    let origin = Build.production_origin build.sources r in
     let exclude scope reason =
       { scope; name = Grammar.describe r; reason; origin; count = 1 } :: entries, counts
     in

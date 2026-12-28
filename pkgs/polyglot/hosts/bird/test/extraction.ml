@@ -260,6 +260,16 @@ let capabilities () =
 ;;
 
 let keywords () =
+  let direct = "cmd_var: cmd;" in
+  let build = fixture ~original:direct (direct ^ "\nextra: HOLD;") in
+  let locations =
+    List.map (fun (r, _) -> Build.production_origin build.sources r) build.rules
+  in
+  Alcotest.(check (list (pair string int)))
+    "only exact source spans override the assembled location"
+    [ "proto/bgp/config.Y", 1; "fixture.y", 4 ]
+    (List.map (fun (o : Schema.origin) -> o.path, o.line) locations);
+  rejects [ "does not match" ] (fun () -> Build.rule build "extra" "HOLD");
   let same_line = fixture "symbol: CF_SYM_UNDEFINED | CF_SYM_KNOWN | KEYWORD ;" in
   let first = Build.rule same_line "symbol" "CF_SYM_UNDEFINED" in
   let selected = Schema.form ~origins:[ first ] "symbol" [] [ Literal "x" ] in
@@ -322,10 +332,27 @@ let inventory () =
   let field key x = Json.get key (Json.fields key x) key in
   let list key x = Json.list key (field key x) in
   let read () = Discovery.read ~major:3 "fixture" |> get in
+  let partial = read () in
+  let production = "conf_entries -> ROUTE $@ END %prec LOW" in
+  let origins inventory =
+    list "entries" (Inventory.encode inventory)
+    |> List.find (fun e -> field "name" e = `String production)
+    |> list "origins"
+    |> List.map (fun x -> Json.string "path" (field "path" x))
+  in
+  Alcotest.(check (list string))
+    "inventory with assembled grammar only"
+    [ Build.grammar_path; Build.grammar_path ]
+    (origins partial);
+  write
+    "proto/static/config.Y"
+    (String.make 20 '\n' ^ "conf_entries: ROUTE { a(); } END %prec LOW { finish(); }\n");
+  write
+    "proto/bgp/config.Y"
+    (String.make 3 '\n' ^ "            | ROUTE { b(); } END %prec LOW { close(); }\n");
   let base = read () in
   let value = Inventory.encode base in
   assert (list "features" value = []);
-  let production = "conf_entries -> ROUTE $@ END %prec LOW" in
   let entry name =
     list "entries" value |> List.find (fun e -> field "name" e = `String name)
   in
@@ -333,8 +360,7 @@ let inventory () =
   Alcotest.(check (list string))
     "origins follow action order across files"
     [ "proto/static/config.Y"; "proto/bgp/config.Y" ]
-    (list "origins" (entry production)
-     |> List.map (fun x -> Json.string "path" (field "path" x)));
+    (origins base);
   assert (field "token" (facts "route") = `String "ROUTE");
   assert (field "type" (facts "NET_IP4") = `String "T_ENUM_NET_TYPE");
   assert (field "count" (facts production) = `Int 2);

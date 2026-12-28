@@ -14,9 +14,14 @@ expectFailure "BGP is unavailable" polyglot inspect --host bird --source "$stati
 
 # each named production is either cited or counted, including same-line alternatives
 rules=$(grep -Ec '<lhs>[A-Za-z_]' obj/conf/cf-parse.xml)
-jq -e --argjson rules "$rules" '
+jq -e --argjson rules "$rules" --rawfile grammar obj/conf/cf-parse.y '
+  ($grammar | split("\n")) as $lines |
   (.features | index("bgp") != null) and
-  ([.entries[] | select(.kind == "production") | .facts.count] | add) == $rules
+  ([.entries[] | select(.kind == "production") | .facts.count] | add) == $rules and
+  all(.entries[] | select(.kind == "production" and (.name | startswith("KEYWORD -> ")));
+    (.name | ltrimstr("KEYWORD -> ")) as $token |
+    all(.origins[]; .path == "obj/conf/cf-parse.y" and
+      ($lines[.line - 1][.column - 1:] | startswith($token))))
 ' "$out/evidence.json"
 jq -e --argjson rules "$rules" '
   ([.scopes[].forms[].origins[] | select(.column)] | unique | length) +
