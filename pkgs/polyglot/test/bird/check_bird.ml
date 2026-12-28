@@ -277,6 +277,7 @@ let () =
     | [| _; schema; file |] -> schema, Yojson.Safe.from_file file
     | _ -> failwith "Usage: check_bird SCHEMA RENDERS_JSON"
   in
+  Reductions.check schema;
   copies ();
   includes schema renders;
   Queries.check schema renders;

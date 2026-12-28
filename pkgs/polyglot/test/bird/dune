@@ -1,3 +1,3 @@
 (executable
  (name check_bird)
- (libraries probe yojson polyglot_extracted))
+ (libraries probe yojson polyglot_bison polyglot_extracted))

@@ -6,6 +6,7 @@
 #include "nest/protocol.h"
 #include "filter/filter.h"
 #include "proto/bgp/bgp.h"
+#include "sysdep/unix/unix.h"
 
 static int read_config(byte *buf, uint max, int fd)
 {
@@ -83,6 +84,8 @@ static void peers(const struct config *cfg)
   }
 }
 
+int trace;
+
 int main(int argc, char **argv)
 {
   if (argc != 2 && argc != 3)
@@ -90,9 +93,13 @@ int main(int argc, char **argv)
 
   bt_init(1, argv);
   bt_bird_init();
+  trace = argc == 3 && !strcmp(argv[2], "--trace");
 
   /* observe parser state before any configuration commit or protocol startup */
   struct config *cfg = config_alloc(argv[1]);
+  /* birdtest stubs sysdep_preconfig, which normally initializes logfiles */
+  init_list(&cfg->logfiles);
+  parse_and_exit = 1;
   cfg->file_fd = open(argv[1], O_RDONLY);
   if (cfg->file_fd < 0)
     return 2;
@@ -104,6 +111,8 @@ int main(int argc, char **argv)
     return 1;
   }
 
+  if (trace)
+    return 0;
   if (argc == 2) {
     peers(cfg);
     return 0;

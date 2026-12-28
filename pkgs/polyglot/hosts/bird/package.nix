@@ -31,6 +31,13 @@ let
     buildPhase = ''
       runHook preBuild
       cp ${../../test/bird/observe.c} test/observe.c
+      cat ${../../test/bird/trace.c} >> conf/cf-lex.l
+      make prepare
+      substituteInPlace obj/conf/cf-parse.tab.c \
+        --replace-fail 'YY_SYMBOL_PRINT ("Shifting", yytoken,' \
+          'extern int trace; extern void trace_shift(int); if (trace) trace_shift(yychar); YY_SYMBOL_PRINT ("Shifting", yytoken,' \
+        --replace-fail 'YY_REDUCE_PRINT (yyn);' \
+          'YY_REDUCE_PRINT (yyn); if (trace) printf("r%d\n", yyn - 1);'
       make -j"$NIX_BUILD_CORES" tests_targets=obj/test/observe obj/test/observe
       runHook postBuild
     '';
