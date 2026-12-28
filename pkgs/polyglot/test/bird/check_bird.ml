@@ -579,6 +579,23 @@ let () =
        ; "}"
        ]);
   let delay = "error wait time 5, 60;" in
+  let syntax ?reject statement =
+    native ?reject (lines [ "define RETRY_MIN = 30;"; enclose statement ])
+  in
+  List.iter
+    (fun s -> syntax s)
+    [ "hold time (RETRY_MIN * 3);"
+    ; "error wait time (RETRY_MIN + 2), 90;"
+    ; "error wait time RETRY_MIN, (RETRY_MIN * 3);"
+    ];
+  List.iter
+    (fun s -> syntax ~reject:"syntax error" s)
+    [ "hold time RETRY_MIN * 3;"
+    ; "error wait time RETRY_MIN + 2, 90;"
+    ; "error wait time RETRY_MIN, RETRY_MIN * 3;"
+    ; "error wait time RETRY_MIN 90;"
+    ; "error wait time RETRY_MIN;"
+    ];
   let full = file [ remote; "hold time 30;"; "passive on;"; delay ] in
   check "full" (root (neighbor :: timers true)) full;
   let session = [ neighbor; hold 30; value "bgp.passive" (`Bool true) ] in

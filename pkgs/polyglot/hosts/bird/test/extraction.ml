@@ -141,15 +141,74 @@ let wait first second =
 ;;
 
 let assignment () =
+  let fixture ?original lines =
+    let keywords =
+      {|{ "error", ERROR },
+{ "wait", WAIT },
+{ "time", TIME },|}
+    in
+    let complete s = "expr: NUM;\n" ^ s in
+    fixture ~keywords ?original:(Option.map complete original) (complete lines)
+  in
+  let read build = Recipe.error_wait_time build (Scalars.directives build) in
   let valid = wait 5 7 in
   let swapped = wait 7 5 in
-  ignore (Recipe.error_wait_time (fixture valid));
+  let d, lo, hi = read (fixture valid) in
+  Alcotest.(check (pair int int)) "retry bounds" (5, 7) (lo, hi);
+  assert (Directive.arguments d = [ 5, "expr"; 7, "expr" ]);
   List.iter
-    (fun build ->
-       rejects [ "bgp_proto"; "$5"; "$7" ] (fun () -> Recipe.error_wait_time build))
+    (fun build -> rejects [ "bgp_proto"; "$5"; "$7" ] (fun () -> read build))
     [ fixture ~original:swapped valid; fixture swapped; fixture ~original:valid swapped ];
-  rejects [ "ambiguous"; "bgp_proto" ] (fun () ->
-    Recipe.error_wait_time (fixture (valid ^ "\n" ^ valid)))
+  rejects [ "ambiguous"; "bgp_proto" ] (fun () -> read (fixture (valid ^ "\n" ^ valid)))
+;;
+
+let directives () =
+  let keywords =
+    {|{ "multihop", HOPS },
+{ "new", FIRST },
+{ "interval", SECOND },|}
+  in
+  let lines =
+    {|expr: NUM;
+proto: %empty
+ | proto HOPS ';'
+ | proto HOPS expr ';'
+ | proto FIRST SECOND expr ',' expr ';'
+ ;|}
+  in
+  let inspect text = Directive.derive (fixture ~keywords text) in
+  let base = inspect lines in
+  let describe (field : Directive.t) = field.tokens, Directive.arguments field in
+  Alcotest.(check (list (pair (list string) (list (pair int string)))))
+    "overloaded directive and both expression slots"
+    [ [ "HOPS" ], []
+    ; [ "HOPS" ], [ 3, "expr" ]
+    ; [ "FIRST"; "SECOND" ], [ 4, "expr"; 6, "expr" ]
+    ]
+    (List.map describe base);
+  let pair = Build.unique "pair" (List.drop 2 base) in
+  assert (
+    pair.body
+    = [ 4, Child "expr"; 5, Punctuation ','; 6, Child "expr"; 7, Punctuation ';' ]);
+  let duplicate = inspect (lines ^ "\nproto: proto HOPS expr ';';") in
+  let repeated = Build.unique "duplicate" (List.drop 3 duplicate) in
+  Alcotest.(check string)
+    "same spelling with a distinct identity"
+    "proto -> proto HOPS expr ';' #2"
+    (Grammar.signature repeated.branch);
+  let added =
+    lines ^ "\nformula: NUM;\nproto: proto SECOND { start(); } formula ':' formula ';';"
+  in
+  let build = fixture ~keywords added in
+  let after = Directive.derive build in
+  let last = Build.unique "added field" (List.drop 3 after) in
+  assert (List.take 3 after = base);
+  assert (Directive.arguments last = [ 4, "formula"; 6, "formula" ]);
+  assert (
+    Directive.pieces build last ~name:(fun i _ -> string_of_int i)
+    = [ Literal "interval "; Argument "4"; Literal ": "; Argument "6"; Literal ";" ]);
+  let inactive = { build with rules = List.map (fun (r, _) -> r, false) build.rules } in
+  assert (Directive.derive inactive = [])
 ;;
 
 let hold () =
@@ -161,7 +220,7 @@ let hold () =
   in
   let ranges build =
     let rule = Build.find build "bgp_proto" "bgp_proto HOLD TIME expr ';'" in
-    fst (Scalars.ranges (Source.create "fixture") build rule [ "HOLD"; "TIME" ])
+    fst (Scalars.ranges (Source.create "fixture") build rule [ "HOLD"; "TIME" ] 4)
   in
   let intervals = ranges (build 3) in
   let allowed n = List.exists (fun (lo, hi) -> lo <= n && n <= hi) intervals in
@@ -206,7 +265,13 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
   let manual = Manual.parse ~version:"test" "<label id=\"bgp\">\nBGP settings." in
   let derive build =
     let integer = Scalars.integer_expression build evidence in
-    Scalars.derive (Source.create "fixture") build evidence manual ~integer
+    Scalars.derive
+      (Source.create "fixture")
+      build
+      evidence
+      manual
+      ~integer
+      (Scalars.directives build)
   in
   let f = Build.unique "new scalar" (derive build) in
   Alcotest.(check string) "lexer spelling" "new-switch" f.name;
@@ -222,7 +287,9 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
   rejects [ "missing"; "bool -> ON" ] (fun () -> derive missing);
   List.iter
     (fun action ->
-       let lines = "bgp_proto: bgp_proto FIRST SECOND bool ';' " ^ action ^ ";" in
+       let lines =
+         "bool: ON;\nbgp_proto: bgp_proto FIRST SECOND bool ';' " ^ action ^ ";"
+       in
        rejects [ "stale"; "FIRST SECOND"; "$4" ] (fun () ->
          derive (fixture ~keywords lines)))
     [ ""
@@ -452,6 +519,7 @@ let () =
         ] )
     ; ( "BGP"
       , [ case "slot assignments" assignment
+        ; case "directive syntax" directives
         ; case "hold time boundaries" hold
         ; case "new scalar" scalar
         ; case "protocol documentation" documentation

@@ -63,10 +63,8 @@ let assigns (rule : Grammar.rule) =
   | _ -> Source.fail "expected one BIRD assignment for %s" (Grammar.describe rule)
 ;;
 
-let direct build (rule : Grammar.rule) tokens =
+let direct build (rule : Grammar.rule) slot =
   Build.check build rule;
-  (* bgp_proto occupies slot 1, followed by one slot per keyword *)
-  let slot = List.length tokens + 2 in
   match Option.bind rule.action (Re.exec_opt assignment) with
   | Some groups when Re.Group.get groups 1 = string_of_int slot -> ()
   | _ ->
@@ -76,7 +74,7 @@ let direct build (rule : Grammar.rule) tokens =
       slot
 ;;
 
-let quoted build (evidence : Evidence.t) rule tokens =
+let quoted build (evidence : Evidence.t) rule tokens slot =
   let origins = [ Build.plain build "text" "TEXT"; evidence.quoted ] in
   let kind = Quoted { allow_backslash = true; nonempty = false } in
   let review = "Use a single-line string without double quotes." in
@@ -99,12 +97,12 @@ let quoted build (evidence : Evidence.t) rule tokens =
     (match tokens with
      | [ "INTERFACE" ] ->
        Build.check build rule ~action:"BGP_CFG->iface = if_get_by_name($3);"
-     | _ -> direct build rule tokens);
+     | _ -> direct build rule slot);
     kind, origins, review ^ " BIRD checks content and length."
 ;;
 
 (* guards and signed storage constrain literals and referenced constants alike *)
-let ranges source build rule tokens =
+let ranges source build rule tokens slot =
   let check ?(origins = []) action ranges =
     Build.check build rule ~action;
     ranges, origins
@@ -163,7 +161,6 @@ let ranges source build rule tokens =
       | _ -> "", tokens
     in
     let limit field label bits maximum =
-      let slot = List.length tokens + 2 in
       let field, label =
         if prefix = "" then field, label else prefix ^ "_" ^ field, prefix ^ " " ^ label
       in
@@ -185,7 +182,7 @@ let ranges source build rule tokens =
      | [ "LONG"; "LIVED"; "STALE"; "TIME" ] ->
        limit "llgr_time" "long-lived stale time" 24 "2^24"
      | _ ->
-       direct build rule tokens;
+       direct build rule slot;
        uint32, [])
 ;;
 
@@ -195,26 +192,29 @@ type child =
   | Address
   | Text
 
-let candidate build ((rule : Grammar.rule), active) =
-  let keyword token = List.exists (fun (t, _, _) -> token = t) build.Build.keywords in
-  match active, rule.lhs, List.rev rule.rhs with
-  | true, "bgp_proto", "';'" :: arg :: prefix ->
-    (match List.rev prefix with
-     | "bgp_proto" :: (_ :: _ as tokens) when List.for_all keyword tokens ->
-       let found child = Some (rule, tokens, child) in
-       (match arg with
-        | "bool" -> found Switch
-        | "expr" -> found Expr
-        | "ipa" -> found Address
-        | "text" -> found Text
-        | _ -> None)
+let directives build =
+  Directive.derive build
+  |> List.filter (fun (d : Directive.t) ->
+    d.branch.rule.lhs = "bgp_proto" && d.branch.rule.midrules = [])
+;;
+
+let candidate (d : Directive.t) =
+  match d.body with
+  | [ (slot, Child arg); (_, Punctuation ';') ] ->
+    let found child = Some (d, slot, child) in
+    (match arg with
+     | "bool" -> found Switch
+     | "expr" -> found Expr
+     | "ipa" -> found Address
+     | "text" -> found Text
      | _ -> None)
   | _ -> None
 ;;
 
-let derive source build (evidence : Evidence.t) manual ~integer =
+let derive source build (evidence : Evidence.t) manual ~integer directives =
   let boolean = lazy (switch build) in
-  let field (rule, tokens, arg) =
+  let field ((d : Directive.t), slot, arg) =
+    let rule, tokens = d.branch.rule, d.tokens in
     let words, spellings = List.split (List.map (Build.keyword build) tokens) in
     let prefix = String.concat " " words in
     let name = String.concat "-" words in
@@ -228,11 +228,11 @@ let derive source build (evidence : Evidence.t) manual ~integer =
              build
              rule
              ~action:"if ($3) init_bfd_opts(&BGP_CFG->bfd); else BGP_CFG->bfd = NULL;"
-         | _ -> direct build rule tokens);
+         | _ -> direct build rule slot);
         let kind, children = Lazy.force boolean in
         kind, children, "Use an explicit switch. BIRD checks the peer context."
       | Expr ->
-        let ranges, origins = ranges source build rule tokens in
+        let ranges, origins = ranges source build rule tokens slot in
         let review =
           match tokens with
           | [ "HOLD"; "TIME" ] ->
@@ -251,11 +251,11 @@ let derive source build (evidence : Evidence.t) manual ~integer =
         let kind, children = integer ranges in
         kind, origins @ children, review
       | Address ->
-        direct build rule tokens;
+        direct build rule slot;
         ( Schema.address ()
         , Evidence.addresses build evidence
         , "Use a literal IPv4 or IPv6 address. BIRD checks the peer context." )
-      | Text -> quoted build evidence rule tokens
+      | Text -> quoted build evidence rule tokens slot
     in
     let review =
       match rule.action with
@@ -271,16 +271,15 @@ let derive source build (evidence : Evidence.t) manual ~integer =
       ~review
       name
       [ "value", kind ]
-      [ Literal (prefix ^ " "); Argument "value"; Literal ";" ]
+      (Directive.pieces build d ~name:(fun _ _ -> "value"))
   in
-  List.filter_map (candidate build) build.rules |> List.map field
+  List.filter_map candidate directives |> List.map field
 ;;
 
 (* An empty payload denotes a statement, as distinct from an absent option.
    A keyword-only alternative may share the prefix of a numeric one. *)
-let flags build (evidence : Evidence.t) manual scalars =
+let flags build (evidence : Evidence.t) manual scalars directives =
   let constant = Re.Perl.compile_pat {|^BGP_CFG->(\w+) = (-?[0-9]+|BGP_\w+);$|} in
-  let keyword token = List.exists (fun (t, _, _) -> token = t) build.Build.keywords in
   let project (rule : Grammar.rule) tokens =
     let words, spellings = List.split (List.map (Build.keyword build) tokens) in
     let prefix = String.concat " " words in
@@ -316,13 +315,9 @@ let flags build (evidence : Evidence.t) manual scalars =
       [ Literal (prefix ^ ";") ]
   in
   List.filter_map
-    (fun ((rule : Grammar.rule), active) ->
-       match active, rule.lhs, rule.rhs with
-       | true, "bgp_proto", "bgp_proto" :: tail ->
-         (match List.rev tail with
-          | "';'" :: (_ :: _ as tokens) when List.for_all keyword tokens ->
-            Some (project rule (List.rev tokens))
-          | _ -> None)
+    (fun (d : Directive.t) ->
+       match d.body with
+       | [ (_, Punctuation ';') ] -> Some (project d.branch.rule d.tokens)
        | _ -> None)
-    build.rules
+    directives
 ;;

@@ -8,11 +8,28 @@ let bgp build ?action tail =
   Build.rule build ?action "bgp_proto" ("bgp_proto " ^ tail ^ " ';'")
 ;;
 
-let error_wait_time build =
-  let action =
-    "BGP_CFG->error_delay_time_min = $5; BGP_CFG->error_delay_time_max = $7;"
+let error_wait_time build directives =
+  let select (d : Directive.t) =
+    match d.tokens, d.body with
+    | ( [ "ERROR"; "WAIT"; "TIME" ]
+      , [ (lo, Child "expr")
+        ; (_, Punctuation ',')
+        ; (hi, Child "expr")
+        ; (_, Punctuation ';')
+        ] ) -> Some (d, lo, hi)
+    | _ -> None
   in
-  bgp build ~action "ERROR WAIT TIME expr ',' expr"
+  let d, lo, hi =
+    List.filter_map select directives |> Build.unique "bgp_proto ERROR WAIT TIME"
+  in
+  let action =
+    Printf.sprintf
+      "BGP_CFG->error_delay_time_min = $%d; BGP_CFG->error_delay_time_max = $%d;"
+      lo
+      hi
+  in
+  Build.check build ~action d.branch.rule;
+  d, lo, hi
 ;;
 
 let program max_length =
@@ -70,20 +87,28 @@ let project source build docs (evidence : Evidence.t) =
   let bgp = bgp build in
   ignore (bgp "HOLD TIME expr");
   ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
-  let scalars = Scalars.derive source build evidence docs ~integer in
-  let flags = Scalars.flags build evidence docs scalars in
+  let directives = Scalars.directives build in
+  let scalars = Scalars.derive source build evidence docs ~integer directives in
+  let flags = Scalars.flags build evidence docs scalars directives in
   let wait =
+    let d, lo, hi = error_wait_time build directives in
     let bound, origins = integer Scalars.uint32 in
-    make
-      "error-wait-time"
-      "bgp-error-wait-time"
-      [ "ERROR"; "WAIT"; "TIME" ]
-      ~review:
-        "The action assigns slot 5 to error_delay_time_min and slot 7 to \
+    let slots = [ lo, "lower"; hi, "upper" ] in
+    let spellings = List.map (fun t -> snd (keyword t)) d.tokens in
+    let review =
+      Printf.sprintf
+        "The action assigns slot %d to error_delay_time_min and slot %d to \
          error_delay_time_max."
-      (error_wait_time build :: origins)
-      [ "lower", bound; "upper", bound ]
-      [ Argument "lower"; Literal ", "; Argument "upper"; Literal ";" ]
+        lo
+        hi
+    in
+    form
+      ~review
+      ~docs:(manual "bgp-error-wait-time")
+      ~origins:((d.branch.rule.origin :: origins) @ spellings @ evidence.word)
+      "error-wait-time"
+      (List.map (fun (_, name) -> name, bound) slots)
+      (Directive.pieces build d ~name:(fun slot _ -> List.assoc slot slots))
   in
   let session = Peer.derive source build evidence ~manual ~integer in
   let disabled =
