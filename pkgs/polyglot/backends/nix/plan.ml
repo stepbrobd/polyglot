@@ -287,6 +287,24 @@ let order language scope =
   if List.exists positional scope.forms then Some "order" else None
 ;;
 
+(* these keys trigger coercion when Nix encodes the ordered document as JSON *)
+let document_key role name =
+  if List.mem name [ "outPath"; "__toString" ]
+  then Source.fail "reserved Nix %s %S" role name
+;;
+
+let option_key key =
+  if List.mem key [ "_type"; "_module" ] then Source.fail "reserved Nix option %S" key
+;;
+
+let rec check_tag = function
+  | Optional_arg { item; _ } -> check_tag item
+  | Named_choice { tag; _ } ->
+    option_key tag;
+    document_key "reference tag" tag
+  | _ -> ()
+;;
+
 let make schema =
   let t = data schema in
   let service =
@@ -310,11 +328,16 @@ let make schema =
     | Some name -> ([ name ], s.id ^ " order") :: keys
   in
   let add_scope plan s =
-    let add plan f =
-      Fields.add
-        (form_id s f)
-        (local ~service:(Option.is_some service) t.language s f)
-        plan
+    let add plan (f : form) =
+      let field = local ~service:(Option.is_some service) t.language s f in
+      List.iter option_key field.path;
+      List.iter
+        (fun (k, v) ->
+           option_key k;
+           document_key "argument" k;
+           check_tag v)
+        f.args;
+      Fields.add (form_id s f) field plan
     in
     let plan = List.fold_left add plan s.forms in
     check_paths (public_fields plan s);
@@ -402,16 +425,14 @@ let make schema =
     List.fold_left visit plan s.forms
   in
   Source.protect (fun () ->
-    (* builtins.toJSON coerces these tags and loses the child array *)
+    Option.iter
+      (fun p -> List.iter (fun (op, _) -> document_key "operator" op) p.operators)
+      t.program;
     Option.iter
       (fun g ->
          List.iter
-           (fun (lhs, rules) ->
-              List.iter
-                (fun p ->
-                   if List.mem p.tag [ "outPath"; "__toString" ]
-                   then Source.fail "reserved Nix production tag %S in %s" p.tag lhs)
-                rules)
+           (fun (_, rules) ->
+              List.iter (fun p -> document_key "production tag" p.tag) rules)
            g.rules)
       t.grammar;
     let fields = List.fold_left add_scope Fields.empty t.scopes in

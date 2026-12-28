@@ -124,7 +124,7 @@ let
       commands = commands (map (p: p.name) inputs) (map (v: v.name) vars) roles.commands.finish args.${roles.commands.name};
     };
 in
-assert !(spec.operators ? attribute || spec.operators ? call)
+assert !(spec.operators ? attribute || spec.operators ? call || spec.operators ? outPath || spec.operators ? __toString)
   && validTemplate [ "type" "name" ] spec.emit.parameter
   && validTemplate [ "type" "name" ] spec.emit.local
   && validTemplate [ "target" "value" ] spec.emit.assign

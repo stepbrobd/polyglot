@@ -48,7 +48,9 @@ let
       after = fragment [ "8" ";" "}" ];
     }];
   }];
-  invalid = exec: rejects (root.render { function.adjusted_med = adjusted_med // { inherit exec; }; });
+  invalid = exec:
+    let sample = root.eval [{ settings.function.adjusted_med = adjusted_med // { inherit exec; }; }]; in
+    rejects sample.text && rejects sample.document && rejects sample.resolved.membership;
   base = {
     router-id = "192.0.2.10";
     protocol.device.links = { };

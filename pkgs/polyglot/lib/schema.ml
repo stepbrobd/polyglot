@@ -93,8 +93,7 @@ let spelling { pattern; quote } =
 ;;
 
 let name what s =
-  if (not (word s)) || String.contains s '.' || s = "_module" || s = "_type"
-  then fail "invalid %s %S" what s
+  if (not (word s)) || String.contains s '.' then fail "invalid %s %S" what s
 ;;
 
 let check_origin t at o =

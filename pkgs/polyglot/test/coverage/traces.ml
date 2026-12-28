@@ -201,6 +201,26 @@ let syntax () =
   ignore (ok (Index.snapshot inspected))
 ;;
 
+let keys () =
+  let base = data (schema "test" "root" [ { id = "root"; forms = [] } ]) in
+  let check_plan identifier arg kind =
+    let f = form ~origins "sample" [ arg, kind ] [ Argument arg ] in
+    let schema =
+      check { base with identifier; scopes = [ { id = "root"; forms = [ f ] } ] } |> ok
+    in
+    Alcotest.(check bool)
+      "reserved Nix key"
+      true
+      (Result.is_error (Polyglot_nix.Plan.make schema))
+  in
+  List.iter
+    (fun key ->
+       check_plan None key Word;
+       let choice = Named_choice { tag = key; tokens = [ "default" ]; prefix = "use " } in
+       check_plan (Some { pattern = "[a-z]+"; quote = None }) "value" (optional choice))
+    [ "outPath"; "__toString"; "_module"; "_type" ]
+;;
+
 let collision () =
   let setting name = form ~origins name [ "value", Word ] [ Argument "value" ] in
   let forms = [ setting "local"; setting "local-as" ] in
@@ -215,6 +235,7 @@ let () =
     "coverage"
     [ ( "paths"
       , [ Alcotest.test_case "syntax trees" `Quick syntax
+        ; Alcotest.test_case "Nix document keys" `Quick keys
         ; Alcotest.test_case "BIND scopes and ownership" `Quick bind
         ; Alcotest.test_case "missing BIRD declarations" `Quick missing
         ; Alcotest.test_case "projection change" `Quick alternatives

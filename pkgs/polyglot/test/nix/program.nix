@@ -78,7 +78,9 @@ let
       (result { ratio = [ "z" 2 ]; })
     ];
   };
-  invalid = change: rejects (file.render { fn = basic // change; });
+  invalid = change:
+    let sample = file.eval [{ settings.fn = basic // change; }]; in
+    rejects sample.text && rejects sample.document;
   programError = change: rejects ((runtime {
     inherit lib;
     schema = schema // { program = program // change; };
@@ -113,6 +115,20 @@ assert file.render { rule = [{ name = "r"; steps = [ "yes" ]; }]; } == "rule r {
 assert !programError { };
 assert programError { exits = { }; };
 assert programError { operators.call = binary "?" false; };
+assert programError { operators.__toString = binary "?" false; };
+assert programError { operators.outPath = binary "?" false; };
+assert lib.all
+  (key:
+  let
+    bad = arg: rejects (
+      (runtime {
+        inherit lib;
+        schema = schema // { scopes.file = [ (form "bad" "optional" [ arg ] [ (slot arg.name) ]) ]; };
+      }).settings
+    );
+  in
+  bad { name = key; kind = "word"; } && bad ((builtins.head choice.args) // { tag = key; }))
+  [ "outPath" "__toString" "_module" "_type" ];
 assert programError { emit = program.emit // { assign = [ (slot "target") ]; }; };
 assert programError { operators.bad = binary "?" false // { emit = [ (slot "right") (slot "right") ]; }; };
 assert rejects ((runtime { inherit lib; schema = schema // { program = null; }; }).eval [ ]);

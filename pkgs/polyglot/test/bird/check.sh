@@ -104,6 +104,7 @@ invalidPlan() {
 }
 invalidPlan 'del(.identifier)' 'missing identifier syntax'
 invalidPlan '.identifier.quote = "xx"' 'invalid identifier delimiter'
+invalidPlan '.program.operators.outPath = .program.operators.plus' 'reserved Nix operator'
 invalidPlan '(.scopes.static[] | select(.name == "ipv4")).args[0].scope = "device"' \
   'unexpected BIRD channel static.ipv4' static-module/schema.json
 invalidPlan '(.scopes.static[] | select(.name == "ipv4")).cardinality = "many"' \

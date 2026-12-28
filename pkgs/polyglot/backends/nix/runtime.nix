@@ -235,6 +235,7 @@ let
     && form.cardinality == "optional" && !(form ? sequence) && !(form ? assigns);
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
+    && lib.all (arg: documentKey arg.name && (arg.kind != "named_choice" || documentKey arg.tag)) form.args
     && lib.all
       (arg: arg.kind != "ip" || (
         (!(arg ? family) || builtins.elem arg.family [ 4 6 ])
@@ -263,6 +264,8 @@ let
     && (program == null || program.supports form.args)
     && validTemplate (map (arg: arg.name) form.args) form.emit
     || throw "Polyglot cannot interpret form ${form.id}";
+  optionKey = key: !builtins.elem key [ "_module" "_type" ];
+  documentKey = key: optionKey key && !builtins.elem key [ "outPath" "__toString" ];
 
   source = o:
     "${o.path}:${toString o.line}"
@@ -386,7 +389,7 @@ let
     let
       layout = plan.${id};
       ordering = lib.optional (layout ? order) [ layout.order ];
-      validPath = path: builtins.isList path && path != [ ] && lib.all (s: builtins.isString s && s != "") path;
+      validPath = path: builtins.isList path && path != [ ] && lib.all (s: builtins.isString s && s != "" && optionKey s) path;
       valid = f:
         let
           payload = builtins.filter (arg: arg.name != f.identity) f.args;
@@ -544,9 +547,12 @@ let
   fromMerged = merged:
     let
       declared = if merged == null then null else selected.declared merged;
-      document = { inherit scope; items = if merged == null then [ ] else selected.lower merged; };
+      items = if merged == null then [ ] else selected.lower merged;
+      text = emitItems items;
+      # program and derivation checks run during emission
+      document = builtins.seq text { inherit scope items; };
     in
-    { inherit declared document; text = emitItems document.items; }
+    { inherit declared document text; }
     // lib.optionalAttrs (resolver != null) { resolved = resolver { inherit lib document byId ipv6Words; }; };
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
