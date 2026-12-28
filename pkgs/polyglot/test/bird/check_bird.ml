@@ -322,6 +322,31 @@ let () =
     Yojson.Safe.Util.(member "input" renders)
     (lines [ "router id 192.0.2.10 ;"; links ]);
   invalid (doc "root" [ value "root.include" (`String "") ]);
+  List.iter
+    (fun (word, arg) ->
+       let shadow =
+         item
+           "root.define"
+           [ "name", `String word; "value", `Int (Bool.to_int (not arg)) ]
+       in
+       invalid (doc "root" [ shadow; peer [ value "bgp.disabled" (`Bool arg) ] ]))
+    [ "on", true; "off", false ];
+  List.iter
+    (fun (word, option) ->
+       let shadow = item "root.define" [ "name", `String word; "value", `Int 1 ] in
+       invalid (doc "root" [ shadow; peer [ item ("bgp." ^ option) [] ] ]))
+    [ "aware", "graceful-restart-aware"; "graceful", "bfd-graceful" ];
+  let metric = `Assoc [ "attribute", `String "bgp_med" ] in
+  let read =
+    item
+      "root.function"
+      [ "name", `String "read_metric"
+      ; "return", `String "int"
+      ; "exec", `List [ `Assoc [ "return", metric ] ]
+      ]
+  in
+  let shadow = item "root.define" [ "name", `String "bgp_med"; "value", `Int 23 ] in
+  invalid (doc "root" [ shadow; read ]);
   let bgp ?name ?parent kind body =
     let field key = function
       | None -> []
@@ -470,6 +495,7 @@ let () =
      :: "routes"
      :: "names"
      :: "locals"
+     :: "switches"
      :: "numbered"
      :: "aliases"
      :: fields);

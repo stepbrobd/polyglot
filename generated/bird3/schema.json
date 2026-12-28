@@ -9908,7 +9908,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4795, "last": 4799 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-direct",
@@ -9967,7 +9967,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4795, "last": 4799 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-aggregator",
@@ -10018,7 +10018,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 2508, "last": 2509 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-aggregator",
@@ -10069,7 +10069,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 2508, "last": 2509 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-bfd",
@@ -10139,7 +10139,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 2842, "last": 2845 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-bfd",
@@ -10209,7 +10209,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 2842, "last": 2845 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-babel",
@@ -10260,7 +10260,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 2572, "last": 2577 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-babel",
@@ -10311,7 +10311,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 2572, "last": 2577 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-bmp",
@@ -10361,7 +10361,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4598, "last": 4601 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-bmp",
@@ -10411,7 +10411,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4598, "last": 4601 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-bridge",
@@ -10476,7 +10476,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4639, "last": 4642 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-bridge",
@@ -10541,7 +10541,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4639, "last": 4642 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-evpn",
@@ -10606,7 +10606,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4859, "last": 4862 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-evpn",
@@ -10671,7 +10671,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4859, "last": 4862 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-l3vpn",
@@ -10736,7 +10736,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5231, "last": 5234 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-l3vpn",
@@ -10801,7 +10801,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5231, "last": 5234 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-mrt",
@@ -10866,7 +10866,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5365, "last": 5369 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-mrt",
@@ -10931,7 +10931,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5365, "last": 5369 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-ospf",
@@ -10982,7 +10982,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5442, "last": 5445 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-ospf",
@@ -11033,7 +11033,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5442, "last": 5445 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-ospfv2",
@@ -11085,7 +11085,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5442, "last": 5445 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-ospfv2",
@@ -11137,7 +11137,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5442, "last": 5445 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-ospfv3",
@@ -11189,7 +11189,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5442, "last": 5445 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-ospfv3",
@@ -11241,7 +11241,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5442, "last": 5445 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-pipe",
@@ -11305,7 +11305,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6072, "last": 6078 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-pipe",
@@ -11369,7 +11369,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6072, "last": 6078 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-radv",
@@ -11434,7 +11434,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6195, "last": 6198 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-radv",
@@ -11499,7 +11499,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6195, "last": 6198 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-rip",
@@ -11551,7 +11551,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6564, "last": 6568 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-rip",
@@ -11603,7 +11603,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6564, "last": 6568 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-ripng",
@@ -11656,7 +11656,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6564, "last": 6568 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-ripng",
@@ -11709,7 +11709,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6564, "last": 6568 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-rpki",
@@ -11774,7 +11774,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6854, "last": 6857 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-rpki",
@@ -11839,7 +11839,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 6854, "last": 6857 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-static",
@@ -11903,7 +11903,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 7085, "last": 7088 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-static",
@@ -11967,7 +11967,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 7085, "last": 7088 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-kernel",
@@ -12032,7 +12032,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5048, "last": 5050 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "protocol-kernel",
@@ -12097,7 +12097,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 5048, "last": 5050 }
         },
-        "review": "Selected protocol options are printed in grammar order. BIRD checks the required companions, ranges and protocol context."
+        "review": "Use explicit ordering when one option depends on another. BIRD checks the required companions, ranges and protocol context."
       },
       {
         "name": "template-bgp",
@@ -12181,7 +12181,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
         },
-        "review": "Copy a named BGP protocol or template before applying the body. Protocols include the results of BIRD postconfiguration."
+        "review": "Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
       },
       {
         "name": "protocol-bgp",
@@ -12265,7 +12265,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
         },
-        "review": "Copy a named BGP protocol or template before applying the body. Protocols include the results of BIRD postconfiguration."
+        "review": "Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
       },
       {
         "name": "anonymous-template-device",
@@ -12404,7 +12404,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
         },
-        "review": "Copy a named BGP protocol or template before applying the body. Protocols include the results of BIRD postconfiguration."
+        "review": "Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
       },
       {
         "name": "anonymous-protocol-bgp",
@@ -12477,7 +12477,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
         },
-        "review": "Copy a named BGP protocol or template before applying the body. Protocols include the results of BIRD postconfiguration."
+        "review": "Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
       }
     ],
     "rpki": [

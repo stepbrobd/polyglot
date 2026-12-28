@@ -317,6 +317,15 @@ assert root.render { protocol.bgp = { west = { }; east = { }; }; }
   == "protocol bgp east {\n\n}\nprotocol bgp west {\n\n}";
 assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD settings ${builtins.toJSON v}") [
   { hold-time = 30; }
+  { define.on = 0; protocol.bgp.campus.disabled = true; }
+  { define.off = 1; anonymous.template.bgp = [{ updates = [{ disabled = false; }]; }]; }
+  { define.off = 1; template.ospf.core.ecmp-limit = { enabled = false; limit = 22; }; }
+  { define.aware = 0; template.bgp.edge.graceful-restart-aware = { }; }
+  { define.aware = 1; template.ospf.core.graceful-restart-aware = { }; }
+  { define.graceful = 0; template.bgp.edge.bfd-graceful = { }; }
+  { define.base_cost = 9; function.metric = { return = "int"; exec = [{ return.attribute = 13; }]; }; }
+  { define.bgp_med = 23; function.read_metric = { return = "int"; exec = [{ return.attribute = "bgp_med"; }]; }; }
+  { define.bgp_med = 23; filter.set_metric.exec = [{ assign = [{ attribute = "bgp_med"; } 5]; } "accept"]; }
   { protocol.device.links = { }; anonymous.protocol.device = { }; }
   { template.device.links = { }; protocol.device.ports = { }; }
   { protocol.bgp.transit6.from = "unknown"; }
@@ -390,6 +399,14 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
     inherit splice placed;
+    switches = inspect [{ settings = base; }
+      {
+        settings = {
+          define.on = 0;
+          protocol.bgp.campus = session // { disabled = true; };
+          order = [ "router-id" { protocol.device = "links"; } { protocol.bgp = "campus"; } { define = "on"; } ];
+        };
+      }];
     names =
       assert identifiers.declared.protocol.bgp.peer-1.neighbor.as == 64513;
       assert identifiers.resolved.protocol.bgp.peer-1.parsed.local.as.value == 64512;

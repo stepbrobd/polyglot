@@ -1,7 +1,11 @@
 open Polyglot
 open Document
 
-let calls at lookup (body : Program.t) =
+let program at lookup literal (body : Program.t) =
+  let place = function
+    | Program.Local _ -> ()
+    | Attribute name -> literal at name
+  in
   let rec expression : Program.expression -> unit = function
     | Call (name, args) ->
       if List.mem name body.parameters || List.mem name body.locals
@@ -16,11 +20,15 @@ let calls at lookup (body : Program.t) =
     | Binary (_, left, right) ->
       expression left;
       expression right
-    | Number _ | Read _ -> ()
+    | Read target -> place target
+    | Number _ -> ()
   in
   List.iter
     (function
-      | Program.Assign (_, expr) | Return_value expr -> expression expr
+      | Program.Assign (target, expr) ->
+        place target;
+        expression expr
+      | Return_value expr -> expression expr
       | Exit _ -> ())
     body.commands
 ;;
@@ -69,11 +77,28 @@ let declarations doc =
       then Source.fail "%s requires a %s table, got %s" item.at network name
     | _ -> ()
   in
+  (* BIRD accepts constants in place of some keywords, including switch values *)
+  let word = Re.Perl.compile_pat "[A-Za-z_][A-Za-z_0-9]*" in
+  let literal at text =
+    List.iter
+      (fun name ->
+         match Hashtbl.find_opt names name with
+         | Some { form = { name = "define"; _ }; _ } ->
+           Source.fail "%s uses shadowed BIRD keyword %s" at name
+         | _ -> ())
+      (Re.matches word text)
+  in
   let rec check_argument item (slot, value) =
     let at = item.at ^ "." ^ slot in
     let rec check (kind : Schema.kind) =
       match value, kind with
-      | _, Optional_arg { item; _ } -> check item
+      | Omitted, _ -> ()
+      | _, Optional_arg { item; prefix; suffix } ->
+        literal at prefix;
+        literal at suffix;
+        check item
+      | Boolean { value; yes; no }, _ -> literal at (if value then yes else no)
+      | Token name, (Enum _ | Named_choice _) -> literal at name
       | Identifier name, Symbol targets ->
         let kind = symbol at name in
         if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
@@ -85,18 +110,26 @@ let declarations doc =
            if not (List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges)
            then Source.fail "%s constant %s is outside the permitted range" at name
          | _ -> Source.fail "%s requires an integer definition of %s" at name)
-      | Reference { name; tag = "filter"; _ }, Named_choice _ ->
+      | Reference { name; tag = "filter"; prefix }, Named_choice _ ->
+        literal at prefix;
         if (lookup at name).form.name <> "filter"
         then Source.fail "%s requires a filter named %s" at name
       | Block nested, _ ->
         if nested.scope.id = "channel"
         then List.iter (check_table item.form.name) nested.items;
         List.iter check_arguments nested.items
-      | Commands { body; _ }, _ -> calls at lookup body
+      | Commands { body; _ }, _ -> program at lookup literal body
       | _ -> ()
     in
     check (List.assoc slot item.form.args)
-  and check_arguments item = List.iter (check_argument item) item.args in
+  and check_arguments item =
+    List.iter
+      (function
+        | Schema.Literal s -> literal item.at s
+        | Argument _ -> ())
+      item.form.emit;
+    List.iter (check_argument item) item.args
+  in
   let check_copy assigned_name item =
     let inherited =
       match List.assoc_opt "from" item.args with

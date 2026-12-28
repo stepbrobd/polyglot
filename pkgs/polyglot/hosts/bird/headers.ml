@@ -193,13 +193,14 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
         , (match (registration word).copy with
            | Some at -> Some ((at :: copy_evidence source) @ initial_state source build)
            | None -> Source.fail "missing BGP configuration copy callback")
-        , "Copy a named BGP protocol or template before applying the body. Protocols \
-           include the results of BIRD postconfiguration." )
+        , "Copy a BGP protocol or template before applying the body. References to \
+           generated names need an explicit declaration order. Protocols include the \
+           results of BIRD postconfiguration." )
       | _ ->
         ( Many
         , []
         , Option.map (fun at -> [ at ]) (registration word).copy
-        , "Selected protocol options are printed in grammar order. BIRD checks the \
+        , "Use explicit ordering when one option depends on another. BIRD checks the \
            required companions, ranges and protocol context." )
     in
     let header named kind =
