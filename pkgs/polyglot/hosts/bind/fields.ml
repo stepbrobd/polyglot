@@ -1,6 +1,7 @@
 open Polyglot
 open Schema
 
+let bare = Lexeme "[^ \t\r\n{};/\"!#]+"
 let boolean = Boolean { yes = "yes"; no = "no" }
 let uint32 = Integer [ 0L, 4294967295L ]
 let port = Integer [ 0L, 65535L ]
@@ -45,6 +46,10 @@ let alternatives choices =
   match parsers, tokens with
   | [ "<boolean>" ], _ -> domain boolean
   | [ "<integer>" ], _ -> domain uint32
+  | [ "<sizeval>" ], _ -> domain (Lexeme "[0-9]+[a-zA-Z]?")
+  | [ "<percentage>" ], _ -> domain (Lexeme "[0-9]+%")
+  | [ "<sizeval>"; "<percentage>" ], _ -> domain (Lexeme "[0-9]+[a-zA-Z%]?")
+  | [ "<duration>" ], _ -> domain (Lexeme "[Pp0-9][a-zA-Z0-9.]*")
   | [ "<ipv4_address>" ], _ -> domain Ipv4
   | [ "<ipv6_address>" ], _ -> domain Ipv6
   | [], [ "yes"; "no"; "auto" ] -> Some (Or_token { item = boolean; tokens = [ "auto" ] })
@@ -102,7 +107,11 @@ let rec field (name, (codec : Discovery.codec)) =
     let list series = slot ~left:"{ " ~right:" }" series in
     match (item : Discovery.codec) with
     | Boolean -> slot boolean
-    | String | Quoted -> slot Matches.quoted
+    | String | Quoted | Sensitive -> slot Matches.quoted
+    | Unquoted -> slot bare
+    | Bracketed -> slot Braced
+    | Other ("fixedpoint", "<fixedpoint>") -> slot (Lexeme "[0-9]+([.][0-9]+)?")
+    | Other (("duration" | "duration_or_unlimited"), _) -> slot Word
     | Uint32 -> slot uint32
     | Enum choices -> slot (Enum choices)
     | Aml -> list Matches.list
@@ -125,6 +134,7 @@ let rec field (name, (codec : Discovery.codec)) =
          [ [ name, wildcard Ip ], [ Literal " "; Argument name ]
          ; keyword "port" (wildcard port)
          ])
+  | Optional_bracketed -> Some (optional name " " Braced)
   | Other ("optional_uint32", "[ <integer> ]") -> Some (optional name " " uint32)
   | Other ("responsetype", "[ ( drop | fail ) ]") ->
     Some (optional name " " (Enum [ "drop"; "fail" ]))

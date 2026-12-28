@@ -144,7 +144,8 @@ let header_limits source =
       65534L
   in
   let select scope = function
-    | "remote-servers" | "primaries" | "parental-agents" | "also-notify" -> Some remote
+    | "remote-servers" | "masters" | "primaries" | "parental-agents" | "also-notify" ->
+      Some remote
     | "forwarders" -> Some forward
     | "dual-stack-servers" -> Some alternate
     | "listen-on" | "listen-on-v6" -> Some listen

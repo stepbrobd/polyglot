@@ -85,18 +85,19 @@ jq -e '
   (zones("named")|length) == 8 and (zones("view")|length) == 9 and
   ([.excluded[] | select(.reason == "not configured")] | length) == 8 and
   ([.excluded[] | select(.reason == "ancient")] | length) == 109 and
-  ([.excluded[] | select(.reason == "hidden registration")] | length) == 7
+  ([.scopes[][] | select(.origins[0].path == "descriptors.json")] | length) == 7
 ' "$out/schema.json"
 jq -e '
   .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
   $o.docs.anchor == $z.docs.anchor and $o.source != $z.source and
   ($o.args | length) == 2 and ($z.args | length) == 1 and
-  .coverage.options.direct == 197 and .coverage["zone.primary"].direct == 47 and
+  .coverage.options.direct == 217 and .coverage["zone.primary"].direct == 51 and
   .options["options.forward"].trace.nixos.status == "delegated" and
   .options["zone.primary.check-names"].trace.nixos.status == "generated" and
   (.options["zone.primary.file"].trace.nixos.paths | length) == 2 and
-  ([.excluded[] | select(.nixos.status == "delegated") | .name] | sort) ==
-  ["directory"]
+  .options["options.directory"].trace.nixos.status == "delegated" and
+  .options["named.controls"].trace.nixos.status == "missing" and
+  (.options["named.key.secret"].trace.local.notice | contains("Nix store"))
 ' "$out/docs/options.json"
 
 rejectReplacement lib/isccfg/namedconf.c 'parse_remoteselement(' 'read_remoteselement(' \

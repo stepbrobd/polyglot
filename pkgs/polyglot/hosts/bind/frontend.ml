@@ -66,14 +66,6 @@ let read ~descriptors root =
     let source = Source.create root in
     let bytes = In_channel.with_open_bin descriptors In_channel.input_all in
     let configured = Yojson.Safe.from_string ~fname:descriptors bytes in
-    let Discovery.{ version; scopes; rows; headers; hidden; registrations } =
-      Discovery.configured source configured
-    in
-    Recipe.check_version version;
-    let parser = C_source.read source "lib/isccfg/parser.c" in
-    let named = C_source.read source "lib/isccfg/namedconf.c" in
-    let ports = Port.read source ~parser in
-    let docs = Manual.read ~version source in
     let descriptor_origin =
       let last =
         String.fold_left
@@ -83,15 +75,14 @@ let read ~descriptors root =
       in
       Schema.origin "descriptors.json" ~last 1
     in
-    let hidden =
-      List.map
-        (fun (id, name, d) ->
-           let reason =
-             Option.value ~default:"hidden registration" (Discovery.unavailable d)
-           in
-           Schema.{ scope = id; name; reason; count = 1; origin = descriptor_origin })
-        hidden
+    let Discovery.{ version; scopes; rows; headers; registrations } =
+      Discovery.configured ~origin:descriptor_origin source configured
     in
+    Recipe.check_version version;
+    let parser = C_source.read source "lib/isccfg/parser.c" in
+    let named = C_source.read source "lib/isccfg/namedconf.c" in
+    let ports = Port.read source ~parser in
+    let docs = Manual.read ~version source in
     let zones = List.map (zone ~docs rows) headers in
     let project scope =
       match scope with
@@ -123,7 +114,7 @@ let read ~descriptors root =
     let scopes =
       scopes @ Matches.scopes ~docs ~parser @ Fields.scopes ~docs ~parser ~named @ choices
     in
-    let excluded = hidden @ List.concat excluded in
+    let excluded = List.concat excluded in
     ( Schema.
         { language = "bind"
         ; version

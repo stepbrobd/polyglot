@@ -29,6 +29,7 @@ type descriptor =
   ; codec : codec
   }
 
+val exported_flags : string -> string list -> string list
 val unavailable : descriptor -> string option
 
 type configured =
@@ -37,8 +38,7 @@ type configured =
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
   ; registrations : ((string * string) * descriptor * Inventory.entry) list Lazy.t
-  ; hidden : (string * string * descriptor) list
   }
 
-val configured : Source.t -> Json.t -> configured
+val configured : origin:Schema.origin -> Source.t -> Json.t -> configured
 val read : ?configured:Json.t -> string -> (Inventory.t, string) result

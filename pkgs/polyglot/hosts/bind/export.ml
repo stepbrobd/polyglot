@@ -117,6 +117,11 @@ let rec signature tokens =
 
 let syntax text = signature (Lexer.read "BIND descriptor" text)
 
+let described ~origin ~name ~flags ~syntax =
+  let body = List.map shape (Lexer.read origin.Schema.path syntax) in
+  { name; body; text = syntax; syntax; flags; origin }
+;;
+
 (* only balanced groups span lines in cfg_test output *)
 let rows path source tokens =
   let rec next acc = function

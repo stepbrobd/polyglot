@@ -189,10 +189,11 @@ let discovery source =
       @ if registration then [ register "view" inner ] else []
     in
     Discovery.configured
+      ~origin:(Schema.origin "descriptors.json" 1)
       source
       (`Assoc [ "version", `String "9.20.32"; "clauses", `List clauses ])
   in
-  let { Discovery.rows; headers; hidden; registrations; _ } = read () in
+  let { Discovery.rows; headers; registrations; _ } = read () in
   let inherited = List.assoc "in-view" headers in
   check int "shifted zone header" 3 inherited.origin.line;
   let get scope name = List.find (fun (row, _) -> row.Export.name = name) (rows scope) in
@@ -204,12 +205,13 @@ let discovery source =
   check bool "quoted file" true (file.codec = Quoted);
   let _, clients = get View "match-clients" in
   check bool "address match list" true (clients.codec = Aml);
+  let hidden, private_ = get Named "private" in
+  check string "hidden evidence" "descriptors.json" hidden.origin.path;
   check
     bool
     "hidden descriptor"
     true
-    (hidden
-     = [ ("named", "private", Discovery.{ flags = [ "nodoc" ]; codec = Sensitive }) ]);
+    (private_ = Discovery.{ flags = [ "nodoc" ]; codec = Sensitive });
   let _, routes = get Named "routes" in
   check
     bool
@@ -392,7 +394,7 @@ let zone () =
   let descriptors =
     [ descriptor (Enum [ "primary"; "secondary" ])
     ; descriptor (Enum [ "fail"; "ignore" ])
-    ; descriptor ~flags:[ "obsolete" ] (Other ("string", "<string>"))
+    ; descriptor ~flags:[ "obsolete" ] String
     ]
   in
   let scope, excluded =
@@ -406,7 +408,7 @@ let zone () =
   check
     (list string)
     "exclusions"
-    [ "scope discriminator"; "obsolete" ]
+    [ "scope discriminator" ]
     (List.map (fun entry -> entry.Schema.reason) excluded);
   match scope.forms with
   | [ { name = "check-names"
@@ -415,6 +417,7 @@ let zone () =
       ; docs
       ; _
       }
+    ; { name = "legacy"; args = [ ("value", Escaped) ]; review = Some _; _ }
     ] ->
     check (list string) "scalar policy" [ "fail"; "ignore" ] choices;
     check bool "shared manual entry" true (docs = (project repeated).docs)
@@ -471,7 +474,12 @@ let scalars () =
     "disabled"
     "not configured"
     (excluded (descriptor ~flags:[ "notconfigured" ] Boolean));
-  check string "callback" "callback" (excluded (descriptor ~flags:[ "callback" ] Boolean));
+  check
+    bool
+    "callback"
+    true
+    (Either.is_left
+       (select "future <boolean>;" (descriptor ~flags:[ "callback" ] Boolean)));
   check
     string
     "opaque"

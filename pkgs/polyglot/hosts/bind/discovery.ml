@@ -104,6 +104,10 @@ let exported_flag path = function
      | None -> Source.fail "%s: unknown BIND clause flag %S" path flag)
 ;;
 
+let exported_flags path flags =
+  List.filter_map (exported_flag path) flags |> List.sort String.compare
+;;
+
 let attributes = [ "type"; "codec"; "choices"; "fields"; "syntax" ]
 let descriptor_fields = "name" :: "flags" :: attributes
 let word s = Schema.word s && not (String.contains s '.')
@@ -201,9 +205,7 @@ let descriptors scopes version input =
     if not (List.mem scope scopes)
     then Source.fail "unknown BIND descriptor scope %S" scope;
     let flags = strings path f "flags" |> List.sort String.compare in
-    let exported =
-      List.filter_map (exported_flag path) flags |> List.sort String.compare
-    in
+    let exported = exported_flags path flags in
     let codec, syntax = decode ~ancient:(List.mem "ancient" flags) path f in
     if Option.is_some (zone_kind scope) && name = "type"
     then (
@@ -376,16 +378,20 @@ type configured =
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
   ; registrations : ((string * string) * descriptor * Inventory.entry) list Lazy.t
-  ; hidden : (string * string * descriptor) list
   }
 
-let configured source json =
+let configured ~origin source json =
   let version = source_version source in
   let clauses, headers = join source version (Some json) in
   let rows scope =
     let collect = function
-      | (id, _), (Some row, Some native, _) when id = Export.id scope ->
-        Some (row, native.descriptor)
+      | (id, name), (maybe_export, Some d, _) when id = Export.id scope ->
+        let row =
+          match maybe_export with
+          | Some row -> row
+          | None -> Export.described ~origin ~name ~flags:d.exported ~syntax:d.syntax
+        in
+        Some (row, d.descriptor)
       | _ -> None
     in
     List.filter_map collect clauses
@@ -402,20 +408,13 @@ let configured source json =
   let scopes =
     List.map (fun ((id, _), _) -> scope id) clauses |> List.sort_uniq compare
   in
-  let hidden =
-    List.filter_map
-      (function
-        | (id, name), (None, Some d, _) -> Some (id, name, d.descriptor)
-        | _ -> None)
-      clauses
-  in
   let register ((id, (_, native, _)) as row) =
     match native with
     | Some d -> id, d.descriptor, entry row
     | None -> Source.fail "missing configured descriptor for %s.%s" (fst id) (snd id)
   in
   let registrations = lazy (List.map register clauses) in
-  { version; scopes; rows; headers; hidden; registrations }
+  { version; scopes; rows; headers; registrations }
 ;;
 
 let read ?configured dir =

@@ -13,6 +13,8 @@ let
   checkNames = entries: options [{ settings.check-names = entries; }];
   rejects = settings: !(builtins.tryEval (builtins.deepSeq (named settings) true)).success;
 in
+assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
+assert rejects { options.max-cache-size = "1; recursion no"; };
 assert rejects { options.server-id = "hostname"; };
 assert rejects { options.hostname.keyword = "hostname"; };
 assert rejects { options.server-id = { text = "none"; keyword = "none"; }; };
@@ -30,6 +32,21 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     };
   };
   documents = {
+    metadata = inspect {
+      masters.upstream.addresses = [{ server.address = "192.0.2.1"; }];
+      plugin = [{ type = "query"; library = "example.so"; parameters = " inner { values; } "; }];
+      dyndb = [{ name = "db"; library = "db.so"; parameters = " data; "; }];
+      options = {
+        fetch-quota-params = { frequency = 30; low = "0.10"; high = "0.30"; discount = "0.75"; };
+        max-cache-size = "60%";
+        max-journal-size = "1m";
+        max-ixfr-ratio = "75%";
+      };
+    };
+    public = inspect {
+      key."test.example" = { algorithm = "hmac-sha256"; secret = ""; };
+      server = [{ prefix = "192.0.2.1"; keys = "test.example"; }];
+    };
     staff = inspect staff;
     secondary = inspect secondary;
     recursive = inspect { acl.nested = [{ negate.group = [{ network = "::1/128"; }]; }]; };

@@ -114,6 +114,15 @@ let check_documents schema nix =
       | Ok output -> output
       | Error (out, err) -> failwith (out ^ err))
   in
+  let documents = Yojson.Safe.Util.member "documents" nix in
+  let check_document (name, sample) =
+    let text = Yojson.Safe.Util.(member "text" sample |> to_string) in
+    with_file text (fun path ->
+      match run "named-checkconf" [ "-c"; "-p"; "-x"; path ] with
+      | Ok _ -> ()
+      | Error (_, err) -> failwith (name ^ " was rejected\n" ^ err))
+  in
+  List.iter check_document (Yojson.Safe.Util.to_assoc documents);
   let reference =
     sprintf
       {|

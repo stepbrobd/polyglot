@@ -350,6 +350,26 @@
         }
       },
       {
+        "name": "dyndb",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "library", "kind": "escaped" },
+          { "name": "parameters", "kind": "braced" }
+        ],
+        "emit": [
+          "dyndb",
+          " ",
+          { "arg": "name" },
+          " ",
+          { "arg": "library" },
+          " ",
+          { "arg": "parameters" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 35 } ]
+      },
+      {
         "name": "http",
         "cardinality": "many",
         "args": [
@@ -375,6 +395,35 @@
             "path": "doc/arm/reference.rst",
             "line": 6267,
             "last": 6269
+          }
+        }
+      },
+      {
+        "name": "key",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "body", "kind": "block", "scope": "named.key" }
+        ],
+        "emit": [
+          "key ",
+          { "arg": "name" },
+          " ",
+          "{\n",
+          { "arg": "body" },
+          "\n}",
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 43, "last": 46 } ],
+        "identity": "name",
+        "docs": {
+          "text": "Defines a shared secret key for use with `tsig` or the command channel.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-key",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 553,
+            "last": 555
           }
         }
       },
@@ -427,6 +476,56 @@
         }
       },
       {
+        "name": "masters",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "masters",
+          " ",
+          { "arg": "name" },
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "descriptors.json", "line": 1, "last": 17386 },
+          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+        ],
+        "identity": "name",
+        "review": "BIND flags this declaration as nodoc."
+      },
+      {
         "name": "options",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "block", "scope": "options" } ],
@@ -444,6 +543,139 @@
             "last": 1083
           }
         }
+      },
+      {
+        "name": "parental-agents",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "parental-agents",
+          " ",
+          { "arg": "name" },
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "descriptors.json", "line": 1, "last": 17386 },
+          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+        ],
+        "identity": "name",
+        "review": "BIND flags this declaration as nodoc."
+      },
+      {
+        "name": "plugin",
+        "cardinality": "many",
+        "args": [
+          { "name": "type", "kind": "enum", "tokens": [ "query" ] },
+          { "name": "library", "kind": "escaped" },
+          {
+            "name": "parameters",
+            "kind": "braced",
+            "optional": { "prefix": " " }
+          }
+        ],
+        "emit": [
+          "plugin",
+          " ",
+          { "arg": "type" },
+          " ",
+          { "arg": "library" },
+          { "arg": "parameters" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 336 } ]
+      },
+      {
+        "name": "primaries",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "primaries",
+          " ",
+          { "arg": "name" },
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "descriptors.json", "line": 1, "last": 17386 },
+          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+        ],
+        "identity": "name",
+        "docs": {
+          "text": "Defines one or more servers that zone transfer can be requested from.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-primaries",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3519,
+            "last": 3521
+          }
+        },
+        "review": "BIND flags this declaration as nodoc."
       },
       {
         "name": "remote-servers",
@@ -1011,7 +1243,7 @@
             "last": 496
           }
         },
-        "review": "This parser accepts Unix controls. The 9.20 configuration checker rejects them."
+        "review": "The 9.20 parser accepts Unix controls but the configuration checker rejects them."
       }
     ],
     "named.dlz": [
@@ -1501,6 +1733,23 @@
             "last": 576
           }
         }
+      },
+      {
+        "name": "secret",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "secret ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 45 } ],
+        "docs": {
+          "text": "Defines a Base64-encoded string to be used as the secret by the algorithm.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-secret",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 585,
+            "last": 587
+          }
+        }
       }
     ],
     "named.key-store": [
@@ -1821,6 +2070,23 @@
             "path": "doc/arm/reference.rst",
             "line": 5861,
             "last": 5863
+          }
+        }
+      },
+      {
+        "name": "keys",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "keys ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 345 } ],
+        "docs": {
+          "text": "Specifies one or more `server_key` s to be used with a remote server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-keys",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5912,
+            "last": 5914
           }
         }
       },
@@ -2488,6 +2754,58 @@
         }
       },
       {
+        "name": "allow-proxy",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-proxy ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 73 } ],
+        "docs": {
+          "text": "Defines an `address_match_list` for the client addresses allowed to send PROXYv2 headers.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-proxy",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2870,
+            "last": 2872
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
+        "name": "allow-proxy-on",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-proxy-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 74 } ],
+        "docs": {
+          "text": "Defines an `address_match_list` for the interface addresses allowed to accept PROXYv2 headers. The option is mostly intended for multi-homed configurations.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-proxy-on",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2893,
+            "last": 2895
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
         "name": "allow-query",
         "cardinality": "optional",
         "args": [
@@ -2870,6 +3188,24 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "bindkeys-file",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "bindkeys-file ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 91 } ],
+        "docs": {
+          "text": "Specifies the pathname of a file to override the built-in trusted keys provided by `named`.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-bindkeys-file",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1516,
+            "last": 1518
+          }
+        },
+        "review": "BIND flags this declaration as testonly."
+      },
+      {
         "name": "blackhole",
         "cardinality": "optional",
         "args": [
@@ -3161,6 +3497,23 @@
         }
       },
       {
+        "name": "cookie-secret",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "cookie-secret ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 106 } ],
+        "docs": {
+          "text": "Specifies a shared secret used for generating and verifying EDNS COOKIE options within an anycast cluster.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-cookie-secret",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2383,
+            "last": 2385
+          }
+        }
+      },
+      {
         "name": "deny-answer-addresses",
         "cardinality": "optional",
         "args": [
@@ -3239,6 +3592,52 @@
             "last": 5063
           }
         }
+      },
+      {
+        "name": "dialup",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [
+              "notify", "notify-passive", "passive", "refresh"
+            ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "dialup ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 109 } ],
+        "docs": {
+          "text": "Concentrates zone maintenance so that all transfers take place once every `heartbeat-interval`, ideally during a single call.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dialup",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1996,
+            "last": 1998
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
+        "name": "directory",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "directory ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 110 } ],
+        "docs": {
+          "text": "Sets the server's working directory.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-directory",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1157,
+            "last": 1159
+          }
+        },
+        "review": "This changes the base directory for later relative paths."
       },
       {
         "name": "disable-algorithms",
@@ -3390,6 +3789,20 @@
         }
       },
       {
+        "name": "dnskey-sig-validity",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "dnskey-sig-validity ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 124 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
         "name": "dnssec-accept-expired",
         "cardinality": "optional",
         "args": [
@@ -3408,6 +3821,16 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "dnssec-dnskey-kskonly",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-dnskey-kskonly ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 129 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
       },
       {
         "name": "dnssec-loadkeys-interval",
@@ -3433,6 +3856,34 @@
         }
       },
       {
+        "name": "dnssec-must-be-secure",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [
+          "dnssec-must-be-secure",
+          " ",
+          { "arg": "name" },
+          " ",
+          { "arg": "value" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 131 } ],
+        "docs": {
+          "text": "Defines hierarchies that must or may not be secure (signed and validated).",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnssec-must-be-secure",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1643,
+            "last": 1645
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "dnssec-policy",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -3448,6 +3899,30 @@
             "last": 6474
           }
         }
+      },
+      {
+        "name": "dnssec-secure-to-insecure",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-secure-to-insecure ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 133 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-update-mode",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "maintain", "no-resign" ]
+          }
+        ],
+        "emit": [ "dnssec-update-mode ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 134 } ],
+        "review": "BIND flags this declaration as obsolete."
       },
       {
         "name": "dnssec-validation",
@@ -3650,6 +4125,55 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "fetch-quota-params",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "frequency",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "low",
+            "kind": "lexeme",
+            "pattern": "[0-9]+([.][0-9]+)?"
+          },
+          {
+            "name": "high",
+            "kind": "lexeme",
+            "pattern": "[0-9]+([.][0-9]+)?"
+          },
+          {
+            "name": "discount",
+            "kind": "lexeme",
+            "pattern": "[0-9]+([.][0-9]+)?"
+          }
+        ],
+        "emit": [
+          "fetch-quota-params",
+          " ",
+          { "arg": "frequency" },
+          " ",
+          { "arg": "low" },
+          " ",
+          { "arg": "high" },
+          " ",
+          { "arg": "discount" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 146 } ],
+        "docs": {
+          "text": "Sets the parameters for dynamic resizing of the `fetches-per-server` quota in response to detected congestion.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fetch-quota-params",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3914,
+            "last": 3916
+          }
+        }
       },
       {
         "name": "fetches-per-server",
@@ -3962,6 +4486,30 @@
         "review": "BIND checks the duration or TTL literal."
       },
       {
+        "name": "heartbeat-interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "heartbeat-interval ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 160 } ],
+        "docs": {
+          "text": "Sets the interval at which the server performs zone maintenance tasks for all zones marked as `dialup`.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-heartbeat-interval",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4126,
+            "last": 4128
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "hostname",
         "cardinality": "optional",
         "args": [
@@ -4182,6 +4730,24 @@
             "last": 2498
           }
         }
+      },
+      {
+        "name": "keep-response-order",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "keep-response-order ", "{ ", { "arg": "value" }, " }", ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 171 } ],
+        "review": "BIND flags this declaration as obsolete."
       },
       {
         "name": "key-directory",
@@ -4416,6 +4982,30 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "max-cache-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[0-9]+[a-zA-Z%]?"
+          }
+        ],
+        "emit": [ "max-cache-size ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 181 } ],
+        "docs": {
+          "text": "Sets the maximum amount of memory to use for an individual cache database and its associated metadata.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-cache-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3937,
+            "last": 3939
+          }
+        }
+      },
+      {
         "name": "max-cache-ttl",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "word" } ],
@@ -4453,6 +5043,54 @@
             "path": "doc/arm/reference.rst",
             "line": 3798,
             "last": 3800
+          }
+        }
+      },
+      {
+        "name": "max-ixfr-ratio",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[0-9]+%"
+          }
+        ],
+        "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 184 } ],
+        "docs": {
+          "text": "Sets the maximum size for IXFR responses to zone transfer requests.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-ixfr-ratio",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1403,
+            "last": 1405
+          }
+        }
+      },
+      {
+        "name": "max-journal-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[0-9]+[a-zA-Z]?"
+          }
+        ],
+        "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 185 } ],
+        "docs": {
+          "text": "Controls the size of journal files.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-journal-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3686,
+            "last": 3688
           }
         }
       },
@@ -4836,6 +5474,81 @@
             "last": 4596
           }
         }
+      },
+      {
+        "name": "max-validation-failures-per-fetch",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "max-validation-failures-per-fetch ", { "arg": "value" }, ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 203 } ],
+        "docs": {
+          "text": "Sets the maximum number of DNSSEC validation failures that can happen in a single fetch.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-validation-failures-per-fetch",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3828,
+            "last": 3830
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
+        "name": "max-validations-per-fetch",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-validations-per-fetch ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 204 } ],
+        "docs": {
+          "text": "Sets the maximum number of DNSSEC validations that can happen in a single fetch.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-validations-per-fetch",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3821,
+            "last": 3823
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
+        "name": "max-zone-ttl",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[Pp0-9][a-zA-Z0-9.]*"
+          }
+        ],
+        "emit": [ "max-zone-ttl ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 205 } ],
+        "docs": {
+          "text": "Specifies a maximum permissible time-to-live (TTL) value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-zone-ttl",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1857,
+            "last": 1859
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "memstatistics",
@@ -5294,6 +6007,16 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "nsec3-test-zone",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "nsec3-test-zone ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 227 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as testonly."
+      },
+      {
         "name": "nta-lifetime",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "word" } ],
@@ -5328,6 +6051,24 @@
           }
         },
         "review": "BIND checks the duration or TTL literal."
+      },
+      {
+        "name": "nxdomain-redirect",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "nxdomain-redirect ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 230 } ],
+        "docs": {
+          "text": "Appends the specified suffix to the original query name, when replacing an NXDOMAIN with a redirect namespace.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-nxdomain-redirect",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5805,
+            "last": 5807
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "parental-source",
@@ -6122,6 +6863,84 @@
         }
       },
       {
+        "name": "sig-validity-interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "validity",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "re-sign",
+            "kind": "integer",
+            "optional": { "prefix": " " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "sig-validity-interval",
+          " ",
+          { "arg": "validity" },
+          { "arg": "re-sign" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 286 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "sig0checks-quota",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "sig0checks-quota ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 287 } ],
+        "docs": {
+          "text": "Specifies the maximum number of concurrent SIG(0) signature checks that can be processed by the server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig0checks-quota",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4075,
+            "last": 4077
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
+        "name": "sig0checks-quota-exempt",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "sig0checks-quota-exempt ", "{ ", { "arg": "value" }, " }", ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 288 } ],
+        "docs": {
+          "text": "Exempts specific clients or client groups from SIG(0) signature checking quota.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig0checks-quota-exempt",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4084,
+            "last": 4086
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
         "name": "sig0key-checks-limit",
         "cardinality": "optional",
         "args": [
@@ -6166,6 +6985,32 @@
             "last": 4114
           }
         }
+      },
+      {
+        "name": "sortlist",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "sortlist ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 291 } ],
+        "docs": {
+          "text": "Controls the ordering of RRs returned to the client, based on the client's IP address.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sortlist",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4169,
+            "last": 4171
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "stale-answer-client-timeout",
@@ -6535,6 +7380,32 @@
         }
       },
       {
+        "name": "tkey-domain",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "tkey-domain ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 309 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "tkey-gssapi-credential",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "tkey-gssapi-credential ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 310 } ],
+        "docs": {
+          "text": "Sets the security credential for authentication keys requested by the GSS-TSIG protocol.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tkey-gssapi-credential",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1454,
+            "last": 1456
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "tkey-gssapi-keytab",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -6819,6 +7690,16 @@
             "last": 4800
           }
         }
+      },
+      {
+        "name": "update-check-ksk",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "update-check-ksk ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 324 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
       },
       {
         "name": "update-quota",
@@ -7650,6 +8531,58 @@
         }
       },
       {
+        "name": "allow-proxy",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-proxy ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 390 } ],
+        "docs": {
+          "text": "Defines an `address_match_list` for the client addresses allowed to send PROXYv2 headers.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-proxy",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2870,
+            "last": 2872
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
+        "name": "allow-proxy-on",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-proxy-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 391 } ],
+        "docs": {
+          "text": "Defines an `address_match_list` for the interface addresses allowed to accept PROXYv2 headers. The option is mostly intended for multi-homed configurations.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-proxy-on",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2893,
+            "last": 2895
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
         "name": "allow-query",
         "cardinality": "optional",
         "args": [
@@ -8319,6 +9252,34 @@
         }
       },
       {
+        "name": "dialup",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [
+              "notify", "notify-passive", "passive", "refresh"
+            ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "dialup ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 418 } ],
+        "docs": {
+          "text": "Concentrates zone maintenance so that all transfers take place once every `heartbeat-interval`, ideally during a single call.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dialup",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1996,
+            "last": 1998
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "disable-algorithms",
         "cardinality": "many",
         "args": [
@@ -8495,6 +9456,20 @@
         }
       },
       {
+        "name": "dnskey-sig-validity",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "dnskey-sig-validity ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 436 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
         "name": "dnssec-accept-expired",
         "cardinality": "optional",
         "args": [
@@ -8513,6 +9488,16 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "dnssec-dnskey-kskonly",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-dnskey-kskonly ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 440 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
       },
       {
         "name": "dnssec-loadkeys-interval",
@@ -8538,6 +9523,34 @@
         }
       },
       {
+        "name": "dnssec-must-be-secure",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [
+          "dnssec-must-be-secure",
+          " ",
+          { "arg": "name" },
+          " ",
+          { "arg": "value" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 442 } ],
+        "docs": {
+          "text": "Defines hierarchies that must or may not be secure (signed and validated).",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnssec-must-be-secure",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1643,
+            "last": 1645
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "dnssec-policy",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -8553,6 +9566,30 @@
             "last": 6474
           }
         }
+      },
+      {
+        "name": "dnssec-secure-to-insecure",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-secure-to-insecure ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 444 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-update-mode",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "maintain", "no-resign" ]
+          }
+        ],
+        "emit": [ "dnssec-update-mode ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 445 } ],
+        "review": "BIND flags this declaration as obsolete."
       },
       {
         "name": "dnssec-validation",
@@ -8619,6 +9656,26 @@
             "last": 2835
           }
         }
+      },
+      {
+        "name": "dyndb",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "library", "kind": "escaped" },
+          { "name": "parameters", "kind": "braced" }
+        ],
+        "emit": [
+          "dyndb",
+          " ",
+          { "arg": "name" },
+          " ",
+          { "arg": "library" },
+          " ",
+          { "arg": "parameters" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 449 } ]
       },
       {
         "name": "edns-udp-size",
@@ -8696,6 +9753,55 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "fetch-quota-params",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "frequency",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "low",
+            "kind": "lexeme",
+            "pattern": "[0-9]+([.][0-9]+)?"
+          },
+          {
+            "name": "high",
+            "kind": "lexeme",
+            "pattern": "[0-9]+([.][0-9]+)?"
+          },
+          {
+            "name": "discount",
+            "kind": "lexeme",
+            "pattern": "[0-9]+([.][0-9]+)?"
+          }
+        ],
+        "emit": [
+          "fetch-quota-params",
+          " ",
+          { "arg": "frequency" },
+          " ",
+          { "arg": "low" },
+          " ",
+          { "arg": "high" },
+          " ",
+          { "arg": "discount" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 454 } ],
+        "docs": {
+          "text": "Sets the parameters for dynamic resizing of the `fetches-per-server` quota in response to detected congestion.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-fetch-quota-params",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3914,
+            "last": 3916
+          }
+        }
       },
       {
         "name": "fetches-per-server",
@@ -8913,6 +10019,37 @@
         }
       },
       {
+        "name": "key",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "body", "kind": "block", "scope": "view.key" }
+        ],
+        "emit": [
+          "key ",
+          { "arg": "name" },
+          " ",
+          "{\n",
+          { "arg": "body" },
+          "\n}",
+          ";"
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 463, "last": 466 }
+        ],
+        "identity": "name",
+        "docs": {
+          "text": "Defines a shared secret key for use with `tsig` or the command channel.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-key",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 553,
+            "last": 555
+          }
+        }
+      },
+      {
         "name": "key-directory",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -9062,6 +10199,30 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "max-cache-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[0-9]+[a-zA-Z%]?"
+          }
+        ],
+        "emit": [ "max-cache-size ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 476 } ],
+        "docs": {
+          "text": "Sets the maximum amount of memory to use for an individual cache database and its associated metadata.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-cache-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3937,
+            "last": 3939
+          }
+        }
+      },
+      {
         "name": "max-cache-ttl",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "word" } ],
@@ -9099,6 +10260,54 @@
             "path": "doc/arm/reference.rst",
             "line": 3798,
             "last": 3800
+          }
+        }
+      },
+      {
+        "name": "max-ixfr-ratio",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[0-9]+%"
+          }
+        ],
+        "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 479 } ],
+        "docs": {
+          "text": "Sets the maximum size for IXFR responses to zone transfer requests.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-ixfr-ratio",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1403,
+            "last": 1405
+          }
+        }
+      },
+      {
+        "name": "max-journal-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[0-9]+[a-zA-Z]?"
+          }
+        ],
+        "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 480 } ],
+        "docs": {
+          "text": "Controls the size of journal files.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-journal-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3686,
+            "last": 3688
           }
         }
       },
@@ -9459,6 +10668,81 @@
             "last": 4596
           }
         }
+      },
+      {
+        "name": "max-validation-failures-per-fetch",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "max-validation-failures-per-fetch ", { "arg": "value" }, ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 497 } ],
+        "docs": {
+          "text": "Sets the maximum number of DNSSEC validation failures that can happen in a single fetch.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-validation-failures-per-fetch",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3828,
+            "last": 3830
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
+        "name": "max-validations-per-fetch",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-validations-per-fetch ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 498 } ],
+        "docs": {
+          "text": "Sets the maximum number of DNSSEC validations that can happen in a single fetch.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-validations-per-fetch",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3821,
+            "last": 3823
+          }
+        },
+        "review": "BIND flags this declaration as experimental."
+      },
+      {
+        "name": "max-zone-ttl",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[Pp0-9][a-zA-Z0-9.]*"
+          }
+        ],
+        "emit": [ "max-zone-ttl ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 499 } ],
+        "docs": {
+          "text": "Specifies a maximum permissible time-to-live (TTL) value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-zone-ttl",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1857,
+            "last": 1859
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "message-compression",
@@ -9857,6 +11141,16 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "nsec3-test-zone",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "nsec3-test-zone ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 518 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as testonly."
+      },
+      {
         "name": "nta-lifetime",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "word" } ],
@@ -9891,6 +11185,24 @@
           }
         },
         "review": "BIND checks the duration or TTL literal."
+      },
+      {
+        "name": "nxdomain-redirect",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "nxdomain-redirect ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 521 } ],
+        "docs": {
+          "text": "Appends the specified suffix to the original query name, when replacing an NXDOMAIN with a redirect namespace.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-nxdomain-redirect",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5805,
+            "last": 5807
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "parental-source",
@@ -9929,6 +11241,29 @@
             "last": 6912
           }
         }
+      },
+      {
+        "name": "plugin",
+        "cardinality": "many",
+        "args": [
+          { "name": "type", "kind": "enum", "tokens": [ "query" ] },
+          { "name": "library", "kind": "escaped" },
+          {
+            "name": "parameters",
+            "kind": "braced",
+            "optional": { "prefix": " " }
+          }
+        ],
+        "emit": [
+          "plugin",
+          " ",
+          { "arg": "type" },
+          " ",
+          { "arg": "library" },
+          { "arg": "parameters" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 524 } ]
       },
       {
         "name": "preferred-glue",
@@ -10450,6 +11785,32 @@
         }
       },
       {
+        "name": "sig-validity-interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "validity",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "re-sign",
+            "kind": "integer",
+            "optional": { "prefix": " " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "sig-validity-interval",
+          " ",
+          { "arg": "validity" },
+          { "arg": "re-sign" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 590 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
         "name": "sig0key-checks-limit",
         "cardinality": "optional",
         "args": [
@@ -10494,6 +11855,32 @@
             "last": 4114
           }
         }
+      },
+      {
+        "name": "sortlist",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "sortlist ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 593 } ],
+        "docs": {
+          "text": "Controls the ordering of RRs returned to the client, based on the client's IP address.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sortlist",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4169,
+            "last": 4171
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "stale-answer-client-timeout",
@@ -10715,6 +12102,16 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "update-check-ksk",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "update-check-ksk ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 607 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
       },
       {
         "name": "v6-bias",
@@ -11310,6 +12707,23 @@
             "last": 576
           }
         }
+      },
+      {
+        "name": "secret",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "secret ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 465 } ],
+        "docs": {
+          "text": "Defines a Base64-encoded string to be used as the secret by the algorithm.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-secret",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 585,
+            "last": 587
+          }
+        }
       }
     ],
     "view.rate-limit": [
@@ -11742,6 +13156,23 @@
             "path": "doc/arm/reference.rst",
             "line": 5861,
             "last": 5863
+          }
+        }
+      },
+      {
+        "name": "keys",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "keys ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 566 } ],
+        "docs": {
+          "text": "Specifies one or more `server_key` s to be used with a remote server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-keys",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5912,
+            "last": 5914
           }
         }
       },
@@ -12561,6 +13992,100 @@
             "path": "doc/arm/reference.rst",
             "line": 4639,
             "last": 4641
+          }
+        }
+      },
+      {
+        "name": "masters",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "masters",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "descriptors.json", "line": 1, "last": 17386 },
+          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+        ],
+        "review": "BIND flags this declaration as nodoc."
+      },
+      {
+        "name": "max-ixfr-ratio",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[0-9]+%"
+          }
+        ],
+        "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 16 } ],
+        "docs": {
+          "text": "Sets the maximum size for IXFR responses to zone transfer requests.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-ixfr-ratio",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1403,
+            "last": 1405
+          }
+        }
+      },
+      {
+        "name": "max-journal-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[0-9]+[a-zA-Z]?"
+          }
+        ],
+        "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 17 } ],
+        "docs": {
+          "text": "Controls the size of journal files.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-journal-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3686,
+            "last": 3688
           }
         }
       },
@@ -13615,11 +15140,63 @@
         }
       },
       {
+        "name": "dialup",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [
+              "notify", "notify-passive", "passive", "refresh"
+            ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "dialup ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 20 } ],
+        "docs": {
+          "text": "Concentrates zone maintenance so that all transfers take place once every `heartbeat-interval`, ideally during a single call.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dialup",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1996,
+            "last": 1998
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "dlz",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
         "emit": [ "dlz ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 21 } ]
+      },
+      {
+        "name": "dnskey-sig-validity",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "dnskey-sig-validity ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 22 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-dnskey-kskonly",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-dnskey-kskonly ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 23 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
       },
       {
         "name": "dnssec-loadkeys-interval",
@@ -13660,6 +15237,30 @@
             "last": 6474
           }
         }
+      },
+      {
+        "name": "dnssec-secure-to-insecure",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-secure-to-insecure ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 26 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-update-mode",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "maintain", "no-resign" ]
+          }
+        ],
+        "emit": [ "dnssec-update-mode ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 27 } ],
+        "review": "BIND flags this declaration as obsolete."
       },
       {
         "name": "file",
@@ -13861,6 +15462,54 @@
         }
       },
       {
+        "name": "max-ixfr-ratio",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[0-9]+%"
+          }
+        ],
+        "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 37 } ],
+        "docs": {
+          "text": "Sets the maximum size for IXFR responses to zone transfer requests.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-ixfr-ratio",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1403,
+            "last": 1405
+          }
+        }
+      },
+      {
+        "name": "max-journal-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[0-9]+[a-zA-Z]?"
+          }
+        ],
+        "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 38 } ],
+        "docs": {
+          "text": "Controls the size of journal files.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-journal-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3686,
+            "last": 3688
+          }
+        }
+      },
+      {
         "name": "max-records",
         "cardinality": "optional",
         "args": [
@@ -13974,6 +15623,31 @@
             "last": 3727
           }
         }
+      },
+      {
+        "name": "max-zone-ttl",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[Pp0-9][a-zA-Z0-9.]*"
+          }
+        ],
+        "emit": [ "max-zone-ttl ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 44 } ],
+        "docs": {
+          "text": "Specifies a maximum permissible time-to-live (TTL) value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-zone-ttl",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1857,
+            "last": 1859
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "notify",
@@ -14103,6 +15777,16 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "nsec3-test-zone",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "nsec3-test-zone ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 51 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as testonly."
       },
       {
         "name": "parental-agents",
@@ -14280,6 +15964,42 @@
         }
       },
       {
+        "name": "sig-validity-interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "validity",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "re-sign",
+            "kind": "integer",
+            "optional": { "prefix": " " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "sig-validity-interval",
+          " ",
+          { "arg": "validity" },
+          { "arg": "re-sign" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 59 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "update-check-ksk",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "update-check-ksk ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 60 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
         "name": "zero-no-soa-ttl",
         "cardinality": "optional",
         "args": [
@@ -14443,6 +16163,52 @@
         }
       },
       {
+        "name": "masters",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "masters",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "descriptors.json", "line": 1, "last": 17386 },
+          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+        ],
+        "review": "BIND flags this declaration as nodoc."
+      },
+      {
         "name": "max-records",
         "cardinality": "optional",
         "args": [
@@ -14510,6 +16276,31 @@
             "last": 3727
           }
         }
+      },
+      {
+        "name": "max-zone-ttl",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[Pp0-9][a-zA-Z0-9.]*"
+          }
+        ],
+        "emit": [ "max-zone-ttl ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/redirect.zoneopt", "line": 12 } ],
+        "docs": {
+          "text": "Specifies a maximum permissible time-to-live (TTL) value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-zone-ttl",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1857,
+            "last": 1859
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "primaries",
@@ -14863,11 +16654,63 @@
         }
       },
       {
+        "name": "dialup",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [
+              "notify", "notify-passive", "passive", "refresh"
+            ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "dialup ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 12 } ],
+        "docs": {
+          "text": "Concentrates zone maintenance so that all transfers take place once every `heartbeat-interval`, ideally during a single call.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dialup",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1996,
+            "last": 1998
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "dlz",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
         "emit": [ "dlz ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 13 } ]
+      },
+      {
+        "name": "dnskey-sig-validity",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "dnskey-sig-validity ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 14 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-dnskey-kskonly",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-dnskey-kskonly ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 15 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
       },
       {
         "name": "dnssec-loadkeys-interval",
@@ -14908,6 +16751,20 @@
             "last": 6474
           }
         }
+      },
+      {
+        "name": "dnssec-update-mode",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "maintain", "no-resign" ]
+          }
+        ],
+        "emit": [ "dnssec-update-mode ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 18 } ],
+        "review": "BIND flags this declaration as obsolete."
       },
       {
         "name": "file",
@@ -15105,6 +16962,100 @@
             "path": "doc/arm/reference.rst",
             "line": 4639,
             "last": 4641
+          }
+        }
+      },
+      {
+        "name": "masters",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "masters",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "descriptors.json", "line": 1, "last": 17386 },
+          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+        ],
+        "review": "BIND flags this declaration as nodoc."
+      },
+      {
+        "name": "max-ixfr-ratio",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[0-9]+%"
+          }
+        ],
+        "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 28 } ],
+        "docs": {
+          "text": "Sets the maximum size for IXFR responses to zone transfer requests.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-ixfr-ratio",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1403,
+            "last": 1405
+          }
+        }
+      },
+      {
+        "name": "max-journal-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[0-9]+[a-zA-Z]?"
+          }
+        ],
+        "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 29 } ],
+        "docs": {
+          "text": "Controls the size of journal files.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-journal-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3686,
+            "last": 3688
           }
         }
       },
@@ -15546,6 +17497,16 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "nsec3-test-zone",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "nsec3-test-zone ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 49 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as testonly."
+      },
+      {
         "name": "parental-agents",
         "cardinality": "optional",
         "args": [
@@ -15793,6 +17754,32 @@
         }
       },
       {
+        "name": "sig-validity-interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "validity",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "re-sign",
+            "kind": "integer",
+            "optional": { "prefix": " " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "sig-validity-interval",
+          " ",
+          { "arg": "validity" },
+          { "arg": "re-sign" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 59 } ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
@@ -15849,6 +17836,16 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "update-check-ksk",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "update-check-ksk ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 63 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
       },
       {
         "name": "zero-no-soa-ttl",
@@ -16250,6 +18247,34 @@
         }
       },
       {
+        "name": "dialup",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [
+              "notify", "notify-passive", "passive", "refresh"
+            ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "dialup ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 7 } ],
+        "docs": {
+          "text": "Concentrates zone maintenance so that all transfers take place once every `heartbeat-interval`, ideally during a single call.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dialup",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1996,
+            "last": 1998
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "file",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -16373,6 +18398,52 @@
             "last": 4641
           }
         }
+      },
+      {
+        "name": "masters",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "masters",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "descriptors.json", "line": 1, "last": 17386 },
+          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+        ],
+        "review": "BIND flags this declaration as nodoc."
       },
       {
         "name": "max-records",
@@ -16759,45 +18830,33 @@
   "excluded": [
     {
       "scope": "named",
+      "name": "zone-in-view",
+      "reason": "in-view requires an earlier view",
+      "origin": { "path": "doc/misc/in-view.zoneopt", "line": 1 }
+    },
+    {
+      "scope": "named",
       "name": "lwres",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named",
-      "name": "masters",
-      "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+      "name": "managed-keys",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 68 }
     },
     {
       "scope": "named",
-      "name": "parental-agents",
-      "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+      "name": "trust-anchors",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 383 }
     },
     {
       "scope": "named",
-      "name": "primaries",
-      "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "named.dnssec-policy",
-      "name": "parent-registration-delay",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "named.server",
-      "name": "request-sit",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "named.server",
-      "name": "support-ixfr",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+      "name": "trusted-keys",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 385 }
     },
     {
       "scope": "options",
@@ -16849,9 +18908,27 @@
     },
     {
       "scope": "options",
+      "name": "avoid-v4-udp-ports",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 89 }
+    },
+    {
+      "scope": "options",
+      "name": "avoid-v6-udp-ports",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 90 }
+    },
+    {
+      "scope": "options",
       "name": "cache-file",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "options",
+      "name": "catalog-zones",
+      "reason": "unsupported descriptor",
+      "origin": { "path": "doc/misc/options", "line": 93 }
     },
     {
       "scope": "options",
@@ -16879,6 +18956,24 @@
     },
     {
       "scope": "options",
+      "name": "dnsrps-enable",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 125 }
+    },
+    {
+      "scope": "options",
+      "name": "dnsrps-library",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 126 }
+    },
+    {
+      "scope": "options",
+      "name": "dnsrps-options",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 127 }
+    },
+    {
+      "scope": "options",
       "name": "dnssec-enable",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -16888,6 +18983,18 @@
       "name": "dnssec-lookaside",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "options",
+      "name": "dnstap",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 136 }
+    },
+    {
+      "scope": "options",
+      "name": "dnstap-output",
+      "reason": "unsupported syntax",
+      "origin": { "path": "doc/misc/options", "line": 138 }
     },
     {
       "scope": "options",
@@ -16933,6 +19040,12 @@
     },
     {
       "scope": "options",
+      "name": "geoip-directory",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 159 }
+    },
+    {
+      "scope": "options",
       "name": "geoip-use-ecs",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -16960,6 +19073,12 @@
       "name": "host-statistics-max",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "options",
+      "name": "lmdb-mapsize",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 176 }
     },
     {
       "scope": "options",
@@ -17053,6 +19172,12 @@
     },
     {
       "scope": "options",
+      "name": "response-policy",
+      "reason": "unsupported descriptor",
+      "origin": { "path": "doc/misc/options", "line": 269 }
+    },
+    {
+      "scope": "options",
       "name": "rfc2308-type1",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -17062,6 +19187,12 @@
       "name": "root-delegation-only",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "options",
+      "name": "rrset-order",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 273 }
     },
     {
       "scope": "options",
@@ -17136,6 +19267,18 @@
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
+      "scope": "options",
+      "name": "use-v4-udp-ports",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 326 }
+    },
+    {
+      "scope": "options",
+      "name": "use-v6-udp-ports",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 327 }
+    },
+    {
       "scope": "view",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
@@ -17191,9 +19334,27 @@
     },
     {
       "scope": "view",
+      "name": "catalog-zones",
+      "reason": "unsupported descriptor",
+      "origin": { "path": "doc/misc/options", "line": 404 }
+    },
+    {
+      "scope": "view",
       "name": "cleaning-interval",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "view",
+      "name": "dnsrps-enable",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 437 }
+    },
+    {
+      "scope": "view",
+      "name": "dnsrps-options",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 438 }
     },
     {
       "scope": "view",
@@ -17206,6 +19367,12 @@
       "name": "dnssec-lookaside",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "view",
+      "name": "dnstap",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 447 }
     },
     {
       "scope": "view",
@@ -17239,9 +19406,21 @@
     },
     {
       "scope": "view",
+      "name": "lmdb-mapsize",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 469 }
+    },
+    {
+      "scope": "view",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "view",
+      "name": "managed-keys",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 470 }
     },
     {
       "scope": "view",
@@ -17299,6 +19478,12 @@
     },
     {
       "scope": "view",
+      "name": "response-policy",
+      "reason": "unsupported descriptor",
+      "origin": { "path": "doc/misc/options", "line": 556 }
+    },
+    {
+      "scope": "view",
       "name": "rfc2308-type1",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -17308,6 +19493,12 @@
       "name": "root-delegation-only",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "view",
+      "name": "rrset-order",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 558 }
     },
     {
       "scope": "view",
@@ -17323,6 +19514,18 @@
     },
     {
       "scope": "view",
+      "name": "trust-anchors",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 604 }
+    },
+    {
+      "scope": "view",
+      "name": "trusted-keys",
+      "reason": "unsupported list element",
+      "origin": { "path": "doc/misc/options", "line": 605 }
+    },
+    {
+      "scope": "view",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -17334,628 +19537,22 @@
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
-      "scope": "view.server",
-      "name": "request-sit",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "view.server",
-      "name": "support-ixfr",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
       "scope": "zone.forward",
       "name": "delegation-only",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.hint",
-      "name": "delegation-only",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.mirror",
-      "name": "alt-transfer-source",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.mirror",
-      "name": "alt-transfer-source-v6",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.mirror",
-      "name": "masters",
-      "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.mirror",
-      "name": "use-alt-transfer-source",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "alt-transfer-source",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "alt-transfer-source-v6",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "auto-dnssec",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.redirect",
-      "name": "masters",
-      "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "alt-transfer-source",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "alt-transfer-source-v6",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "auto-dnssec",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "masters",
-      "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "use-alt-transfer-source",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.stub",
-      "name": "delegation-only",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.stub",
-      "name": "masters",
-      "reason": "hidden registration",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "zone.stub",
-      "name": "use-alt-transfer-source",
-      "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "named",
-      "name": "zone-in-view",
-      "reason": "in-view requires an earlier view",
-      "origin": { "path": "doc/misc/in-view.zoneopt", "line": 1 }
-    },
-    {
-      "scope": "named",
-      "name": "dyndb",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 35 }
-    },
-    {
-      "scope": "named",
-      "name": "key",
-      "reason": "keys require secret provisioning",
-      "origin": { "path": "doc/misc/options", "line": 43, "last": 46 }
-    },
-    {
-      "scope": "named",
-      "name": "managed-keys",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 68 }
-    },
-    {
-      "scope": "named",
-      "name": "plugin",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 336 }
-    },
-    {
-      "scope": "named",
-      "name": "trust-anchors",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 383 }
-    },
-    {
-      "scope": "named",
-      "name": "trusted-keys",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 385 }
-    },
-    {
-      "scope": "options",
-      "name": "allow-proxy",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 73 }
-    },
-    {
-      "scope": "options",
-      "name": "allow-proxy-on",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 74 }
-    },
-    {
-      "scope": "options",
-      "name": "avoid-v4-udp-ports",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 89 }
-    },
-    {
-      "scope": "options",
-      "name": "avoid-v6-udp-ports",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 90 }
-    },
-    {
-      "scope": "options",
-      "name": "bindkeys-file",
-      "reason": "test only",
-      "origin": { "path": "doc/misc/options", "line": 91 }
-    },
-    {
-      "scope": "options",
-      "name": "catalog-zones",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 93 }
-    },
-    {
-      "scope": "options",
-      "name": "cookie-secret",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 106 }
-    },
-    {
-      "scope": "options",
-      "name": "dialup",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 109 }
-    },
-    {
-      "scope": "options",
-      "name": "directory",
-      "reason": "callback",
-      "origin": { "path": "doc/misc/options", "line": 110 }
-    },
-    {
-      "scope": "options",
-      "name": "dnskey-sig-validity",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 124 }
-    },
-    {
-      "scope": "options",
-      "name": "dnsrps-enable",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 125 }
-    },
-    {
-      "scope": "options",
-      "name": "dnsrps-library",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 126 }
-    },
-    {
-      "scope": "options",
-      "name": "dnsrps-options",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 127 }
-    },
-    {
-      "scope": "options",
-      "name": "dnssec-dnskey-kskonly",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 129 }
-    },
-    {
-      "scope": "options",
-      "name": "dnssec-must-be-secure",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 131 }
-    },
-    {
-      "scope": "options",
-      "name": "dnssec-secure-to-insecure",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 133 }
-    },
-    {
-      "scope": "options",
-      "name": "dnssec-update-mode",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 134 }
-    },
-    {
-      "scope": "options",
-      "name": "dnstap",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 136 }
-    },
-    {
-      "scope": "options",
-      "name": "dnstap-output",
-      "reason": "unsupported syntax",
-      "origin": { "path": "doc/misc/options", "line": 138 }
-    },
-    {
-      "scope": "options",
-      "name": "fetch-quota-params",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 146 }
-    },
-    {
-      "scope": "options",
-      "name": "geoip-directory",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 159 }
-    },
-    {
-      "scope": "options",
-      "name": "heartbeat-interval",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 160 }
-    },
-    {
-      "scope": "options",
-      "name": "keep-response-order",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 171 }
-    },
-    {
-      "scope": "options",
-      "name": "lmdb-mapsize",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 176 }
-    },
-    {
-      "scope": "options",
-      "name": "max-cache-size",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 181 }
-    },
-    {
-      "scope": "options",
-      "name": "max-ixfr-ratio",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 184 }
-    },
-    {
-      "scope": "options",
-      "name": "max-journal-size",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 185 }
-    },
-    {
-      "scope": "options",
-      "name": "max-validation-failures-per-fetch",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 203 }
-    },
-    {
-      "scope": "options",
-      "name": "max-validations-per-fetch",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 204 }
-    },
-    {
-      "scope": "options",
-      "name": "max-zone-ttl",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 205 }
-    },
-    {
-      "scope": "options",
-      "name": "nsec3-test-zone",
-      "reason": "test only",
-      "origin": { "path": "doc/misc/options", "line": 227 }
-    },
-    {
-      "scope": "options",
-      "name": "nxdomain-redirect",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 230 }
-    },
-    {
-      "scope": "options",
-      "name": "response-policy",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 269 }
-    },
-    {
-      "scope": "options",
-      "name": "rrset-order",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 273 }
-    },
-    {
-      "scope": "options",
-      "name": "sig-validity-interval",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 286 }
-    },
-    {
-      "scope": "options",
-      "name": "sig0checks-quota",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 287 }
-    },
-    {
-      "scope": "options",
-      "name": "sig0checks-quota-exempt",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 288 }
-    },
-    {
-      "scope": "options",
-      "name": "sortlist",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 291 }
-    },
-    {
-      "scope": "options",
-      "name": "tkey-domain",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 309 }
-    },
-    {
-      "scope": "options",
-      "name": "tkey-gssapi-credential",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 310 }
-    },
-    {
-      "scope": "options",
-      "name": "update-check-ksk",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 324 }
-    },
-    {
-      "scope": "options",
-      "name": "use-v4-udp-ports",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 326 }
-    },
-    {
-      "scope": "options",
-      "name": "use-v6-udp-ports",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 327 }
-    },
-    {
-      "scope": "view",
-      "name": "allow-proxy",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 390 }
-    },
-    {
-      "scope": "view",
-      "name": "allow-proxy-on",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 391 }
-    },
-    {
-      "scope": "view",
-      "name": "catalog-zones",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 404 }
-    },
-    {
-      "scope": "view",
-      "name": "dialup",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 418 }
-    },
-    {
-      "scope": "view",
-      "name": "dnskey-sig-validity",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 436 }
-    },
-    {
-      "scope": "view",
-      "name": "dnsrps-enable",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 437 }
-    },
-    {
-      "scope": "view",
-      "name": "dnsrps-options",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 438 }
-    },
-    {
-      "scope": "view",
-      "name": "dnssec-dnskey-kskonly",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 440 }
-    },
-    {
-      "scope": "view",
-      "name": "dnssec-must-be-secure",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 442 }
-    },
-    {
-      "scope": "view",
-      "name": "dnssec-secure-to-insecure",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 444 }
-    },
-    {
-      "scope": "view",
-      "name": "dnssec-update-mode",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 445 }
-    },
-    {
-      "scope": "view",
-      "name": "dnstap",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 447 }
-    },
-    {
-      "scope": "view",
-      "name": "dyndb",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 449 }
-    },
-    {
-      "scope": "view",
-      "name": "fetch-quota-params",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 454 }
-    },
-    {
-      "scope": "view",
-      "name": "key",
-      "reason": "keys require secret provisioning",
-      "origin": { "path": "doc/misc/options", "line": 463, "last": 466 }
-    },
-    {
-      "scope": "view",
-      "name": "lmdb-mapsize",
-      "reason": "not configured",
-      "origin": { "path": "doc/misc/options", "line": 469 }
-    },
-    {
-      "scope": "view",
-      "name": "managed-keys",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 470 }
-    },
-    {
-      "scope": "view",
-      "name": "max-cache-size",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 476 }
-    },
-    {
-      "scope": "view",
-      "name": "max-ixfr-ratio",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 479 }
-    },
-    {
-      "scope": "view",
-      "name": "max-journal-size",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 480 }
-    },
-    {
-      "scope": "view",
-      "name": "max-validation-failures-per-fetch",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 497 }
-    },
-    {
-      "scope": "view",
-      "name": "max-validations-per-fetch",
-      "reason": "experimental",
-      "origin": { "path": "doc/misc/options", "line": 498 }
-    },
-    {
-      "scope": "view",
-      "name": "max-zone-ttl",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 499 }
-    },
-    {
-      "scope": "view",
-      "name": "nsec3-test-zone",
-      "reason": "test only",
-      "origin": { "path": "doc/misc/options", "line": 518 }
-    },
-    {
-      "scope": "view",
-      "name": "nxdomain-redirect",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 521 }
-    },
-    {
-      "scope": "view",
-      "name": "plugin",
-      "reason": "unsupported tuple field",
-      "origin": { "path": "doc/misc/options", "line": 524 }
-    },
-    {
-      "scope": "view",
-      "name": "response-policy",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 556 }
-    },
-    {
-      "scope": "view",
-      "name": "rrset-order",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 558 }
-    },
-    {
-      "scope": "view",
-      "name": "sig-validity-interval",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 590 }
-    },
-    {
-      "scope": "view",
-      "name": "sortlist",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 593 }
-    },
-    {
-      "scope": "view",
-      "name": "trust-anchors",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 604 }
-    },
-    {
-      "scope": "view",
-      "name": "trusted-keys",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/options", "line": 605 }
-    },
-    {
-      "scope": "view",
-      "name": "update-check-ksk",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/options", "line": 607 }
     },
     {
       "scope": "zone.forward",
       "name": "type",
       "reason": "scope discriminator",
       "origin": { "path": "doc/misc/forward.zoneopt", "line": 2 }
+    },
+    {
+      "scope": "zone.hint",
+      "name": "delegation-only",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.hint",
@@ -17971,15 +19568,15 @@
     },
     {
       "scope": "zone.mirror",
-      "name": "max-ixfr-ratio",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/mirror.zoneopt", "line": 16 }
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.mirror",
-      "name": "max-journal-size",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/mirror.zoneopt", "line": 17 }
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.mirror",
@@ -17988,64 +19585,28 @@
       "origin": { "path": "doc/misc/mirror.zoneopt", "line": 2 }
     },
     {
-      "scope": "zone.primary",
-      "name": "dialup",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 20 }
+      "scope": "zone.mirror",
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.primary",
-      "name": "dnskey-sig-validity",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 22 }
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.primary",
-      "name": "dnssec-dnskey-kskonly",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 23 }
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.primary",
-      "name": "dnssec-secure-to-insecure",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 26 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "dnssec-update-mode",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 27 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "max-ixfr-ratio",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 37 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "max-journal-size",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 38 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "max-zone-ttl",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 44 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "nsec3-test-zone",
-      "reason": "test only",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 51 }
-    },
-    {
-      "scope": "zone.primary",
-      "name": "sig-validity-interval",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 59 }
+      "name": "auto-dnssec",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.primary",
@@ -18055,21 +19616,9 @@
     },
     {
       "scope": "zone.primary",
-      "name": "update-check-ksk",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 60 }
-    },
-    {
-      "scope": "zone.primary",
       "name": "update-policy",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/primary.zoneopt", "line": 61 }
-    },
-    {
-      "scope": "zone.redirect",
-      "name": "max-zone-ttl",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/redirect.zoneopt", "line": 12 }
     },
     {
       "scope": "zone.redirect",
@@ -18079,51 +19628,21 @@
     },
     {
       "scope": "zone.secondary",
-      "name": "dialup",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 12 }
+      "name": "alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
-      "name": "dnskey-sig-validity",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 14 }
+      "name": "alt-transfer-source-v6",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
-      "name": "dnssec-dnskey-kskonly",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 15 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "dnssec-update-mode",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 18 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "max-ixfr-ratio",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 28 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "max-journal-size",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 29 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "nsec3-test-zone",
-      "reason": "test only",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 49 }
-    },
-    {
-      "scope": "zone.secondary",
-      "name": "sig-validity-interval",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 59 }
+      "name": "auto-dnssec",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.secondary",
@@ -18133,9 +19652,9 @@
     },
     {
       "scope": "zone.secondary",
-      "name": "update-check-ksk",
-      "reason": "obsolete",
-      "origin": { "path": "doc/misc/secondary.zoneopt", "line": 63 }
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.static-stub",
@@ -18145,9 +19664,9 @@
     },
     {
       "scope": "zone.stub",
-      "name": "dialup",
-      "reason": "deprecated",
-      "origin": { "path": "doc/misc/stub.zoneopt", "line": 7 }
+      "name": "delegation-only",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "zone.stub",
@@ -18156,16 +19675,22 @@
       "origin": { "path": "doc/misc/stub.zoneopt", "line": 2 }
     },
     {
+      "scope": "zone.stub",
+      "name": "use-alt-transfer-source",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
       "scope": "named.dnssec-policy",
       "name": "keys",
       "reason": "unsupported list element",
       "origin": { "path": "doc/misc/options", "line": 18 }
     },
     {
-      "scope": "named.key",
-      "name": "secret",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 45 }
+      "scope": "named.dnssec-policy",
+      "name": "parent-registration-delay",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "named.logging.channel",
@@ -18181,21 +19706,27 @@
     },
     {
       "scope": "named.server",
-      "name": "keys",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 345 }
+      "name": "request-sit",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
-      "scope": "view.key",
-      "name": "secret",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 465 }
+      "scope": "named.server",
+      "name": "support-ixfr",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
       "scope": "view.server",
-      "name": "keys",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 566 }
+      "name": "request-sit",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
+    },
+    {
+      "scope": "view.server",
+      "name": "support-ixfr",
+      "reason": "ancient",
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     }
   ]
 }

@@ -26,5 +26,13 @@ type 'a row =
 
 val parse : scope -> string -> shape row list
 val find : scope -> string -> shape row list -> shape row
+
+val described
+  :  origin:Polyglot.Schema.origin
+  -> name:string
+  -> flags:string list
+  -> syntax:string
+  -> shape row
+
 val syntax : string -> string
 val read : Polyglot.Source.t -> (string * shape row) list * (string * shape row) list

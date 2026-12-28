@@ -72,8 +72,13 @@ let local language scope (form : form) =
   let delegated = delegated language id in
   let notice =
     match language, id with
-    | "bind", ("named.dlz.database" | "view.dlz.database" | "named.key-store.pkcs11-uri")
-      ->
+    | ( "bind"
+      , ( "named.dlz.database"
+        | "view.dlz.database"
+        | "named.key-store.pkcs11-uri"
+        | "named.key.secret"
+        | "view.key.secret"
+        | "options.cookie-secret" ) ) ->
       Some
         "Keep credentials out of BIND settings. Nix stores the configuration and may \
          print it in build logs."

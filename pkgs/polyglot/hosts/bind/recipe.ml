@@ -7,12 +7,6 @@ let check_version version =
   | _ -> Source.fail "configure.ac: expected a BIND 9.20 release, got %s" version
 ;;
 
-let reason = function
-  | "notconfigured" -> "not configured"
-  | "testonly" -> "test only"
-  | flag -> flag
-;;
-
 let select
       ~docs
       ~ports:(ports, evidence)
@@ -37,16 +31,34 @@ let select
   let cardinality = if List.mem "multi" descriptor.flags then Many else Optional in
   let exported = List.filter (( <> ) "not configured") row.flags in
   let make ?(space = " ") ?review ?identity ?(extra = []) args pieces =
-    let review =
-      if id = "named.controls" && name = "unix"
-      then
-        Some
-          "This parser accepts Unix controls. The 9.20 configuration checker rejects \
+    let notes =
+      match id, name with
+      | "named.controls", "unix" ->
+        [ "The 9.20 parser accepts Unix controls but the configuration checker rejects \
            them."
-      else review
+        ]
+      | "options", "directory" ->
+        [ "This changes the base directory for later relative paths." ]
+      | _ -> []
     in
-    let expected = if cardinality = Many then [ "may occur multiple times" ] else [] in
-    if exported <> expected then stale "without additional export flags";
+    let flags =
+      List.filter
+        (fun flag -> not (List.mem flag [ "multi"; "callback" ]))
+        descriptor.flags
+    in
+    let flags =
+      if flags = []
+      then []
+      else [ "BIND flags this declaration as " ^ String.concat ", " flags ^ "." ]
+    in
+    let review =
+      match Option.to_list review @ notes @ flags with
+      | [] -> None
+      | items -> Some (String.concat " " items)
+    in
+    let expected = Discovery.exported_flags (id ^ "." ^ name) descriptor.flags in
+    if List.sort String.compare exported <> expected
+    then stale "with matching export flags";
     Either.Left
       (form
          ?review
@@ -136,14 +148,14 @@ let select
          ~extra:evidence
          (Integer [ 0L, 65534L ])
      | _ -> stale "with one unsigned integer port")
-  | _, _, codec, flags, body ->
-    (match List.filter (( <> ) "multi") flags with
-     | _ :: _ as flags -> exclude (String.concat ", " (List.map reason flags))
-     | [] ->
+  | _, _, codec, _, body ->
+    (match Discovery.unavailable descriptor with
+     | Some why -> exclude why
+     | None ->
        (match codec, body with
         | Aml, [ Address_match_list ] -> collection Matches.list
-        | String, [ Atom "<string>" ] | Quoted, [ Atom "<quoted_string>" ] ->
-          scalar Matches.quoted
+        | (String | Sensitive), [ Atom "<string>" ] | Quoted, [ Atom "<quoted_string>" ]
+          -> scalar Matches.quoted
         | List item, [ Complex ] ->
           (match Fields.list_item item with
            | Some name -> collection (Matches.series name)
@@ -152,7 +164,6 @@ let select
           make
             [ "value", Block (id ^ "." ^ name) ]
             [ Literal "{\n"; Argument "value"; Literal "\n}" ]
-        | Named_map, _ when name = "key" -> exclude "keys require secret provisioning"
         | Tuple [ ("name", String); ("options", Map) ], [ Atom "<string>"; Complex ]
         | Named_map, [ Atom "<string>"; Complex ] -> named (id ^ "." ^ name)
         | Prefix_map, [ Atom "<netprefix>"; Complex ] ->
@@ -169,7 +180,11 @@ let select
         | Tuple fields, _ ->
           let identity, prefix, fields =
             match fields with
-            | ("name", String) :: rest when scope = Named && name = "remote-servers" ->
+            | ("name", String) :: rest
+              when scope = Named
+                   && List.mem
+                        name
+                        [ "remote-servers"; "masters"; "primaries"; "parental-agents" ] ->
               ( Some "name"
               , [ [ "name", Matches.quoted ], [ Literal " "; Argument "name" ] ]
               , rest )
@@ -180,6 +195,9 @@ let select
              let args, emit = Fields.join (prefix @ [ part ]) in
              make ~space:"" ?identity args emit
            | None -> exclude "unsupported tuple field")
+        | Unquoted, [ Atom "<string>" ] -> scalar Fields.bare
+        | Bracketed, [ Complex ] -> scalar Braced
+        | Other ("server_key", "<server_key>"), _ -> scalar Matches.quoted
         | Other ("void", ""), [] -> make ~space:"" [] []
         | Other ("duration", "<duration>"), _ ->
           scalar ~review:"BIND checks the duration or TTL literal." Word
