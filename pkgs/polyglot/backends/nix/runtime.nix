@@ -103,11 +103,19 @@ let
         description = "Name of an integer constant.";
       };
     });
-    quoted = arg: types.addCheck types.str (s:
-      let n = builtins.stringLength s; in
-      n >= (arg.length.min or 0) && n <= arg.length.max &&
-        builtins.match "[^\"\n\r]*" s != null &&
-        lib.all (c: !lib.hasInfix c s) (lib.stringToCharacters (arg.forbid or "")));
+    quoted = arg:
+      let
+        minimum = arg.length.min or 0;
+        valid = s:
+          let n = builtins.stringLength s; in
+          n >= minimum && n <= arg.length.max &&
+            builtins.match "[^\"\n\r]*" s != null &&
+            lib.all (c: !lib.hasInfix c s) (lib.stringToCharacters (arg.forbid or ""));
+      in
+      types.addCheck types.str valid // {
+        description = "single-line string of ${toString minimum} to ${toString arg.length.max} bytes without double quotes"
+          + lib.optionalString (arg ? forbid) " or characters in ${builtins.toJSON arg.forbid}";
+      };
     enum = arg: types.enum arg.tokens;
     lexeme = arg: types.strMatching arg.pattern;
     escaped = arg: types.addCheck types.str (x: canQuote x || (arg ? bare && builtins.match arg.bare x != null));

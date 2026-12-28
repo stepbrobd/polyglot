@@ -112,7 +112,7 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
       let last = List.length rule.rhs - if rule.rhs = tokens then 0 else 1 in
       let slot = last - List.length rest in
       match token with
-      | "text" -> Some (Limits.text source build evidence rule slot)
+      | "text" -> Some (Limits.text source build evidence rule)
       | "expr" ->
         let ranges, at = Limits.integer source rule slot in
         let kind, origins = integer ranges in

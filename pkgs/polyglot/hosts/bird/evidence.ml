@@ -13,12 +13,22 @@ let detect_version ?major source =
   version
 ;;
 
+let uncomment path text =
+  match Filename.extension path with
+  | ".c" | ".h" -> Polyglot_bison.Grammar.c_code ~keep_literals:true text
+  | _ -> text
+;;
+
 (* the reviewed fragments are identical across releases but move between lines *)
 let section path text =
+  let active = Array.of_list (String.split_on_char '\n' (uncomment path text)) in
   let lines = Array.of_list (String.split_on_char '\n' text) in
   fun start size digest ->
     let find i line =
-      if String.trim line <> start || i + size > Array.length lines
+      if
+        String.trim line <> start
+        || String.trim active.(i) = ""
+        || i + size > Array.length lines
       then None
       else (
         let excerpt = Array.sub lines i size |> Array.to_list |> String.concat "\n" in
@@ -37,7 +47,7 @@ let excerpt source path expected =
   let lines text =
     String.split_on_char '\n' text |> List.map (fun s -> normalize (String.trim s))
   in
-  let expected = lines expected in
+  let expected = lines (uncomment path expected) in
   let size = List.length expected in
   let rec search line spans = function
     | [] -> Build.unique (path ^ " section " ^ List.hd expected) spans
@@ -49,7 +59,7 @@ let excerpt source path expected =
       in
       search (line + 1) spans tail
   in
-  search 1 [] (lines (Source.read source path))
+  search 1 [] (lines (uncomment path (Source.read source path)))
 ;;
 
 let member source path structure declaration =
@@ -75,8 +85,11 @@ let member source path structure declaration =
 ;;
 
 let bound source path name =
-  let pattern = Re.Perl.compile_pat ("^#define\\s+" ^ name ^ "\\s+([0-9]+)$") in
+  let pattern =
+    Re.Perl.compile_pat ("^#define\\s+" ^ name ^ "\\s+([1-9][0-9]*|0[xX][a-fA-F0-9]+)$")
+  in
   Source.read source path
+  |> uncomment path
   |> String.split_on_char '\n'
   |> List.mapi (fun n line ->
     Option.map
@@ -85,7 +98,7 @@ let bound source path name =
          match int_of_string_opt digits with
          | Some limit when limit > 0 -> limit, origin path (n + 1)
          | _ -> Source.fail "invalid %s %s" name digits)
-      (Re.exec_opt pattern line))
+      (Re.exec_opt pattern (String.trim line)))
   |> List.filter_map Fun.id
   |> Build.unique name
 ;;
@@ -107,6 +120,17 @@ let read source =
   let lex = review Build.lexer_path in
   let max_length, limit = bound source "conf/conf.h" "SYM_MAX_LEN" in
   let buffer, size = bound source Build.lexer_path "QUOTED_BUFFER_SIZE" in
+  let initialization =
+    excerpt
+      source
+      Build.lexer_path
+      {|static char quoted_buffer_data[QUOTED_BUFFER_SIZE];
+static inline void quoted_buffer_init(void) {
+  quoted_buffer.used = 0;
+  quoted_buffer.size = QUOTED_BUFFER_SIZE;
+  quoted_buffer.data = quoted_buffer_data;
+}|}
+  in
   { word =
       [ lex
           "ALPHA [a-zA-Z_]"
@@ -129,6 +153,7 @@ let read source =
   ; text_length = buffer - 1
   ; quoted =
       [ size
+      ; initialization
       ; lex
           {|["] {|}
           15
@@ -157,6 +182,28 @@ let read source =
           3
           "ca8dd64368d2d5ced08ccaf6a47a3e201f076f130502272eb3c1819ffbceb1e9"
       ; limit
+      ; excerpt
+          source
+          Build.lexer_path
+          {|['] {
+  BEGIN(APOSTROPHED);
+  quoted_buffer_init();
+}
+
+<APOSTROPHED>{ALNUM}|[-]|[.:] BUFFER_PUSH(quoted_buffer) = yytext[0];
+<APOSTROPHED>\n cf_error("Unterminated symbol");
+<APOSTROPHED><<EOF>> cf_error("Unterminated symbol");
+<APOSTROPHED>['] {
+  BEGIN(INITIAL);
+  BUFFER_PUSH(quoted_buffer) = 0;
+  return cf_lex_symbol(quoted_buffer_data);
+}
+<APOSTROPHED>. cf_error("Invalid character in apostrophed symbol");|}
+      ; excerpt
+          source
+          Build.lexer_path
+          "({XIGIT}{2}){10,}|{XIGIT}{2}(:{XIGIT}{2}){9,}|hex:({XIGIT}{2}*|{XIGIT}{2}(:{XIGIT}{2})*) \
+           {"
       ]
   ; device =
       review

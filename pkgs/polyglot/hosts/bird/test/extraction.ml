@@ -543,6 +543,10 @@ let limits () =
   check {|if ($4 >= 500) cf_error("bad");|} 4 [ 0L, 499L ];
   check {|if ($4 >= 500) { cf_error("bad"); }|} 4 [ 0L, 499L ];
   check {|if (enabled()) { init(); if ($2 > 14) cf_error("bad"); }|} 2 Scalars.uint32;
+  check
+    {|if ((($2 == 1) || ($2 >= 3) || ($2 == 2)) == 0) cf_error("bad");|}
+    2
+    Scalars.uint32;
   check {|if (disabled) return; if ($4 >= 500) cf_error("bad");|} 4 Scalars.uint32
 ;;
 

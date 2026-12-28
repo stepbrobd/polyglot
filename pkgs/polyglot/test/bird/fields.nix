@@ -28,7 +28,7 @@ let
             boolean = id != "pipe" || key != "import-keep-filtered";
             integer = [ 0 ];
             integer_expr =
-              if key == "tx-buffer-limit" || key == "ecmp-limit" then builtins.elemAt (builtins.head arg.ranges) 1
+              if builtins.elem key [ "tx-buffer-limit" "ecmp-limit" "vni" ] then builtins.elemAt (builtins.head arg.ranges) 1
               else if lib.hasSuffix "version" key then 1 else 10;
             symbol = if key == "peer-table" then "backup" else if key == "igp-table" then [ "master4" "master6" ] else "master4";
             ip = "192.0.2.1";

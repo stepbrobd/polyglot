@@ -164,6 +164,22 @@ rejectReplacement sysdep/cf/linux.h '#define CONFIG_IP6_SADR_KERNEL' $'#if 0\n#d
   'conditional kernel channel'
 rejectReplacement lib/strtoul.c 'i<=(64/4)' 'i<=(32/4)' \
   "lib/strtoul.c section bstrtoul16"
+rejectReplacement conf/cf-lex.l 'quoted_buffer.size = QUOTED_BUFFER_SIZE;' \
+  'quoted_buffer.size = QUOTED_BUFFER_SIZE / 2;' 'section static char quoted_buffer_data'
+rejectReplacement conf/cf-lex.l '<APOSTROPHED>{ALNUM}|[-]|[.:]' '<APOSTROPHED>{ALNUM}|[-]' "section [']"
+rejectReplacement proto/bmp/bmp.h '#define MIB_II_STR_LEN 255' '#define MIB_II_STR_LEN 0100' 'MIB_II_STR_LEN'
+rejectReplacement nest/iface.c 'strncpy(i->name, name, sizeof(i->name)-1);' \
+  $'/*\nstrncpy(i->name, name, sizeof(i->name)-1);\n*/\nstrncpy(i->name, name, 12);' 'section strncpy'
+for rule in 'BMP_CFG->sys_name = $4;' 'this_proto->vrf = if_get_by_name($2);'; do
+  case $rule in
+    BMP*) grammar=proto/bmp/config.Y ;;
+    *) grammar=nest/config.Y ;;
+  esac
+  files=("$grammar" obj/conf/cf-parse.y)
+  substituteInPlace "${files[@]}" --replace-fail "$rule" "unknown_assignment();"
+  expectRejection 'unknown text assignment'
+  substituteInPlace "${files[@]}" --replace-fail "unknown_assignment();" "$rule"
+done
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
 polyglot inspect --host "$profile" --source . | jq -e '

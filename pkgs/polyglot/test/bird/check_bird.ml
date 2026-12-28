@@ -550,6 +550,10 @@ let () =
     ; [ bgp ~name:"master4" "template" [] ]
     ; [ table "ipv6" "master4" ]
     ; [ report "missing" ]
+    ; [ template "evpn" (value "evpn.vni" (`Int 16777216)) ]
+    ; [ item "root.define" [ "name", `String "VNI_HIGH"; "value", `Int 16777217 ]
+      ; template "evpn" (value "evpn.vni" (`Assoc [ "symbol", `String "VNI_HIGH" ]))
+      ]
     ; [ template "bmp" (value "bmp.tx-buffer-limit" (`Int 4194304)) ]
     ; [ template "bmp" (value "bmp.system-name" (`String "")) ]
     ; [ template "bmp" (value "bmp.system-description" (`String (String.make 256 'x'))) ]

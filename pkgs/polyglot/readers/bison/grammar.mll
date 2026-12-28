@@ -130,22 +130,27 @@ and code region = parse
   | eof | ['\'' '"'] { fail lexbuf "unfinished C code or string" }
   | _ { code region lexbuf }
 
-and mask buffer = parse
+and mask keep_literals buffer = parse
   | "/*" {
       let start = lexeme_start lexbuf in
       comment lexbuf;
       hide buffer start (lexeme_end lexbuf);
-      mask buffer lexbuf
+      mask keep_literals buffer lexbuf
     }
-  | line_comment | literal {
+  | line_comment {
       hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
       advance lexbuf;
-      mask buffer lexbuf
+      mask keep_literals buffer lexbuf
     }
-  | '\n' { new_line lexbuf; mask buffer lexbuf }
+  | literal {
+      if not keep_literals then hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
+      advance lexbuf;
+      mask keep_literals buffer lexbuf
+    }
+  | '\n' { new_line lexbuf; mask keep_literals buffer lexbuf }
   | ['\'' '"'] { fail lexbuf "unfinished C literal" }
   | eof { () }
-  | _ { mask buffer lexbuf }
+  | _ { mask keep_literals buffer lexbuf }
 
 and initial text = parse
   | "/*" { comment lexbuf; initial text lexbuf }
@@ -172,9 +177,9 @@ and initial_body text = parse
 
 {
 (* keep offsets and line numbers when matching C outside literals and comments *)
-let c_code text =
+let c_code ?(keep_literals = false) text =
   let buffer = Bytes.of_string text in
-  mask buffer (from_string text);
+  mask keep_literals buffer (from_string text);
   Bytes.to_string buffer
 
 let initial_actions text = initial text (from_string text)

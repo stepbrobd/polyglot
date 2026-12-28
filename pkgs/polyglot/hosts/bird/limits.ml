@@ -50,22 +50,25 @@ let straight_line code =
 let restrict source slot action =
   let lower = 0L
   and upper = 4294967295L in
-  let bound (lo, hi, origins) condition =
+  let comparison condition =
     let condition =
       if
         String.starts_with ~prefix:"(" condition && String.ends_with ~suffix:")" condition
       then String.sub condition 1 (String.length condition - 2)
       else condition
     in
-    match Re.exec_opt comparison condition with
-    | Some m when Re.Group.get m 1 = slot ->
+    Re.exec_opt comparison condition
+  in
+  let bound (lo, hi, origins) m =
+    if Re.Group.get m 1 = slot
+    then (
       let n, at = literal source (Re.Group.get m 3) in
-      (match Re.Group.get m 2 with
-       | "<" -> max lo n, hi, at @ origins
-       | "<=" -> max lo (Int64.succ n), hi, at @ origins
-       | ">" -> lo, min hi n, at @ origins
-       | _ -> lo, min hi (Int64.pred n), at @ origins)
-    | _ -> lo, hi, origins
+      match Re.Group.get m 2 with
+      | "<" -> max lo n, hi, at @ origins
+      | "<=" -> max lo (Int64.succ n), hi, at @ origins
+      | ">" -> lo, min hi n, at @ origins
+      | _ -> lo, min hi (Int64.pred n), at @ origins)
+    else lo, hi, origins
   in
   let start =
     if Re.all checked16 action |> List.exists (fun m -> Re.Group.get m 1 = slot)
@@ -84,7 +87,13 @@ let restrict source slot action =
     else lower, upper, []
   in
   let test acc m =
-    Re.split (Re.compile (Re.str "||")) (Re.Group.get m 1) |> List.fold_left bound acc
+    let terms =
+      Re.split (Re.compile (Re.str "||")) (Re.Group.get m 1) |> List.map comparison
+    in
+    (* an unrecognized term can change the truth value of the whole condition *)
+    if List.for_all Option.is_some terms
+    then List.fold_left bound acc (List.map Option.get terms)
+    else acc
   in
   let lo, hi, origins = List.fold_left test start (Re.all guard action) in
   [ lo, hi ], origins
@@ -116,6 +125,10 @@ let integer source (rule : Grammar.rule) slot =
     , Evidence.excerpt source "sysdep/config.h" "typedef uint8_t u8;" :: origins )
   in
   match rule.lhs, rule.rhs with
+  | "evpn_proto_item", [ "VNI"; "expr" ] ->
+    check "EVPN_CFG->vni=$2;";
+    let limit, origin = Evidence.bound source "lib/evpn.h" "EVPN_VNI_MAX" in
+    [ 0L, Int64.of_int limit ], [ origin ]
   | "rip_proto_item", [ "INFINITY"; "expr" ] ->
     check "RIP_CFG->infinity=$2;";
     byte (storage source rule "rip" "u8 infinity;")
@@ -149,33 +162,31 @@ let description = function
     Some
       "MiB. Limit the page count to 32 bits for all supported page sizes, including 1 \
        KiB."
-  | ("ospf_proto_item" | "rip_proto_item"), ("ecmp-limit" | "infinity") ->
-    Some "BIRD stores this value in an unsigned byte."
+  | "evpn_proto_item", "vni" ->
+    Some
+      "Limit the identifier to EVPN_VNI_MAX even when the parser accepts larger values."
+  | ("ospf_proto_item" | "rip_proto_item"), "ecmp-limit" ->
+    Some
+      "BIRD stores the limit in an unsigned byte. Zero disables ECMP. With ECMP off the \
+       limit is ignored."
+  | "rip_proto_item", "infinity" ->
+    Some "BIRD stores the metric in an unsigned byte. RIPng reserves 255 for next hops."
   | _ -> None
 ;;
 
-let text source build (evidence : Evidence.t) (rule : Grammar.rule) slot =
+let text source build (evidence : Evidence.t) (rule : Grammar.rule) =
   let origins = Build.plain build "text" "TEXT" :: evidence.quoted in
   let make ?(min_length = 0) ?(forbid = "") limit extra =
     let max_length = min limit evidence.text_length in
     Schema.Quoted { min_length; max_length; forbid }, origins @ extra
   in
   let code = Build.code rule in
-  let interface = Printf.sprintf "if_get_by_name($%d)" slot in
-  match rule.lhs, rule.rhs with
-  | "bgp_proto", [ "bgp_proto"; "DYNAMIC"; "NAME"; "text"; "';'" ] ->
-    make ~forbid:"%" (evidence.max_length - 16) evidence.bounds
-  | "bmp_proto", [ "bmp_proto"; "SYSTEM"; ("NAME" | "DESCRIPTION"); "text"; "';'" ] ->
-    if
-      not
-        (String.starts_with
-           ~prefix:
-             "if(!$4||(strlen($4)==0))cf_error();elseif(strlen($4)>MIB_II_STR_LEN)cf_error();"
-           code)
-    then Source.fail "unknown BMP text checks in %s" (Grammar.describe rule);
-    let limit, at = Evidence.bound source "proto/bmp/bmp.h" "MIB_II_STR_LEN" in
-    make ~min_length:1 limit [ at ]
-  | _ when String.includes ~affix:interface code ->
+  let check allowed =
+    if not (List.mem code allowed)
+    then Source.fail "unknown text assignment for %s" (Grammar.describe rule)
+  in
+  let interface allowed =
+    check allowed;
     make
       15
       [ Evidence.member source "nest/iface.h" "iface" "char name[16];"
@@ -184,5 +195,28 @@ let text source build (evidence : Evidence.t) (rule : Grammar.rule) slot =
           "nest/iface.c"
           "strncpy(i->name, name, sizeof(i->name)-1);"
       ]
+  in
+  match rule.lhs, rule.rhs with
+  | "bgp_proto", [ "bgp_proto"; "DYNAMIC"; "NAME"; "text"; "';'" ] ->
+    make ~forbid:"%" (evidence.max_length - 16) evidence.bounds
+  | ( "bmp_proto"
+    , [ "bmp_proto"; "SYSTEM"; (("NAME" | "DESCRIPTION") as field); "text"; "';'" ] ) ->
+    let target = if field = "NAME" then "sys_name" else "sys_descr" in
+    check
+      [ "if(!$4||(strlen($4)==0))cf_error();elseif(strlen($4)>MIB_II_STR_LEN)cf_error();BMP_CFG->"
+        ^ target
+        ^ "=$4;"
+      ];
+    let limit, at = Evidence.bound source "proto/bmp/bmp.h" "MIB_II_STR_LEN" in
+    make ~min_length:1 limit [ at ]
+  | "proto_item", [ "VRF"; "text" ] ->
+    let assign = "this_proto->vrf=if_get_by_name($2);" in
+    interface [ assign; assign ^ "this_proto->vrf_set=1;" ]
+  | "kbr_proto_item", [ "BRIDGE"; "DEVICE"; "text" ] ->
+    interface [ "KBR_CFG->bridge_dev=if_get_by_name($3);" ]
+  | "bgp_proto", [ "bgp_proto"; "INTERFACE"; "text"; "';'" ] ->
+    interface [ "BGP_CFG->iface=if_get_by_name($3);" ]
+  | _ when String.includes ~affix:"if_get_by_name(" code ->
+    Source.fail "unreviewed interface field in %s" (Grammar.describe rule)
   | _ -> make evidence.text_length []
 ;;

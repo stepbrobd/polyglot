@@ -155,6 +155,7 @@ let read ?major dir =
         @ (if List.mem "bmp" features
            then [ "proto/bmp/bmp.h"; "sysdep/unix/alloc.c" ]
            else [])
+        @ (if List.mem "evpn" features then [ "lib/evpn.h" ] else [])
         @ (if List.mem "rpki" features then [ "proto/rpki/rpki.h" ] else [])
         @
         if bgp

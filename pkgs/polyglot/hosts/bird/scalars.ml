@@ -74,7 +74,7 @@ let direct build (rule : Grammar.rule) slot =
 ;;
 
 let quoted source build (evidence : Evidence.t) rule tokens slot =
-  let kind, origins = Limits.text source build evidence rule slot in
+  let kind, origins = Limits.text source build evidence rule in
   let review = "Use a single-line string without double quotes." in
   match tokens with
   | [ "DYNAMIC"; "NAME" ] ->
@@ -91,12 +91,10 @@ let quoted source build (evidence : Evidence.t) rule tokens slot =
         "%s BIRD rejects %% and names longer than %d bytes."
         review
         (evidence.max_length - 16) )
+  | [ "INTERFACE" ] -> kind, origins, "A longer name would be truncated by BIRD."
   | _ ->
-    (match tokens with
-     | [ "INTERFACE" ] ->
-       Build.check build rule ~action:"BGP_CFG->iface = if_get_by_name($3);"
-     | _ -> direct build rule slot);
-    kind, origins, review ^ " BIRD checks content and length."
+    direct build rule slot;
+    kind, origins, review
 ;;
 
 (* guards and signed storage constrain literals and referenced constants alike *)
