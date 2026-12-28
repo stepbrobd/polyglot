@@ -25,15 +25,6 @@ let
   ]);
   wrapped = builtins.head prefix.symbols == "symbol_known";
   known = tag (select "symbol_known" (p: p.symbols == [ "CF_SYM_KNOWN" ]));
-  reference = tree:
-    if !(tree ? ${tag prefix}) then null else
-    let
-      target = builtins.head tree.${tag prefix};
-      text = if wrapped then builtins.head target.${known} else target;
-      quoted = builtins.match "'(.*)'" text;
-    in
-    if wrapped && !(target ? ${known}) then null
-    else if quoted == null then text else builtins.head quoted;
   call = name: args:
     let
       target = if wrapped then { ${known} = [ (spell name) ]; } else spell name;
@@ -56,7 +47,6 @@ in
       description = "Call a merged declaration with one Nix argument per parameter, or `{ }` for no parameters. The result is a checked program expression.";
     };
     "root.syntax-function" = {
-      inherit reference;
       apply = name: self: curry (lib.defaultTo [ ] self.args) (call name);
       description = "Call a merged declaration with one term tree per parameter, or `{ }` for no parameters. The result is a term tree.";
     };

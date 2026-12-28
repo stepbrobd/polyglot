@@ -442,6 +442,7 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies inherited queries;
+  binding = import ./binding.nix { inherit base lib root rejects; };
   syntax = derivation.text;
   restricted = lib.versions.major schema.host.version == "3";
   input = derivation.document;

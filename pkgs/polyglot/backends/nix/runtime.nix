@@ -572,7 +572,7 @@ let
           indices = map (item: item.index) items;
           order =
             if id == scope && presentation ? order
-            then presentation.order { inherit lib byId items syntax calls; spec = schema.program or null; explicit = requested != null; }
+            then presentation.order { inherit lib byId items syntax; spec = schema.program or null; explicit = requested != null; }
             else indices;
           anonymous = builtins.filter (i: (builtins.elemAt items i).name == null);
         in

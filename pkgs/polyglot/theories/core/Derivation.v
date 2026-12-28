@@ -18,9 +18,9 @@ Arguments Leaf {Tag Word} _.
 Arguments Branch {Tag Word} _ _.
 
 Section Derivation.
-Context {Key Tag Word : Type}
+Context {Key Tag Raw Word : Type}
         (lookup : Key → Tag → option (list (part Key Word)))
-        (accept : Key → Word → bool).
+        (scan : Key → Raw → option Word).
 
 (* emit into a suffix to avoid copying the yield of a subtree *)
 Fixpoint fill (rhs : list (part Key Word))
@@ -38,9 +38,9 @@ Fixpoint fill (rhs : list (part Key Word))
   | _, _ => None
   end.
 
-Fixpoint emit (t : tree Tag Word) (k : Key) (tail : list Word) {struct t} :=
+Fixpoint emit (t : tree Tag Raw) (k : Key) (tail : list Word) {struct t} :=
   match t with
-  | Leaf w => if accept k w then Some (w :: tail) else None
+  | Leaf r => option_map (fun w => w :: tail) (scan k r)
   | Branch tag children =>
       match lookup k tag with
       | Some rhs => fill rhs (map emit children) tail
@@ -50,13 +50,13 @@ Fixpoint emit (t : tree Tag Word) (k : Key) (tail : list Word) {struct t} :=
 
 Definition render k t := emit t k [].
 
-Inductive derives : Key → tree Tag Word → list Word → Prop :=
-| token k w :
-    accept k w = true → derives k (Leaf w) [w]
+Inductive derives : Key → tree Tag Raw → list Word → Prop :=
+| token k r w :
+    scan k r = Some w → derives k (Leaf r) [w]
 | rule k tag children rhs ws :
     lookup k tag = Some rhs → expands rhs children ws →
     derives k (Branch tag children) ws
-with expands : list (part Key Word) → list (tree Tag Word) → list Word → Prop :=
+with expands : list (part Key Word) → list (tree Tag Raw) → list Word → Prop :=
 | empty : expands [] [] []
 | fixed w rhs ts ws :
     expands rhs ts ws → expands (Fixed w :: rhs) ts (w :: ws)
@@ -102,11 +102,11 @@ Qed.
 
 Local Lemma emit_spec t : correct t.
 Proof.
-  induction t as [w|tag ts IH]; unfold correct; intros k tail out; simpl.
+  induction t as [r|tag ts IH]; unfold correct; intros k tail out; simpl.
   - split.
-    + destruct (accept k w) eqn:E; [injection 1 as <- | discriminate].
+    + destruct (scan k r) as [w|] eqn:E; [injection 1 as <- | discriminate].
       exists [w]. split; [now constructor | reflexivity].
-    + intros [ws [E ->]]. inversion E as [? ? ok|]; subst. now rewrite ok.
+    + intros [ws [E ->]]. inversion E as [? ? ? ok|]; subst. now rewrite ok.
   - split.
     + destruct (lookup k tag) as [rhs|] eqn:E; [|discriminate].
       rewrite (fill_spec rhs ts IH). intros [ws [parts ->]].

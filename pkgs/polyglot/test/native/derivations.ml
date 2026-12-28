@@ -195,7 +195,8 @@ let yields =
     in
     let fixed =
       Schema.render_syntax schema ~at:"test" ~start:"stmts" tree
-      |> List.filter_map (fun t -> if t.Schema.fixed then Some t.spelling else None)
+      |> List.filter_map (fun t ->
+        if t.Schema.terminal = None then Some t.spelling else None)
     in
     render tree = Ok expected
     && fixed = List.concat_map (fun _ -> [ "wait"; ";" ]) statements

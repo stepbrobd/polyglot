@@ -71,9 +71,10 @@ type token =
   | Pattern of string
   | Choices of string list
 
+(* fixed tokens carry no terminal *)
 type lexeme =
   { spelling : string
-  ; fixed : bool
+  ; terminal : string option
   }
 
 type production =

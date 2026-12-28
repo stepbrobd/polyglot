@@ -22,7 +22,7 @@ let index what rows =
 ;;
 
 let rec decode at = function
-  | `String _ as value -> D.Leaf { spelling = Json.string at value; fixed = false }
+  | `String _ as value -> D.Leaf (Json.string at value)
   | `Assoc [ (tag, `List values) ] when valid tag ->
     D.Branch (tag, List.map (decode at) values)
   | _ -> Source.fail "%s: expected one production with an array of children or a token" at
@@ -80,7 +80,7 @@ let compile ~check ~starts ~reserved grammar : renderer =
   let part k =
     match Index.find_opt k tokens with
     | Some (Fixed "") -> D.Silent
-    | Some (Fixed word) -> D.Fixed { spelling = word; fixed = true }
+    | Some (Fixed word) -> D.Fixed { spelling = word; terminal = None }
     | Some _ -> D.Slot k
     | None when Index.mem k rules -> D.Slot k
     | None -> Source.fail "unknown grammar symbol %S" k
@@ -98,11 +98,10 @@ let compile ~check ~starts ~reserved grammar : renderer =
   let table = Index.mapi alternatives rules in
   check_graph starts tokens rules table matchers;
   let lookup k tag = Option.bind (Index.find_opt k table) (Index.find_opt tag) in
-  let accept k value =
-    Option.fold
-      ~none:false
-      ~some:(fun test -> test value.spelling)
-      (Index.find_opt k matchers)
+  let scan k spelling =
+    match Index.find_opt k matchers with
+    | Some accepts when accepts spelling -> Some { spelling; terminal = Some k }
+    | _ -> None
   in
   let literals id =
     let add _ parts set =
@@ -119,7 +118,7 @@ let compile ~check ~starts ~reserved grammar : renderer =
     | None -> Source.fail "unknown reserved word group %s" id
   in
   let render ~at ~start value =
-    match D.render lookup accept start (decode at value) with
+    match D.render lookup scan start (decode at value) with
     | Some words -> words
     | None -> Source.fail "%s: invalid derivation for %s" at start
   in

@@ -61,6 +61,14 @@ let declarations doc =
     | None -> Source.fail "%s requires a prior declaration of %s" at name
   in
   let builtins = [ "master4", "table-ipv4"; "master6", "table-ipv6" ] in
+  let declared =
+    List.filter_map
+      (fun item ->
+         match Option.bind item.form.identity (Fun.flip List.assoc_opt item.args) with
+         | Some (Identifier name) -> Some name
+         | _ -> None)
+      doc.items
+  in
   let symbol at name =
     match List.assoc_opt name builtins with
     | Some kind -> kind
@@ -98,12 +106,38 @@ let declarations doc =
     then Source.fail "%s uses shadowed BIRD keyword %s" at name
   in
   let literal at text = List.iter (keyword at) (Re.matches word text) in
+  (* names bound inside a tree. BIRD checks where their scopes end *)
+  let bound = Hashtbl.create 8 in
+  let unquote name =
+    match String.split_on_char '\'' name with
+    | [ ""; name; "" ] -> name
+    | _ -> name
+  in
+  (* the scanner knows a symbol only after its declaration. A name that this document
+     never declares can still come from BIRD or an included file *)
+  let known at ~called name =
+    if Hashtbl.mem locals name
+    then (if called then Source.fail "%s calls local variable %s" at name)
+    else if
+      List.mem name declared
+      && not
+           (Hashtbl.mem names name
+            || Hashtbl.mem bound name
+            || List.mem_assoc name builtins)
+    then ignore (lookup at name)
+  in
   (* the first word after a dot belongs to the method scope *)
   let rec phrase at = function
     | [] -> ()
-    | { Schema.fixed = true; spelling = "." } :: _ :: tail -> phrase at tail
-    | { fixed; spelling } :: tail ->
-      if fixed && Re.execp identifier spelling then keyword at spelling;
+    | { Schema.terminal = None; spelling = "." } :: _ :: tail -> phrase at tail
+    | { terminal; spelling } :: tail ->
+      (match terminal, tail with
+       | None, _ -> if Re.execp identifier spelling then keyword at spelling
+       | Some "CF_SYM_UNDEFINED", _ -> Hashtbl.replace bound (unquote spelling) ()
+       | Some "CF_SYM_KNOWN", { terminal = None; spelling = "(" } :: _ ->
+         known at ~called:true (unquote spelling)
+       | Some "CF_SYM_KNOWN", _ -> known at ~called:false (unquote spelling)
+       | Some _, _ -> ());
       phrase at tail
   in
   let rec check_argument item (slot, value) =
@@ -200,6 +234,7 @@ let declarations doc =
   in
   let declaration item =
     Hashtbl.clear locals;
+    Hashtbl.clear bound;
     if String.ends_with ~suffix:"-device" item.form.name
     then (
       if !device then Source.fail "%s repeats a device declaration" item.at;
@@ -226,15 +261,18 @@ let declarations doc =
            Hashtbl.add names name item)
         assigned_name
     in
-    (* named programs enter scope between their header keyword and parameters *)
-    let recursive =
-      List.mem item.form.name [ "function"; "syntax-function"; "filter"; "syntax-filter" ]
+    (* a name enters scope before its body, but after the parent of a protocol and
+       the value of a constant *)
+    let outside, inside =
+      match item.form.name with
+      | "define" | "syntax-define" -> item.args, []
+      | _ -> List.partition (fun (slot, _) -> slot = "from") item.args
     in
     check_header item;
-    if recursive then bind ();
-    List.iter (check_argument item) item.args;
+    List.iter (check_argument item) outside;
+    bind ();
+    List.iter (check_argument item) inside;
     if String.ends_with ~suffix:"-bgp" item.form.name then check_copy assigned_name item;
-    if not recursive then bind ();
     assigned_name, item
   in
   Source.protect (fun () ->

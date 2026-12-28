@@ -238,6 +238,63 @@ let includes schema renders =
        check false (lines [ peers; header; links; parent ]))
 ;;
 
+(* the renderer accepts a declaration order exactly when BIRD does *)
+let binding schema cases =
+  let open Yojson.Safe.Util in
+  let render items =
+    match Probe.render schema (doc "root" items) with
+    | Ok text -> Some text
+    | Error _ -> None
+  in
+  (* isolated declarations carry no order, so they also spell the rejected cases *)
+  let isolated items =
+    List.map (fun item -> Option.get (render [ item ])) items |> String.concat ""
+  in
+  let accepts items =
+    let text = isolated items in
+    if render items = None then failwith ("Rejected order\n" ^ text);
+    native text
+  in
+  let refuses text items =
+    if render items <> None then failwith ("Accepted order\n" ^ text);
+    native ~reject:"syntax error" text
+  in
+  let items document = member "items" document |> to_list in
+  let split document =
+    match List.rev (items document) with
+    | user :: used :: rest -> List.rev rest, used, user
+    | _ -> failwith "missing binding case"
+  in
+  let ordered (_, case) =
+    accepts (items (member "sorted" case));
+    let given = member "given" case in
+    accepts (items given);
+    let rest, used, user = split given in
+    let reversed = rest @ [ user; used ] in
+    refuses (isolated reversed) reversed
+  in
+  List.iter ordered (to_assoc (member "ordered" cases));
+  List.iter (fun case -> accepts (items case)) (to_list (member "hidden" cases));
+  let named = items (member "named" cases) in
+  accepts named;
+  (* the name of a protocol hides an equal keyword in its body *)
+  let rename = function
+    | `Assoc fields when List.assoc "form" fields = `String "root.protocol-static" ->
+      let args = List.assoc "args" fields |> to_assoc |> List.remove_assoc "name" in
+      item "root.protocol-static" (("name", `String "disabled") :: args)
+    | other -> other
+  in
+  let hidden =
+    Re.replace_string (Re.compile (Re.str "static idle")) ~by:"static disabled"
+  in
+  refuses (hidden (isolated named)) (List.map rename named);
+  let self = `Assoc [ "name", `String "self"; "value", member "self" cases ] in
+  let base = List.filteri (fun i _ -> i < 2) named in
+  refuses
+    (isolated base ^ "define self = self;")
+    (base @ [ `Assoc [ "form", `String "root.syntax-define"; "args", self ] ])
+;;
+
 let dependencies rendered =
   let callee =
     "function transit_cost(int link_cost) -> int {\nreturn (link_cost + 1);\n}"
@@ -305,6 +362,7 @@ let () =
   includes schema renders;
   Queries.check schema renders;
   channels schema Yojson.Safe.Util.(member "channels" renders);
+  binding schema Yojson.Safe.Util.(member "binding" renders);
   let check ?reject ?(wrap = Fun.id) name input expected =
     let compare source expected text =
       if not (String.equal expected text)

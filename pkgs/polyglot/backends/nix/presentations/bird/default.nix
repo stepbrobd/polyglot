@@ -1,4 +1,4 @@
-{ lib, byId, items, explicit, syntax, spec, calls }:
+{ lib, byId, items, explicit, syntax, spec }:
 let
   named = builtins.filter (item: item.name != null) items;
   declared = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
@@ -66,20 +66,21 @@ let
   literal = scoped: path: text:
     if !scoped && declared == { } then [ ] else
     lib.concatMap (keyword scoped path) (builtins.split "[^a-zA-Z_0-9]+" text);
-  shadowed = builtins.intersectAttrs declared syntax.literals != { };
   # the first word after a dot belongs to the method scope
   phrase = scoped: at: words:
-    lib.concatLists (lib.imap0
-      (i: word: if i > 0 && builtins.elemAt words (i - 1) == "." then [ ] else keyword scoped at word)
-      words);
-  functions = lib.filterAttrs (_: item: builtins.elem item.form.name [ "function" "syntax-function" ]) declared;
-  applications = path: start: tree:
     let
-      use = branch:
-        let name = calls."root.syntax-function".reference branch; in
-        lib.optional (name != null && functions ? ${name}) { inherit path name; };
+      fixed = i: word: i >= 0 && i < builtins.length words
+        && (builtins.elemAt words i).terminal == null && (builtins.elemAt words i).word == word;
+      unquoted = word:
+        let name = builtins.match "'(.*)'" word; in if name == null then word else builtins.head name;
+      event = i: { word, terminal, ... }:
+        if fixed (i - 1) "." then [ ]
+        else if terminal == null then keyword scoped at word
+        else if terminal == "CF_SYM_UNDEFINED" then [{ fresh = unquoted word; }]
+        else if terminal == "CF_SYM_KNOWN" then [{ known = unquoted word; called = fixed (i + 1) "("; path = at; }]
+        else [ ];
     in
-    lib.concatMap use (syntax.subtrees "function_call" start tree);
+    lib.concatLists (lib.imap0 event words);
   references = scoped: path: entry:
     let
       form = byId.${entry.form};
@@ -106,8 +107,7 @@ let
           if arg.kind == "block" then lib.concatMap child value
           else if builtins.elem value (arg.alternatives or [ ]) then literal scoped at value
           else if arg.kind == "syntax" then
-            lib.optionals (scoped || shadowed) (phrase scoped at (syntax.fixed arg.start value))
-            ++ lib.optionals (functions != { }) (applications at arg.start value)
+            lib.optionals (declared != { }) (phrase scoped at (syntax.lexemes arg.start value))
           else if arg.kind == "boolean" then literal scoped at (if value then arg.yes else arg.no)
           else if arg.kind == "enum" then literal scoped at value
           else if arg.kind == "symbol" then
@@ -138,20 +138,32 @@ let
       typed = builtins.elem item.form.name [ "function" "filter" ];
       scoped = typed || builtins.elem item.form.name [ "syntax-function" "syntax-filter" ];
       events = references scoped (pathOf item) item.entry ++ lib.optionals typed (program item);
+      # a name enters scope before its body, but after the parent of a protocol and the value of a constant
+      inside = path: !builtins.elem item.form.name [ "define" "syntax-define" ]
+        && !builtins.elem path [ (pathOf item) "${pathOf item}.from" ];
+      own = name: path: name == item.name && inside path;
       # an initializer precedes its binding in the event stream
-      visit = locals: use:
+      visit = { locals, bound, uses }@state: use:
+        let
+          keep = event: let next = uses ++ [ event ]; in builtins.seq next (state // { uses = next; });
+        in
         if use ? bind then
           assert !(locals ? ${use.bind}) || throw "${use.path} repeats local ${use.bind}";
-          locals // { ${use.bind} = true; }
+          state // { locals = locals // { ${use.bind} = true; }; }
+        # BIRD checks where the scope of a name inside a tree ends
+        else if use ? fresh then state // { bound = bound // { ${use.fresh} = true; }; }
+        else if use ? known then
+          assert !(use.called && locals ? ${use.known}) || throw "${use.path} calls local variable ${use.known}";
+          if (locals // bound // masters) ? ${use.known} || !(declared ? ${use.known}) || own use.known use.path then state
+          else assert use.known != item.name || throw "${use.path} references itself"; keep { name = use.known; inherit (use) path; }
+        else if use ? name then
+          assert !(locals ? ${use.name}) || throw "${use.path} calls local variable ${use.name}";
+          if use.name == item.name then state else keep use
         else
-          assert !(use ? name && locals ? ${use.name}) || throw "${use.path} calls local variable ${use.name}";
-          assert !(use ? word && (locals ? ${use.word} || (item.name == use.word && use.path != pathOf item)))
-            || throw "${use.path} uses shadowed BIRD keyword ${use.word}";
-          locals;
+          assert !(locals ? ${use.word} || own use.word use.path) || throw "${use.path} uses shadowed BIRD keyword ${use.word}";
+          if declared ? ${use.word} then keep use else state;
     in
-    if !scoped then events else
-      assert builtins.seq (builtins.foldl' visit { } events) true;
-      builtins.filter (use: (use ? name && use.name != item.name) || (use ? word && declared ? ${use.word})) events;
+    (builtins.foldl' visit { locals = { }; bound = { }; uses = [ ]; } events).uses;
   uses = map dependencies items;
   edges = map (builtins.filter (use: use ? name)) uses;
   before = i: j: lib.any (ref: ref.name == (builtins.elemAt items i).name) (builtins.elemAt edges j);
