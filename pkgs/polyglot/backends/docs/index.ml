@@ -1,13 +1,21 @@
 open Polyglot
 open Schema
 
-let header t =
+let header plan schema =
+  let t = data schema in
+  let controls s =
+    match Polyglot_nix.Plan.controls schema plan s with
+    | [] -> None
+    | fields -> Some (s.id, `Assoc fields)
+  in
+  let nix = List.filter_map controls t.scopes in
   [ "host", Schema_json.Encode.host t
   ; "source", Schema_json.Encode.source t
   ; "compiler", `String t.compiler
   ; "root", `String t.root
   ; "claims", Coverage.claims
   ]
+  @ (if nix = [] then [] else [ "nix", `Assoc nix ])
   @ Schema_json.Encode.language_fields t
   @ Option.fold
       ~none:[]
@@ -62,7 +70,7 @@ let inventory ?cases plan schema =
   let inspect _ info trace = trace @ List.remove_assoc "docs" info in
   let traces = entries plan t inspect in
   `Assoc
-    (header t
+    (header plan schema
      @ [ "inspection", `Int 3
        ; coverage t
        ; "selected", `List (List.map (fun (id, _) -> `String id) traces)
@@ -85,7 +93,8 @@ let options plan schema =
   in
   let option f info trace = ("source", source f) :: ("trace", `Assoc trace) :: info in
   `Assoc
-    (header t @ [ coverage t; excluded schema; "options", `Assoc (entries plan t option) ])
+    (header plan schema
+     @ [ coverage t; excluded schema; "options", `Assoc (entries plan t option) ])
 ;;
 
 (* compare the published target paths without replanning either input *)

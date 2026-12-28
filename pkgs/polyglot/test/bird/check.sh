@@ -135,6 +135,12 @@ withoutQuery() {
   expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema changed.json --values empty.json
 }
 withoutQuery assignment '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"'
+polyglot inspect --schema "$out/schema.json" > before.json
+polyglot inspect --schema changed.json > after.json
+polyglot diff before.json after.json | jq -e '
+  any(.changed[]; .kind == "inspection" and .before.facts.nix.root.resolve == "bgp"
+    and (.after.facts.nix.root | has("resolve") | not))
+'
 withoutQuery statements '(.scopes.bgp[] | select(.name == "statements")).assigns = "other"'
 withoutQuery switch '(.scopes.bgp[] | select(.name == "disabled")).args[0] += {yes:"off",no:"on"}'
 withoutQuery spelling '(.scopes.bgp[] | select(.name == "disabled")).emit[0] = "passive "'

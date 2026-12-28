@@ -12,9 +12,15 @@ type field =
   ; service_paths : string list list
   }
 
-type t = field Fields.t
+type resolver = Bgp
 
-let find plan id = Fields.find id plan
+type t =
+  { fields : field Fields.t
+  ; resolver : resolver option
+  }
+
+let resolver plan = plan.resolver
+let find plan id = Fields.find id plan.fields
 
 let delegated language id =
   let bind name = Some [ "services"; "bind"; name ] in
@@ -305,7 +311,7 @@ let rec check_tag = function
   | _ -> ()
 ;;
 
-let make schema =
+let make ?resolver schema =
   let t = data schema in
   let service =
     match Polyglot_nixos.Binding.select schema with
@@ -315,7 +321,7 @@ let make schema =
   let public_fields plan s =
     let local (f : form) =
       let id = form_id s f in
-      let field = find plan id in
+      let field = Fields.find id plan in
       [ field.path, id ]
       @
       match field.sequence with
@@ -349,7 +355,7 @@ let make schema =
     let ancestors = s.id :: ancestors in
     let visit plan (f : form) =
       let id = form_id s f in
-      let field = find plan id in
+      let field = Fields.find id plan in
       let path = Option.value owner ~default:(parent @ field.path) in
       let exposed = exposed && Option.is_none field.delegated in
       let public =
@@ -412,7 +418,7 @@ let make schema =
             in
             List.iter
               (fun (variant : form) ->
-                 let field = find plan (form_id nested variant) in
+                 let field = Fields.find (form_id nested variant) plan in
                  if field.path <> [ variant.name ] || Option.is_some field.delegated
                  then
                    Source.fail "invalid Nix variant path for %s" (form_id nested variant))
@@ -436,7 +442,10 @@ let make schema =
            g.rules)
       t.grammar;
     let fields = List.fold_left add_scope Fields.empty t.scopes in
-    if t.language = "bird" && t.root = "root" then check_scheduler schema;
+    if t.language = "bird" && t.root = "root"
+    then check_scheduler schema
+    else if Option.is_some resolver
+    then Source.fail "unexpected BGP resolver";
     if t.language = "bind" && t.root = "named"
     then (
       match
@@ -444,10 +453,23 @@ let make schema =
       with
       | Some { cardinality = Optional; args = [ ("value", Block "options") ]; _ } -> ()
       | _ -> Source.fail "expected a single named.options block");
-    walk [] fields [] true (scope schema t.root))
+    let fields = walk [] fields [] true (scope schema t.root) in
+    { fields; resolver })
 ;;
 
-let encode ~resolve schema plan : Json.t =
+let controls schema plan s =
+  let t = data schema in
+  let order =
+    match order t.language s with
+    | None -> []
+    | Some key -> [ "order", `String key ]
+  in
+  match plan.resolver with
+  | Some Bgp when s.id = t.root -> order @ [ "resolve", `String "bgp" ]
+  | _ -> order
+;;
+
+let encode schema plan : Json.t =
   let optional key f value = Option.fold ~none:[] ~some:(fun v -> [ key, f v ]) value in
   let text v = `String v in
   let path xs = `List (List.map text xs) in
@@ -462,11 +484,7 @@ let encode ~resolve schema plan : Json.t =
            @ optional "delegated" path f.delegated
            @ optional "notice" text f.notice) )
     in
-    ( s.id
-    , `Assoc
-        ((("fields", `Assoc (List.map field s.forms))
-          :: optional "order" text (order (data schema).language s))
-         @ if s.id = (data schema).root then optional "resolve" text resolve else []) )
+    s.id, `Assoc (("fields", `Assoc (List.map field s.forms)) :: controls schema plan s)
   in
   `Assoc (List.map scope (data schema).scopes)
 ;;

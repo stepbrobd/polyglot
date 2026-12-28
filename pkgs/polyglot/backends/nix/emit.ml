@@ -26,21 +26,20 @@ let service api =
     api
 ;;
 
-let files ?binding ~peers plan schema =
+let files ?binding plan schema =
   let open Polyglot in
   let data = Schema.data schema in
-  let scheduler, assets, query =
+  let scheduler, assets =
     match data.language, data.root with
     | "bird", "root" ->
       let scheduler = "presentation = import ./bird.nix; " in
       let files = [ "bird.nix", bird; "names.nix", names ] in
-      if peers
-      then
-        ( scheduler ^ "resolvers.bgp = import ./resolve.nix; "
-        , ("resolve.nix", resolve) :: files
-        , Some "bgp" )
-      else scheduler, files, None
-    | _ -> "", [], None
+      (match Plan.resolver plan with
+       | Some Bgp ->
+         ( scheduler ^ "resolvers.bgp = import ./resolve.nix; "
+         , ("resolve.nix", resolve) :: files )
+       | None -> scheduler, files)
+    | _ -> "", []
   in
   let api =
     Printf.sprintf
@@ -63,7 +62,7 @@ let files ?binding ~peers plan schema =
     | Some _ -> ("syntax.nix", syntax) :: assets
   in
   ("schema.json", Json.encode (Schema_json.encode schema))
-  :: ("nix.json", Json.encode (Plan.encode ~resolve:query schema plan))
+  :: ("nix.json", Json.encode (Plan.encode schema plan))
   :: ("runtime.nix", runtime)
   :: (entry @ assets)
 ;;
