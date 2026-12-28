@@ -54,19 +54,23 @@ let
   };
   # a block binds the name of another function. The global name is still visible after
   # the block, unless that function calls this one
-  shadowed = last: evaluate
-    ({ config, ... }: {
+  shadowing = binder: name: calls: { config, ... }:
+    let inherit (config.settings.syntax) function; in {
       settings.syntax.function = {
-        early = returning (config.settings.syntax.function.later { }) // {
+        ${binder} = returning number // {
           exec = [
-            { command."IF term THEN cmd" = [{ constant = [{ TRUE = [ ]; }]; } (block [ (bind "later") (give (known "later")) ])]; }
-            { command."RETURN term ';'" = [ (if last == "later" then number else config.settings.syntax.function.later { }) ]; }
+            { command."IF term THEN cmd" = [{ constant = [{ TRUE = [ ]; }]; } (block [ (bind name) (give (known name)) ])]; }
+            { command."RETURN term ';'" = [ (if calls then number else function.${name} { }) ]; }
           ];
         };
-        later = returning (if last == "later" then config.settings.syntax.function.early { } else number);
+        ${name} = returning (if calls then function.${binder} { } else number);
       };
-    })
-    null;
+    };
+  shadowed = modules: evaluate { imports = modules; } null;
+  before = shadowing "early" "later" false;
+  after = shadowing "early" "later" true;
+  # one name that cannot come first does not affect the others
+  mixed = [ before (shadowing "caller" "nested" true) ];
   give = value: { cmd = [{ "RETURN term ';'" = [ value ]; }]; };
   bind = name: { var = [{ "type symbol '=' term ';'" = [{ INT = [ ]; } { CF_SYM_UNDEFINED = [ name ]; } number]; }]; };
   block = body:
@@ -88,8 +92,9 @@ assert lib.all (syntax: rejects (evaluate { settings = { inherit syntax; }; } nu
   { inherit (recursive) define; }
   { inherit (recursive) function; }
 ];
-assert functions (shadowed "early").document == [ "later" "early" ];
-assert functions (shadowed "later").document == [ "early" "later" ];
+assert functions (shadowed [ before ]).document == [ "later" "early" ];
+assert functions (shadowed [ after ]).document == [ "early" "later" ];
+assert functions (shadowed mixed).document == [ "caller" "later" "early" "nested" ];
 assert rejects (evaluate { settings.protocol.static.disabled = { ipv4 = { }; disabled = true; }; } null).document;
 {
   ordered = lib.mapAttrs (_: documents) pairs;
@@ -97,8 +102,9 @@ assert rejects (evaluate { settings.protocol.static.disabled = { ipv4 = { }; dis
   hidden = [
     (evaluate hidden.settings hidden.order).document
     (evaluate hidden.settings (lib.reverseList hidden.order)).document
-    (shadowed "early").document
-    (shadowed "later").document
+    (shadowed [ before ]).document
+    (shadowed [ after ]).document
+    (shadowed mixed).document
   ];
   named = (evaluate { settings.protocol.static.idle = { ipv4 = { }; disabled = true; }; } null).document;
 }

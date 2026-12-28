@@ -161,7 +161,7 @@ let
           assert !(use.called && locals ? ${use.known}) || throw "${use.path} calls local variable ${use.known}";
           if (locals // masters) ? ${use.known} || !(declared ? ${use.known}) || own use.known use.path then state
           else assert use.known != item.name || throw "${use.path} references itself";
-            keep { name = use.known; inherit (use) path; preferred = bound ? ${use.known}; }
+          keep { name = use.known; inherit (use) path; preferred = bound ? ${use.known}; }
         else if use ? name then
           assert !(locals ? ${use.name}) || throw "${use.path} calls local variable ${use.name}";
           if use.name == item.name || foreign use.name then state else keep use
@@ -177,20 +177,25 @@ let
     let a = builtins.elemAt items i; b = builtins.elemAt items j; in
     i < j && (a.listed && b.listed || a.name == null && b.name == null);
   required = ref: !(ref.preferred or false);
-  before = select: i: j: tied i j
-    || lib.any (ref: ref.name == (builtins.elemAt items i).name && select ref) (builtins.elemAt edges j);
+  before = kept: i: j: tied i j
+    || lib.any (ref: ref.name == (builtins.elemAt items i).name && (required ref || builtins.elem ref kept)) (builtins.elemAt edges j);
   indices = map (item: item.index) items;
   ready = i: lib.all
     (ref:
       let target = declarations.${ref.name}; in
       target.index < i || (target.listed && (builtins.elemAt items i).listed
-        && (!required ref || throw "${ref.path} must follow ${ref.name}")))
+      && (!required ref || throw "${ref.path} must follow ${ref.name}")))
     (builtins.elemAt edges i);
   order =
-    let preferred = lib.toposort (before (_: true)) indices; in
+    let
+      sorted = kept: lib.toposort (before kept) indices;
+      preferences = builtins.filter (ref: !required ref) (lib.concatLists edges);
+      # keep each preference that closes no cycle with the previous ones
+      extend = kept: ref: if sorted (kept ++ [ ref ]) ? result then kept ++ [ ref ] else kept;
+    in
     if lib.all ready indices then { result = indices; }
-    else if preferred ? result then preferred
-    else lib.toposort (before required) indices;
+    else if sorted preferences ? result then sorted preferences
+    else sorted (lib.foldl' extend [ ] preferences);
   # a keyword can become a constant after dependency sorting
   rank = builtins.listToAttrs (lib.imap0 (position: i: lib.nameValuePair (toString i) position) order.result);
   unshadowed = i: lib.all

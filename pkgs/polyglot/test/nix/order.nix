@@ -29,7 +29,8 @@ let
       };
     };
   };
-  text = modules: builtins.replaceStrings [ "\n" ] [ " " ] (api.eval (map (settings: { inherit settings; }) modules)).text;
+  text = modules: builtins.replaceStrings [ "\n" ] [ " " ]
+    (api.eval (map (m: if lib.isFunction m then m else { settings = m; }) modules)).text;
   units.unit = { a = { }; b = { }; };
   logs.log = [ "x" "y" "z" ];
   switch.switch = { };
@@ -72,4 +73,15 @@ assert text [{ first = lib.mkDefault "x"; } { second = null; }] == "first x;";
 assert text [{ first = lib.mkDefault "x"; } { second = lib.mkDefault "y"; } { second = lib.mkForce null; }] == "first x;";
 assert text [{ first = lib.mkDefault "x"; } { second = lib.mkIf false "y"; }] == "first x;";
 assert rejects (text [{ first = lib.mkDefault "x"; } { second = lib.mkDefault "y"; }]);
+# an order can name a replaced spelling
+assert text [{ log = [ "a" ]; first = lib.mkDefault "x"; place = [ "first" "log" "second" ]; } { second = "y"; }]
+  == "log a; second y;";
+assert text [{ log = [ "a" ]; first = lib.mkDefault "x"; place = [ "second" "first" "log" ]; } { second = "y"; }]
+  == "second y; log a;";
+assert rejects (text [{ first = "x"; place = [ "second" ]; }]);
+# a definition can depend on another spelling of its destination and never evaluates a replaced value
+assert text [{ first = "x"; } ({ config, ... }: { settings.changes = lib.mkIf (config.settings.first == null) [{ first = "y"; }]; })]
+  == "first x;";
+assert text [ ({ config, ... }: { settings.switch = lib.mkIf (config.settings.first == "x") { }; }) { first = "x"; } ] == "first x; switch;";
+assert text [{ first = lib.mkDefault (throw "replaced"); } { second = "y"; }] == "second y;";
 true

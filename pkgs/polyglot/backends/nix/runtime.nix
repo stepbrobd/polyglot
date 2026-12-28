@@ -470,7 +470,7 @@ let
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
   # listed items exchange places. The last mention of a selector covers its remaining occurrences
-  arrange = id: requested: items:
+  arrange = id: absent: requested: items:
     let
       selectorFor = item:
         if item ? sequence then item.sequence
@@ -483,15 +483,17 @@ let
       place = key: group:
         let
           found = available.${key} or [ ];
-          last = builtins.length group - 1;
+          # an order can mention a spelling that another definition replaced
+          picked = if builtins.elem key absent then lib.take (builtins.length found) group else group;
+          last = builtins.length picked - 1;
         in
         # an attribute set with outPath has the key of a string
         assert last < builtins.length found
-          && lib.all (mention: mention.selector == selectorFor (builtins.head found).item) group
+          && lib.all (mention: mention.selector == selectorFor (builtins.head found).item) picked
           || throw "Unknown or exhausted order selector ${key} in ${id}";
         lib.imap0
           (n: { index, ... }: { inherit index; rows = if n == last then lib.drop n found else [ (builtins.elemAt found n) ]; })
-          group;
+          picked;
       listed = lib.concatMap (pick: pick.rows)
         (lib.sortOn (pick: pick.index) (lib.concatLists (lib.mapAttrsToList place mentions)));
       slots = builtins.sort builtins.lessThan (map (row: row.index) listed);
@@ -522,20 +524,7 @@ let
         { form = tags.${name}.${tag}; value = entry.${tag}; };
       writes = builtins.filter (f: f ? assigns) forms;
       named = lib.groupBy (f: f.assigns) writes;
-      # a definition with higher priority also replaces other spellings of its destination
-      outranked = evaluated: path: dest:
-        let
-          at = path: lib.getAttrFromPath path evaluated;
-          higher = rival: (at rival).highestPrio < (at path).highestPrio;
-        in
-        lib.any (form: higher form.path && (at form.path).value != null) named.${dest}
-        || lib.any
-          (name: higher [ name ] && lib.any (entry: (ordered name entry).form.assigns == dest) (lib.defaultTo [ ] (at [ name ]).value))
-          (builtins.attrNames groups);
-      setting = evaluated: form: formOption form // lib.optionalAttrs (form ? assigns) {
-        apply = value: if value != null && outranked evaluated form.path form.assigns then null else value;
-      };
-      sequence = evaluated: name: group: mkOption {
+      sequence = group: mkOption {
         type = types.nullOr (types.listOf (types.attrTag (indexBy writeTag
           (f: mkOption {
             type = payloadType [ ] f;
@@ -544,19 +533,52 @@ let
           group)));
         default = null;
         description = "Explicitly ordered writes. List them in the order when mixing them with named settings for the same destination.";
-        apply = lib.mapNullable
-          (builtins.filter (entry: !(outranked evaluated [ name ] (ordered name entry).form.assigns)));
       };
-      # the option names do not depend on the evaluated options
-      options = evaluated: lib.foldl' lib.recursiveUpdate (ordering // lib.mapAttrs (sequence evaluated) groups)
-        (map (form: lib.setAttrByPath form.path (setting evaluated form)) forms);
+      # the paths of every spelling of a destination
+      spellings = lib.mapAttrs
+        (_: group: map (f: f.path) group ++ lib.unique (map (f: [ f.sequence ]) (builtins.filter (f: f ? sequence) group)))
+        named;
+      writesTo = dest: path: value:
+        value != null && (!isSequence path || lib.any (entry: (ordered (builtins.head path) entry).form.assigns == dest) value);
+      isSequence = path: builtins.length path == 1 && groups ? ${builtins.head path};
+      # a definition with higher priority also replaces other spellings of its destination
+      replaced = evaluated: lib.mapAttrs
+        (dest: paths:
+          let
+            at = path: lib.getAttrFromPath path evaluated;
+            rank = path: (at path).highestPrio;
+            defined = builtins.filter (path: rank path < (lib.mkOptionDefault null).priority) paths;
+            first = lib.findFirst (path: writesTo dest path (at path).value) null (lib.sortOn rank defined);
+          in
+          if first == null then [ ] else builtins.filter (path: rank path > rank first) defined)
+        spellings;
+      static = lib.foldl' lib.recursiveUpdate (ordering // lib.mapAttrs (_: sequence) groups)
+        (map (form: lib.setAttrByPath form.path (formOption form)) forms);
+      # a definition can read any setting, so only the rendered document drops replaced ones
+      options = if writes == [ ] then _: static else
+      evaluated: static // {
+        _replaced = mkOption {
+          type = types.raw;
+          internal = true;
+          visible = false;
+          default = replaced evaluated;
+        };
+      };
+      drops = merged: dest: path: builtins.elem path merged._replaced.${dest};
+      get = merged: form:
+        if form ? assigns && drops merged form.assigns form.path then null
+        else lib.getAttrFromPath form.path merged;
+      getSequence = merged: name: lib.mapNullable
+        (builtins.filter (entry: !drops merged (ordered name entry).form.assigns [ name ]))
+        merged.${name};
       # remove absent options while retaining named empty bodies and explicit empty lists
       declared = merged:
         let
-          sequences = lib.filterAttrs (_: v: v != null) (lib.getAttrs (builtins.attrNames (groups // ordering)) merged);
+          sequences = lib.filterAttrs (_: v: v != null)
+            (lib.getAttrs (builtins.attrNames ordering) merged // lib.mapAttrs (name: _: getSequence merged name) groups);
           field = form:
             let
-              value = lib.getAttrFromPath form.path merged;
+              value = get merged form;
               payload = declaredPayload form;
               result =
                 if form.identity != null then lib.mapAttrs (_: payload) value
@@ -569,11 +591,11 @@ let
         lib.foldl' lib.recursiveUpdate sequences (map field forms);
       occurrencesIn = merged:
         let
-          values = byName (form: lib.getAttrFromPath form.path merged) forms;
+          values = byName (get merged) forms;
           # place ordered writes with their field group before later declarations
           sequences = lib.listToAttrs (lib.mapAttrsToList
             (name: group: lib.nameValuePair (builtins.head group).name
-              (map (entry: ordered name entry // { name = null; sequence = name; }) (lib.defaultTo [ ] merged.${name})))
+              (map (entry: ordered name entry // { name = null; sequence = name; }) (lib.defaultTo [ ] (getSequence merged name))))
             groups);
           occurrences = form:
             let
@@ -586,11 +608,13 @@ let
             else [ (item null value) ];
           original = lib.concatMap (form: occurrences form ++ (sequences.${form.name} or [ ])) forms;
           spelling = item: item.sequence or item.form.name;
-          placed = arrange id (if key == null then [ ] else lib.defaultTo [ ] merged.${key}) original;
+          absent = map (path: builtins.toJSON (lib.concatStringsSep "." path))
+            (lib.concatLists (builtins.attrValues (merged._replaced or { })));
+          placed = arrange id absent (if key == null then [ ] else lib.defaultTo [ ] merged.${key}) original;
           # avoid inventing an order between different spellings of one destination
-          conflicts = builtins.attrNames (lib.filterAttrs
+          conflicts = lib.filterAttrs
             (_: xs: !lib.all (item: item.listed) xs && builtins.length (lib.unique (map spelling xs)) > 1)
-            (lib.groupBy (item: item.form.assigns) (builtins.filter (item: item.form ? assigns) placed)));
+            (lib.groupBy (item: item.form.assigns) (builtins.filter (item: item.form ? assigns) placed));
           items = lib.imap0
             (index: item: item // { inherit index; entry = lower item.form item.name item.value; })
             placed;
@@ -603,7 +627,8 @@ let
             let chosen = builtins.filter (i: select (builtins.elemAt items i)) order; in
             chosen == builtins.sort builtins.lessThan chosen;
         in
-        assert conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
+        assert conflicts == { } || throw "Conflicting writes in ${id}: ${lib.concatStringsSep ", "
+          (lib.mapAttrsToList (_: xs: lib.concatStringsSep " and " (lib.unique (map spelling xs))) conflicts)}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
           && keeps (item: item.listed) && keeps (item: item.name == null)
           || throw "Invalid declaration order for ${id}";
