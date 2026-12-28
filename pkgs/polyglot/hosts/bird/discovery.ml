@@ -3,94 +3,26 @@ open Polyglot_bison
 
 let string s = `String s
 
-let optional f = function
-  | Some x -> f x
-  | None -> `Null
-;;
-
 (* m4 line markers change when a source declaration moves *)
-let digest text =
+let normalize text =
   Build.lines text
   |> List.filter (fun line -> not (String.starts_with ~prefix:"#line " line))
   |> String.concat "\n"
-  |> Source.digest
-  |> string
 ;;
 
-let actions (r : Grammar.rule) =
-  `Assoc
-    [ "final", optional digest r.action; "midrule", `List (List.map digest r.midrules) ]
+let catalog sources =
+  Catalog.{ start = "config"; origin = Build.production_origin sources; normalize }
 ;;
 
-let production sources (a : Grammar.alternative) =
-  let r = a.rule in
-  let scope = if a.active then "config" else "other" in
-  Inventory.entry
-    ~origins:[ Build.production_origin sources r ]
-    ~kind:"production"
-    ~scope
-    (Grammar.signature a)
-    [ "lhs", string r.lhs
-    ; "rhs", `List (List.map string r.rhs)
-    ; "tag", string a.tag
-    ; "actions", actions r
-    ]
-;;
-
-let alternatives ~(grammar : Schema.grammar) (build : Build.t) scopes =
-  let cited = Hashtbl.create 128 in
-  List.iter
-    (fun scope ->
-       List.iter
-         (fun (form : Schema.form) ->
-            List.iter
-              (fun origin -> Hashtbl.add cited origin (Schema.form_id scope form))
-              form.origins)
-         scope.Schema.forms)
-    scopes;
-  Grammar.alternatives build.rules
-  |> List.map (fun (a : Grammar.alternative) ->
-    let origin = Build.production_origin build.sources a.rule in
-    let links = Hashtbl.find_all cited origin in
-    let entry = production build.sources a in
-    match Language.outside a with
-    | Some why -> Inventory.project entry (Outside why)
-    | None
-      when Language.envelope a
-           || List.exists
-                (fun (p : Schema.production) -> p.tag = a.tag && p.symbols = a.rule.rhs)
-                (Option.value ~default:[] (List.assoc_opt a.rule.lhs grammar.rules)) ->
-      Inventory.project
-        ~citations:(List.filter (( <> ) "root.declarations") links)
-        entry
-        (Constructor [ "root.declarations" ])
-    | None when links = [] ->
-      Inventory.project entry (Gap "No constructor for this production.")
-    | None -> Inventory.project entry (Cited links))
-;;
-
-let symbol kind (s : Report.symbol) =
-  let fixity (level, associativity) =
-    let name =
-      match associativity with
-      | Report.Left -> "left"
-      | Right -> "right"
-      | Nonassoc -> "nonassoc"
-      | Precedence -> "precedence"
-    in
-    `Assoc [ "level", `Int level; "associativity", string name ]
-  in
-  Inventory.entry
-    ~kind
-    ~scope:"parser"
-    s.name
-    [ "tag", optional string s.tag; "fixity", optional fixity s.fixity ]
-;;
-
-let symbols (report : Report.t) =
-  let named (s : Report.symbol) = s.name <> "$accept" && not (Report.is_action s.name) in
-  List.map (symbol "terminal") report.terminals
-  @ List.map (symbol "nonterminal") (List.filter named report.nonterminals)
+let alternatives ~grammar (build : Build.t) scopes =
+  Catalog.alternatives
+    (catalog build.sources)
+    ~constructor:"root.declarations"
+    ~outside:Language.outside
+    ~envelope:Language.envelope
+    ~grammar
+    build.rules
+    scopes
 ;;
 
 let keywords (table : Keywords.t) =
@@ -118,7 +50,12 @@ let initialization prelude =
         ~kind:"initial-action"
         ~scope:"parser"
         "%initial-action"
-        [ "actions", `List (List.map (fun (_, body) -> digest body) actions) ]
+        [ ( "actions"
+          , `List
+              (List.map
+                 (fun (_, body) -> string (Source.digest (normalize body)))
+                 actions) )
+        ]
     ]
 ;;
 
@@ -181,22 +118,14 @@ let read ?major dir =
         else
           Inventory.entry ~kind:"source" ~scope:"host" path [ "state", string "missing" ])
     in
-    (* Changing rule order can affect Bison's resolution of reduce/reduce conflicts *)
-    let alternatives = Grammar.alternatives rules in
-    let order = List.map Grammar.signature alternatives |> String.concat "\n" in
     let lexer = Source.read source Build.lexer_path in
     Inventory.make
       ~host:"bird"
       ~version
       ~features
-      ([ section "lexer" Build.lexer_path (string (Source.digest lexer))
-       ; section "parser" "prelude" (digest grammar.prelude)
-       ; section "parser" "epilogue" (digest grammar.epilogue)
-       ; section "parser" "production-order" (string (Source.digest order))
-       ]
+      ([ section "lexer" Build.lexer_path (string (Source.digest lexer)) ]
        @ dependencies
        @ initialization grammar.prelude
-       @ symbols report
-       @ List.map (production sources) alternatives
+       @ Catalog.evidence (catalog sources) report grammar rules
        @ keywords table))
 ;;
