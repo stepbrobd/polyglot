@@ -140,14 +140,26 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
     with_file text (fun path ->
       match run "named-checkconf" [ "-c"; "-p"; "-x"; path ] with
       | Ok output ->
+        let expect =
+          List.iter (fun affix ->
+            if not (String.includes ~affix output)
+            then failwith (name ^ " lost " ^ affix ^ "\n" ^ output))
+        in
         if name = "products" && output <> native "-p" products
         then failwith ("nested tuple values differ\n" ^ output);
+        if name = "forwarding"
+        then
+          expect
+            [ {|acl "local"|}
+            ; "recursion no;"
+            ; {|file "db";|}
+            ; {|in-view "inside";|}
+            ; "forward only;"
+            ; "192.0.2.1 port 5353;"
+            ];
         if name = "sockets"
         then
-          List.iter
-            (fun affix ->
-               if not (String.includes ~affix output)
-               then failwith ("source address differs\n" ^ output))
+          expect
             [ "query-source 0.0.0.0 port 1053;"
             ; "query-source-v6 none;"
             ; "notify-source-v6 fe80::1%1 port 65535;"

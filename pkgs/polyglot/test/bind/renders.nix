@@ -7,6 +7,7 @@ let
     { inherit (sample) document text; };
   secondary = import ../../../../examples/bind/secondary.nix;
   named = settings: evaluate "named" [{ inherit settings; }];
+  includeFile = scope: settings: builtins.toFile "bind-${scope}.conf" (evaluate scope [{ inherit settings; }]);
   staff = import ../../../../examples/bind/staff.nix;
   options = evaluate "options";
   pair = class: policy: { inherit class policy; };
@@ -109,6 +110,25 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         source-v6 = { address = "2001:db8::1"; port = 853; };
         addresses = [{ server = { address = "192.0.2.1"; port = 5353; }; }];
       };
+    };
+    forwarding = inspect {
+      include = [ (includeFile "named" { acl.local = [{ network = "192.0.2.0/24"; }]; }) ];
+      options.include = [ (includeFile "options" { recursion = false; }) ];
+      view = [
+        {
+          name = "inside";
+          match-clients = [{ acl = "local"; }];
+          zone.primary."example.test".include = [ (includeFile "zone.primary" { file = "db"; }) ];
+        }
+        {
+          name = "outside";
+          zone.in-view."example.test" = {
+            view = "inside";
+            forward = "only";
+            forwarders.addresses = [{ address = "192.0.2.1"; port = 5353; }];
+          };
+        }
+      ];
     };
     scoped = inspect { acl.local = [{ network = "fe80::1%1"; }]; };
     recursive = inspect { acl.nested = [{ negate.group = [{ network = "::1/128"; }]; }]; };

@@ -175,3 +175,69 @@ let scopes ~named ~parser rows =
   |> List.sort_uniq compare
   |> List.concat_map define
 ;;
+
+(* check_zoneconf permits more in-view clauses than the zone mask lists *)
+let in_view source scopes =
+  let file = C_source.read source "lib/isccfg/check.c" in
+  let origin, branch =
+    C_source.block file "check_zoneconf" "if (ztype == CFG_ZONE_INVIEW) {"
+  in
+  let stale () = Source.fail "%s: unexpected in-view checks" file.path in
+  let lookup line =
+    match String.split_on_char '"' (String.trim line) with
+    | [ "(void)cfg_map_get(zoptions, "; key; ", &fwd);" ] -> Some key
+    | _ -> None
+  in
+  let keys = List.filter_map lookup branch in
+  if
+    keys = []
+    || List.length keys
+       <> List.length (List.filter (fun line -> String.trim line = "maxopts++;") branch)
+    || not (List.mem "\t\tif (cfg_map_count(zoptions) > maxopts) {" branch)
+  then stale ();
+  let forward =
+    match List.find_opt (fun s -> s.id = "zone.forward") scopes with
+    | Some s -> s.forms
+    | None -> stale ()
+  in
+  let copy key =
+    match List.find_opt (fun (f : form) -> f.name = key) forward with
+    | Some f -> { f with origins = origin :: f.origins }
+    | None -> stale ()
+  in
+  List.map
+    (fun s ->
+       if s.id = "zone.in-view"
+       then { s with forms = s.forms @ List.map copy keys }
+       else s)
+    scopes
+;;
+
+let maps source ~parser scopes =
+  let origin, branch =
+    C_source.block
+      parser
+      "cfg_parse_mapbody"
+      {|if (strcasecmp(TOKEN_STRING(pctx), "include") == 0) {|}
+  in
+  let body = String.concat "\n" branch in
+  if
+    not
+      (List.for_all
+         (fun affix -> String.includes ~affix body)
+         [ "&cfg_type_qstring"; "parse_semicolon("; "glob(" ])
+  then Source.fail "%s: unexpected include syntax" parser.path;
+  let include_file =
+    form
+      ~origins:[ origin ]
+      ~cardinality:Many
+      ~review:
+        "BIND reads each file at this point. Earlier directory settings affect relative \
+         paths."
+      "include"
+      [ "value", Escaped ]
+      [ Literal "include "; Argument "value"; Literal ";" ]
+  in
+  let add s = { s with forms = s.forms @ [ include_file ] } in
+  List.map add (in_view source scopes)
+;;

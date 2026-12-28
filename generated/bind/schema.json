@@ -1708,6 +1708,16 @@
             "last": 7058
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.controls": [
@@ -1837,6 +1847,16 @@
           }
         },
         "review": "The 9.20 parser accepts Unix controls but the configuration checker rejects them."
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.dlz": [
@@ -1868,6 +1888,16 @@
           "origin": { "path": "doc/arm/dlz.inc.rst", "line": 55, "last": 57 }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.dnssec-policy": [
@@ -2259,6 +2289,16 @@
           }
         },
         "review": "BIND checks the duration or TTL literal."
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.http": [
@@ -2332,6 +2372,16 @@
             "last": 6300
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.key": [
@@ -2368,6 +2418,16 @@
             "last": 587
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.key-store": [
@@ -2394,6 +2454,16 @@
         "args": [ { "name": "value", "kind": "escaped" } ],
         "emit": [ "pkcs11-uri ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 50 } ]
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.logging": [
@@ -2463,6 +2533,16 @@
             "last": 675
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.logging.channel": [
@@ -2680,6 +2760,16 @@
             "last": 741
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.server": [
@@ -3151,6 +3241,16 @@
             "last": 5905
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.statistics-channels": [
@@ -3199,6 +3299,16 @@
             "last": 502
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "named.tls": [
@@ -3385,6 +3495,16 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "netaddr": [
@@ -8915,6 +9035,16 @@
             "last": 1918
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "options.dns64": [
@@ -9051,6 +9181,16 @@
             "last": 1718
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "options.rate-limit": [
@@ -9397,6 +9537,16 @@
             "last": 5583
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "policy": [
@@ -14125,7 +14275,8 @@
         "args": [
           { "name": "name", "kind": "escaped" },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
-          { "name": "view", "kind": "escaped" }
+          { "name": "view", "kind": "escaped" },
+          { "name": "body", "kind": "block", "scope": "zone.in-view" }
         ],
         "emit": [
           "zone ",
@@ -14134,7 +14285,8 @@
           " {\n",
           "in-view ",
           { "arg": "view" },
-          ";",
+          ";\n",
+          { "arg": "body" },
           "\n};"
         ],
         "origins": [
@@ -14152,6 +14304,16 @@
             "last": 7058
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "view.dlz": [
@@ -14183,6 +14345,16 @@
           "origin": { "path": "doc/arm/dlz.inc.rst", "line": 55, "last": 57 }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "view.dns64": [
@@ -14319,6 +14491,16 @@
             "last": 1718
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "view.key": [
@@ -14355,6 +14537,16 @@
             "last": 587
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "view.rate-limit": [
@@ -14701,6 +14893,16 @@
             "last": 5583
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "view.server": [
@@ -15172,6 +15374,16 @@
             "last": 5905
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "zone.forward": [
@@ -15240,6 +15452,16 @@
             "last": 2806
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "zone.hint": [
@@ -15282,9 +15504,100 @@
             "last": 7480
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
-    "zone.in-view": [],
+    "zone.in-view": [
+      {
+        "name": "forward",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "enum", "tokens": [ "first", "only" ] }
+        ],
+        "emit": [ "forward ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/check.c", "line": 3605, "last": 3628 },
+          { "path": "doc/misc/forward.zoneopt", "line": 3 }
+        ],
+        "docs": {
+          "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2794,
+            "last": 2796
+          }
+        }
+      },
+      {
+        "name": "forwarders",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "tls",
+            "kind": "escaped",
+            "optional": { "prefix": " tls " }
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "forwarder",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "forwarders",
+          { "arg": "port" },
+          { "arg": "tls" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/check.c", "line": 3605, "last": 3628 },
+          { "path": "doc/misc/forward.zoneopt", "line": 4 },
+          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
+        ],
+        "docs": {
+          "text": "Defines one or more resolvers to which queries are forwarded.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2804,
+            "last": 2806
+          }
+        }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      }
+    ],
     "zone.mirror": [
       {
         "name": "allow-notify",
@@ -16334,6 +16647,16 @@
             "last": 1918
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "zone.primary": [
@@ -17691,6 +18014,16 @@
             "last": 1918
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "zone.redirect": [
@@ -18029,6 +18362,16 @@
             "last": 1918
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "zone.secondary": [
@@ -19539,6 +19882,16 @@
             "last": 1918
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "zone.static-stub": [
@@ -19801,6 +20154,16 @@
             "last": 1918
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ],
     "zone.stub": [
@@ -20472,6 +20835,16 @@
             "last": 1918
           }
         }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
       }
     ]
   },

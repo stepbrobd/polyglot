@@ -8,14 +8,11 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
   let row = Export.find scope discriminator (List.map fst entries) in
   let descriptor : Discovery.descriptor = List.assoc row entries in
   if descriptor.flags <> [] then Source.fail "disabled zone discriminator for %s" kind;
-  let argument, body =
+  let fields, tag =
     if kind = "in-view"
-    then (
-      if List.length entries <> 1 then Source.fail "unexpected clauses in in-view zone";
-      ("view", Matches.quoted), [ Literal "in-view "; Argument "view"; Literal ";" ])
-    else
-      ( ("body", Block (Export.id scope))
-      , [ Literal ("type " ^ kind ^ ";\n"); Argument "body" ] )
+    then
+      [ "view", Matches.quoted ], [ Literal "in-view "; Argument "view"; Literal ";\n" ]
+    else [], [ Literal ("type " ^ kind ^ ";\n") ]
   in
   form
     ~identity:"name"
@@ -23,10 +20,12 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
     ?docs:(docs "zone")
     ~origins:[ header.origin; row.origin ]
     ("zone-" ^ kind)
-    [ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word; argument ]
+    ([ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word ]
+     @ fields
+     @ [ "body", Block (Export.id scope) ])
     ([ Literal "zone "; Argument "name"; Argument "class"; Literal " {\n" ]
-     @ body
-     @ [ Literal "\n};" ])
+     @ tag
+     @ [ Argument "body"; Literal "\n};" ])
 ;;
 
 let alternatives zones scopes excluded registrations =
@@ -115,7 +114,9 @@ let read ~descriptors root =
       @ Callbacks.scopes ~named ~parser descriptors
     in
     let scopes, excluded = List.split (List.map project scopes) in
-    let scopes = List.map (Port.header_limits source) scopes in
+    let scopes =
+      List.map (Port.header_limits source) scopes |> Callbacks.maps source ~parser
+    in
     let scopes =
       scopes @ Matches.scopes ~docs ~parser @ Fields.scopes ~docs ~parser ~named @ choices
     in

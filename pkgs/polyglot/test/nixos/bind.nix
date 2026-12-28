@@ -26,7 +26,11 @@ let
   secondary.settings.view = lib.mkAfter [{
     name = "public";
     match-clients = [{ acl = "any"; }];
-    zone.in-view."example.test".view = "staff";
+    zone.in-view."example.test" = {
+      view = "staff";
+      forward = "only";
+      forwarders.addresses = [{ address = "192.0.2.53"; }];
+    };
   }];
   dlz.settings.dlz = [
     { name = "zebra"; database = "test-driver first"; }

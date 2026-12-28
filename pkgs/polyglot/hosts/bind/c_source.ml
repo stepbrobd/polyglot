@@ -66,3 +66,19 @@ let require file name fragments =
     fragments;
   origin
 ;;
+
+let block file name test =
+  let origin, body = section file.path file.lines name in
+  let fail () = Source.fail "%s: expected one block %s in %s" file.path test name in
+  match
+    List.filter_mapi (fun i s -> if String.trim s = test then Some (i, s) else None) body
+  with
+  | [ (i, line) ] ->
+    let stop = String.sub line 0 (String.length line - String.length test) ^ "}" in
+    let lines = List.drop i body in
+    let n = Option.value ~default:(-1) (List.find_index (( = ) stop) lines) in
+    if n < 1 then fail ();
+    ( Schema.origin file.path (origin.line + i) ~last:(origin.line + i + n)
+    , List.take (n + 1) lines )
+  | _ -> fail ()
+;;

@@ -54,15 +54,21 @@
       "path": [ "zone", "static-stub" ],
       "inline": "body"
     },
-    "zone-redirect": { "path": [ "zone", "redirect" ], "inline": "body" }
+    "zone-redirect": { "path": [ "zone", "redirect" ], "inline": "body" },
+    "include": { "inline": "value" }
   },
-  "named.controls": { "inet": {}, "unix": {} },
+  "named.controls": {
+    "inet": {},
+    "unix": {},
+    "include": { "inline": "value" }
+  },
   "named.dlz": {
     "database": {
       "inline": "value",
       "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
     },
-    "search": { "inline": "value" }
+    "search": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "named.dnssec-policy": {
     "cdnskey": { "inline": "value" },
@@ -83,28 +89,36 @@
     "signatures-refresh": { "inline": "value" },
     "signatures-validity": { "inline": "value" },
     "signatures-validity-dnskey": { "inline": "value" },
-    "zone-propagation-delay": { "inline": "value" }
+    "zone-propagation-delay": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "named.http": {
     "endpoints": { "inline": "value" },
     "listener-clients": { "inline": "value" },
-    "streams-per-connection": { "inline": "value" }
+    "streams-per-connection": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "named.key": {
     "algorithm": { "inline": "value" },
     "secret": {
       "inline": "value",
       "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
-    }
+    },
+    "include": { "inline": "value" }
   },
   "named.key-store": {
     "directory": { "inline": "value" },
     "pkcs11-uri": {
       "inline": "value",
       "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
-    }
+    },
+    "include": { "inline": "value" }
   },
-  "named.logging": { "category": {}, "channel": { "inline": "body" } },
+  "named.logging": {
+    "category": {},
+    "channel": { "inline": "body" },
+    "include": { "inline": "value" }
+  },
   "named.logging.channel": {
     "buffered": { "inline": "value" },
     "file": {},
@@ -114,7 +128,8 @@
     "print-time": { "inline": "value" },
     "severity": {},
     "stderr": {},
-    "syslog": {}
+    "syslog": {},
+    "include": { "inline": "value" }
   },
   "named.server": {
     "bogus": { "inline": "value" },
@@ -139,9 +154,13 @@
     "transfer-format": { "inline": "value" },
     "transfer-source": { "inline": "value" },
     "transfer-source-v6": { "inline": "value" },
-    "transfers": { "inline": "value" }
+    "transfers": { "inline": "value" },
+    "include": { "inline": "value" }
   },
-  "named.statistics-channels": { "inet": {} },
+  "named.statistics-channels": {
+    "inet": {},
+    "include": { "inline": "value" }
+  },
   "named.tls": {
     "ca-file": { "inline": "value" },
     "cert-file": { "inline": "value" },
@@ -152,7 +171,8 @@
     "prefer-server-ciphers": { "inline": "value" },
     "protocols": { "inline": "value" },
     "remote-hostname": { "inline": "value" },
-    "session-tickets": { "inline": "value" }
+    "session-tickets": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "netaddr": { "address": { "inline": "value" } },
   "options": {
@@ -408,7 +428,8 @@
     "version": { "inline": "value" },
     "zero-no-soa-ttl": { "inline": "value" },
     "zero-no-soa-ttl-cache": { "inline": "value" },
-    "zone-statistics": { "inline": "value" }
+    "zone-statistics": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "options.dns64": {
     "break-dnssec": { "inline": "value" },
@@ -416,7 +437,8 @@
     "exclude": { "inline": "value" },
     "mapped": { "inline": "value" },
     "recursive-only": { "inline": "value" },
-    "suffix": { "inline": "value" }
+    "suffix": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "options.rate-limit": {
     "all-per-second": { "inline": "value" },
@@ -433,7 +455,8 @@
     "referrals-per-second": { "inline": "value" },
     "responses-per-second": { "inline": "value" },
     "slip": { "inline": "value" },
-    "window": { "inline": "value" }
+    "window": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "policy": {
     "action": { "inline": "value" },
@@ -641,14 +664,16 @@
       "inline": "body"
     },
     "zone-redirect": { "path": [ "zone", "redirect" ], "inline": "body" },
-    "zone-in-view": { "path": [ "zone", "in-view" ] }
+    "zone-in-view": { "path": [ "zone", "in-view" ], "inline": "body" },
+    "include": { "inline": "value" }
   },
   "view.dlz": {
     "database": {
       "inline": "value",
       "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
     },
-    "search": { "inline": "value" }
+    "search": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "view.dns64": {
     "break-dnssec": { "inline": "value" },
@@ -656,14 +681,16 @@
     "exclude": { "inline": "value" },
     "mapped": { "inline": "value" },
     "recursive-only": { "inline": "value" },
-    "suffix": { "inline": "value" }
+    "suffix": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "view.key": {
     "algorithm": { "inline": "value" },
     "secret": {
       "inline": "value",
       "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
-    }
+    },
+    "include": { "inline": "value" }
   },
   "view.rate-limit": {
     "all-per-second": { "inline": "value" },
@@ -680,7 +707,8 @@
     "referrals-per-second": { "inline": "value" },
     "responses-per-second": { "inline": "value" },
     "slip": { "inline": "value" },
-    "window": { "inline": "value" }
+    "window": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "view.server": {
     "bogus": { "inline": "value" },
@@ -705,14 +733,24 @@
     "transfer-format": { "inline": "value" },
     "transfer-source": { "inline": "value" },
     "transfer-source-v6": { "inline": "value" },
-    "transfers": { "inline": "value" }
+    "transfers": { "inline": "value" },
+    "include": { "inline": "value" }
   },
-  "zone.forward": { "forward": { "inline": "value" }, "forwarders": {} },
+  "zone.forward": {
+    "forward": { "inline": "value" },
+    "forwarders": {},
+    "include": { "inline": "value" }
+  },
   "zone.hint": {
     "check-names": { "inline": "value" },
-    "file": { "inline": "value" }
+    "file": { "inline": "value" },
+    "include": { "inline": "value" }
   },
-  "zone.in-view": {},
+  "zone.in-view": {
+    "forward": { "inline": "value" },
+    "forwarders": {},
+    "include": { "inline": "value" }
+  },
   "zone.mirror": {
     "allow-notify": { "inline": "value" },
     "allow-query": { "inline": "value" },
@@ -755,7 +793,8 @@
     "transfer-source-v6": { "inline": "value" },
     "try-tcp-refresh": { "inline": "value" },
     "zero-no-soa-ttl": { "inline": "value" },
-    "zone-statistics": { "inline": "value" }
+    "zone-statistics": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "zone.primary": {
     "allow-query": { "inline": "value" },
@@ -818,7 +857,8 @@
     "update-check-ksk": { "inline": "value" },
     "update-policy": { "inline": "value" },
     "zero-no-soa-ttl": { "inline": "value" },
-    "zone-statistics": { "inline": "value" }
+    "zone-statistics": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "zone.redirect": {
     "allow-query": { "inline": "value" },
@@ -833,7 +873,8 @@
     "max-types-per-name": { "inline": "value" },
     "max-zone-ttl": { "inline": "value" },
     "primaries": {},
-    "zone-statistics": { "inline": "value" }
+    "zone-statistics": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "zone.secondary": {
     "allow-notify": { "inline": "value" },
@@ -899,7 +940,8 @@
     "try-tcp-refresh": { "inline": "value" },
     "update-check-ksk": { "inline": "value" },
     "zero-no-soa-ttl": { "inline": "value" },
-    "zone-statistics": { "inline": "value" }
+    "zone-statistics": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "zone.static-stub": {
     "allow-query": { "inline": "value" },
@@ -911,7 +953,8 @@
     "max-types-per-name": { "inline": "value" },
     "server-addresses": { "inline": "value" },
     "server-names": { "inline": "value" },
-    "zone-statistics": { "inline": "value" }
+    "zone-statistics": { "inline": "value" },
+    "include": { "inline": "value" }
   },
   "zone.stub": {
     "allow-query": { "inline": "value" },
@@ -939,6 +982,7 @@
     "primaries": {},
     "transfer-source": { "inline": "value" },
     "transfer-source-v6": { "inline": "value" },
-    "zone-statistics": { "inline": "value" }
+    "zone-statistics": { "inline": "value" },
+    "include": { "inline": "value" }
   }
 }
