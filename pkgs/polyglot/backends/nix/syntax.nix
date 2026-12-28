@@ -1,0 +1,71 @@
+{ lib, grammar }:
+let
+  inherit (builtins) attrNames isAttrs isList isString length;
+  inherit (grammar) tokens;
+
+  lexeme = name: token: value:
+    assert isString value && value != "" && (
+      if token ? pattern then builtins.match token.pattern value != null
+      else token ? choices && builtins.elem value token.choices
+    ) || throw "Invalid spelling for token ${name}";
+    value;
+
+  # assign each child its position once, skipping fixed and silent tokens
+  production = symbols:
+    let
+      step = state: symbol:
+        let
+          token = tokens.${symbol} or null;
+          fixed = isString token;
+          read = if grammar.rules ? ${symbol} then render symbol else lexeme symbol token;
+          part = children: if fixed then token else read (builtins.elemAt children state.arity);
+        in
+        assert (tokens ? ${symbol}) != (grammar.rules ? ${symbol}) || throw "Invalid grammar symbol ${symbol}";
+        {
+          arity = state.arity + (if fixed then 0 else 1);
+          parts = state.parts ++ [ part ];
+        };
+    in
+    builtins.foldl' step { arity = 0; parts = [ ]; } symbols;
+  rules = lib.mapAttrs
+    (name: alternatives:
+      let
+        entry = rule: lib.nameValuePair (rule.tag or (lib.concatStringsSep " " rule.symbols)) (production rule.symbols);
+        tags = builtins.listToAttrs (map entry alternatives);
+      in
+      assert !(tags ? outPath || tags ? __toString) || throw "Reserved Nix production tag for ${name}";
+      assert length (attrNames tags) == length alternatives || throw "Duplicate production tag for ${name}";
+      tags)
+    grammar.rules;
+  render = name: tree:
+    let
+      keys = attrNames tree;
+      tag = builtins.head keys;
+      children = tree.${tag};
+      rule = rules.${name}.${tag};
+      words = map (part: part children) rule.parts;
+    in
+    assert isAttrs tree && length keys == 1 || throw "Expected one production tag for ${name}";
+    assert rules.${name} ? ${tag} || throw "Unknown production '${tag}' for ${name}";
+    assert isList children && length children == rule.arity
+      || throw "Expected ${toString rule.arity} children for ${name} production '${tag}'";
+    lib.concatStringsSep " " (builtins.filter (word: word != "") words);
+in
+{
+  inherit render;
+  valid = lib.all
+    (name:
+      let tags = rules.${name}; in
+      !(tokens ? ${name}) && tags != { } &&
+      lib.all (rule: builtins.seq rule.arity true) (builtins.attrValues tags))
+    (attrNames rules);
+  type = arg: lib.types.mkOptionType {
+    name = "syntax-${arg.start}";
+    description = "${arg.start} syntax tree";
+    descriptionClass = "noun";
+    check = isAttrs;
+    merge = loc: defs:
+      let tree = lib.mergeEqualOption loc defs; in
+      builtins.seq (render arg.start tree) tree;
+  };
+}

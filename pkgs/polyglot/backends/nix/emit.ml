@@ -2,6 +2,7 @@ let runtime = [%blob "runtime.nix"]
 let bird = [%blob "presentations/bird/default.nix"]
 let resolve = [%blob "presentations/bird/resolve.nix"]
 let program = [%blob "program.nix"]
+let syntax = [%blob "syntax.nix"]
 
 let library api =
   Printf.sprintf
@@ -49,6 +50,11 @@ let files ?binding ~peers plan schema =
     match data.program with
     | None -> assets
     | Some _ -> ("program.nix", program) :: assets
+  in
+  let assets =
+    match data.grammar with
+    | None -> assets
+    | Some _ -> ("syntax.nix", syntax) :: assets
   in
   ("schema.json", Json.encode (Schema_json.encode schema))
   :: ("nix.json", Json.encode (Plan.encode schema plan))

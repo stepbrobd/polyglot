@@ -7,4 +7,5 @@
   (file presentations/bird/default.nix)
   (file presentations/bird/resolve.nix)
   (file program.nix)
+  (file syntax.nix)
   (file runtime.nix)))

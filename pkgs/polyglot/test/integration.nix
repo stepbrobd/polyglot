@@ -74,6 +74,9 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     ${lib.optionalString (schema ? program) ''
       diff -u ${../backends/nix/program.nix} "$out/program.nix"
     ''}
+    ${lib.optionalString (schema ? grammar) ''
+      diff -u ${../backends/nix/syntax.nix} "$out/syntax.nix"
+    ''}
     diff -u ${../bindings/nixos + "/${host}/binding.nix"} "$out/binding.nix"
 
     # the projection must account for the original occurrences, including duplicate shapes

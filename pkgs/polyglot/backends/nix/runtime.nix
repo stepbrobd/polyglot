@@ -18,6 +18,9 @@ let
   program =
     if (schema.program or null) == null then null
     else import ./program.nix { inherit lib identifier template validTemplate; spec = schema.program; };
+  syntax =
+    if (schema.grammar or null) == null then null
+    else import ./syntax.nix { inherit lib; inherit (schema) grammar; };
   identifier = arg: types.addCheck
     (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
     (s: builtins.stringLength s <= arg.length.max);
@@ -122,7 +125,8 @@ let
     variant = arg: variantType [ ] arg.scope;
     series = arg: types.listOf (variantType [ ] arg.scope);
     block = arg: scopes.${arg.scope}.type;
-  } // lib.optionalAttrs (program != null) program.kinds;
+  } // lib.optionalAttrs (program != null) program.kinds
+  // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
   argType = arg:
     let base = kinds.${arg.kind} arg; in
     if arg ? alternatives then types.either base (types.enum arg.alternatives) else base;
@@ -216,6 +220,7 @@ let
       ))
       form.args
     && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
+    && lib.all (arg: arg.kind != "syntax" || (builtins.isString (arg.start or null) && schema.grammar.rules ? ${arg.start})) form.args
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
         let variants = definitions.${arg.scope}; in variants != [ ] && lib.all validVariant variants
@@ -253,8 +258,11 @@ let
     + "`${form.id}` from ${sources}."
     + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
   contents = arg:
-    lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
-      ("\n\n" + describe (only arg.scope));
+    if arg != null && arg.kind == "syntax" then
+      "\n\nUse a `${arg.start}` syntax tree. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens."
+    else
+      lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
+        ("\n\n" + describe (only arg.scope));
   formOption = form:
     let
       item = payloadType [ ] form;
@@ -318,6 +326,7 @@ let
   emitScalar = arg: value:
     if arg ? alternatives && builtins.elem value arg.alternatives then value
     else if arg.kind == "boolean" then (if value then arg.yes else arg.no)
+    else if arg.kind == "syntax" then syntax.render arg.start value
     else if arg.kind == "variant" then emit value
     else if arg.kind == "series" then
       lib.concatMapStringsSep arg.separator
@@ -509,6 +518,7 @@ let
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
 assert builtins.isInt schema.format && schema.format == 2 || throw "Polyglot requires schema format 2";
+assert syntax == null || syntax.valid || throw "Invalid grammar";
 assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";
 assert builtins.attrNames definitions == builtins.attrNames plan && lib.all (id: checkScope id definitions.${id}) (builtins.attrNames definitions) || throw "Invalid Nix plan";
 {

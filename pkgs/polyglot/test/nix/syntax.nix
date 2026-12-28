@@ -1,0 +1,87 @@
+{ lib, runtime, form, slot, origin, rejects }:
+let
+  rule = symbols: { inherit symbols origin; };
+  grammar = {
+    tokens = {
+      LET = "let";
+      "$@" = "";
+      "';'" = ";";
+      NAME.pattern = "[a-z]+";
+      MODE.choices = [ "on" "off" ];
+    };
+    rules.conf = [
+      (rule [ "LET" "NAME" "$@" "mode" "';'" ])
+      (rule [ "conf" "conf" ] // { tag = "pair"; })
+    ];
+    rules.mode = [ (rule [ ]) (rule [ "MODE" ]) ];
+  };
+  arg = { name = "value"; kind = "syntax"; start = "conf"; };
+  declaration = form "declarations" "many" [ arg ] [ (slot "value") ];
+  schema = {
+    inherit grammar;
+    host.name = "test";
+    root = "file";
+    format = 2;
+    scopes.file = [ declaration ];
+  };
+  api = runtime { inherit lib schema; };
+  docs = lib.optionAttrSetToDocList (lib.evalModules {
+    modules = [{ options.settings = api.settings; }];
+  }).options;
+  tag = "LET NAME $@ mode ';'";
+  entry = name: mode: { ${tag} = [ name mode ]; };
+  empty = { "" = [ ]; };
+  first = entry "x" empty;
+  second = entry "y" { MODE = [ "on" ]; };
+  nested = { pair = [ first second ]; };
+  merged = api.eval [
+    { settings.declarations = lib.mkAfter [ second ]; }
+    { settings.declarations = [ nested ]; }
+  ];
+  declarations = [ nested second ];
+  bad = tree: rejects (api.eval [{ settings.declarations = [ tree ]; }]).declared;
+  invalid = change: rejects (runtime { inherit lib; schema = schema // change; }).settings.description;
+in
+assert lib.any
+  (o: o.name == "settings.declarations" && lib.hasInfix "conf syntax tree" o.type
+    && lib.hasInfix "production tag" o.description)
+  docs;
+assert merged.declared == { inherit declarations; };
+assert merged.document == {
+  scope = "file";
+  items = map (value: { form = "file.declarations"; args = { inherit value; }; }) declarations;
+};
+assert merged.text == "let x ; let y on ;\nlet y on ;";
+assert api.render { inherit declarations; } == merged.text;
+assert api.render { declarations = [ ]; } == "";
+assert invalid { grammar = null; };
+assert lib.all (rules: invalid { grammar = grammar // { rules = grammar.rules // rules; }; }) [
+  { mode = [ ]; }
+  { mode = [ (rule [ "missing" ]) ]; }
+  { mode = [ (rule [ ]) (rule [ ]) ]; }
+  { mode = [ (rule [ ] // { tag = "outPath"; }) ]; }
+  { mode = [ (rule [ ] // { tag = "__toString"; }) ]; }
+];
+assert invalid { scopes.file = [ (declaration // { args = [ (arg // { start = "unknown"; }) ]; }) ]; };
+assert lib.all bad [
+  "let x ;"
+  [ first ]
+  { }
+  (first // { extra = [ ]; })
+  { missing = [ ]; }
+  { "conf conf" = [ first second ]; }
+  { pair = first; }
+  { pair = [ first ]; }
+  { pair = [ first second first ]; }
+  { pair = [ first "x" ]; }
+  { ${tag} = [ "let" "x" empty ]; }
+  (entry "x" "on")
+  (entry "x" { "" = [ "on" ]; })
+  (entry "x" { MODE = [ "other" ]; })
+  (entry "x" { MODE = [ true ]; })
+  (entry "x;" empty)
+  (entry "x y" empty)
+  (entry 1 empty)
+  (entry first empty)
+];
+true

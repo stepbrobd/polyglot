@@ -157,6 +157,40 @@ let alternatives () =
   | _ -> Alcotest.fail "expected one changed alternative"
 ;;
 
+let syntax () =
+  let statements =
+    form ~origins "statements" [ "value", Syntax "entry" ] [ Argument "value" ]
+  in
+  let base = schema "test" "root" [ { id = "root"; forms = [] } ] in
+  let dialect tag =
+    let grammar =
+      { tokens = []
+      ; rules = [ "entry", [ { tag; symbols = []; origin = List.hd origins } ] ]
+      }
+    in
+    check
+      { (data base) with
+        grammar = Some grammar
+      ; scopes = [ { id = "root"; forms = [ statements ] } ]
+      }
+    |> ok
+  in
+  let plan tag = Polyglot_nix.Plan.make (dialect tag) in
+  List.iter
+    (fun tag ->
+       Alcotest.(check bool) "reserved Nix tag" true (Result.is_error (plan tag)))
+    [ "outPath"; "__toString" ];
+  let s = dialect "" in
+  let inspected = Index.inventory (ok (plan "")) s in
+  let trace = field "trace" inspected |> field "root.statements" in
+  expect "tree type" (`String "tree") (field "structure" trace);
+  expect
+    "renderer"
+    (`String "Derivation.render_spec")
+    (field "verification" trace |> field "syntax");
+  ignore (ok (Index.snapshot inspected))
+;;
+
 let collision () =
   let setting name = form ~origins name [ "value", Word ] [ Argument "value" ] in
   let forms = [ setting "local"; setting "local-as" ] in
@@ -170,7 +204,8 @@ let () =
   Alcotest.run
     "coverage"
     [ ( "paths"
-      , [ Alcotest.test_case "BIND scopes and ownership" `Quick bind
+      , [ Alcotest.test_case "syntax trees" `Quick syntax
+        ; Alcotest.test_case "BIND scopes and ownership" `Quick bind
         ; Alcotest.test_case "missing BIRD declarations" `Quick missing
         ; Alcotest.test_case "projection change" `Quick alternatives
         ; Alcotest.test_case "prefix collision" `Quick collision

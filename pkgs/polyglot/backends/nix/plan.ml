@@ -377,6 +377,18 @@ let make schema =
     List.fold_left visit plan s.forms
   in
   Source.protect (fun () ->
+    (* builtins.toJSON coerces these tags and loses the child array *)
+    Option.iter
+      (fun g ->
+         List.iter
+           (fun (lhs, rules) ->
+              List.iter
+                (fun p ->
+                   if List.mem p.tag [ "outPath"; "__toString" ]
+                   then Source.fail "reserved Nix production tag %S in %s" p.tag lhs)
+                rules)
+           g.rules)
+      t.grammar;
     let fields = List.fold_left add_scope Fields.empty t.scopes in
     if t.language = "bird" && t.root = "root" then check_scheduler schema;
     if t.language = "bind" && t.root = "named"
