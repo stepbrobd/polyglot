@@ -22,51 +22,24 @@ type t =
 let resolver plan = plan.resolver
 let find plan id = Fields.find id plan.fields
 
-let delegated language id =
-  let bind name = Some [ "services"; "bind"; name ] in
-  match language, id with
-  | "bind", "options.listen-on" -> bind "listenOn"
-  | "bind", "options.listen-on-v6" -> bind "listenOnIpv6"
-  | "bind", "options.allow-query-cache" -> bind "cacheNetworks"
-  | "bind", "options.blackhole" -> bind "blockedNetworks"
-  | "bind", "options.forward" -> bind "forward"
-  | "bind", "options.forwarders" -> bind "forwarders"
-  | "bind", "options.directory" -> bind "directory"
-  | "bind", ("options.pid-file" | "named.controls") -> bind "configFile"
-  | _ -> None
+module Binding = Polyglot_nixos.Binding
+
+let presentation = function
+  | "bird" -> Presentations.Bird.Layout.layout
+  | "bind" -> Presentations.Bind.Layout.layout
+  | _ -> Presentation.default
 ;;
 
 let service_owner schema id =
-  match Polyglot_nixos.Binding.select schema with
-  | Ok _ -> delegated (data schema).language id
+  match Binding.select schema with
+  | Ok _ -> Binding.delegated (data schema).language id
   | Error _ -> None
 ;;
 
 let local ~service language scope (form : form) =
   let id = form_id scope form in
-  let path =
-    match language, id with
-    | "bird", _
-      when scope.id = "root"
-           && List.exists
-                (fun prefix -> String.starts_with ~prefix form.name)
-                [ "protocol-"; "template-"; "anonymous-" ] ->
-      String.split_on_char '-' form.name
-    | "bird", _ when scope.id = "root" && String.starts_with ~prefix:"table-" form.name ->
-      [ "table"; String.sub form.name 6 (String.length form.name - 6) ]
-    | "bird", _
-      when List.mem scope.id [ "static"; "bgp.channel" ]
-           && String.starts_with ~prefix:"igp-table-" form.name ->
-      [ "igp-table"; String.sub form.name 10 (String.length form.name - 10) ]
-    | "bird", ("bgp.local-as" | "bgp.local-address" | "bgp.local-port") ->
-      String.split_on_char '-' form.name
-    | "bind", _
-      when List.mem scope.id [ "named"; "view" ]
-           && (form.identity = Some "name" || form.name = "zone-block")
-           && String.starts_with ~prefix:"zone-" form.name ->
-      [ "zone"; String.sub form.name 5 (String.length form.name - 5) ]
-    | _ -> [ form.name ]
-  in
+  let layout = presentation language in
+  let path = layout.path scope form in
   let key = form.identity in
   let inline =
     let payload = List.filter (fun (name, _) -> Some name <> key) form.args in
@@ -79,30 +52,9 @@ let local ~service language scope (form : form) =
            | _ -> false -> Some "body"
     | _ -> None
   in
-  let delegated = if service then delegated language id else None in
-  let notice =
-    match language, id with
-    | ( "bind"
-      , ( "named.dlz.database"
-        | "view.dlz.database"
-        | "named.key-store.pkcs11-uri"
-        | "named.key.secret"
-        | "view.key.secret"
-        | "options.cookie-secret" ) ) ->
-      Some
-        "Keep credentials out of BIND settings. Nix stores the configuration and may \
-         print it in build logs."
-    | "bird", "bgp.password" ->
-      Some
-        "Use public test values only. BIRD settings enter the Nix store and can appear \
-         in build logs."
-    | _ -> None
-  in
-  let sequence =
-    match language, scope.id, form.cardinality, form.assigns with
-    | "bird", "bgp", Many, Some _ -> Some "updates"
-    | _ -> None
-  in
+  let delegated = if service then Binding.delegated language id else None in
+  let notice = layout.notice id in
+  let sequence = layout.sequence scope form in
   { path; inline; sequence; delegated; notice; paths = []; service_paths = [] }
 ;;
 
@@ -121,197 +73,6 @@ let check_paths entries =
     | _ -> ()
   in
   check (List.sort compare entries)
-;;
-
-(* Validate the slot contracts used by the BIRD scheduler. *)
-let check_scheduler schema =
-  let require scope_id name =
-    let forms = (scope schema scope_id).forms in
-    match List.find_opt (fun (f : form) -> f.name = name) forms with
-    | Some f -> f
-    | None -> Source.fail "missing BIRD scheduler input %s.%s" scope_id name
-  in
-  let declaration name =
-    let f = require "root" name in
-    if f.identity <> Some "name" then Source.fail "expected a named BIRD %s" name;
-    f
-  in
-  let slot (f : form) name expected =
-    if List.assoc_opt name f.args <> Some expected
-    then Source.fail "unexpected BIRD scheduler slot %s.%s" f.name name
-  in
-  ignore (declaration "protocol-device");
-  let root = (scope schema "root").forms in
-  let body (f : form) =
-    match List.assoc_opt "body" f.args with
-    | Some (Block id) -> Some id
-    | _ -> None
-  in
-  let protocols = List.filter_map body root |> List.sort_uniq String.compare in
-  let bgp = List.exists (fun scope -> scope.id = "bgp") (data schema).scopes in
-  let bgp_channels = [ "bgp.channel"; "bgp.flow" ] in
-  let channels = "channel" :: (if bgp then bgp_channels else []) in
-  let blocks = ("table" :: "table.prefix" :: channels) @ protocols in
-  let tables =
-    List.filter_map
-      (fun (f : form) ->
-         if String.starts_with ~prefix:"table-" f.name
-         then Some ("root." ^ f.name)
-         else None)
-      root
-  in
-  let validate id =
-    let scope =
-      match body (declaration ("protocol-" ^ id)) with
-      | Some scope
-        when id = scope
-             || ((not (List.mem id [ "bgp"; "device" ]))
-                 && (not (List.mem scope [ "bgp"; "device" ]))
-                 && String.starts_with ~prefix:scope id) -> scope
-      | _ -> Source.fail "unexpected BIRD protocol body for %s" id
-    in
-    let peers = [ "template-" ^ id; "protocol-" ^ id ] in
-    let targets = List.map (( ^ ) "root.") peers in
-    let header (f : form) =
-      let anonymous = String.starts_with ~prefix:"anonymous-" f.name in
-      let expected = if id = "device" then Optional else Many in
-      if f.cardinality <> expected || anonymous <> Option.is_none f.identity
-      then Source.fail "unexpected protocol declaration shape in root.%s" f.name;
-      slot f "body" (Block scope);
-      match List.assoc_opt "from" f.args with
-      | None when id <> "bgp" -> ()
-      | Some (Optional_arg { item = Symbol actual; _ }) when actual = targets -> ()
-      | _ -> Source.fail "unsupported protocol parent in root.%s" f.name
-    in
-    List.iter (fun name -> header (declaration name)) peers;
-    if id = "device" || id = "bgp"
-    then List.iter (fun name -> header (require "root" ("anonymous-" ^ name))) peers
-  in
-  let protocol (f : form) =
-    match String.split_on_char '-' f.name with
-    | [ ("protocol" | "template"); id ] | [ "anonymous"; ("protocol" | "template"); id ]
-      -> Some id
-    | _ -> None
-  in
-  (if bgp then [ "bgp" ] else []) @ List.filter_map protocol root
-  |> List.sort_uniq String.compare
-  |> List.iter validate;
-  let symbolic (_, kind) =
-    match kind with
-    | Integer_expr _ | Optional_arg { item = Integer_expr _; _ } -> true
-    | _ -> false
-  in
-  let uses_constant (f : form) = List.exists symbolic f.args in
-  List.iter
-    (fun scope ->
-       List.iter
-         (fun (f : form) ->
-            List.iter
-              (function
-                | "value", Symbol [ "root.filter" ]
-                  when scope.id = "policy" && f.name = "filter" -> ()
-                | _, Symbol targets
-                  when List.for_all (fun target -> List.mem target tables) targets
-                       && List.mem scope.id blocks -> ()
-                | key, (Symbol _ | Optional_arg { item = Symbol _; _ })
-                  when scope.id <> "root" || key <> "from" || Option.is_none (body f) ->
-                  Source.fail
-                    "unsupported BIRD symbol reference in %s.%s"
-                    (form_id scope f)
-                    key
-                | _ -> ())
-              f.args;
-            if uses_constant f && not (List.mem scope.id blocks)
-            then Source.fail "unsupported BIRD integer reference in %s" (form_id scope f))
-         scope.forms)
-    (data schema).scopes;
-  (* ordinary declarations and generated names have distinct default positions *)
-  let phase (f : form) =
-    match f.name with
-    | "function" -> 1
-    | "filter" -> 2
-    | name when String.starts_with ~prefix:"anonymous-" name -> 4
-    | _ when Option.is_some (body f) && body f <> Some "device" -> 3
-    | _ -> 0
-  in
-  ignore
-    (List.fold_left
-       (fun last f ->
-          let current = phase f in
-          if current < last
-          then Source.fail "invalid BIRD declaration order at root.%s" f.name;
-          current)
-       0
-       root);
-  if
-    List.exists (fun id -> List.exists uses_constant (scope schema id).forms) blocks
-    || List.exists (fun (f : form) -> f.name = "define") root
-  then (
-    let define = declaration "define" in
-    match List.remove_assoc "name" define.args with
-    | [ ("value", Integer _) ] -> ()
-    | _ -> Source.fail "expected an integer BIRD definition");
-  let single scope name =
-    let f = require scope name in
-    if f.cardinality <> Optional || Option.is_some f.identity
-    then Source.fail "expected a single BIRD setting at %s.%s" scope name;
-    f.args
-  in
-  if bgp
-  then (
-    ignore (single "bgp" "neighbor");
-    slot (require "bgp" "ipv4") "value" (Block "bgp.channel"));
-  let check_channel id (f : form) =
-    if
-      List.exists
-        (function
-          | _, Block _ -> true
-          | _ -> false)
-        f.args
-    then (
-      match single id f.name with
-      | [ ("value", Block target) ] when id <> "bgp" && target = "channel" -> ()
-      | [ ("value", Block target) ]
-        when id = "bgp"
-             && target
-                =
-                if List.mem f.name [ "flow4"; "flow6" ] then "bgp.flow" else "bgp.channel"
-        -> ()
-      | _ -> Source.fail "unexpected BIRD channel %s.%s" id f.name)
-  in
-  List.iter (fun id -> List.iter (check_channel id) (scope schema id).forms) protocols;
-  let fn = declaration "function" in
-  slot fn "args" Parameters;
-  slot fn "vars" Locals;
-  slot fn "exec" (Commands Return);
-  let filter = declaration "filter" in
-  slot filter "vars" Locals;
-  slot filter "exec" (Commands Decision);
-  let check_references channel =
-    (match single channel "table" with
-     | [ ("value", Symbol targets) ] when targets = tables -> ()
-     | _ -> Source.fail "expected a BIRD table reference in %s.table" channel);
-    List.iter
-      (fun name ->
-         match single channel name with
-         | [ ("value", Or_token { item = Variant "policy"; _ }) ] -> ()
-         | _ -> Source.fail "expected a filter reference in %s.%s" channel name)
-      [ "import"; "export" ]
-  in
-  slot (require "policy" "filter") "value" (Symbol [ "root.filter" ]);
-  List.iter check_references channels
-;;
-
-(* an include or a statement tree can depend on previous declarations *)
-let order language scope =
-  let positional (f : form) =
-    f.cardinality = Many
-    &&
-    match language, f.name with
-    | ("bind" | "bird"), "include" | "bird", "statements" -> true
-    | _ -> false
-  in
-  if List.exists positional scope.forms then Some "order" else None
 ;;
 
 (* these keys trigger coercion when Nix encodes the ordered document as JSON *)
@@ -343,7 +104,7 @@ let token_choices scopes =
 let make ?resolver schema =
   let t = data schema in
   let service =
-    match Polyglot_nixos.Binding.select schema with
+    match Binding.select schema with
     | Ok _ -> Some [ "services"; t.language; "settings" ]
     | Error _ -> None
   in
@@ -358,7 +119,7 @@ let make ?resolver schema =
       | Some key -> [ [ key ], s.id ^ "." ^ key ^ " sequence" ]
     in
     let keys = List.concat_map local s.forms |> List.sort_uniq compare in
-    match order t.language s with
+    match Presentation.order (presentation t.language) s with
     | None -> keys
     | Some name -> ([ name ], s.id ^ " order") :: keys
   in
@@ -476,17 +237,9 @@ let make ?resolver schema =
            g.rules)
       t.grammar;
     let fields = List.fold_left add_scope Fields.empty t.scopes in
-    if t.language = "bird" && t.root = "root"
-    then check_scheduler schema
-    else if Option.is_some resolver
+    if Option.is_some resolver && (t.language <> "bird" || t.root <> "root")
     then Source.fail "unexpected BGP resolver";
-    if t.language = "bind" && t.root = "named"
-    then (
-      match
-        List.find_opt (fun (f : form) -> f.name = "options") (scope schema t.root).forms
-      with
-      | Some { cardinality = Optional; args = [ ("value", Block "options") ]; _ } -> ()
-      | _ -> Source.fail "expected a single named.options block");
+    (presentation t.language).check schema;
     let fields = walk [] fields [] true (scope schema t.root) in
     { fields; resolver })
 ;;
@@ -494,7 +247,7 @@ let make ?resolver schema =
 let controls schema plan s =
   let t = data schema in
   let order =
-    match order t.language s with
+    match Presentation.order (presentation t.language) s with
     | None -> []
     | Some key -> [ "order", `String key ]
   in

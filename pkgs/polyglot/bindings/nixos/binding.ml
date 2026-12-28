@@ -8,3 +8,17 @@ let select schema =
   | language, scope ->
     Error (Printf.sprintf "no NixOS binding for %s scope %s" language scope)
 ;;
+
+let delegated language id =
+  let bind name = Some [ "services"; "bind"; name ] in
+  match language, id with
+  | "bind", "options.listen-on" -> bind "listenOn"
+  | "bind", "options.listen-on-v6" -> bind "listenOnIpv6"
+  | "bind", "options.allow-query-cache" -> bind "cacheNetworks"
+  | "bind", "options.blackhole" -> bind "blockedNetworks"
+  | "bind", "options.forward" -> bind "forward"
+  | "bind", "options.forwarders" -> bind "forwarders"
+  | "bind", "options.directory" -> bind "directory"
+  | "bind", ("options.pid-file" | "named.controls") -> bind "configFile"
+  | _ -> None
+;;
