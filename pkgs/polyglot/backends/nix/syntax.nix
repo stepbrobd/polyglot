@@ -25,7 +25,7 @@ let
           part = children: next:
             let value = builtins.elemAt children state.arity; in
             if grammar.rules ? ${symbol} then { word = ""; next = expand symbol value next; }
-            else { word = if fixed then token else lexeme symbol token value; inherit next; };
+            else { word = if fixed then token else lexeme symbol token value; inherit fixed next; };
         in
         assert (tokens ? ${symbol}) != (grammar.rules ? ${symbol}) || throw "Invalid grammar symbol ${symbol}";
         {
@@ -58,18 +58,17 @@ let
     builtins.foldl' (rest: part: part children rest) next rule.parts;
 
   # a single pending suffix visits left-recursive lists without nesting Nix calls
-  render = name: tree:
-    let
-      steps = builtins.genericClosure {
-        startSet = [{ key = 0; word = ""; next = expand name tree null; }];
-        operator = item: lib.optional (item.next != null) (item.next // { key = item.key + 1; });
-      };
-      words = map (step: step.word) steps;
-    in
-    lib.concatStringsSep " " (builtins.filter (word: word != "") words);
+  steps = name: tree: builtins.genericClosure {
+    startSet = [{ key = 0; word = ""; next = expand name tree null; }];
+    operator = item: lib.optional (item.next != null) (item.next // { key = item.key + 1; });
+  };
+  words = name: tree: select:
+    map (step: step.word) (builtins.filter (step: step.word != "" && select step) (steps name tree));
+  render = name: tree: lib.concatStringsSep " " (words name tree (_: true));
 in
 {
   inherit render;
+  fixed = name: tree: words name tree (step: step.fixed);
   valid = lib.all validToken (builtins.attrValues tokens) && lib.all
     (name:
       let tags = rules.${name}; in

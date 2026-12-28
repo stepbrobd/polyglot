@@ -28,6 +28,7 @@ and value = private
   | Integer of int64
   | Quoted of string
   | Token of string
+  | Phrase of Schema.lexeme list
   | Identifier of string
   | Block of t
   | Variant of occurrence

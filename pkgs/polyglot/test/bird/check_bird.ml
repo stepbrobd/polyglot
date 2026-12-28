@@ -372,6 +372,14 @@ let () =
   let paths = value "bgp.channel.add-paths" (`String "rx") in
   let template fields = bgp ~name:"check_peer" "template" fields in
   invalid (doc "root" [ shadow; template [ value "bgp.ipv4" (`List [ paths ]) ] ]);
+  let shadow = item "root.define" [ "name", `String "off"; "value", `Int 24 ] in
+  let limit =
+    value
+      "bgp.channel.statements"
+      (Yojson.Safe.from_string
+         {|{"channel_item":[{"channel_item_":[{"RECEIVE LIMIT limit_spec":[{"OFF":[]}]}]}]}|})
+  in
+  invalid (doc "root" [ shadow; template [ value "bgp.ipv4" (`List [ limit ]) ] ]);
   let wrong = value "bgp.flow.base-table" (`String "master6") in
   invalid (doc "root" [ template [ value "bgp.flow4" (`List [ wrong ]) ] ]);
   let upstream = bgp ~name:"upstream" "template" [ local; hold 30 ] in
@@ -492,7 +500,7 @@ let () =
   observe
     ~args:[ "--channel" ]
     "transit4"
-    "300 1 1"
+    "300 1 1 24 1"
     Yojson.Safe.Util.(
       renders |> member "documents" |> member "directives" |> member "text" |> to_string);
   let fields =

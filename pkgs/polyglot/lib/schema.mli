@@ -21,7 +21,7 @@ val form
 val check_sources : string option -> (string * string) list -> unit
 val check : candidate -> (t, string) result
 val data : t -> candidate
-val render_syntax : t -> at:string -> start:string -> Json.t -> string
+val render_syntax : t -> at:string -> start:string -> Json.t -> lexeme list
 val scope : t -> string -> scope
 val select : t -> string -> (t, string) result
 val form_id : scope -> form -> string

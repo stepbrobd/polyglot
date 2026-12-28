@@ -136,8 +136,9 @@ int main(int argc, char **argv)
     struct bgp_channel_config *ch = (struct bgp_channel_config *) proto_cf_find_channel(sym->proto, NET_IP4);
     if (!ch)
       return 1;
-    printf("%u %d %d\n", (uint) ch->c.preference,
-           ch->next_hop_self == NH_IBGP, ch->add_path == BGP_ADD_PATH_RX);
+    printf("%u %d %d %u %d\n", (uint) ch->c.preference,
+           ch->next_hop_self == NH_IBGP, ch->add_path == BGP_ADD_PATH_RX,
+           ch->c.rx_limit.limit, ch->c.rx_limit.action == PLA_DISABLE);
     return 0;
   }
   struct bgp_config *p = (struct bgp_config *) sym->proto;

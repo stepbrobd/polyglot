@@ -81,15 +81,13 @@ let declarations doc =
   in
   (* BIRD accepts constants in place of some keywords, including switch values *)
   let word = Re.Perl.compile_pat "[A-Za-z_][A-Za-z_0-9]*" in
-  let literal at text =
-    List.iter
-      (fun name ->
-         match Hashtbl.find_opt names name with
-         | Some { form = { name = "define"; _ }; _ } ->
-           Source.fail "%s uses shadowed BIRD keyword %s" at name
-         | _ -> ())
-      (Re.matches word text)
+  let keyword at name =
+    match Hashtbl.find_opt names name with
+    | Some { form = { name = "define"; _ }; _ } ->
+      Source.fail "%s uses shadowed BIRD keyword %s" at name
+    | _ -> ()
   in
+  let literal at text = List.iter (keyword at) (Re.matches word text) in
   let rec check_argument item (slot, value) =
     let at = item.at ^ "." ^ slot in
     let rec check (kind : Schema.kind) =
@@ -100,6 +98,11 @@ let declarations doc =
         literal at suffix;
         check item
       | Boolean { value; yes; no }, _ -> literal at (if value then yes else no)
+      | Phrase words, _ ->
+        List.iter
+          (fun (word : Schema.lexeme) ->
+             if word.fixed && Schema.word word.spelling then keyword at word.spelling)
+          words
       | Token name, Enum _ -> literal at name
       | Token name, Or_token { tokens; _ } when List.mem name tokens -> literal at name
       | Identifier name, Symbol targets ->

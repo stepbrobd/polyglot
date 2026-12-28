@@ -121,7 +121,12 @@ let yields =
       |> List.map (fun (n, u) -> Printf.sprintf "wait %d %s ;" n u)
       |> String.concat " "
     in
+    let fixed =
+      Schema.render_syntax schema ~at:"test" ~start:"stmts" tree
+      |> List.filter_map (fun t -> if t.Schema.fixed then Some t.spelling else None)
+    in
     render tree = Ok expected
+    && fixed = List.concat_map (fun _ -> [ "wait"; ";" ]) statements
   in
   Test.make
     ~count:300

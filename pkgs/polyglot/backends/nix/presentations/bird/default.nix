@@ -1,4 +1,4 @@
-{ lib, byId, items, explicit }:
+{ lib, byId, items, explicit, syntax }:
 let
   named = builtins.filter (item: item.name != null) items;
   declared = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
@@ -55,11 +55,12 @@ let
 
   # inspect the lowered document so path overrides and ordered writes agree
   constants = lib.filterAttrs (_: item: item.form.name == "define") declared;
+  keyword = path: word:
+    lib.optional (builtins.isString word && constants ? ${word} && builtins.match "[A-Za-z_][A-Za-z_0-9]*" word != null)
+      { inherit word path; };
   literal = path: text:
     if constants == { } then [ ] else
-    lib.concatMap
-      (word: lib.optional (builtins.isString word && word != "" && constants ? ${word}) { inherit word path; })
-      (builtins.split "[^a-zA-Z_0-9]+" text);
+    lib.concatMap (keyword path) (builtins.split "[^a-zA-Z_0-9]+" text);
   references = path: entry:
     let
       form = byId.${entry.form};
@@ -85,6 +86,8 @@ let
         literal at (arg.optional.prefix or "") ++ literal at (arg.optional.suffix or "") ++ (
           if arg.kind == "block" then lib.concatMap child value
           else if builtins.elem value (arg.alternatives or [ ]) then literal at value
+          else if arg.kind == "syntax" && constants != { } then
+            lib.concatMap (keyword at) (syntax.fixed arg.start value)
           else if arg.kind == "boolean" then literal at (if value then arg.yes else arg.no)
           else if arg.kind == "enum" then literal at value
           else if arg.kind == "symbol" then

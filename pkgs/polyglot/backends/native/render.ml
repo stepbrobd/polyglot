@@ -18,6 +18,8 @@ and argument spell = function
   | Integer n -> Int64.to_string n
   | Quoted s -> "\"" ^ s ^ "\""
   | Token s -> s
+  | Phrase words ->
+    String.concat " " (List.map (fun x -> x.Polyglot.Schema.spelling) words)
   | Identifier s -> spell s
   | Block doc -> document doc
   | Variant item -> occurrence spell item

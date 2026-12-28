@@ -68,6 +68,11 @@ type token =
   | Pattern of string
   | Choices of string list
 
+type lexeme =
+  { spelling : string
+  ; fixed : bool
+  }
+
 type production =
   { tag : string
   ; symbols : string list

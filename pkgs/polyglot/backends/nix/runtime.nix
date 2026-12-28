@@ -526,7 +526,7 @@ let
           indices = map (item: item.index) items;
           order =
             if id == scope && presentation != null
-            then presentation { inherit lib byId items; explicit = requested != null; }
+            then presentation { inherit lib byId items syntax; explicit = requested != null; }
             else indices;
           valid = index: original:
             index == original || (requested == null && (builtins.elemAt items index).name != null);

@@ -5,13 +5,18 @@ let
   template = copyAs "template";
   protocol = copyAs "protocol";
   inherited = query [ upstream transit6 ];
+  receive = limit: { channel_item = [{ channel_item_ = [{ "RECEIVE LIMIT limit_spec" = [ limit ]; }]; }]; };
+  # this symbol deliberately has the spelling of a switch keyword
+  reference.conf_expr = [{ symbol_known = [{ CF_SYM_KNOWN = [ "off" ]; }]; }];
   directives = run {
     define.ROUTE_PREF = 300;
+    define.off = 24;
     protocol.bgp.transit4 = session // {
       ipv4 = session.ipv4 // {
         preference.symbol = "ROUTE_PREF";
         next-hop-self = "ibgp";
         add-paths = "rx";
+        statements = [ (receive { "expr limit_action" = [ reference { "" = [ ]; } ]; }) ];
       };
     };
   };
@@ -143,6 +148,13 @@ let
 in
 assert root.resolve { } == { membership = { state = "known"; value = [ ]; }; protocol.bgp = { }; template.bgp = { }; };
 assert rejected invalid;
+assert rejected
+{
+  define.off = 24;
+  protocol.bgp.transit4 = session // {
+    ipv4 = session.ipv4 // { statements = [ (receive { OFF = [ ]; }) ]; };
+  };
+};
 assert rejected (invalid // { include = [ "peers.conf" ]; });
 assert !(builtins.tryEval (root.resolve invalid).membership.state).success;
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { peer-type = "internal"; }; }; };

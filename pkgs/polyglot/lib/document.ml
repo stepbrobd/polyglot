@@ -24,6 +24,7 @@ and value =
   | Integer of int64
   | Quoted of string
   | Token of string
+  | Phrase of Schema.lexeme list
   | Identifier of string
   | Block of t
   | Variant of occurrence
@@ -125,7 +126,7 @@ let rec argument schema program at (kind : Schema.kind) value =
          when (not (Char.Ascii.is_digit id.[0])) && not (String.contains id '/') ->
          address ^ "/128"
        | _ -> address)
-  | Syntax start -> Token (Schema.render_syntax schema ~at ~start value)
+  | Syntax start -> Phrase (Schema.render_syntax schema ~at ~start value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
   | Series { scope; separator; terminator } ->
     let scope = Schema.scope schema scope in

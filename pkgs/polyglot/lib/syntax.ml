@@ -3,7 +3,7 @@ module D = Polyglot_extracted.Derivation
 module Index = Map.Make (String)
 module Names = Set.Make (String)
 
-type renderer = at:string -> start:string -> Json.t -> string
+type renderer = at:string -> start:string -> Json.t -> lexeme list
 
 let valid s = String.is_valid_utf_8 s && not (String.contains s '\000')
 
@@ -19,7 +19,7 @@ let index what rows =
 ;;
 
 let rec decode at = function
-  | `String _ as value -> D.Leaf (Json.string at value)
+  | `String _ as value -> D.Leaf { spelling = Json.string at value; fixed = false }
   | `Assoc [ (tag, `List values) ] when valid tag ->
     D.Branch (tag, List.map (decode at) values)
   | _ -> Source.fail "%s: expected one production with an array of children or a token" at
@@ -77,7 +77,7 @@ let compile ~check ~starts grammar : renderer =
   let part k =
     match Index.find_opt k tokens with
     | Some (Fixed "") -> D.Silent
-    | Some (Fixed word) -> D.Fixed word
+    | Some (Fixed word) -> D.Fixed { spelling = word; fixed = true }
     | Some _ -> D.Slot k
     | None when Index.mem k rules -> D.Slot k
     | None -> Source.fail "unknown grammar symbol %S" k
@@ -96,10 +96,13 @@ let compile ~check ~starts grammar : renderer =
   check_graph starts tokens rules table matchers;
   let lookup k tag = Option.bind (Index.find_opt k table) (Index.find_opt tag) in
   let accept k value =
-    Option.fold ~none:false ~some:(fun test -> test value) (Index.find_opt k matchers)
+    Option.fold
+      ~none:false
+      ~some:(fun test -> test value.spelling)
+      (Index.find_opt k matchers)
   in
   fun ~at ~start value ->
     match D.render lookup accept start (decode at value) with
-    | Some words -> String.concat " " words
+    | Some words -> words
     | None -> Source.fail "%s: invalid derivation for %s" at start
 ;;
