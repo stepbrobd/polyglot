@@ -1884,6 +1884,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -1903,6 +1911,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -1912,7 +1921,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.controls": [
@@ -2057,6 +2066,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -2076,6 +2093,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -2085,7 +2103,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.dlz": [
@@ -2138,6 +2156,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -2157,6 +2183,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -2166,7 +2193,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.dnssec-policy": [
@@ -2573,6 +2600,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -2592,6 +2627,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -2601,7 +2637,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.http": [
@@ -2690,6 +2726,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -2709,6 +2753,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -2718,7 +2763,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.key": [
@@ -2782,6 +2827,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -2801,6 +2854,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -2810,7 +2864,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.key-store": [
@@ -2858,6 +2912,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -2877,6 +2939,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -2886,7 +2949,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.logging": [
@@ -2979,6 +3042,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -2998,6 +3069,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -3007,7 +3079,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.logging.channel": [
@@ -3241,6 +3313,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -3260,6 +3340,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -3269,7 +3350,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.server": [
@@ -3770,6 +3851,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -3789,6 +3878,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -3798,7 +3888,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.statistics-channels": [
@@ -3862,6 +3952,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -3881,6 +3979,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -3890,7 +3989,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "named.tls": [
@@ -4104,6 +4203,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -4123,6 +4230,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -4132,7 +4240,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "netaddr": [
@@ -4154,6 +4262,37 @@
             "last": 7554
           }
         }
+      }
+    ],
+    "opening": [
+      {
+        "name": "open",
+        "cardinality": "optional",
+        "args": [
+          { "name": "keyword", "kind": "word" },
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "before",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "statement",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          { "arg": "keyword" }, { "arg": "args" }, " {", { "arg": "before" }
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
+        ]
       }
     ],
     "options": [
@@ -9769,6 +9908,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -9788,6 +9935,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -9797,7 +9945,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "options.dns64": [
@@ -9949,6 +10097,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -9968,6 +10124,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -9977,7 +10134,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "options.rate-limit": [
@@ -10339,6 +10496,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -10358,6 +10523,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -10367,7 +10533,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "policy": [
@@ -11171,6 +11337,16 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
         ]
+      },
+      {
+        "name": "braced",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "braced" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 1350, "last": 1365 }
+        ],
+        "review": "One plugin argument. BIND reads the balanced payload as text."
       },
       {
         "name": "slash",
@@ -15736,6 +15912,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -15755,6 +15939,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -15764,7 +15949,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "view.dlz": [
@@ -15817,6 +16002,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -15836,6 +16029,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -15845,7 +16039,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "view.dns64": [
@@ -15997,6 +16191,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -16016,6 +16218,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -16025,7 +16228,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "view.key": [
@@ -16089,6 +16292,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -16108,6 +16319,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -16117,7 +16329,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "view.rate-limit": [
@@ -16479,6 +16691,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -16498,6 +16718,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -16507,7 +16728,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "view.server": [
@@ -17008,6 +17229,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -17027,6 +17256,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -17036,7 +17266,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.block": [
@@ -17546,6 +17776,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -17565,6 +17803,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -17574,7 +17813,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       },
       {
         "name": "database",
@@ -19331,6 +19570,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -19350,6 +19597,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -19359,7 +19607,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.hint": [
@@ -19417,6 +19665,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -19436,6 +19692,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -19445,7 +19702,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.in-view": [
@@ -19534,6 +19791,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -19553,6 +19818,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -19562,7 +19828,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.mirror": [
@@ -20636,6 +20902,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -20655,6 +20929,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -20664,7 +20939,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.primary": [
@@ -22057,6 +22332,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -22076,6 +22359,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -22085,7 +22369,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.redirect": [
@@ -22445,6 +22729,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -22464,6 +22756,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -22473,7 +22766,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.secondary": [
@@ -24019,6 +24312,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -24038,6 +24339,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -24047,7 +24349,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.static-stub": [
@@ -24326,6 +24628,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -24345,6 +24655,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -24354,7 +24665,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ],
     "zone.stub": [
@@ -25048,6 +25359,14 @@
         "name": "continue",
         "cardinality": "many",
         "args": [
+          {
+            "name": "open",
+            "kind": "series",
+            "optional": { "suffix": " " },
+            "scope": "opening",
+            "separator": " ",
+            "terminator": ""
+          },
           { "name": "file", "kind": "escaped" },
           {
             "name": "tail",
@@ -25067,6 +25386,7 @@
           }
         ],
         "emit": [
+          { "arg": "open" },
           "include ",
           { "arg": "file" },
           ";",
@@ -25076,7 +25396,7 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
-        "review": "Finish the clause started in the included file. Tail ends one statement. Close any open blocks from the inside out. BIND checks the combined clause."
+        "review": "Open blocks before the include if the file continues them. Tail ends one statement after the include. Close blocks from the inside out. BIND checks the combined clauses."
       }
     ]
   },

@@ -268,9 +268,10 @@ let in_view source scopes =
     scopes
 ;;
 
-let tokens = Series { scope = "token"; separator = " "; terminator = "" }
+let sequence scope = Series { scope; separator = " "; terminator = "" }
+let tokens = sequence "token"
 
-(* the included file may end between tokens of a single clause *)
+(* an include may cross either boundary of the caller's block *)
 let continuation parser =
   let origin, body =
     C_source.section parser.C_source.path parser.lines "cfg_parser_create"
@@ -286,6 +287,17 @@ let continuation parser =
   let make = form ~origins:[ origin ] in
   let scalar name kind = make name [ "value", kind ] [ Argument "value" ] in
   [ { id = "statement"; forms = [ scalar "line" tokens ] }
+  ; { id = "opening"
+    ; forms =
+        [ make
+            "open"
+            [ "keyword", Word
+            ; "args", optional ~prefix:" " tokens
+            ; "before", optional ~prefix:" " (Matches.series "statement")
+            ]
+            [ Argument "keyword"; Argument "args"; Literal " {"; Argument "before" ]
+        ]
+    }
   ; { id = "closure"
     ; forms =
         [ make
@@ -300,6 +312,12 @@ let continuation parser =
     ; forms =
         [ scalar "word" Fields.bare
         ; scalar "text" Matches.quoted
+        ; form
+            ~origins:[ C_source.origin parser "parse_btext" ]
+            ~review:"One plugin argument. BIND reads the balanced payload as text."
+            "braced"
+            [ "value", Braced ]
+            [ Argument "value" ]
         ; make "slash" [] [ Literal "/" ]
         ; make "negate" [] [ Literal "!" ]
         ; make
@@ -341,14 +359,17 @@ let maps source ~parser scopes =
       ~origins:[ origin ]
       ~cardinality:Many
       ~review:
-        "Finish the clause started in the included file. Tail ends one statement. Close \
-         any open blocks from the inside out. BIND checks the combined clause."
+        "Open blocks before the include if the file continues them. Tail ends one \
+         statement after the include. Close blocks from the inside out. BIND checks the \
+         combined clauses."
       "continue"
-      [ "file", Matches.quoted
+      [ "open", optional ~suffix:" " (sequence "opening")
+      ; "file", Matches.quoted
       ; "tail", optional ~prefix:" " ~suffix:";" tokens
       ; "close", optional ~prefix:" " (Matches.series "closure")
       ]
-      [ Literal "include "
+      [ Argument "open"
+      ; Literal "include "
       ; Argument "file"
       ; Literal ";"
       ; Argument "tail"

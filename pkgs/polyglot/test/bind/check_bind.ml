@@ -174,6 +174,14 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
             ; {|file "file.db";|}
             ; "!192.0.2.0/24;"
             ];
+        if name = "boundary"
+        then
+          expect
+            [ {|view "first"|}; "recursion no;"; {|zone "edge.test"|}; {|file "db";|} ];
+        if name = "crossed"
+        then expect [ {|acl "branch"|}; "recursion no;"; "192.0.2.0/24;" ];
+        if name = "payload"
+        then expect [ {|dyndb "sample" "sample.so" { example.nil. arpa. };|} ];
         if name = "nested"
         then
           expect

@@ -49,6 +49,8 @@ assert rejects { acl."two words\\" = [ ]; };
 assert rejects { acl."edge;\\" = [ ]; };
 assert rejects { continue = [{ file = "start"; tail = [{ word = "no; recursion yes"; }]; }]; };
 assert rejects { continue = [{ file = "start"; tail = [{ word = "}"; }]; }]; };
+assert rejects { continue = [{ file = "next"; open = [{ keyword = "view {"; }]; }]; };
+assert rejects { continue = [{ file = "next"; tail = [{ braced = "value }; {"; }]; }]; };
 assert rejects { continue = [{ file = "start"; close = [{ after = [{ word = "};"; }]; }]; }]; };
 assert rejects { include = [ "part\\" ]; };
 assert rejects { options.server-id.text = "edge\\"; };
@@ -198,6 +200,29 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       options.continue = [{
         file = builtins.toFile "option.inc" "recursion";
         tail = [{ word = "no"; }];
+      }];
+    };
+    boundary = inspect {
+      continue = [{
+        open = [
+          { keyword = "view"; args = [{ text = "first"; }]; before = [ [{ word = "recursion"; } { word = "no"; }] ]; }
+          { keyword = "zone"; args = [{ text = "edge.test"; }]; }
+        ];
+        file = builtins.toFile "tail.inc" ''type primary; file "db"; }; };'';
+      }];
+    };
+    crossed = inspect {
+      continue = [{
+        open = [{ keyword = "options"; }];
+        file = builtins.toFile "middle.inc" ''recursion no; }; acl "branch" {'';
+        tail = [{ word = "192.0.2.0"; } { slash = { }; } { word = "24"; }];
+        close = [{ }];
+      }];
+    };
+    payload = inspect {
+      continue = [{
+        file = builtins.toFile "library.inc" ''dyndb sample "sample.so"'';
+        tail = [{ braced = " example.nil. arpa. "; }];
       }];
     };
     nested = inspect {

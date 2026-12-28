@@ -227,6 +227,7 @@
     "order": "order"
   },
   "netaddr": { "fields": { "address": { "inline": "value" } } },
+  "opening": { "fields": { "open": {} } },
   "options": {
     "fields": {
       "allow-new-zones": { "inline": "value" },
@@ -581,6 +582,7 @@
     "fields": {
       "word": { "inline": "value" },
       "text": { "inline": "value" },
+      "braced": { "inline": "value" },
       "slash": {},
       "negate": {},
       "block": { "inline": "value" }
