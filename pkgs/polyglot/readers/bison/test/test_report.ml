@@ -131,6 +131,8 @@ let () =
     assert (Result.is_error (read_xml changed))
   in
   reject "<symbol>NUM</symbol>" "<symbol>MISSING</symbol>";
+  reject "<symbol>$end</symbol>" "<symbol>NUM</symbol>";
+  reject {|token-number="0"|} {|token-number="111"|};
   reject "<lhs>@2</lhs>" "<lhs>$@1</lhs>";
   reject "<symbol>$@1</symbol>" "<symbol>@2</symbol>";
   reject {|percent_prec="NEG"|} {|percent_prec="sum"|};

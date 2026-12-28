@@ -47,14 +47,9 @@ module By_name = Map.Make (String)
 let reachable ?(keep = fun _ -> true) report =
   let rules = List.filter (fun p -> p.lhs <> "$accept" && keep p) report.productions in
   (* a declared nonterminal with no remaining rules cannot become a token *)
-  let variables =
-    List.fold_left
-      (fun seen p -> Names.add p.lhs seen)
-      (Names.of_list (List.map (fun s -> s.name) report.nonterminals))
-      report.productions
-  in
+  let terminals = Names.of_list (List.map (fun s -> s.name) report.terminals) in
   let module P = Polyglot_extracted.Derivation in
-  let symbol k = if Names.mem k variables then P.Slot k else P.Fixed k in
+  let symbol k = if Names.mem k terminals then P.Fixed k else P.Slot k in
   let row (p : production) = P.{ lhs = p.lhs; tag = p; body = List.map symbol p.rhs } in
   Polyglot.Derivable.trim
     ~starts:[ report.start ]
@@ -84,7 +79,7 @@ let restore_aliases rules terminals =
   , List.map (fun t -> { t with name = restore t.name }) terminals )
 ;;
 
-let check_grammar productions terminals nonterminals =
+let check_grammar productions terminals numbers nonterminals =
   let names xs =
     List.fold_left
       (fun seen { name; _ } ->
@@ -119,9 +114,16 @@ let check_grammar productions terminals nonterminals =
        List.iter (require all) p.rhs;
        Option.iter (require tokens) p.precedence)
     productions;
-  match productions with
-  | { lhs = "$accept"; rhs = [ start; eof ]; _ } :: _
-    when Names.mem start variables && Names.mem eof tokens -> start
+  let markers =
+    List.filter_map
+      (function
+        | { name; _ }, 0 -> Some name
+        | _ -> None)
+      (List.combine terminals numbers)
+  in
+  match productions, markers with
+  | { lhs = "$accept"; rhs = [ start; eof ]; _ } :: _, [ marker ]
+    when Names.mem start variables && eof = marker -> start
   | _ -> invalid "expected an augmented $accept rule with a start symbol and end marker"
 ;;
 
@@ -217,10 +219,13 @@ let parse xml =
   in
   let grammar _ =
     let rules = elements "rules" "rule" rule in
-    let terminals = elements "terminals" "terminal" symbol in
+    let terminal attrs =
+      symbol attrs, integer "token-number" (required attrs "token-number")
+    in
+    let terminals, numbers = List.split (elements "terminals" "terminal" terminal) in
     let nonterminals = elements "nonterminals" "nonterminal" symbol in
     let rules, terminals = restore_aliases rules terminals in
-    let start = check_grammar rules terminals nonterminals in
+    let start = check_grammar rules terminals numbers nonterminals in
     start, rules, terminals, nonterminals
   in
   let document attrs =

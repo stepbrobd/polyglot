@@ -68,13 +68,21 @@ let report rows =
       (fun number (lhs, rhs) -> Report.{ number; lhs; rhs; precedence = None })
       rows
   in
+  let symbols names =
+    List.sort_uniq String.compare names
+    |> List.map (fun name -> Report.{ name; tag = None; fixity = None })
+  in
+  let variables = List.map fst rows in
+  let tokens =
+    List.concat_map snd rows |> List.filter (fun k -> not (List.mem k variables))
+  in
   Report.
     { version = "3.8.2"
     ; filename = Build.grammar_path
     ; start = "config"
     ; productions
-    ; terminals = []
-    ; nonterminals = []
+    ; terminals = symbols tokens
+    ; nonterminals = symbols variables
     }
 ;;
 
