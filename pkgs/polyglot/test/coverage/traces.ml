@@ -201,6 +201,14 @@ let syntax () =
   ignore (ok (Index.snapshot inspected))
 ;;
 
+let citations () =
+  let primary = origin "grammar" 6
+  and word = origin "grammar" 3 in
+  let origins = [ primary; word; primary; word ] in
+  let f = form ~origins "sample" [] [ Literal "sample" ] in
+  assert (f.origins = [ primary; word ])
+;;
+
 let keys () =
   let base = data (schema "test" "root" [ { id = "root"; forms = [] } ]) in
   let check_plan identifier arg kind =
@@ -234,7 +242,8 @@ let () =
   Alcotest.run
     "coverage"
     [ ( "paths"
-      , [ Alcotest.test_case "syntax trees" `Quick syntax
+      , [ Alcotest.test_case "ordered citations" `Quick citations
+        ; Alcotest.test_case "syntax trees" `Quick syntax
         ; Alcotest.test_case "Nix document keys" `Quick keys
         ; Alcotest.test_case "BIND scopes and ownership" `Quick bind
         ; Alcotest.test_case "missing BIRD declarations" `Quick missing

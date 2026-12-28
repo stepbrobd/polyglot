@@ -242,9 +242,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       let origins =
         match inherited with
         | None -> origins
-        | Some hooks ->
-          let bounds = if named then [] else evidence.bounds in
-          (parent () :: spelling :: hooks) @ bounds @ origins
+        | Some hooks -> (parent () :: spelling :: hooks) @ evidence.bounds @ origins
       in
       let origins =
         if named

@@ -21,6 +21,18 @@ let form
       args
       emit
   =
+  (* independent derivations can cite the same rule. keep the primary citation first *)
+  let seen = Hashtbl.create 8 in
+  let origins =
+    List.filter
+      (fun at ->
+         if Hashtbl.mem seen at
+         then false
+         else (
+           Hashtbl.add seen at ();
+           true))
+      origins
+  in
   { name; args; identity; assigns; cardinality; emit; origins; docs; review }
 ;;
 
