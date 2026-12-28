@@ -71,6 +71,8 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$TMPDIR/selected"
     polyglot generate ${source "."} --scope ${scope} --target nix --out "$TMPDIR/direct"
     diff -r "$TMPDIR/selected" "$TMPDIR/direct"
+    polyglot generate --schema "$out/schema.json" --target nix --out "$TMPDIR/standalone"
+    diff -u "$TMPDIR/standalone/default.nix" "$out/lib.nix"
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
     ${lib.optionalString (plan.${schema.root} ? resolve) ''
       diff -u ${../backends/nix/presentations + "/${host}/resolve.nix"} "$out/resolve.nix"
@@ -80,6 +82,7 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     ''}
     ${lib.optionalString (schema ? grammar) ''
       diff -u ${../backends/nix/syntax.nix} "$out/syntax.nix"
+      diff -u ${../backends/nix/constructors.nix} "$out/constructors.nix"
     ''}
     diff -u ${../bindings/nixos + "/${host}/binding.nix"} "$out/binding.nix"
 

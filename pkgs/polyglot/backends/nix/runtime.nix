@@ -21,8 +21,16 @@ let
     else import ./program.nix { inherit lib identifier spell template validTemplate; spec = schema.program; };
   syntax =
     if (schema.grammar or null) == null then null
-    else import ./syntax.nix { inherit lib; inherit (schema) grammar; };
-  calls = if presentation ? calls then presentation.calls { inherit lib schema spell; } else { };
+    else import ./syntax.nix { inherit lib; inherit (schema) grammar; inputs = applications.inputs or { }; };
+  hasTrees = syntax != null && lib.any
+    (forms: lib.any
+      (form: lib.any (arg: arg.kind == "syntax") form.args)
+      forms)
+    (builtins.attrValues schema.scopes);
+  applications =
+    if presentation ? calls then presentation.calls { inherit lib schema spell; inherit (syntax.constructors) list; }
+    else { };
+  calls = applications.forms or { };
   names = schema.identifier or null;
   spelling = name:
     let
@@ -318,7 +326,7 @@ let
     + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
   contents = arg:
     if arg != null && arg.kind == "syntax" then
-      "\n\nUse a `${arg.start}` syntax tree. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens."
+      "\n\nUse a `${arg.start}` syntax tree. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences. Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
     else
       lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
         ("\n\n" + describe (only arg.scope));
@@ -608,6 +616,7 @@ assert builtins.attrNames definitions == builtins.attrNames plan && lib.all (id:
   # check direct callers with the same option types as composed modules
   render = value: (eval [{ settings = value; }]).text;
 } // lib.optionalAttrs service { inherit fromMerged; }
+// lib.optionalAttrs hasTrees { syntax = syntax.constructors; }
   // lib.optionalAttrs (resolver != null) {
   resolve = value: (eval [{ settings = value; }]).resolved;
 }

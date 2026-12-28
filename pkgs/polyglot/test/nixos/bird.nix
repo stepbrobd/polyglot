@@ -18,15 +18,14 @@ let
   ];
   example = import ../../../../examples/bird/import-med.nix;
   program = eval [ example ];
+  inherit ((import ../../../../lib/polyglot.nix { inherit lib; }).${name}) syntax;
+  limit = eval [ (import ../../../../examples/bird/med-limit.nix { inherit syntax; }) ];
   conditional = eval (map
     (layer:
       if builtins.isFunction layer
       then { config, ... }: { services.bird = layer { config = config.services.bird; }; }
       else layer)
-    (import ../bird/filters.nix {
-      inherit lib;
-      schema = lib.importJSON (../../../../generated + "/${name}/schema.json");
-    }));
+    (import ../bird/filters.nix { inherit lib syntax; }));
   declarations = { config, ... }: {
     services.bird.settings = removeAttrs (example { inherit config; }).services.bird.settings [ "function" ];
   };
@@ -120,4 +119,4 @@ assert documents program "function" "root.function" "filter/config.Y:";
 assert documents program "filter" "root.filter" "filter/config.Y:";
 assert documents conditional "syntax.function" "root.syntax-function" "filter/config.Y:";
 assert conditional.config.services.bird.resolved.membership.value == [ "transit4" ];
-map (system: system.config.environment.etc."bird/bird.conf".source) [ program named inherited channel conditional ]
+map (system: system.config.environment.etc."bird/bird.conf".source) [ program named inherited channel conditional limit ]

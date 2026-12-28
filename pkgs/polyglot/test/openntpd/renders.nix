@@ -1,6 +1,11 @@
 { lib, runtime, schema }:
 let
   api = runtime { inherit lib schema; };
+  tree = api.syntax.build;
+  server = tree.main.server (tree.address.string ''"192.0.2.1"'')
+    (tree.server_opts.server-opts-l
+      (api.syntax.list.server_opts_l (map (n: tree.server_opt.weight (tree.weight.weight n)) [ "1" "10" ])));
+  query = tree.main.query-from ''"::1"'';
   rows = import ./trees.nix { inherit lib; };
   sample = modules: let result = api.eval modules; in { inherit (result) text document; };
   file = tree: sample [{ settings.file = tree; }];
@@ -70,11 +75,13 @@ let
         addresses = [ "192.0.2.9" "2001:db8::9" ];
       };
     }
-    { syntax."QUERY FROM STRING" = [ ''"::1"'' ]; }
+    { syntax = query; }
   ];
   combined = sample [ after main before ];
   peers = (import ../../../../examples/openntpd/peers.nix).services.openntpd;
 in
+assert tree.grammar.main (tree.grammar.main tree.grammar.empty query) server == builtins.elemAt rows.accepted 2;
+assert !(builtins.tryEval (api.syntax.list.server_opts_l [ ])).success;
 assert combined == sample [ before after main ];
 assert lib.all (tree: reject { file = tree; }) rows.invalid;
 assert lib.all (bad: reject { directives = [ bad ]; }) invalid;

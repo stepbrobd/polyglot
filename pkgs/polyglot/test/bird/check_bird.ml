@@ -499,19 +499,23 @@ let () =
   check "chain" (doc "root" chain) chain_text;
   observe "backup" fields chain_text;
   Probe.check_documents schema renders;
-  let applications =
+  let rendered name =
     Yojson.Safe.Util.(
-      renders |> member "documents" |> member "applications" |> member "text" |> to_string)
+      renders |> member "documents" |> member name |> member "text" |> to_string)
   in
+  let limit = rendered "limit" in
+  native limit;
+  observe
+    "admit_metric"
+    (lines [ "- F_REJECT -"; "0 F_ACCEPT 0"; "7 F_ACCEPT 7"; "8 F_REJECT 8" ])
+    limit;
+  let applications = rendered "applications" in
   native applications;
   observe
     "admit"
     (lines [ "- F_ACCEPT -"; "0 F_ACCEPT 0"; "7 F_ACCEPT 7"; "8 F_ACCEPT 8" ])
     applications;
-  let conditional =
-    Yojson.Safe.Util.(
-      renders |> member "documents" |> member "conditional" |> member "text" |> to_string)
-  in
+  let conditional = rendered "conditional" in
   native conditional;
   observe
     "prefer_customer"
@@ -528,8 +532,7 @@ let () =
     ~args:[ "--channel" ]
     "transit4"
     "300 1 1 24 1 core_routes backbone"
-    Yojson.Safe.Util.(
-      renders |> member "documents" |> member "directives" |> member "text" |> to_string);
+    (rendered "directives");
   let fields =
     Yojson.Safe.Util.(renders |> member "documents" |> keys)
     |> List.filter (String.starts_with ~prefix:"fields-")

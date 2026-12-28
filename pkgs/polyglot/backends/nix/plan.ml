@@ -75,7 +75,7 @@ let check_paths entries =
   check (List.sort compare entries)
 ;;
 
-(* these keys trigger coercion when Nix encodes the ordered document as JSON *)
+(* Nix coerces these keys on both the ordered document and the constructor catalog *)
 let document_key role name =
   if List.mem name [ "outPath"; "__toString" ]
   then Source.fail "reserved Nix %s %S" role name
@@ -232,7 +232,8 @@ let make ?resolver schema =
     Option.iter
       (fun g ->
          List.iter
-           (fun (_, rules) ->
+           (fun (name, rules) ->
+              document_key "nonterminal" name;
               List.iter (fun p -> document_key "production tag" p.tag) rules)
            g.rules)
       t.grammar;

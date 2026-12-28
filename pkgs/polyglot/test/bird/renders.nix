@@ -161,7 +161,8 @@ let
         neighbor = { as.symbol = "AS_INTERNAL"; peer-type = "internal"; };
       };
     }];
-  filters = import ./filters.nix { inherit lib schema; };
+  limit = import ../../../../examples/bird/med-limit.nix { inherit (root) syntax; };
+  filters = import ./filters.nix { inherit lib; inherit (root) syntax; };
   conditional = root.eval filters;
   boolean = { name = "true"; type.BOOL = [ ]; };
   literal = { constant = [{ TRUE = [ ]; }]; };
@@ -449,6 +450,7 @@ assert lib.all invalid [
   documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // {
     inherit splice placed;
     conditional = { inherit (conditional) text document resolved; };
+    limit = inspect [ ({ config, ... }: (limit { config.services.bird = config; }).services.bird) ];
     applications = assert (applications retagged).text == (applications root).text; applications root;
     lexical = import ./lexical.nix { inherit base schema root inspect rejects; };
     inherit (queries) forwarding directives tables;

@@ -1,35 +1,37 @@
-{ lib, schema }:
+{ lib, syntax }:
 let
-  string = s: { constant = [{ TEXT = [ "\"${s}\"" ]; }]; };
-  known = name: { CF_SYM_KNOWN = [ name ]; };
-  # both references have explicit wrapper rules on the earlier grammar
-  separate = schema.grammar.rules ? symbol_value;
-  value = name: if separate then { symbol_value = [{ symbol_known = [ (known name) ]; }]; } else { lvalue = [ (known name) ]; };
-  exit = action: { "break_command var_list_r ';'" = [{ ${action} = [ ]; } { "" = [ ]; }]; };
+  inherit (syntax.build) cmd term constant type break_command var_list_r;
+  string = s: term.constant (constant.text ''"${s}"'');
+  separate = syntax.build ? symbol_value;
+  target = if separate then syntax.build.symbol_known.cf-sym-known else syntax.build.lvalue.cf-sym-known;
+  value = name:
+    if separate then term.symbol-value (syntax.build.symbol_value.symbol-known (target name))
+    else term.lvalue (target name);
+  assign = if separate then cmd."=(symbol-known,term)" else cmd."=";
+  exit = action: cmd.break-command action var_list_r.empty;
   command = body: { command = body; };
-  customer = value "CUSTOMER_CLASS";
   predicate = {
-    args = [{ name = "class_name"; type.STRING = [ ]; }];
-    return.BOOL = [ ];
-    vars = [{ name = "selected"; type.BOOL = [ ]; }];
+    args = [{ name = "class_name"; type = type.string; }];
+    return = type.bool;
+    vars = [{ name = "selected"; type = type.bool; }];
     exec = [
-      (command { ${if separate then "symbol_known '=' term ';'" else "lvalue '=' term ';'"} = [ (known "selected") { "term '=' term" = [ (value "class_name") customer ]; } ]; })
-      (command { "RETURN term ';'" = [ (value "selected") ]; })
+      (command (assign (target "selected") (term."=" (value "class_name") (value "CUSTOMER_CLASS"))))
+      (command (cmd.return (value "selected")))
     ];
   };
-  acceptIf = cond: command { "IF term THEN cmd" = [ cond (exit "ACCEPT") ]; };
+  acceptIf = cond: command (cmd.if-then cond (exit break_command.accept));
   # explicit symbol leaves remain references when a local shadows a keyword
   shadow = { config, ... }: {
     settings.syntax = {
       function.is_allowed = {
-        args = [{ name = "true"; type.BOOL = [ ]; }];
-        return.BOOL = [ ];
-        exec = [ (command { "RETURN term ';'" = [ (value "true") ]; }) ];
+        args = [{ name = "true"; type = type.bool; }];
+        return = type.bool;
+        exec = [ (command (cmd.return (value "true"))) ];
       };
       filter.check_local.exec = [
-        { var = { name = "true"; type.BOOL = [ ]; value.constant = [{ FALSE = [ ]; }]; }; }
+        { var = { name = "true"; type = type.bool; value = term.constant constant.false; }; }
         (acceptIf (config.settings.syntax.function.is_allowed (value "true")))
-        (command (exit "REJECT"))
+        (command (exit break_command.reject))
       ];
     };
   };
@@ -44,7 +46,7 @@ let
   };
   fallback.settings.syntax.filter = lib.mapAttrs
     (_: _: {
-      exec = lib.mkAfter [ (command (exit "REJECT")) ];
+      exec = lib.mkAfter [ (command (exit break_command.reject)) ];
     })
     policies;
   routes = { config, ... }: {

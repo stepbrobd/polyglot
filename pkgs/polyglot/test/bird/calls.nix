@@ -30,6 +30,7 @@ let
           };
         };
         syntax.filter.admit.exec = [
+          { command = root.syntax.build.cmd.function-call (syntax.function."metric-test" (term "3") (term "4")); }
           {
             command."IF term THEN cmd" = [
               (syntax.function.admit_route { })
@@ -39,6 +40,11 @@ let
         ];
       };
     };
+  inherit (root.syntax.build) term constant;
+  rendered = root.syntax.render "term";
+  a = term.constant (constant.num "1");
+  b = term.constant (constant.num "2");
+  c = term.constant (constant.num "3");
   modules = [ signature caller implementation ];
   sample = root.eval modules;
   merged = (lib.evalModules { modules = [{ options.settings = root.settings; }] ++ modules; }).config.settings;
@@ -78,6 +84,8 @@ let
     ({ config, ... }: { settings.function.loop = fn (config.settings.function.loop { }); })
   ];
 in
+assert rendered (term."*" (term."+" a b) c) == rendered (term."+" a (term."*" b c));
+assert rendered (term."*" (term."()" (term."+" a b)) c) == "( 1 + 2 ) * 3";
 assert root.render merged == sample.text;
 assert copied { } == { call = { name = "minimum"; args = [ ]; }; };
 assert capture { args = [ local ]; };
@@ -90,6 +98,8 @@ assert (builtins.filter (id: builtins.elem id [ "root.declarations" "admit_route
 assert lib.hasInfix "return loop();" recursive.text;
 assert lib.hasInfix "return combine(10, floor_cost());" sample.text;
 assert lib.hasInfix "return 'metric-test' ( 1 , 2 ) ;" sample.text;
+assert lib.hasInfix "'metric-test' ( 3 , 4 ) ;" sample.text;
+assert rejects (root.syntax.build.cmd.function-call root.syntax.build.constant.true);
 assert (map (item: item.args.name or "") sample.document.items) ==
 [ "" "links" "combine" "floor_cost" "adjust" "metric-test" "admit_route" "admit" ];
 assert rejects (root.eval [

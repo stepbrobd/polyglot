@@ -5,6 +5,7 @@ let names = [%blob "presentations/bird/names.nix"]
 let resolve = [%blob "presentations/bird/resolve.nix"]
 let program = [%blob "program.nix"]
 let syntax = [%blob "syntax.nix"]
+let constructors = [%blob "constructors.nix"]
 
 let library api =
   Printf.sprintf
@@ -53,7 +54,8 @@ let files ?binding plan schema =
   let entry =
     match binding with
     | None -> [ "default.nix", library api ]
-    | Some source -> [ "default.nix", service api; "binding.nix", source ]
+    | Some source ->
+      [ "default.nix", service api; "binding.nix", source; "lib.nix", library api ]
   in
   let assets =
     match data.program with
@@ -63,7 +65,7 @@ let files ?binding plan schema =
   let assets =
     match data.grammar with
     | None -> assets
-    | Some _ -> ("syntax.nix", syntax) :: assets
+    | Some _ -> ("syntax.nix", syntax) :: ("constructors.nix", constructors) :: assets
   in
   ("schema.json", Json.encode (Schema_json.encode schema))
   :: ("nix.json", Json.encode (Plan.encode schema plan))

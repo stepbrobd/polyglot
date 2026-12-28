@@ -1,4 +1,4 @@
-{ lib, schema, spell }:
+{ lib, schema, spell, list }:
 let
   curry = parameters: apply:
     if parameters == [ ] then empty:
@@ -37,24 +37,30 @@ let
   call = name: args:
     let
       target = if wrapped then { ${known} = [ (spell name) ]; } else spell name;
-      arguments = if args == [ ] then branch "var_list_r" [ ] [ ] else
-      builtins.foldl' (rest: arg: branch "var_list_r" [ "var_list_r" "','" "term" ] [ rest arg ])
-        (branch "var_list_r" [ "term" ] [ (builtins.head args) ])
-        (builtins.tail args);
-      list = branch "var_list" [ "var_list_r" ] [ arguments ];
+      arguments = branch "var_list" [ "var_list_r" ] [ (list.var_list_r args) ];
     in
-    branch "term" [ "function_call" ] [{ ${tag prefix} = [ target list ]; }];
+    branch "term" [ "function_call" ] [{ ${tag prefix} = [ target arguments ]; }];
+  # a call used as a statement drops the term wrapper and its result
+  term = tag (select "term" (p: p.symbols == [ "function_call" ]));
+  direct = lib.any (p: tag p == term) schema.grammar.rules.function_call;
 in
 {
-  "root.function" = {
-    apply = name: self: curry self.args (args: { call = { inherit name args; }; });
-    description = "Call a merged declaration with one Nix argument per parameter, or `{ }` for no parameters. The result is a checked program expression.";
+  inputs.function_call = value:
+    if !direct && builtins.isAttrs value && builtins.attrNames value == [ term ] then
+      assert builtins.isList value.${term} && builtins.length value.${term} == 1;
+      builtins.head value.${term}
+    else value;
+  forms = {
+    "root.function" = {
+      apply = name: self: curry self.args (args: { call = { inherit name args; }; });
+      description = "Call a merged declaration with one Nix argument per parameter, or `{ }` for no parameters. The result is a checked program expression.";
+    };
+    "root.syntax-function" = {
+      inherit reference;
+      apply = name: self: curry (lib.defaultTo [ ] self.args) (call name);
+      description = "Call a merged declaration with one term tree per parameter, or `{ }` for no parameters. The result is a term tree.";
+    };
+    "root.filter" = filter;
+    "root.syntax-filter" = filter;
   };
-  "root.syntax-function" = {
-    inherit reference;
-    apply = name: self: curry (lib.defaultTo [ ] self.args) (call name);
-    description = "Call a merged declaration with one term tree per parameter, or `{ }` for no parameters. The result is a term tree.";
-  };
-  "root.filter" = filter;
-  "root.syntax-filter" = filter;
 }

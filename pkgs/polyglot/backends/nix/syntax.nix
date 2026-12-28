@@ -1,4 +1,4 @@
-{ lib, grammar }:
+{ lib, grammar, inputs ? { } }:
 let
   inherit (builtins) attrNames isAttrs isList isString length;
   inherit (grammar) tokens;
@@ -52,6 +52,7 @@ let
       rule = rules.${name}.${tag};
     in
     assert isAttrs tree && length keys == 1 || throw "Expected one production tag for ${name}";
+    assert rules ? ${name} || throw "Unknown grammar rule ${name}";
     assert rules.${name} ? ${tag} || throw "Unknown production '${tag}' for ${name}";
     assert isList children && length children == rule.arity
       || throw "Expected ${toString rule.arity} children for ${name} production '${tag}'";
@@ -63,10 +64,18 @@ let
     operator = item: lib.optional (item.next != null) (item.next // { key = item.key + 1; });
   };
   words = name: tree: builtins.filter (step: step.word != "") (steps name tree);
-  render = name: tree: lib.concatStringsSep " " (map (step: step.word) (words name tree));
+  render = name: tree:
+    assert isString name || throw "Expected a grammar rule name";
+    lib.concatStringsSep " " (map (step: step.word) (words name tree));
 in
 {
   inherit render;
+  constructors = import ./constructors.nix {
+    inherit lib grammar render inputs;
+    check = symbol: value:
+      if grammar.rules ? ${symbol} then expand symbol value null
+      else lexeme symbol tokens.${symbol} value;
+  };
   literals = builtins.listToAttrs (map (s: lib.nameValuePair s true)
     (builtins.filter isString (builtins.attrValues tokens)));
   reserved = lib.mapAttrs
@@ -83,7 +92,7 @@ in
   subtrees = symbol: name: tree: map (s: s.tree)
     (builtins.filter (s: (s.symbol or null) == symbol) (steps name tree));
   fixed = name: tree: map (step: if step.fixed then step.word else null) (words name tree);
-  valid = lib.all validToken (builtins.attrValues tokens) && lib.all
+  valid = !(rules ? outPath || rules ? __toString) && lib.all validToken (builtins.attrValues tokens) && lib.all
     (name:
       let tags = rules.${name}; in
       !(tokens ? ${name}) && tags != { } &&

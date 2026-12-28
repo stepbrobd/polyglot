@@ -164,27 +164,31 @@ let alternatives () =
 ;;
 
 let syntax () =
-  let statements =
-    form ~origins "statements" [ "value", Syntax "entry" ] [ Argument "value" ]
+  let statements name =
+    form ~origins "statements" [ "value", Syntax name ] [ Argument "value" ]
   in
   let base = schema "test" "root" [ { id = "root"; forms = [] } ] in
-  let dialect tag =
+  let dialect ?(name = "entry") tag =
     let grammar =
       { tokens = []
-      ; rules = [ "entry", [ { tag; symbols = []; origin = List.hd origins } ] ]
+      ; rules = [ name, [ { tag; symbols = []; origin = List.hd origins } ] ]
       }
     in
     check
       { (data base) with
         grammar = Some grammar
-      ; scopes = [ { id = "root"; forms = [ statements ] } ]
+      ; scopes = [ { id = "root"; forms = [ statements name ] } ]
       }
     |> ok
   in
   let plan tag = Polyglot_nix.Plan.make (dialect tag) in
   List.iter
     (fun tag ->
-       Alcotest.(check bool) "reserved Nix tag" true (Result.is_error (plan tag)))
+       Alcotest.(check bool) "reserved Nix tag" true (Result.is_error (plan tag));
+       Alcotest.(check bool)
+         "reserved Nix nonterminal"
+         true
+         (Result.is_error (Polyglot_nix.Plan.make (dialect ~name:tag ""))))
     [ "outPath"; "__toString" ];
   let s = dialect "" in
   let inspected = Index.inventory (ok (plan "")) s in

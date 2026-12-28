@@ -38,6 +38,20 @@ let
       };
     };
   api = runtime { inherit lib schema; };
+  inherit (api.syntax) build;
+  extend = alternatives: (runtime {
+    inherit lib;
+    schema = schema // { grammar = grammar // { rules = grammar.rules // { conf = alternatives; }; }; };
+  }).syntax;
+  chain = extend [
+    (rule [ ] // { tag = "nil"; })
+    (rule [ "NAME" ] // { tag = "single"; })
+    (rule [ "conf" "';'" "NAME" ] // { tag = "more"; })
+  ];
+  aliases = extend [
+    (rule [ "NAME" ] // { tag = "first"; })
+    (rule [ "NAME" ] // { tag = "second"; })
+  ];
   mixed = runtime {
     inherit lib;
     schema = schema // {
@@ -71,6 +85,26 @@ let
   bad = tree: rejects (api.eval [{ settings.declarations = [ tree ]; }]).declared;
   invalid = change: rejects (runtime { inherit lib; schema = schema // change; }).settings.description;
 in
+assert (builtins.fromJSON (builtins.toJSON api.syntax.rules)) == api.syntax.rules;
+assert api.syntax.rules.conf."let" == { inherit tag; args = [ "NAME" "mode" ]; };
+assert build.conf."let" "x" build.mode.empty == first;
+assert build.conf."let" "y" (build.mode.mode "on") == second;
+assert build.conf.conf first second == nested;
+assert api.syntax.render "conf" nested == "let x ; let y on ;";
+assert rejects (build.conf."let" "x y" empty);
+assert rejects (build.conf."let" "x" first);
+assert rejects (build.mode.mode "unknown");
+assert aliases.build.conf."@first" "a" == { first = [ "a" ]; };
+assert aliases.build.conf."@second" "a" == { second = [ "a" ]; };
+assert !(api.syntax.list ? conf);
+assert chain.list.conf [ ] == { nil = [ ]; };
+assert chain.list.conf [ "a" "b" ] == { more = [{ single = [ "a" ]; } "b"]; };
+assert chain.render "conf" (chain.list.conf [ "a" "b" ]) == "a ; b";
+assert rejects (chain.list.conf [ "a" "b;" ]);
+assert rejects (chain.list.conf "a");
+assert rejects (chain.render "absent" empty);
+assert rejects (chain.render [ ] empty);
+assert rejects (api.syntax.render "conf" (build.conf.conf first (entry "y" { invalid = [ ]; })));
 assert lib.any
   (o: o.name == "settings.declarations" && lib.hasInfix "conf syntax tree" o.type
     && lib.hasInfix "production tag" o.description)
@@ -100,6 +134,8 @@ assert lib.all (extra: rejects (names extra).settings.description) [
 ];
 assert invalid { grammar = null; };
 assert lib.all (rules: invalid { grammar = grammar // { rules = grammar.rules // rules; }; }) [
+  { outPath = [ (rule [ ]) ]; }
+  { __toString = [ (rule [ ]) ]; }
   { mode = [ ]; }
   { mode = [ (rule [ "missing" ]) ]; }
   { mode = [ (rule [ ]) (rule [ ]) ]; }
