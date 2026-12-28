@@ -127,6 +127,14 @@ assert lib.all (v: rejects (root.render v)) [
   { template.ospf.backbone.rfc5838 = true; }
   { template.ospfv2.core_v4.rfc5838 = false; }
   { template.static.defaults.statements = [{ "HOLD TIME expr ';'" = [{ NUM = [ "45" ]; }]; }]; }
+  { template.bgp.test_peer.flow4.base-table = "master6"; }
+  { template.bgp.test_peer.flow6.igp-table = [ "master6" ]; }
+  { template.bgp.test_peer.ipv4.validate = true; }
+  { template.bgp.test_peer.ipv4.next-hop-self = "nonsense"; }
+  { template.bgp.test_peer.ipv4.cost = 0; }
+  { template.bgp.test_peer.ipv4.long-lived-stale-time = 16777216; }
+  { template.bgp.test_peer.ipv4.preference.symbol = "HIGH_PREF"; define.HIGH_PREF = 65536; }
+  { template.bgp.test_peer.ipv4.add-paths = "rx"; define.rx = 0; }
   { template.bgp.test_peer.statements = [{ "HOLD TIME expr ';'" = [ ]; }]; }
   { protocol.device.links = { scan-time = 10; order = [ "statements" ]; }; }
   { protocol.device.links.scan-time.symbol = "MISSING"; }
@@ -147,7 +155,8 @@ assert lib.all (v: rejects (root.render v)) [
   { protocol.static.fixed_routes = { vrf = "lab"; vrf-default = { }; }; }
   { protocol.static.fixed_routes.ipv6-sadr.table = "master6"; }
 ];
-(import ./fields.nix { inherit lib schema evaluate network template; }) // {
+(import ./fields.nix { inherit lib schema evaluate network template; })
+// (import ./channels.nix { inherit lib schema evaluate; }) // {
   families = evaluate (network // { inherit template; });
   interfaces = inspect [
     {

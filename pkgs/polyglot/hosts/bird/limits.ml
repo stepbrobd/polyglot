@@ -19,6 +19,9 @@ let literal source = function
     in
     let upper, at = Evidence.bound source path name in
     Int64.of_int upper, [ source_line; at ]
+  | value when String.starts_with ~prefix:"(1<<" value ->
+    let bits = String.sub value 4 (String.length value - 5) |> int_of_string in
+    Int64.shift_left 1L bits, []
   | value -> Int64.of_string value, []
 ;;
 
@@ -28,7 +31,8 @@ let guard = Re.Perl.compile_pat {|(?:^|;)if\(([\$0-9A-Z_()=<>|]+)\)cf_error\(|}
 let checked16 = Re.Perl.compile_pat {|(?:^|;)check_u16\(\$(\d+)\);|}
 
 let comparison =
-  Re.Perl.compile_pat {|^\$(\d+)([<>]=?)(0|[1-9][0-9]{0,9}|RPKI_MAX_VERSION)$|}
+  Re.Perl.compile_pat
+    {|^\$(\d+)([<>]=?)(0|[1-9][0-9]{0,9}|RPKI_MAX_VERSION|\(1<<(?:[0-9]|[12][0-9]|30)\))$|}
 ;;
 
 (* Ignore blocks unless the entire block is a single error call. A guard

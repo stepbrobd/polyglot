@@ -145,8 +145,8 @@ let check_scheduler schema =
   in
   let protocols = List.filter_map body root |> List.sort_uniq String.compare in
   let bgp = List.exists (fun scope -> scope.id = "bgp") (data schema).scopes in
-  let channel id = if id = "bgp" then "bgp.channel" else "channel" in
-  let channels = if bgp then [ "channel"; "bgp.channel" ] else [ "channel" ] in
+  let bgp_channels = [ "bgp.channel"; "bgp.flow" ] in
+  let channels = "channel" :: (if bgp then bgp_channels else []) in
   let blocks = channels @ protocols in
   let tables =
     List.filter_map
@@ -254,7 +254,7 @@ let check_scheduler schema =
   if bgp
   then (
     ignore (single "bgp" "neighbor");
-    slot (require "bgp" "ipv4") "value" (Block (channel "bgp")));
+    slot (require "bgp" "ipv4") "value" (Block "bgp.channel"));
   let check_channel id (f : form) =
     if
       List.exists
@@ -264,7 +264,13 @@ let check_scheduler schema =
         f.args
     then (
       match single id f.name with
-      | [ ("value", Block target) ] when target = channel id -> ()
+      | [ ("value", Block target) ] when id <> "bgp" && target = "channel" -> ()
+      | [ ("value", Block target) ]
+        when id = "bgp"
+             && target
+                =
+                if List.mem f.name [ "flow4"; "flow6" ] then "bgp.flow" else "bgp.channel"
+        -> ()
       | _ -> Source.fail "unexpected BIRD channel %s.%s" id f.name)
   in
   List.iter (fun id -> List.iter (check_channel id) (scope schema id).forms) protocols;

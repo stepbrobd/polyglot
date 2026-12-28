@@ -129,7 +129,8 @@ let project source build docs (evidence : Evidence.t) grammar =
         [ "value", kind ]
         [ Literal (spelling ^ " "); Argument "value"; Literal ";" ]
     in
-    let channel (name, tokens, afi, mapping) =
+    let channel (name, tokens, afi, scope, mapping) =
+      let args, body = Families.bgp_body scope in
       make
         name
         "bgp-channel-config"
@@ -147,8 +148,8 @@ let project source build docs (evidence : Evidence.t) grammar =
          ; Build.plain build "bgp_channel_item" "channel_item"
          ]
          @ mapping)
-        (fst Families.bgp_body)
-        (snd Families.bgp_body)
+        args
+        body
     in
     let channels = List.map channel (Families.channels source build allowed) in
     session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
@@ -367,18 +368,31 @@ let project source build docs (evidence : Evidence.t) grammar =
   let peers, peer_defaults = named peers in
   let import = policy "import" "IMPORT" "this_channel->in_filter = $2;" in
   let export = policy "export" "EXPORT" "this_channel->out_filter = $2;" in
-  let channel (id, sequence) =
-    let statements, extra = Language.statements grammar sequence in
-    { id; forms = [ table_ref; import; export; statements ] }, extra
+  let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
+  let known = [ table_ref; import; export ] in
+  let channel prefix ids =
+    let statements, extra = Language.statements grammar (prefix ^ "channel_opts") in
+    let scope id =
+      let fields =
+        Channels.fields
+          build
+          evidence
+          ~read
+          ~manual:docs
+          ~known
+          ~flow:(id = "bgp.flow")
+          (prefix ^ "channel_item")
+      in
+      { id; forms = known @ fields @ [ statements ] }
+    in
+    List.map scope ids, extra
   in
-  let channels, additions =
-    ("channel", "channel_opts")
-    :: (if bgp then [ "bgp.channel", "bgp_channel_opts" ] else [])
-    |> List.map channel
-    |> List.split
+  let common, common_rules = channel "" [ "channel" ] in
+  let specific, bgp_rules =
+    if bgp then channel "bgp_" [ "bgp.channel"; "bgp.flow" ] else [], []
   in
   let grammar =
-    { grammar with rules = grammar.rules @ List.concat (additions @ extra) }
+    { grammar with rules = grammar.rules @ common_rules @ bgp_rules @ List.concat extra }
   in
   let functions, filters = Functions.read source build ~evidence ~manual in
   let definition name origins review fields header finish =
@@ -431,6 +445,7 @@ let project source build docs (evidence : Evidence.t) grammar =
       }
     ; fragment
     ]
-    @ channels
+    @ common
+    @ specific
     @ bodies )
 ;;

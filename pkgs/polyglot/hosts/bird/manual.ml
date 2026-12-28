@@ -1,11 +1,16 @@
 open Polyglot
 
 let path = "doc/bird.sgml"
+let source_url version = "https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version
+
+type label = string * (string * int)
 
 type t =
   { version : string
   ; lines : (int * string) list
-  ; labels : (string * string) list
+  ; labels : label list
+  ; common : label list
+  ; channel : label list
   }
 
 let parse ~version text =
@@ -14,16 +19,25 @@ let parse ~version text =
   in
   (* protocol and channel sections can share a directive spelling *)
   let tag =
-    Re.Perl.compile_pat {|^<tag><label id="(bgp-[^"]+)">([a-z0-9_]+(?: [a-z0-9_]+)*) |}
+    Re.Perl.compile_pat {|^<tag><label id="([^"]+)">([a-z0-9_]+(?: [a-z0-9_]+)*) |}
   in
-  let labels =
+  let section id =
+    let label = Printf.sprintf {|<label id="%s">|} id in
     lines
-    |> List.drop_while (fun (_, s) -> s <> {|<label id="bgp-proto-config">|})
-    |> List.take_while (fun (_, s) -> s <> {|<label id="bgp-channel-config">|})
-    |> List.filter_map (fun (_, s) ->
-      Option.map (fun m -> Re.Group.get m 2, Re.Group.get m 1) (Re.exec_opt tag s))
+    |> List.drop_while (fun (_, s) -> s <> label)
+    |> List.drop 1
+    |> List.take_while (fun (_, s) ->
+      not
+        (String.starts_with ~prefix:"<sect" s || String.starts_with ~prefix:"<label id=" s))
+    |> List.filter_map (fun (line, s) ->
+      Option.map (fun m -> Re.Group.get m 2, (Re.Group.get m 1, line)) (Re.exec_opt tag s))
   in
-  { version; lines; labels }
+  { version
+  ; lines
+  ; labels = section "bgp-proto-config"
+  ; common = section "channel-opts"
+  ; channel = section "bgp-channel-config"
+  }
 ;;
 
 let read ~version source = parse ~version (Source.read source path)
@@ -33,15 +47,23 @@ let plain text =
   let content groups = Re.Group.get groups 1 in
   text
   |> Re.replace_string (Re.Perl.compile_pat "</?(p|cf)>") ~by:""
-  |> replace {|<cf/([^/]+)/|} content
+  |> replace {|<(?:cf|m)/([^/]+)/|} content
   |> replace {|<ref id="[^"]+" name="([^"]+)">|} content
   |> replace {|<rfc id="([0-9]+)">|} (fun m -> "RFC " ^ content m)
 ;;
 
-let lookup { version; lines; _ } anchor =
+let lookup ?at { version; lines; _ } anchor =
   let label = Re.compile (Re.str (Printf.sprintf {|<label id="%s">|} anchor)) in
   let matches = List.filter (fun (_, line) -> Re.execp label line) lines in
-  let first, _ = Build.unique ("manual label " ^ anchor) matches in
+  let first, link =
+    match at, matches with
+    | Some line, _ :: _ :: _ when List.mem_assoc line matches ->
+      (* SGML labels shared by two sections have no unique HTML target *)
+      line, Printf.sprintf "%s/%s#L%d" (source_url version) path line
+    | _ ->
+      let first, _ = Build.unique ("manual label " ^ anchor) matches in
+      first, Printf.sprintf "https://bird.nic.cz/doc/bird-%s.html#%s" version anchor
+  in
   let count =
     if List.mem anchor [ "device"; "bgp-passive"; "bgp-channel-config" ] then 2 else 1
   in
@@ -67,10 +89,7 @@ let lookup { version; lines; _ } anchor =
            | "bgp" | "device" | "bgp-channel-config" -> Schema.Enclosing
            | _ -> Direct
          in
-         let anchor =
-           Printf.sprintf "https://bird.nic.cz/doc/bird-%s.html#%s" version anchor
-         in
-         { Schema.text; anchor; relation; origin = Schema.origin path first ~last })
+         { Schema.text; anchor = link; relation; origin = Schema.origin path first ~last })
   in
   lines |> List.drop first |> List.drop_while (fun (_, line) -> line = "") |> excerpt []
 ;;
@@ -84,15 +103,24 @@ let protocol manual word =
   { doc with relation = Schema.Enclosing }
 ;;
 
+let entry manual labels words =
+  match
+    List.filter_map (fun (title, id) -> if title = words then Some id else None) labels
+  with
+  | [] -> None
+  | ids ->
+    let id, at = Build.unique ("manual entry for " ^ words) ids in
+    Some (lookup ~at manual id)
+;;
+
+let channel manual ~bgp words =
+  entry manual (if bgp then manual.channel else manual.common) words
+;;
+
 let bgp manual words =
-  let labels =
-    List.filter_map
-      (fun (title, id) -> if title = words then Some id else None)
-      manual.labels
-  in
-  match labels with
-  | [] when List.mem words [ "hold time"; "passive" ] ->
+  match entry manual manual.labels words with
+  | None when List.mem words [ "hold time"; "passive" ] ->
     Source.fail "missing BIRD manual entry for %s" words
-  | [] -> lookup manual "bgp"
-  | _ -> lookup manual (Build.unique ("manual entry for " ^ words) labels)
+  | None -> lookup manual "bgp"
+  | Some doc -> doc
 ;;

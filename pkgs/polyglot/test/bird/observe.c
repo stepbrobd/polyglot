@@ -88,7 +88,7 @@ int trace;
 
 int main(int argc, char **argv)
 {
-  if (argc != 2 && argc != 3)
+  if (argc < 2 || argc > 4 || (argc == 4 && strcmp(argv[3], "--channel")))
     return 2;
 
   bt_init(1, argv);
@@ -132,6 +132,14 @@ int main(int argc, char **argv)
     return 1;
   }
 
+  if (argc == 4) {
+    struct bgp_channel_config *ch = (struct bgp_channel_config *) proto_cf_find_channel(sym->proto, NET_IP4);
+    if (!ch)
+      return 1;
+    printf("%u %d %d\n", (uint) ch->c.preference,
+           ch->next_hop_self == NH_IBGP, ch->add_path == BGP_ADD_PATH_RX);
+    return 0;
+  }
   struct bgp_config *p = (struct bgp_config *) sym->proto;
   char source[128], remote[128];
   bsprintf(source, "%I", p->local_ip);

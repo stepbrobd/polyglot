@@ -67,9 +67,103 @@ let common build (start : Grammar.rule) =
   | _ -> []
 ;;
 
-let bgp_body =
-  Schema.(
-    [ "value", Block "bgp.channel" ], [ Literal "{\n"; Argument "value"; Literal "\n};" ])
+let bgp_profiles source =
+  let path = "proto/bgp/bgp.h" in
+  let text = Source.read source path |> Polyglot_c.active in
+  let limit = Evidence.limit path text in
+  let flow, flow_at = limit "BGP_SAFI_FLOW" in
+  let family = Re.Perl.compile_pat {|^#define\s+(\w+)\s+BGP_AF\(\s*\w+,\s*(\w+)\s*\)$|} in
+  let definitions =
+    Registration.lines source path
+    |> List.filter_map (fun (n, depth, line) ->
+      if depth <> 1
+      then None
+      else
+        Option.map
+          (fun m -> Re.Group.get m 1, (Re.Group.get m 2, Schema.origin path n))
+          (Re.exec_opt family line))
+  in
+  let packets = "proto/bgp/packets.c" in
+  let table =
+    Evidence.excerpt source packets "static const struct bgp_af_desc bgp_af_table[] = {"
+  in
+  let rows =
+    Registration.lines source packets
+    |> List.drop table.line
+    |> List.take_while (fun (_, _, line) -> line <> "};")
+  in
+  if List.exists (fun (_, depth, line) -> depth <> 0 || String.contains line '#') rows
+  then Source.fail "conditional BGP channel descriptor in %s" packets;
+  let rec descriptors entries = function
+    | [] -> entries
+    | (_, _, "") :: rest -> descriptors entries rest
+    | (_, _, "{") :: rest ->
+      let fields = List.take_while (fun (_, _, line) -> line <> "},") rest in
+      let values =
+        List.filter_map
+          (fun (n, _, line) ->
+             let code = Build.compact line in
+             if
+               List.exists
+                 (fun affix -> String.includes ~affix code)
+                 [ ".afi"; ".net"; ".no_igp" ]
+             then Some (code, n)
+             else None)
+          fields
+      in
+      (match values, List.drop (List.length fields) rest with
+       | (afi, line) :: fields, _ :: rest ->
+         descriptors ((afi, (line, fields)) :: entries) rest
+       | _ -> Source.fail "invalid BGP channel descriptor in %s" packets)
+    | _ -> Source.fail "unknown BGP channel table in %s" packets
+  in
+  let entries = descriptors [] rows in
+  let mapping =
+    [ Evidence.fragment path text "#define BGP_AF(A, B) (((u32)(A) << 16) | (u32)(B))"
+    ; Evidence.fragment path text "#define BGP_SAFI(A) ((u32)(A) & 0xFFFF)"
+    ; flow_at
+    ; table
+    ; Evidence.excerpt
+        source
+        packets
+        {|bgp_get_af_desc(u32 afi)
+{
+  uint i;
+  for (i = 0; i < ARRAY_SIZE(bgp_af_table); i++)
+    if (bgp_af_table[i].afi == afi)
+      return &bgp_af_table[i];|}
+    ]
+  in
+  fun afi bit ->
+    let code, at =
+      List.filter_map
+        (fun (key, entry) -> if key = afi then Some entry else None)
+        definitions
+      |> Build.unique afi
+    in
+    let safi, value = limit code in
+    let stale () = Source.fail "unknown BGP channel capabilities for %s" afi in
+    if safi > 0xffff then stale ();
+    let field = ".afi=" ^ afi ^ "," in
+    let line, fields =
+      List.filter_map
+        (fun (key, entry) -> if key = field then Some entry else None)
+        entries
+      |> Build.unique afi
+    in
+    let scope, last =
+      let net = ".net=" ^ bit ^ "," in
+      match safi = flow, fields with
+      | true, [ (target, _); (".no_igp=1,", last) ] when target = net -> "bgp.flow", last
+      | false, [ (target, last) ] when target = net -> "bgp.channel", last
+      | _ -> stale ()
+    in
+    let row = Schema.origin packets line ~last in
+    scope, row :: at :: value :: mapping
+;;
+
+let bgp_body id =
+  Schema.([ "value", Block id ], [ Literal "{\n"; Argument "value"; Literal "\n};" ])
 ;;
 
 let channels source build allowed =
@@ -86,11 +180,11 @@ let channels source build allowed =
     in
     "BGP_AF_" ^ String.concat "_" (List.map token tokens)
   in
+  let profile = bgp_profiles source in
   let lookup (name, tokens, rule) =
     let bit = network [ List.hd tokens ] in
-    let row = Printf.sprintf ".afi = %s,\n.net = %s," (symbol tokens) bit in
-    let at = Evidence.excerpt source "proto/bgp/packets.c" row in
-    Option.map (fun origins -> name, tokens, rule, at :: origins) (allowed bit)
+    let scope, at = profile (symbol tokens) bit in
+    Option.map (fun origins -> name, tokens, rule, scope, at @ origins) (allowed bit)
   in
   List.filter_map lookup (alternatives build "bgp_afi" ~symbol)
 ;;

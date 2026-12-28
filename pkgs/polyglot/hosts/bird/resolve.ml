@@ -105,16 +105,19 @@ let supported schema =
       | Some ("remote_as" | "remote_ip" | "remote_port" | "peer_type") -> false
       | Some key when List.exists (fun (_, (dest, _)) -> key = dest) writes ->
         List.mem_assoc f.name writes
-      | _
-        when List.exists
-               (function
-                 | _, Block _ -> true
-                 | _ -> false)
-               f.args ->
-        let args, emit = Families.bgp_body in
-        let header = String.concat " " (String.split_on_char '-' f.name) ^ " " in
-        f.assigns = None && f.args = args && f.emit = Literal header :: emit
-      | _ -> true
+      | _ ->
+        (match f.args with
+         | [ ("value", Block (("bgp.channel" | "bgp.flow") as id)) ] ->
+           let _, emit = Families.bgp_body id in
+           let header = String.concat " " (String.split_on_char '-' f.name) ^ " " in
+           f.assigns = None && f.emit = Literal header :: emit
+         | _ ->
+           not
+             (List.exists
+                (function
+                  | _, Block _ -> true
+                  | _ -> false)
+                f.args))
     in
     scope.id = "bgp"
     && List.for_all matches writes
@@ -288,9 +291,9 @@ let write constants name state (index, item) =
     Source.fail "unsupported peer assignment at %s" at
   | _, Some _ | "error-wait-time", None -> state
   | _, None ->
-    if form.args = fst Families.bgp_body
-    then state
-    else Source.fail "unsupported BGP effect at %s" at
+    (match form.args with
+     | [ ("value", Schema.Block _) ] -> state
+     | _ -> Source.fail "unsupported BGP effect at %s" at)
 ;;
 
 (* BIRD finalizes a protocol before subsequent declarations can copy it.

@@ -63,14 +63,15 @@ let
   references = path: entry:
     let
       form = byId.${entry.form};
-      table = name:
+      table = x:
         let
-          family = lib.removeSuffix "-mpls" (lib.removeSuffix "-multicast" form.name);
+          name = x.args.value;
+          family = if x.form == "bgp.flow.base-table" then "ipv" + lib.removePrefix "flow" form.name else lib.removeSuffix "-mpls" (lib.removeSuffix "-multicast" form.name);
           kind = masters.${name} or ((lookup path name).form.name);
         in
         kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
       child = x:
-        assert !(builtins.elem x.form [ "channel.table" "bgp.channel.table" ]) || table x.args.value;
+        assert !(builtins.elem x.form [ "channel.table" "bgp.channel.table" "bgp.flow.table" "bgp.flow.base-table" ]) || table x;
         references "${path}.${byId.${x.form}.name}" x;
       slot = arg:
         let
@@ -83,6 +84,7 @@ let
         if value == null then [ ] else
         literal at (arg.optional.prefix or "") ++ literal at (arg.optional.suffix or "") ++ (
           if arg.kind == "block" then lib.concatMap child value
+          else if builtins.elem value (arg.alternatives or [ ]) then literal at value
           else if arg.kind == "boolean" then literal at (if value then arg.yes else arg.no)
           else if arg.kind == "enum" then literal at value
           else if arg.kind == "symbol" then

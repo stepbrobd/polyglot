@@ -61,6 +61,10 @@ jq -e --argjson rules "$rules" '
 ' "$out/schema.json"
 jq -e '
   (.options["bgp.password"].trace.local.notice | contains("Nix store")) and
+  .options["bgp.channel.next-hop-self"].args[0].alternatives == ["ibgp","ebgp"] and
+  .options["bgp.channel.long-lived-stale-time"].args[0].ranges == [[0,16777215]] and
+  .options["bgp.flow.validate"].args[0].kind == "boolean" and
+  (.options | has("bgp.channel.validate") or has("bgp.flow.igp-table") | not) and
   .options["bgp.hold-time"].args[0].ranges == [[0,0],[3,65535]] and
   .options["bgp.send-hold-time"].args[0].ranges == [[0,2147483647]] and
   .options["bgp.allow-local-as"].args[0].ranges == [[0,2147483646]] and
@@ -181,6 +185,9 @@ if [[ $profile == bird3 ]]; then
 fi
 rejectReplacement proto/ospf/ospf.c 'p->ecmp = c->ecmp;' 'p->ecmp = 1;' 'ospf.c section p->ecmp'
 rejectReplacement sysdep/unix/alloc.c 'page_size >= (1 << 10)' 'page_size >= (1 << 9)' 'alloc.c section'
+rejectReplacement proto/bgp/packets.c '.no_igp = 1,' '.no_igp = 0,' 'unknown BGP channel capabilities'
+rejectReplacement proto/bgp/bgp.h 'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_FLOW )' \
+  'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_UNICAST )' 'unknown BGP channel capabilities'
 rejectReplacement proto/bgp/bgp.c '.copy_config =' '.no_copy_config =' \
   "missing BGP configuration copy callback"
 rejectReplacement proto/bgp/bgp.c 'bgp_copy_config,' 'other_copy_config,' \

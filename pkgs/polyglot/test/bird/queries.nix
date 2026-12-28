@@ -5,6 +5,16 @@ let
   template = copyAs "template";
   protocol = copyAs "protocol";
   inherited = query [ upstream transit6 ];
+  directives = run {
+    define.ROUTE_PREF = 300;
+    protocol.bgp.transit4 = session // {
+      ipv4 = session.ipv4 // {
+        preference.symbol = "ROUTE_PREF";
+        next-hop-self = "ibgp";
+        add-paths = "rx";
+      };
+    };
+  };
   forwarding = query [
     upstream
     transit6
@@ -139,6 +149,8 @@ assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbo
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { as = 64512; peer-type = "external"; }; }; };
 assert openFile.resolved.membership.state == "unknown" && !(openFile.resolved ? protocol);
 assert inherited.resolved == withRoutes.resolved;
+assert directives.resolved.protocol.bgp.transit4.local.as.value == 64512;
+assert directives.resolved.protocol.bgp.transit4.neighbor.address.value == "192.0.2.11";
 assert forwarding.resolved == inherited.resolved;
 assert lib.hasInfix "import none;\nnext hop self ibgp;\nexport none;" forwarding.text;
 assert mixed.resolved.membership.value == [ "transit4" ];
@@ -174,4 +186,4 @@ assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
 assert chain.template.bgp.bgp15000.parsed.hold-time.origin.declaration == "bgp10001";
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile; }
+{ inherit directives forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile; }

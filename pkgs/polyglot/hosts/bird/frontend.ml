@@ -16,7 +16,7 @@ let read ?major dir =
         { language = "bird"
         ; version
         ; compiler = Version.value
-        ; url = Some ("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
+        ; url = Some (Manual.source_url version)
         ; files = Source.files source
         ; root = "root"
         ; identifier =

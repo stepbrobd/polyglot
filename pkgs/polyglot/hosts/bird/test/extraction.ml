@@ -446,6 +446,61 @@ channel_end: ;|}
     headers
 ;;
 
+let channel () =
+  let keywords =
+    {|{ "new", FIRST },
+{ "setting", SECOND },
+{ "retry", RETRY },
+{ "policy", POLICY },
+{ "mode", MODE },
+{ "auto", AUTO },
+{ "other", OTHER },
+{ "on", ON },
+{ "off", OFF },|}
+  in
+  let build =
+    fixture
+      ~keywords
+      {|bool: ON { $$ = 1; } | OFF { $$ = 0; };
+common: FIRST SECOND mode | shared;
+mode: bool | AUTO | OTHER;
+shared: RETRY expr { if ($2 > 10) cf_error("retry too large"); }
+ | MODE AUTO | MODE OTHER | POLICY body | common;
+body: FIRST expr;|}
+  in
+  let integer ranges = Schema.Integer_expr ranges, [] in
+  let read =
+    Scalars.operands
+      (Source.create "fixture")
+      build
+      test_lexer
+      ~integer
+      ~table:(Schema.Symbol [ "root.table" ], [])
+  in
+  let manual = Manual.parse ~version:"test" "" in
+  let fields =
+    Channels.fields build test_lexer ~read ~manual ~known:[] ~flow:false "common"
+  in
+  let open Schema in
+  let arg (f : form) = f.name, f.args in
+  assert (
+    List.map arg fields
+    = [ ( "new-setting"
+        , [ ( "value"
+            , Or_token
+                { item = Boolean { yes = "on"; no = "off" }
+                ; tokens = [ "auto"; "other" ]
+                } )
+          ] )
+      ; "retry", [ "value", Integer_expr [ 0L, 10L ] ]
+      ; "mode", [ "value", Enum [ "auto"; "other" ] ]
+      ; "policy", [ "value", Syntax "body" ]
+      ]);
+  let changed = { build with sources = [] } in
+  rejects [ "does not match"; "common" ] (fun () ->
+    Channels.fields changed test_lexer ~read ~manual ~known:[] ~flow:false "common")
+;;
+
 let documentation () =
   let manual =
     Manual.parse
@@ -455,12 +510,23 @@ let documentation () =
 Enable <cf/new switch/ (e.g. for <rfc id="4271">).
 <label id="bgp-channel-config">
 <tag><label id="bgp-second">new switch <m/switch/</tag>
-Channel scope.|}
+Channel <m/scope/.
+<label id="channel-opts">
+<tag><label id="bgp-second">new switch <m/switch/</tag>
+Common scope.|}
   in
   let doc = Manual.bgp manual "new switch" in
   Alcotest.(check string) "source text" "Enable new switch (e.g. for RFC 4271)." doc.text;
   assert (doc.relation = Direct);
   assert (String.ends_with ~suffix:"#bgp-first" doc.anchor);
+  let check bgp line text =
+    let entry = Option.get (Manual.channel manual ~bgp "new switch") in
+    Alcotest.(check string) "channel text" text entry.text;
+    assert (entry.origin.line = line && entry.origin.last = line + 1);
+    assert (String.ends_with ~suffix:("bird.sgml#L" ^ string_of_int line) entry.anchor)
+  in
+  check true 5 "Channel scope.";
+  check false 8 "Common scope.";
   let duplicate = { manual with labels = manual.labels @ manual.labels } in
   rejects [ "ambiguous"; "new switch" ] (fun () -> Manual.bgp duplicate "new switch")
 ;;
@@ -576,6 +642,9 @@ let limits () =
     Alcotest.(check (list (pair int64 int64))) "range of expression slot" ranges actual
   in
   let upper = 4294967295L in
+  check {|if ($4 >= (1 << 24)) cf_error("bad");|} 4 [ 0L, 16777215L ];
+  check {|if ($4 >= (1 << 31)) cf_error("bad");|} 4 Scalars.uint32;
+  check {|if ($4 >= (1 << 03)) cf_error("bad");|} 4 Scalars.uint32;
   let test =
     {|/* if ($2 > 3) cf_error("ignored"); */
        if (($2 < 5) || ($2 > 600)) cf_error("bad range");
@@ -758,6 +827,7 @@ let () =
         ; case "directive syntax" directives
         ; case "hold time boundaries" hold
         ; case "new scalar" scalar
+        ; case "channel alternatives" channel
         ; case "protocol documentation" documentation
         ] )
     ]

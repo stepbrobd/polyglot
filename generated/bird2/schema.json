@@ -3422,6 +3422,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2716, "last": 2717 },
+          { "path": "proto/bgp/bgp.h", "line": 46 },
+          { "path": "proto/bgp/bgp.h", "line": 32 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3468,6 +3475,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2747, "last": 2748 },
+          { "path": "proto/bgp/bgp.h", "line": 47 },
+          { "path": "proto/bgp/bgp.h", "line": 32 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3514,6 +3528,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2726, "last": 2727 },
+          { "path": "proto/bgp/bgp.h", "line": 48 },
+          { "path": "proto/bgp/bgp.h", "line": 33 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3561,6 +3582,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2757, "last": 2758 },
+          { "path": "proto/bgp/bgp.h", "line": 49 },
+          { "path": "proto/bgp/bgp.h", "line": 33 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3608,6 +3636,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2736, "last": 2737 },
+          { "path": "proto/bgp/bgp.h", "line": 50 },
+          { "path": "proto/bgp/bgp.h", "line": 34 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3655,6 +3690,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2767, "last": 2768 },
+          { "path": "proto/bgp/bgp.h", "line": 51 },
+          { "path": "proto/bgp/bgp.h", "line": 34 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3702,6 +3744,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2778, "last": 2779 },
+          { "path": "proto/bgp/bgp.h", "line": 52 },
+          { "path": "proto/bgp/bgp.h", "line": 36 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3749,6 +3798,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2789, "last": 2790 },
+          { "path": "proto/bgp/bgp.h", "line": 53 },
+          { "path": "proto/bgp/bgp.h", "line": 36 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3796,6 +3852,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2800, "last": 2801 },
+          { "path": "proto/bgp/bgp.h", "line": 54 },
+          { "path": "proto/bgp/bgp.h", "line": 37 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3843,6 +3906,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2810, "last": 2811 },
+          { "path": "proto/bgp/bgp.h", "line": 55 },
+          { "path": "proto/bgp/bgp.h", "line": 37 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3865,9 +3935,7 @@
       {
         "name": "flow4",
         "cardinality": "optional",
-        "args": [
-          { "name": "value", "kind": "block", "scope": "bgp.channel" }
-        ],
+        "args": [ { "name": "value", "kind": "block", "scope": "bgp.flow" } ],
         "emit": [ "flow4 ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3889,7 +3957,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2820, "last": 2821 },
+          { "path": "proto/bgp/packets.c", "line": 2820, "last": 2822 },
+          { "path": "proto/bgp/bgp.h", "line": 56 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3911,9 +3985,7 @@
       {
         "name": "flow6",
         "cardinality": "optional",
-        "args": [
-          { "name": "value", "kind": "block", "scope": "bgp.channel" }
-        ],
+        "args": [ { "name": "value", "kind": "block", "scope": "bgp.flow" } ],
         "emit": [ "flow6 ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3935,7 +4007,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2831, "last": 2832 },
+          { "path": "proto/bgp/packets.c", "line": 2831, "last": 2833 },
+          { "path": "proto/bgp/bgp.h", "line": 57 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -3982,6 +4060,13 @@
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "proto/bgp/packets.c", "line": 2842, "last": 2843 },
+          { "path": "proto/bgp/bgp.h", "line": 58 },
+          { "path": "proto/bgp/bgp.h", "line": 35 },
+          { "path": "proto/bgp/bgp.h", "line": 42 },
+          { "path": "proto/bgp/bgp.h", "line": 44 },
+          { "path": "proto/bgp/bgp.h", "line": 38 },
+          { "path": "proto/bgp/packets.c", "line": 2714 },
+          { "path": "proto/bgp/packets.c", "line": 2855, "last": 2860 },
           { "path": "proto/bgp/bgp.c", "line": 3740, "last": 3745 },
           { "path": "lib/net.h", "line": 426, "last": 427 },
           { "path": "nest/proto.c", "line": 856 },
@@ -4253,6 +4338,2084 @@
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
+        }
+      },
+      {
+        "name": "receive-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "receive limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 315, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 451 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-receive-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1177 }
+        }
+      },
+      {
+        "name": "import-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "import limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 316, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1169 }
+        }
+      },
+      {
+        "name": "export-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "export limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 317, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1187 }
+        }
+      },
+      {
+        "name": "preference",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ "preference ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 318, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 353 },
+          { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Sets the preference of routes generated by the protocol and imported through this channel.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-preference",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1130, "last": 1132 }
+        }
+      },
+      {
+        "name": "import-keep-filtered",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "import keep filtered ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 319, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 465 },
+          { "path": "obj/conf/keywords.h", "line": 467 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Usually, if an import filter rejects a route, the route is forgotten.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-keep-filtered",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1146 }
+        }
+      },
+      {
+        "name": "rpki-reload",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "rpki reload ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 320, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 469 },
+          { "path": "obj/conf/keywords.h", "line": 535 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-rpki-reload",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1154 }
+        }
+      },
+      {
+        "name": "debug",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "debug_mask" }
+        ],
+        "emit": [ "debug ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 326, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 405 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Set channel debugging options.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#channel-debug",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1117 }
+        }
+      },
+      {
+        "name": "next-hop-address",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "ip" } ],
+        "emit": [ "next hop address ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 428, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 809 },
+          { "path": "conf/confbase.Y", "line": 286, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 287, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 243, "last": 247 },
+          { "path": "conf/cf-lex.l", "line": 281, "last": 285 },
+          { "path": "lib/ip.c", "line": 381, "last": 467 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify which address to use when our own local address should be announced in the Next Hop attribute.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-address",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3905, "last": 3907 }
+        }
+      },
+      {
+        "name": "next-hop-self",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "ibgp", "ebgp" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "next hop self ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 429, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 895 },
+          { "path": "proto/bgp/config.Y", "line": 413, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 414, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 415, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 993 },
+          { "path": "obj/conf/keywords.h", "line": 995 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Always advertise our own local address as a next hop, even in cases where the current Next Hop attribute should be used unchanged.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-self",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3897, "last": 3899 }
+        }
+      },
+      {
+        "name": "next-hop-keep",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "ibgp", "ebgp" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "next hop keep ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 430, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 465 },
+          { "path": "proto/bgp/config.Y", "line": 413, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 414, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 415, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 993 },
+          { "path": "obj/conf/keywords.h", "line": 995 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Do not modify the Next Hop attribute and advertise the current one unchanged even in cases where our own local address should be used instead.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-keep",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3887, "last": 3890 }
+        }
+      },
+      {
+        "name": "next-hop-prefer",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "global", "local" ]
+          }
+        ],
+        "emit": [ "next hop prefer ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 431, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 879 },
+          { "path": "obj/conf/keywords.h", "line": 1041 },
+          { "path": "obj/conf/keywords.h", "line": 815 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "For IPv6 routes, the Next Hop attribute may contain both a global IP address and a link-local IP address.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-prefer",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3911, "last": 3913 }
+        }
+      },
+      {
+        "name": "link-local-next-hop-format",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "native", "single", "double" ]
+          }
+        ],
+        "emit": [ "link local next hop format ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 433, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 571 },
+          { "path": "obj/conf/keywords.h", "line": 815 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 391 },
+          { "path": "proto/bgp/config.Y", "line": 419, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 420, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 421, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 881 },
+          { "path": "obj/conf/keywords.h", "line": 1045 },
+          { "path": "obj/conf/keywords.h", "line": 1047 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "For IPv6 routes, BGP assumes that the Next Hop attribute contains a global IPv6 address (in the first position) and an optional link-local IPv6 address (in the second position): [global, link-local].",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-link-local-next-hop-format",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3929, "last": 3932 }
+        }
+      },
+      {
+        "name": "mandatory",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "mandatory ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 434, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 997 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "When local and neighbor sets of configured AFI/SAFI pairs differ, capability negotiation ensures that a common subset is used.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-mandatory",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3878, "last": 3880 }
+        }
+      },
+      {
+        "name": "missing-lladdr",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "self", "drop", "ignore" ]
+          }
+        ],
+        "emit": [ "missing lladdr ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 435, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 939 },
+          { "path": "obj/conf/keywords.h", "line": 941 },
+          { "path": "proto/bgp/config.Y", "line": 424, "column": 13 },
+          { "path": "proto/bgp/config.Y", "line": 424, "column": 20 },
+          { "path": "proto/bgp/config.Y", "line": 424, "column": 27 },
+          { "path": "obj/conf/keywords.h", "line": 895 },
+          { "path": "obj/conf/keywords.h", "line": 943 },
+          { "path": "obj/conf/keywords.h", "line": 945 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "review": "BIRD deprecates and ignores this option."
+      },
+      {
+        "name": "gateway",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "direct", "recursive" ]
+          }
+        ],
+        "emit": [ "gateway ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 436, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 437, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 961 },
+          { "path": "obj/conf/keywords.h", "line": 409 },
+          { "path": "obj/conf/keywords.h", "line": 963 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "For received routes, their gw (immediate next hop) attribute is computed from received bgp_next_hop attribute.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-gateway",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3941, "last": 3943 }
+        }
+      },
+      {
+        "name": "secondary",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "secondary ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 438, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 973 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Usually, if an export filter rejects a selected route, no other route is propagated for that network.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-secondary",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3991, "last": 3993 }
+        }
+      },
+      {
+        "name": "graceful-restart",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "graceful restart ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 444, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 565 },
+          { "path": "obj/conf/keywords.h", "line": 461 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Although BGP graceful restart is configured mainly by protocol-wide options, it is possible to configure restarting role per AFI/SAFI pair by this channel option.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-graceful-restart-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4103, "last": 4106 }
+        }
+      },
+      {
+        "name": "long-lived-graceful-restart",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "long lived graceful restart ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 445, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 565 },
+          { "path": "obj/conf/keywords.h", "line": 461 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "BGP long-lived graceful restart is configured mainly by protocol-wide options, but the restarting role can be set per AFI/SAFI pair by this channel option.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-graceful-restart-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4110, "last": 4113 }
+        }
+      },
+      {
+        "name": "long-lived-stale-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 16777215 ] ]
+          }
+        ],
+        "emit": [ "long lived stale time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 446, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 991 },
+          { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Like previous graceful restart channel options, this option allows to set long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-stale-time-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4117, "last": 4120 }
+        }
+      },
+      {
+        "name": "min-long-lived-stale-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 16777215 ] ]
+          }
+        ],
+        "emit": [ "min long lived stale time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 447, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 579 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 991 },
+          { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Like previous graceful restart channel options, this option allows to set min long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-long-lived-stale-time-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4123, "last": 4126 }
+        }
+      },
+      {
+        "name": "max-long-lived-stale-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 16777215 ] ]
+          }
+        ],
+        "emit": [ "max long lived stale time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 448, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 185 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 991 },
+          { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Like previous graceful restart channel options, this option allows to set max long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-max-long-lived-stale-time-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4129, "last": 4132 }
+        }
+      },
+      {
+        "name": "extended-next-hop",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "extended next hop ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 449, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 863 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "BGP expects that announced next hops have the same address family as associated network prefixes.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-extended-next-hop",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4025, "last": 4027 }
+        }
+      },
+      {
+        "name": "require-extended-next-hop",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "require extended next hop ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 450, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1035 },
+          { "path": "obj/conf/keywords.h", "line": 863 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "If enabled, the BGP Extended Next Hop Encoding capability (RFC 8950) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-extended-next-hop",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4034, "last": 4037 }
+        }
+      },
+      {
+        "name": "add-paths",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "rx", "tx" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "add paths ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 451, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 452, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 453, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 361 },
+          { "path": "obj/conf/keywords.h", "line": 977 },
+          { "path": "obj/conf/keywords.h", "line": 801 },
+          { "path": "obj/conf/keywords.h", "line": 803 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Standard BGP can propagate only one path (route) per destination network (usually the selected one).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-add-paths",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4041, "last": 4043 }
+        }
+      },
+      {
+        "name": "require-add-paths",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "require add paths ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 454, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1035 },
+          { "path": "obj/conf/keywords.h", "line": 361 },
+          { "path": "obj/conf/keywords.h", "line": 977 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "If enabled, the BGP ADD-PATH capability (RFC 7911) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-add-paths",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4050, "last": 4053 }
+        }
+      },
+      {
+        "name": "ignore-otc",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "ignore otc ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 455, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 945 },
+          { "path": "obj/conf/keywords.h", "line": 1039 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "When BGP roles are set, BIRD automatically drops leaked routes, as mandated by RFC 9234.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-ignore-otc",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4058, "last": 4060 }
+        }
+      },
+      {
+        "name": "import-table",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "import table ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 456, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-import-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3964, "last": 3966 }
+        }
+      },
+      {
+        "name": "export-table",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "export table ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 457, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "A BGP export table contains all routes sent to given BGP neighbor, after application of export filters.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-export-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3981, "last": 3983 }
+        }
+      },
+      {
+        "name": "aigp",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "originate" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "aigp ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 458, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 459, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1011 },
+          { "path": "obj/conf/keywords.h", "line": 1013 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "The BGP protocol does not use a common metric like other routing protocols, instead it uses a set of criteria for route selection consisting both overall AS path length and a distance to the nearest AS boundary router.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-aigp",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4073, "last": 4077 }
+        }
+      },
+      {
+        "name": "cost",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 1, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "cost ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 460, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 875 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "When BGP gateway mode is recursive (mainly multihop IBGP sessions), then the distance to BGP next hop is based on underlying IGP metric.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-cost",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4099 }
+        }
+      },
+      {
+        "name": "igp-table",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "symbol",
+            "targets": [ "root.table-ipv4", "root.table-ipv6" ]
+          }
+        ],
+        "emit": [ "igp table ", { "arg": "value" }, ";" ],
+        "origins": [
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 461,
+            "last": 471,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 959 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "nest/config.Y", "line": 356, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specifies a table that is used as an IGP routing table.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-igp-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3958, "last": 3959 }
+        },
+        "review": "Select one IGP table per address family."
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "bgp_channel_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 486, "column": 4 }
+        ],
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
+      }
+    ],
+    "bgp.flow": [
+      {
+        "name": "table",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "symbol",
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
+        ],
+        "emit": [ "table ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 308, "last": 312, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "nest/config.Y", "line": 356, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify a table to which the channel is connected.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1127 }
+        },
+        "review": "BIRD checks the table type against the channel."
+      },
+      {
+        "name": "import",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "named_choice",
+            "tokens": [ "all", "none" ],
+            "tag": "filter",
+            "prefix": "filter "
+          }
+        ],
+        "emit": [ "import ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 313, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "nest/config.Y", "line": 361, "column": 4 },
+          { "path": "nest/config.Y", "line": 362, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 407 },
+          { "path": "obj/conf/keywords.h", "line": 417 },
+          { "path": "nest/config.Y", "line": 359, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 542,
+            "last": 545,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 373 },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1136 }
+        }
+      },
+      {
+        "name": "export",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "named_choice",
+            "tokens": [ "all", "none" ],
+            "tag": "filter",
+            "prefix": "filter "
+          }
+        ],
+        "emit": [ "export ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 314, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "nest/config.Y", "line": 361, "column": 4 },
+          { "path": "nest/config.Y", "line": 362, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 407 },
+          { "path": "obj/conf/keywords.h", "line": 417 },
+          { "path": "nest/config.Y", "line": 359, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 542,
+            "last": 545,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 373 },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
+        }
+      },
+      {
+        "name": "receive-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "receive limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 315, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 451 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-receive-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1177 }
+        }
+      },
+      {
+        "name": "import-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "import limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 316, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1169 }
+        }
+      },
+      {
+        "name": "export-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "export limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 317, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1187 }
+        }
+      },
+      {
+        "name": "preference",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ "preference ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 318, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 353 },
+          { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Sets the preference of routes generated by the protocol and imported through this channel.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-preference",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1130, "last": 1132 }
+        }
+      },
+      {
+        "name": "import-keep-filtered",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "import keep filtered ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 319, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 465 },
+          { "path": "obj/conf/keywords.h", "line": 467 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Usually, if an import filter rejects a route, the route is forgotten.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-keep-filtered",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1146 }
+        }
+      },
+      {
+        "name": "rpki-reload",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "rpki reload ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 320, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 469 },
+          { "path": "obj/conf/keywords.h", "line": 535 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-rpki-reload",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1154 }
+        }
+      },
+      {
+        "name": "debug",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "debug_mask" }
+        ],
+        "emit": [ "debug ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 326, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 405 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Set channel debugging options.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#channel-debug",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1117 }
+        }
+      },
+      {
+        "name": "next-hop-address",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "ip" } ],
+        "emit": [ "next hop address ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 428, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 809 },
+          { "path": "conf/confbase.Y", "line": 286, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 287, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 243, "last": 247 },
+          { "path": "conf/cf-lex.l", "line": 281, "last": 285 },
+          { "path": "lib/ip.c", "line": 381, "last": 467 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify which address to use when our own local address should be announced in the Next Hop attribute.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-address",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3905, "last": 3907 }
+        }
+      },
+      {
+        "name": "next-hop-self",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "ibgp", "ebgp" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "next hop self ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 429, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 895 },
+          { "path": "proto/bgp/config.Y", "line": 413, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 414, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 415, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 993 },
+          { "path": "obj/conf/keywords.h", "line": 995 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Always advertise our own local address as a next hop, even in cases where the current Next Hop attribute should be used unchanged.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-self",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3897, "last": 3899 }
+        }
+      },
+      {
+        "name": "next-hop-keep",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "ibgp", "ebgp" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "next hop keep ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 430, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 465 },
+          { "path": "proto/bgp/config.Y", "line": 413, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 414, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 415, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 993 },
+          { "path": "obj/conf/keywords.h", "line": 995 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Do not modify the Next Hop attribute and advertise the current one unchanged even in cases where our own local address should be used instead.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-keep",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3887, "last": 3890 }
+        }
+      },
+      {
+        "name": "next-hop-prefer",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "global", "local" ]
+          }
+        ],
+        "emit": [ "next hop prefer ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 431, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 879 },
+          { "path": "obj/conf/keywords.h", "line": 1041 },
+          { "path": "obj/conf/keywords.h", "line": 815 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "For IPv6 routes, the Next Hop attribute may contain both a global IP address and a link-local IP address.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-prefer",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3911, "last": 3913 }
+        }
+      },
+      {
+        "name": "link-local-next-hop-format",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "native", "single", "double" ]
+          }
+        ],
+        "emit": [ "link local next hop format ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 433, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 571 },
+          { "path": "obj/conf/keywords.h", "line": 815 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "obj/conf/keywords.h", "line": 391 },
+          { "path": "proto/bgp/config.Y", "line": 419, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 420, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 421, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 881 },
+          { "path": "obj/conf/keywords.h", "line": 1045 },
+          { "path": "obj/conf/keywords.h", "line": 1047 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "For IPv6 routes, BGP assumes that the Next Hop attribute contains a global IPv6 address (in the first position) and an optional link-local IPv6 address (in the second position): [global, link-local].",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-link-local-next-hop-format",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3929, "last": 3932 }
+        }
+      },
+      {
+        "name": "mandatory",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "mandatory ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 434, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 997 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "When local and neighbor sets of configured AFI/SAFI pairs differ, capability negotiation ensures that a common subset is used.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-mandatory",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3878, "last": 3880 }
+        }
+      },
+      {
+        "name": "missing-lladdr",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "self", "drop", "ignore" ]
+          }
+        ],
+        "emit": [ "missing lladdr ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 435, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 939 },
+          { "path": "obj/conf/keywords.h", "line": 941 },
+          { "path": "proto/bgp/config.Y", "line": 424, "column": 13 },
+          { "path": "proto/bgp/config.Y", "line": 424, "column": 20 },
+          { "path": "proto/bgp/config.Y", "line": 424, "column": 27 },
+          { "path": "obj/conf/keywords.h", "line": 895 },
+          { "path": "obj/conf/keywords.h", "line": 943 },
+          { "path": "obj/conf/keywords.h", "line": 945 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "review": "BIRD deprecates and ignores this option."
+      },
+      {
+        "name": "gateway",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "direct", "recursive" ]
+          }
+        ],
+        "emit": [ "gateway ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 436, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 437, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 961 },
+          { "path": "obj/conf/keywords.h", "line": 409 },
+          { "path": "obj/conf/keywords.h", "line": 963 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "For received routes, their gw (immediate next hop) attribute is computed from received bgp_next_hop attribute.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-gateway",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3941, "last": 3943 }
+        }
+      },
+      {
+        "name": "secondary",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "secondary ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 438, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 973 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Usually, if an export filter rejects a selected route, no other route is propagated for that network.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-secondary",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3991, "last": 3993 }
+        }
+      },
+      {
+        "name": "validate",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "validate ", { "arg": "value" }, ";" ],
+        "origins": [
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 439,
+            "last": 443,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 1021 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Apply flowspec validation procedure as described in RFC 8955 section 6 and RFC 9117.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-validate",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4000, "last": 4002 }
+        }
+      },
+      {
+        "name": "graceful-restart",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "graceful restart ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 444, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 565 },
+          { "path": "obj/conf/keywords.h", "line": 461 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Although BGP graceful restart is configured mainly by protocol-wide options, it is possible to configure restarting role per AFI/SAFI pair by this channel option.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-graceful-restart-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4103, "last": 4106 }
+        }
+      },
+      {
+        "name": "long-lived-graceful-restart",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "long lived graceful restart ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 445, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 565 },
+          { "path": "obj/conf/keywords.h", "line": 461 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "BGP long-lived graceful restart is configured mainly by protocol-wide options, but the restarting role can be set per AFI/SAFI pair by this channel option.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-graceful-restart-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4110, "last": 4113 }
+        }
+      },
+      {
+        "name": "long-lived-stale-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 16777215 ] ]
+          }
+        ],
+        "emit": [ "long lived stale time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 446, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 991 },
+          { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Like previous graceful restart channel options, this option allows to set long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-stale-time-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4117, "last": 4120 }
+        }
+      },
+      {
+        "name": "min-long-lived-stale-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 16777215 ] ]
+          }
+        ],
+        "emit": [ "min long lived stale time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 447, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 579 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 991 },
+          { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Like previous graceful restart channel options, this option allows to set min long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-long-lived-stale-time-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4123, "last": 4126 }
+        }
+      },
+      {
+        "name": "max-long-lived-stale-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 16777215 ] ]
+          }
+        ],
+        "emit": [ "max long lived stale time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 448, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 185 },
+          { "path": "obj/conf/keywords.h", "line": 557 },
+          { "path": "obj/conf/keywords.h", "line": 989 },
+          { "path": "obj/conf/keywords.h", "line": 991 },
+          { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Like previous graceful restart channel options, this option allows to set max long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-max-long-lived-stale-time-c",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4129, "last": 4132 }
+        }
+      },
+      {
+        "name": "extended-next-hop",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "extended next hop ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 449, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 863 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "BGP expects that announced next hops have the same address family as associated network prefixes.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-extended-next-hop",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4025, "last": 4027 }
+        }
+      },
+      {
+        "name": "require-extended-next-hop",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "require extended next hop ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 450, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1035 },
+          { "path": "obj/conf/keywords.h", "line": 863 },
+          { "path": "obj/conf/keywords.h", "line": 211 },
+          { "path": "obj/conf/keywords.h", "line": 853 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "If enabled, the BGP Extended Next Hop Encoding capability (RFC 8950) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-extended-next-hop",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4034, "last": 4037 }
+        }
+      },
+      {
+        "name": "add-paths",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "rx", "tx" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "add paths ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 451, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 452, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 453, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 361 },
+          { "path": "obj/conf/keywords.h", "line": 977 },
+          { "path": "obj/conf/keywords.h", "line": 801 },
+          { "path": "obj/conf/keywords.h", "line": 803 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Standard BGP can propagate only one path (route) per destination network (usually the selected one).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-add-paths",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4041, "last": 4043 }
+        }
+      },
+      {
+        "name": "require-add-paths",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "require add paths ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 454, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1035 },
+          { "path": "obj/conf/keywords.h", "line": 361 },
+          { "path": "obj/conf/keywords.h", "line": 977 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "If enabled, the BGP ADD-PATH capability (RFC 7911) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-add-paths",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4050, "last": 4053 }
+        }
+      },
+      {
+        "name": "ignore-otc",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "ignore otc ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 455, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 945 },
+          { "path": "obj/conf/keywords.h", "line": 1039 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "When BGP roles are set, BIRD automatically drops leaked routes, as mandated by RFC 9234.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-ignore-otc",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4058, "last": 4060 }
+        }
+      },
+      {
+        "name": "import-table",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "import table ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 456, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-import-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3964, "last": 3966 }
+        }
+      },
+      {
+        "name": "export-table",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "export table ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 457, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "A BGP export table contains all routes sent to given BGP neighbor, after application of export filters.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-export-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 3981, "last": 3983 }
+        }
+      },
+      {
+        "name": "aigp",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "originate" ],
+            "yes": "on",
+            "no": "off"
+          }
+        ],
+        "emit": [ "aigp ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 458, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 459, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1011 },
+          { "path": "obj/conf/keywords.h", "line": 1013 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "The BGP protocol does not use a common metric like other routing protocols, instead it uses a set of criteria for route selection consisting both overall AS path length and a distance to the nearest AS boundary router.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-aigp",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4073, "last": 4077 }
+        }
+      },
+      {
+        "name": "cost",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 1, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "cost ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 460, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 875 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "When BGP gateway mode is recursive (mainly multihop IBGP sessions), then the distance to BGP next hop is based on underlying IGP metric.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-cost",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4099 }
+        }
+      },
+      {
+        "name": "base-table",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "symbol",
+            "targets": [ "root.table-ipv4", "root.table-ipv6" ]
+          }
+        ],
+        "emit": [ "base table ", { "arg": "value" }, ";" ],
+        "origins": [
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 472,
+            "last": 481,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 561 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "nest/config.Y", "line": 356, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specifies an IP table used for the flowspec validation procedure.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-base-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4016, "last": 4017 }
         }
       },
       {
@@ -4969,6 +7132,192 @@
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
+        }
+      },
+      {
+        "name": "receive-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "receive limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 315, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 451 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-receive-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1177 }
+        }
+      },
+      {
+        "name": "import-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "import limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 316, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1169 }
+        }
+      },
+      {
+        "name": "export-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "limit_spec" }
+        ],
+        "emit": [ "export limit ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 317, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1187 }
+        }
+      },
+      {
+        "name": "preference",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ "preference ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 318, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 353 },
+          { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Sets the preference of routes generated by the protocol and imported through this channel.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-preference",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1130, "last": 1132 }
+        }
+      },
+      {
+        "name": "import-keep-filtered",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "import keep filtered ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 319, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "obj/conf/keywords.h", "line": 465 },
+          { "path": "obj/conf/keywords.h", "line": 467 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Usually, if an import filter rejects a route, the route is forgotten.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-keep-filtered",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1146 }
+        }
+      },
+      {
+        "name": "rpki-reload",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "rpki reload ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 320, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 469 },
+          { "path": "obj/conf/keywords.h", "line": 535 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators).",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-rpki-reload",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1154 }
+        }
+      },
+      {
+        "name": "debug",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "debug_mask" }
+        ],
+        "emit": [ "debug ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 326, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 405 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Set channel debugging options.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#channel-debug",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1117 }
         }
       },
       {

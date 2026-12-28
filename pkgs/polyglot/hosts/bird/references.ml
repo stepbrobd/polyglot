@@ -66,11 +66,13 @@ let declarations doc =
   in
   let check_table channel item =
     match item.form.name, List.assoc_opt "value" item.args with
-    | "table", Some (Identifier name) ->
+    | ("table" | "base-table"), Some (Identifier name) ->
       let kind = symbol item.at name in
       let network =
-        match String.split_on_char '-' channel with
-        | [ family; ("multicast" | "mpls") ] -> family
+        match item.form.name, String.split_on_char '-' channel with
+        | "base-table", [ "flow4" ] -> "ipv4"
+        | "base-table", [ "flow6" ] -> "ipv6"
+        | _, [ family; ("multicast" | "mpls") ] -> family
         | _ -> channel
       in
       if kind <> "table-" ^ network
@@ -99,6 +101,7 @@ let declarations doc =
         check item
       | Boolean { value; yes; no }, _ -> literal at (if value then yes else no)
       | Token name, (Enum _ | Named_choice _) -> literal at name
+      | Token name, Or_token { tokens; _ } when List.mem name tokens -> literal at name
       | Identifier name, Symbol targets ->
         let kind = symbol at name in
         if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
@@ -115,7 +118,7 @@ let declarations doc =
         if (lookup at name).form.name <> "filter"
         then Source.fail "%s requires a filter named %s" at name
       | Block nested, _ ->
-        if List.mem nested.scope.id [ "channel"; "bgp.channel" ]
+        if List.mem nested.scope.id [ "channel"; "bgp.channel"; "bgp.flow" ]
         then List.iter (check_table item.form.name) nested.items;
         List.iter check_arguments nested.items
       | Commands { body; _ }, _ -> program at lookup literal body

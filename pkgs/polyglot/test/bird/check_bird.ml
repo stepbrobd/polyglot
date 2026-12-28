@@ -52,9 +52,9 @@ let native ?reject config =
     | _, Error (out, err) -> failwith (sprintf "BIRD rejected\n%s\n%s%s" config out err))
 ;;
 
-let observe name expected config =
+let observe ?(args = []) name expected config =
   Probe.with_file (config ^ "\n") (fun path ->
-    match Probe.run "bird-observe" [ path; name ] with
+    match Probe.run "bird-observe" (path :: name :: args) with
     | Ok output when String.trim output = expected -> ()
     | Ok output ->
       failwith (sprintf "BIRD stored %s\nExpected %s\n%s" output expected config)
@@ -70,7 +70,10 @@ let channels schema cases =
     (fun (family, nix) ->
        let words = String.split_on_char '-' family in
        let table = List.hd words in
-       let policy tag content = value ("bgp.channel." ^ tag) (`String content) in
+       let scope =
+         if String.starts_with ~prefix:"flow" family then "bgp.flow." else "bgp.channel."
+       in
+       let policy tag content = value (scope ^ tag) (`String content) in
        let channel =
          value
            ("bgp." ^ family)
@@ -365,6 +368,12 @@ let () =
           ; value "bgp.channel.export" (`String "none")
           ])
   in
+  let shadow = item "root.define" [ "name", `String "rx"; "value", `Int 1 ] in
+  let paths = value "bgp.channel.add-paths" (`String "rx") in
+  let template fields = bgp ~name:"check_peer" "template" fields in
+  invalid (doc "root" [ shadow; template [ value "bgp.ipv4" (`List [ paths ]) ] ]);
+  let wrong = value "bgp.flow.base-table" (`String "master6") in
+  invalid (doc "root" [ template [ value "bgp.flow4" (`List [ wrong ]) ] ]);
   let upstream = bgp ~name:"upstream" "template" [ local; hold 30 ] in
   let transit =
     bgp
@@ -480,6 +489,12 @@ let () =
   check "chain" (doc "root" chain) chain_text;
   observe "backup" fields chain_text;
   Probe.check_documents schema renders;
+  observe
+    ~args:[ "--channel" ]
+    "transit4"
+    "300 1 1"
+    Yojson.Safe.Util.(
+      renders |> member "documents" |> member "directives" |> member "text" |> to_string);
   let fields =
     Yojson.Safe.Util.(renders |> member "documents" |> keys)
     |> List.filter (String.starts_with ~prefix:"fields-")

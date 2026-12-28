@@ -402,7 +402,7 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
     inherit splice placed;
-    forwarding = queries.forwarding;
+    inherit (queries) forwarding directives;
     special =
       let
         result = query [{ settings = base; }
