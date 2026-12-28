@@ -131,7 +131,9 @@ let
           + lib.optionalString (arg ? forbid) " or characters in ${builtins.toJSON arg.forbid}";
       };
     enum = arg: types.enum arg.tokens;
-    lexeme = arg: types.strMatching arg.pattern;
+    lexeme = arg: types.strMatching arg.pattern // lib.optionalAttrs (builtins.stringLength arg.pattern > 80) {
+      description = "string with the spelling of one token";
+    };
     escaped = arg: types.addCheck types.str (x: canQuote x || (arg ? bare && builtins.match arg.bare x != null));
     braced = _: types.addCheck types.str (s:
       let
@@ -215,7 +217,7 @@ let
       inherit (payloadFields form) inline args;
       option = arg: mkOption ({
         type = if arg ? optional then types.nullOr (fieldType arg) else fieldType arg;
-        description = "Argument `${arg.name}` of `${form.id}`." + contents arg;
+        description = "Argument `${arg.name}` of ${cite form}" + contents arg;
       } // (if arg ? optional then { default = null; } else { }));
       children = if inline == null then _: { } else scopes.${inline.scope}.options;
     in
@@ -335,19 +337,21 @@ let
     + lib.optionalString (o.line != (o.last or o.line)) "-${toString o.last}";
   repeated = form: form.cardinality == "many" && !(form ? sequence);
   switch = form: (form.args == [ ] || bare form) && form.identity == null && !repeated form;
-  describe = form:
+  # the schema lists the other evidence
+  cite = form:
     let
       grammar = builtins.head form.origins;
       base = schema.source.url or null;
-      sources = lib.concatMapStringsSep ", " (o: "`${source o}`") form.origins;
       links = lib.optional (form ? docs && form.docs ? anchor) "[Manual](${form.docs.anchor})"
         ++ lib.optional (base != null) "[Declaration](${base}/${grammar.path}#L${toString grammar.line})";
     in
+    "`${form.id}` from `${source grammar}`."
+    + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
+  describe = form:
     lib.optionalString (form ? notice) "**${form.notice}**\n\n"
     + lib.optionalString (form ? docs && (form.docs.relation or "direct") == "direct") "${form.docs.text}\n\n"
     + lib.optionalString (form ? review) "${form.review}\n\n"
-    + "`${form.id}` from ${sources}."
-    + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
+    + cite form;
   contents = arg:
     if arg != null && arg.kind == "syntax" then
       "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace a nonterminal in a tree if its brackets balance. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences.${lib.optionalString (schema.grammar ? signatures) " `syntax.signatures` has the types that the host states for operands and results, which Polyglot does not check."} Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
@@ -363,7 +367,7 @@ let
       field =
         if repeated form then types.listOf item
         else if form.args == [ ] then types.bool
-        else if bare form then types.either types.bool item
+        else if bare form then types.either types.bool (argType [ ] (payloadFields form).inline)
         else item;
       keyed = form.identity != null;
       key = lib.findFirst (arg: arg.name == form.identity) null form.args;

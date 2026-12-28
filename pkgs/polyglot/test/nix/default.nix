@@ -169,7 +169,7 @@ assert lib.hasInfix "Enable the switch." switchDoc.description;
 assert lib.hasInfix "Use on and off." switchDoc.description;
 assert lib.hasInfix "body.switch" switchDoc.description;
 assert lib.hasInfix "grammar:8-9" switchDoc.description;
-assert lib.hasInfix "lexer:8:2" switchDoc.description;
+assert !(lib.hasInfix "lexer:8:2" switchDoc.description);
 assert lib.hasInfix "(https://example.test/manual#switch)" switchDoc.description;
 assert lib.hasInfix "(https://example.test/release/grammar#L8)" switchDoc.description;
 assert merged [ ] == null;
