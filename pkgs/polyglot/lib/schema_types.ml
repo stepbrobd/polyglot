@@ -28,12 +28,12 @@ type kind =
       { item : kind
       ; tokens : string list
       }
+  | Or_symbol of kind (** a value or the name of a constant *)
   | Boolean of
       { yes : string
       ; no : string
       }
   | Integer of (int64 * int64) list
-  | Integer_expr of (int64 * int64) list
   | Quoted of
       { min_length : int
       ; max_length : int

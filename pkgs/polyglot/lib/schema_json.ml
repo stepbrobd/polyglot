@@ -54,9 +54,11 @@ module Encode = struct
       | Or_token { item; tokens } ->
         let tag, params = descriptor item in
         tag, ("alternatives", list string tokens) :: params
+      | Or_symbol item ->
+        let tag, params = descriptor item in
+        tag, ("symbol", `Bool true) :: params
       | Boolean { yes; no } -> "boolean", [ token "yes" yes; token "no" no ]
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
-      | Integer_expr ranges -> "integer_expr", [ "ranges", list range ranges ]
       | Quoted { min_length; max_length; forbid } ->
         let exclude = if forbid = "" then [] else [ token "forbid" forbid ] in
         "quoted", length ~min:min_length max_length :: exclude
@@ -251,7 +253,6 @@ module Decode = struct
       match text r "kind" with
       | "boolean" -> [ "yes"; "no" ], Boolean { yes = text r "yes"; no = text r "no" }
       | "integer" -> [ "ranges" ], Integer (items at range (r "ranges"))
-      | "integer_expr" -> [ "ranges" ], Integer_expr (items at range (r "ranges"))
       | "quoted" ->
         let bound = record ~defaults:[ "min", `Int 0 ] at [ "min"; "max" ] (r "length") in
         let min_length = int at (bound "min")
@@ -311,6 +312,12 @@ module Decode = struct
             } )
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind
+    in
+    let params, kind =
+      match List.assoc_opt "symbol" fields with
+      | None -> params, kind
+      | Some (`Bool true) -> "symbol" :: params, Or_symbol kind
+      | Some v -> mismatch at "true for a constant reference" v
     in
     let params, kind =
       match List.assoc_opt "alternatives" fields with

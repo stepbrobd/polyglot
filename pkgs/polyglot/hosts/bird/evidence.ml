@@ -243,6 +243,24 @@ let nonzero source =
   ]
 ;;
 
+(* the parser evaluates a constant before it checks the type *)
+let constant build evidence lhs (tag, field) =
+  let rule = Build.rule build in
+  [ rule
+      lhs
+      "conf_expr"
+      ~action:(Printf.sprintf "cf_assert_type($1, %s); $$ = $1.val.%s;" tag field)
+  ; rule
+      "conf_expr"
+      "symbol_known"
+      ~action:
+        {|/* If the symbol is not a constant, we pass empty f_val and fail later on type check */
+     $$ = (($1->class & ~0xff) == SYM_CONSTANT) ? *$1->val : (struct f_val) {};|}
+  ; Build.plain build "symbol_known" "CF_SYM_KNOWN"
+  ]
+  @ evidence.bounds
+;;
+
 let addresses build evidence =
   [ Build.rule build "ipa" "IP4" ~action:"$$ = ipa_from_ip4($1);"
   ; Build.rule build "ipa" "IP6" ~action:"$$ = ipa_from_ip6($1);"

@@ -267,5 +267,8 @@ let text source build (evidence : Evidence.t) (rule : Grammar.rule) =
   | "bgp_proto", [ "bgp_proto"; "INTERFACE"; "text"; "';'" ] ->
     interface [ "BGP_CFG->iface=if_get_by_name($3);" ]
   | _ when String.includes ~affix:"if_get_by_name(" code -> interface []
-  | _ -> make evidence.text_length []
+  (* BIRD alone checks a constant, so offer one where no tighter bound applies *)
+  | _ ->
+    let kind, origins = make evidence.text_length [] in
+    Or_symbol kind, origins @ Evidence.constant build evidence "text" ("T_STRING", "s")
 ;;

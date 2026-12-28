@@ -68,7 +68,7 @@ let alternatives () =
     let field = form ~origins:[ origin ] "wait" [ "value", kind ] [ Argument "value" ] in
     let identifier, grammar =
       match item with
-      | Integer_expr _ -> Some { pattern = "[a-z]+"; quote = None }, None
+      | Or_symbol _ -> Some { pattern = "[a-z]+"; quote = None }, None
       | _ -> None, candidate.grammar
     in
     let using =
@@ -90,7 +90,7 @@ let alternatives () =
   in
   let tree = mixed (Syntax "stmts") in
   assert (tree (delay empty "5" "ms") = Ok "wait 5 ms ;");
-  let number = mixed (Integer_expr [ 1L, 4L ]) in
+  let number = mixed (Or_symbol (Integer [ 1L, 4L ])) in
   assert (number (`Assoc [ "symbol", `String "maximum" ]) = Ok "maximum");
   assert (number (`Int 3) = Ok "3" && Result.is_error (number (`Int 5)))
 ;;

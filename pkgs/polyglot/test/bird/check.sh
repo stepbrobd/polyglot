@@ -145,7 +145,7 @@ jq -e '
     [$scopes[.][].name] as $names | $shared - $names == [])
 ' "$out/schema.json"
 jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json
-jq '(.scopes[][].args[] | select(.kind == "integer_expr") | .kind) = "integer"' missing.json > literal.json
+jq 'del(.scopes[][].args[].symbol)' missing.json > literal.json
 polyglot diff literal.json "$out/schema.json" > additions.json
 jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
 

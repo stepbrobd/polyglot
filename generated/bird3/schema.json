@@ -291,7 +291,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -303,6 +308,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -319,7 +336,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -331,6 +353,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -627,7 +661,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 65535 ] ]
           }
         ],
@@ -929,7 +964,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -941,6 +981,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -957,7 +1009,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -969,6 +1026,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -1330,7 +1399,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -1342,6 +1416,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -1358,7 +1444,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -1370,6 +1461,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -1607,7 +1710,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 65535 ] ]
           }
         ],
@@ -1657,7 +1761,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -1708,14 +1813,16 @@
           { "name": "address", "kind": "ip", "optional": { "prefix": " " } },
           {
             "name": "port",
-            "kind": "integer_expr",
+            "kind": "integer",
             "optional": { "prefix": " port " },
+            "symbol": true,
             "ranges": [ [ 1, 65535 ] ]
           },
           {
             "name": "as",
-            "kind": "integer_expr",
+            "kind": "integer",
             "optional": { "prefix": " as " },
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           },
           {
@@ -1939,7 +2046,12 @@
         "name": "hostname",
         "cardinality": "many",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -1950,6 +2062,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -1966,7 +2090,12 @@
         "name": "description",
         "cardinality": "many",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -1977,6 +2106,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -2228,7 +2369,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -2298,7 +2440,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 0 ], [ 3, 65535 ] ]
           }
         ],
@@ -2341,7 +2484,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -2385,7 +2529,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -2469,7 +2614,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 255 ] ]
           }
         ],
@@ -2552,7 +2698,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 10 ] ]
           }
         ],
@@ -2785,7 +2932,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -2829,7 +2977,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -2899,7 +3048,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -2944,7 +3094,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -2988,7 +3139,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -3032,7 +3184,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 65535 ] ]
           }
         ],
@@ -3075,7 +3228,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -3119,7 +3273,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 2147483647 ] ]
           }
         ],
@@ -3163,7 +3318,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -3207,12 +3363,14 @@
         "args": [
           {
             "name": "lower",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           },
           {
             "name": "upper",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -3710,7 +3868,12 @@
         "name": "password",
         "cardinality": "many",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "password ", { "arg": "value" }, ";" ],
         "origins": [
@@ -3720,6 +3883,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -3839,7 +4014,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 2147483646 ] ]
           }
         ],
@@ -4014,7 +4190,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4095 ] ]
           }
         ],
@@ -4058,7 +4235,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4095 ] ]
           }
         ],
@@ -4103,7 +4281,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4095 ] ]
           }
         ],
@@ -4201,7 +4380,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -4246,7 +4426,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -4292,7 +4473,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -4560,7 +4742,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -5613,7 +5796,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 65535 ] ]
           }
         ],
@@ -6063,7 +6247,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -6107,7 +6292,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -6152,7 +6338,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -6457,7 +6644,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 4294967295 ] ]
           }
         ],
@@ -6802,7 +6990,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 65535 ] ]
           }
         ],
@@ -7282,7 +7471,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -7326,7 +7516,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -7371,7 +7562,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -7676,7 +7868,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 4294967295 ] ]
           }
         ],
@@ -7941,7 +8134,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7952,6 +8150,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -7968,7 +8178,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7979,6 +8194,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -8213,7 +8440,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 4194303 ] ]
           }
         ],
@@ -8456,7 +8684,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8468,6 +8701,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -8484,7 +8729,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8496,6 +8746,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -8881,7 +9143,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 65535 ] ]
           }
         ],
@@ -9189,7 +9452,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -9201,6 +9469,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -9217,7 +9497,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -9229,6 +9514,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -9323,7 +9620,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -9524,7 +9822,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -9535,6 +9838,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -9551,7 +9866,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -9562,6 +9882,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -9820,7 +10152,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -9853,7 +10186,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -9886,7 +10220,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -9933,7 +10268,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 3600 ] ]
           }
         ],
@@ -9967,7 +10303,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 3600000 ] ]
           }
         ],
@@ -10001,7 +10338,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 3600000000 ] ]
           }
         ],
@@ -10049,7 +10387,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294 ] ]
           }
         ],
@@ -10082,7 +10421,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967 ] ]
           }
         ],
@@ -10115,7 +10455,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -10302,7 +10643,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -10314,6 +10660,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -10330,7 +10688,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -10342,6 +10705,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -10536,7 +10911,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 16777215 ] ]
           }
         ],
@@ -10577,7 +10953,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4095 ] ]
           }
         ],
@@ -10616,7 +10993,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -10732,7 +11110,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 2147483647 ] ]
           }
         ],
@@ -10771,7 +11150,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -10809,7 +11189,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 2147483647 ] ]
           }
         ],
@@ -10988,7 +11369,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -11000,6 +11386,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -11016,7 +11414,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -11028,6 +11431,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -11232,7 +11647,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -11461,7 +11877,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -11473,6 +11894,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -11489,7 +11922,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -11501,6 +11939,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -11954,7 +12404,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -11966,6 +12421,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -11982,7 +12449,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -11994,6 +12466,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -12134,7 +12618,12 @@
         "name": "filename",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "filename ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12145,6 +12634,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -12157,7 +12658,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -12377,7 +12879,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12389,6 +12896,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -12405,7 +12924,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12417,6 +12941,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -12686,7 +13222,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 1800 ] ]
           }
         ],
@@ -12748,7 +13285,8 @@
           { "name": "enabled", "kind": "boolean", "yes": "on", "no": "off" },
           {
             "name": "limit",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -12817,7 +13355,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 4294967295 ] ]
           }
         ],
@@ -12855,7 +13394,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -13086,7 +13626,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -13098,6 +13643,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -13114,7 +13671,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -13126,6 +13688,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -13490,7 +14064,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 1800 ] ]
           }
         ],
@@ -13552,7 +14127,8 @@
           { "name": "enabled", "kind": "boolean", "yes": "on", "no": "off" },
           {
             "name": "limit",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -13621,7 +14197,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 4294967295 ] ]
           }
         ],
@@ -13659,7 +14236,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -13914,7 +14492,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -13925,6 +14508,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -13941,7 +14536,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -13952,6 +14552,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -14239,7 +14851,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 65535 ] ]
           }
         ],
@@ -14373,7 +14986,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 254 ] ]
           }
         ],
@@ -14657,7 +15271,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -14669,6 +15288,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -14685,7 +15316,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -14697,6 +15333,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -15015,7 +15663,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -15027,6 +15680,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -15043,7 +15708,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -15055,6 +15725,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -15199,7 +15881,8 @@
           { "name": "enabled", "kind": "boolean", "yes": "on", "no": "off" },
           {
             "name": "limit",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -15246,7 +15929,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -15446,7 +16130,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -15458,6 +16147,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -15474,7 +16175,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -15486,6 +16192,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -15630,7 +16348,8 @@
           { "name": "enabled", "kind": "boolean", "yes": "on", "no": "off" },
           {
             "name": "limit",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -15677,7 +16396,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 255 ] ]
           }
         ],
@@ -15866,12 +16586,14 @@
         "args": [
           {
             "name": "values",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 16, 65535 ] ]
           },
           {
             "name": "execution",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 16, 65535 ] ]
           }
         ],
@@ -15973,7 +16695,12 @@
         "name": "global-hostname",
         "cardinality": "many",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -15987,6 +16714,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -16005,7 +16744,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -16166,7 +16906,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 2147483647 ] ]
           }
         ],
@@ -16372,7 +17113,12 @@
         "name": "global-mrtdump",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "mrtdump ", { "arg": "value" }, ";" ],
         "origins": [
@@ -16391,6 +17137,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -16451,7 +17209,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 1, 2147483647 ] ]
           }
         ],
@@ -20358,7 +21117,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -20370,6 +21134,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -20386,7 +21162,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -20398,6 +21179,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -20573,7 +21366,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 65535 ] ]
           }
         ],
@@ -20654,7 +21448,12 @@
         "name": "min-version",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "integer_expr", "ranges": [ [ 0, 2 ] ] }
+          {
+            "name": "value",
+            "kind": "integer",
+            "symbol": true,
+            "ranges": [ [ 0, 2 ] ]
+          }
         ],
         "emit": [ "min version ", { "arg": "value" }, ";" ],
         "origins": [
@@ -20696,7 +21495,12 @@
         "name": "max-version",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "integer_expr", "ranges": [ [ 0, 2 ] ] }
+          {
+            "name": "value",
+            "kind": "integer",
+            "symbol": true,
+            "ranges": [ [ 0, 2 ] ]
+          }
         ],
         "emit": [ "max version ", { "arg": "value" }, ";" ],
         "origins": [
@@ -20895,7 +21699,12 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "hostname ", { "arg": "value" }, ";" ],
         "origins": [
@@ -20906,6 +21715,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -20922,7 +21743,12 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+          {
+            "name": "value",
+            "kind": "quoted",
+            "symbol": true,
+            "length": { "max": 4095 }
+          }
         ],
         "emit": [ "description ", { "arg": "value" }, ";" ],
         "origins": [
@@ -20933,6 +21759,18 @@
           { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/confbase.Y", "line": 560, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -21497,7 +22335,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -21654,12 +22493,14 @@
         "args": [
           {
             "name": "low",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           },
           {
             "name": "high",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -21794,7 +22635,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
@@ -21951,12 +22793,14 @@
         "args": [
           {
             "name": "low",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           },
           {
             "name": "high",
-            "kind": "integer_expr",
+            "kind": "integer",
+            "symbol": true,
             "ranges": [ [ 0, 4294967295 ] ]
           }
         ],

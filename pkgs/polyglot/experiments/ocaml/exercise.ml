@@ -49,13 +49,13 @@ check-names fail;
 let bird two three =
   let open Bird3 in
   let build = document three in
-  let base = Root.template_bgp "upstream" [ Bgp.local_as (`Number 64512L) ] in
+  let base = Root.template_bgp "upstream" [ Bgp.local_as (`Value 64512L) ] in
   let transit =
     Root.protocol_bgp
       ~from:"upstream"
       "transit6"
-      [ Bgp.neighbor ~address:"2001:db8::1" ~as_:(`Number 64513L) ()
-      ; Bgp.hold_time (`Number 60L)
+      [ Bgp.neighbor ~address:"2001:db8::1" ~as_:(`Value 64513L) ()
+      ; Bgp.hold_time (`Value 60L)
       ; Bgp.hold_time (`Symbol "session_hold")
       ; Bgp.ipv6 [ Bgp_channel.import `None; Bgp_channel.export `None ]
       ]

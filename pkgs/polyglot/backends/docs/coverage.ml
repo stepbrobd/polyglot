@@ -44,11 +44,14 @@ let access f =
   let rec restriction = function
     | name, Optional_arg { item; _ } -> restriction (name, item)
     | _, Or_token { item = Variant _ | Syntax _; _ } -> None
-    | name, Or_token { item = Integer_expr _ as item; _ } -> restriction (name, item)
+    | name, Or_token { item = Or_symbol _ as item; _ } -> restriction (name, item)
     | _, Or_token _ ->
       Some "Only the listed tokens and the declared scalar domain are represented."
-    | _, Integer_expr _ ->
+    | _, Or_symbol (Integer _) ->
       Some "Integer literals and symbols are available. Compound expressions remain open."
+    | name, Or_symbol item ->
+      restriction (name, item)
+      |> Option.map (fun text -> text ^ " A symbol can name a constant.")
     | _, Quoted { min_length; max_length; forbid } ->
       Some
         (Printf.sprintf
@@ -93,7 +96,7 @@ let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
   | Or_token { item = Variant _; _ } -> "variant_or_token"
   | Or_token { item = Syntax _; _ } -> "syntax_or_token"
-  | Or_token { item = Integer_expr _; _ } -> "range_or_reference_or_token"
+  | Or_token { item = Or_symbol _ as item; _ } -> typedness item ^ "_or_token"
   | Or_token _ -> "scalar_or_token"
   | Boolean _ | Enum _ | Ip { prefix = None; _ } -> "semantic"
   | Ip { prefix = Some _; _ } -> "address_or_prefix"
@@ -102,7 +105,7 @@ let rec typedness = function
   | Braced -> "balanced_text"
   | Lexeme _ | Escaped _ | Word | Quoted _ | Identifier _ -> "lexical"
   | Symbol _ -> "reference"
-  | Integer_expr _ -> "range_or_reference"
+  | Or_symbol item -> typedness item ^ "_or_reference"
   | Integer _ -> "range"
   | Syntax _ -> "syntax"
   | Block _ -> "child_scope"

@@ -74,8 +74,13 @@ let
           value = entry.args.${arg.name} or null;
           at = "${path}.${arg.name}";
           ref = name: [{ inherit name; path = at; }];
-          number = (lookup at value.symbol).entry.args.value;
           inside = range: builtins.head range <= number && number <= builtins.elemAt range 1;
+          definition = lookup at value.symbol;
+          number = definition.entry.args.value;
+          # BIRD evaluates the term of a text constant and checks its type
+          suitable =
+            if arg.kind == "integer" then definition.form.id == "root.define" && lib.any inside arg.ranges
+            else definition.form.id == "root.syntax-define";
         in
         if value == null then [ ] else
         literal scoped at (arg.optional.prefix or "") ++ literal scoped at (arg.optional.suffix or "") ++ (
@@ -94,9 +99,8 @@ let
             assert value != (entry.args.name or null) || throw "${at} references itself";
             assert !implicit && foreign value || builtins.elem id arg.targets || throw "${at} cannot reference ${value}";
             lib.optionals (!implicit) (ref value)
-          else if arg.kind == "integer_expr" && builtins.isAttrs value then
-            assert foreign value.symbol || (lookup at value.symbol).form.id == "root.define" && lib.any inside arg.ranges
-            || throw "Constant ${value.symbol} is invalid for ${at}";
+          else if arg.symbol or false && builtins.isAttrs value then
+            assert foreign value.symbol || suitable || throw "Constant ${value.symbol} is invalid for ${at}";
             ref value.symbol
           else if arg.kind == "variant" then child value
           else if arg.kind == "series" then lib.concatMap child value

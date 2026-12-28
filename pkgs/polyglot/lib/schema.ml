@@ -155,7 +155,7 @@ let rec check_kind at = function
       | Variant _ | Syntax _ -> tokens
       | Boolean { yes; no } -> yes :: no :: tokens
       | Ip { family; prefix; zone } -> exclude (Lexical.address ~family ~zone ~prefix)
-      | Integer ranges | Integer_expr ranges ->
+      | Integer ranges | Or_symbol (Integer ranges) ->
         exclude (fun s ->
           match Int64.of_string_opt s with
           | Some n when Int64.to_string n = s ->
@@ -166,7 +166,9 @@ let rec check_kind at = function
     in
     distinct (at ^ " alternative") disjoint;
     check_kind at item
-  | Integer_expr ranges | Integer ranges ->
+  | Or_symbol ((Integer _ | Quoted _) as item) -> check_kind at item
+  | Or_symbol _ -> fail "%s requires an integer or text for a constant reference" at
+  | Integer ranges ->
     let check prev (lo, hi) =
       if lo > hi || Option.fold ~none:false ~some:(fun p -> lo <= p) prev
       then fail "%s has reversed, overlapping or unsorted intervals" at;
@@ -364,7 +366,7 @@ let check t =
     check_scopes t;
     let rec uses_identifier = function
       | Optional_arg { item; _ } | Or_token { item; _ } -> uses_identifier item
-      | Identifier _ | Symbol _ | Integer_expr _ -> true
+      | Identifier _ | Symbol _ | Or_symbol _ -> true
       | _ -> false
     in
     let needs_names =

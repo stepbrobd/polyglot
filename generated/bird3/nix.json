@@ -163,7 +163,7 @@
       "password": {
         "inline": "value",
         "sequence": "updates",
-        "notice": "Use public test values only. BIRD settings enter the Nix store and can appear in build logs."
+        "notice": "Set symbol to name a constant from an included file. A literal value enters the Nix store and can appear in build logs."
       },
       "setkey": { "inline": "value", "sequence": "updates" },
       "passive": { "inline": "value", "sequence": "updates" },

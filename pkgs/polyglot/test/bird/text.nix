@@ -5,7 +5,7 @@ let
   names = settings: map (item: item.args.name or "") (root.eval [{ inherit settings; }]).document.items;
   result = value: { return = "int"; exec = [ "return ${value};" ]; };
   sample = {
-    syntax.define.BOGONS = "[ 10.0.0.0/8+, 192.168.0.0/16+ ]";
+    syntax.define = { BOGONS = "[ 10.0.0.0/8+, 192.168.0.0/16+ ]"; SESSION_KEY = ''"testcase"''; };
     function.is_bogon = {
       args = [{ name = "candidate"; type = "prefix"; }];
       return = "bool";
@@ -32,6 +32,7 @@ let
       };
       bgp.transit5 = session // {
         neighbor = { address = "192.0.2.12"; as = 64514; };
+        password.symbol = "SESSION_KEY";
         ipv4 = { import.inline = "{ if is_bogon(net) then reject; accept; }"; export = "none"; };
       };
     };
@@ -66,6 +67,12 @@ assert lib.all (settings: rejects (bgp.render settings)) [
   { disable-after-cease = "{ cease }; neighbor 192.0.2.9 as 1"; }
 ];
 assert bgp.render { debug = "all"; } == "debug all;";
+# a text reference needs a term, which BIRD evaluates, or a definition in another file
+assert rejects (root.render { protocol.bgp.transit4 = session // { password.symbol = "SECRET"; }; });
+assert rejects (root.render { define.SECRET = 4; protocol.bgp.transit4 = session // { password.symbol = "SECRET"; }; });
+assert rejects (root.render { protocol.bgp.transit4 = session // { interface.symbol = "UPLINK"; }; });
+assert lib.hasInfix "password SECRET;"
+  (root.render { include = [ "secrets.conf" ]; protocol.bgp.transit4 = session // { password.symbol = "SECRET"; }; });
 # words in text suggest an order, except in strings and comments
 assert names { function = { first = result "second()"; second = result "1"; }; } == [ "second" "first" ];
 assert names { function = { first = result "'second'()"; second = result "1"; }; } == [ "second" "first" ];

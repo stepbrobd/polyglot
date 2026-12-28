@@ -17,8 +17,8 @@ let path scope (form : form) =
 let notice = function
   | "bgp.password" ->
     Some
-      "Use public test values only. BIRD settings enter the Nix store and can appear in \
-       build logs."
+      "Set symbol to name a constant from an included file. A literal value enters the \
+       Nix store and can appear in build logs."
   | _ -> None
 ;;
 

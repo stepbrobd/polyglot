@@ -63,10 +63,12 @@ let choice ?extra tokens =
 let rec codec = function
   | Boolean _ -> "bool", "(fun x -> `Bool x)"
   | Integer _ -> "int64", "Builder.integer"
-  | Integer_expr _ ->
-    ( "[ `Number of int64 | `Symbol of string ]"
-    , "(function `Number n -> Builder.integer n | `Symbol x -> `Assoc [\"symbol\", \
-       `String x])" )
+  | Or_symbol item ->
+    let t, f = codec item in
+    ( sprintf "[ `Value of %s | `Symbol of string ]" t
+    , sprintf
+        "(function `Value x -> %s x | `Symbol x -> `Assoc [\"symbol\", `String x])"
+        f )
   | Enum tokens -> choice tokens
   | Or_token { tokens; item } ->
     let t, f = codec item in

@@ -117,12 +117,6 @@ let
     symbol = _: identifier;
     boolean = _: types.bool;
     inherit integer;
-    integer_expr = arg: types.either (integer arg) (types.attrTag {
-      symbol = mkOption {
-        type = identifier;
-        description = "Name of an integer constant.";
-      };
-    });
     quoted = arg:
       let
         minimum = arg.length.min or 0;
@@ -163,8 +157,17 @@ let
     series = arg: types.listOf (variantType visited arg.scope);
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
+  constant = types.attrTag {
+    symbol = mkOption {
+      type = identifier;
+      description = "Name of a constant.";
+    };
+  };
   argType = visited: arg:
-    let base = (kinds visited).${arg.kind} arg; in
+    let
+      value = (kinds visited).${arg.kind} arg;
+      base = if arg.symbol or false then types.either value constant else value;
+    in
     if arg ? alternatives
     then types.either base (types.enum arg.alternatives) // { inherit (base) getSubOptions; }
     else base;
@@ -255,12 +258,12 @@ let
         if arg.kind == "boolean" then t == arg.yes || t == arg.no
         else if arg.kind == "lexeme" then builtins.match arg.pattern t != null
         else if arg.kind == "ip" then ip arg t
-        else if builtins.elem arg.kind [ "integer" "integer_expr" ] then
+        else if arg.kind == "integer" then
           builtins.match "0|-?[1-9][0-9]{0,18}" t != null && (integer arg).check (builtins.fromJSON t)
         else false;
     in
     !(arg ? alternatives) || (
-      builtins.elem arg.kind [ "boolean" "ip" "integer" "integer_expr" "lexeme" "syntax" "variant" ]
+      builtins.elem arg.kind [ "boolean" "ip" "integer" "lexeme" "syntax" "variant" ]
       && builtins.isList tokens && tokens != [ ] && lib.allUnique tokens
       && lib.all (t: allowed t && !overlaps t) tokens
     );
@@ -278,7 +281,8 @@ let
       form.args
     && lib.all (arg: (kinds [ ]) ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
     && lib.all validAlternatives form.args
-    && (names != null || lib.all (arg: !builtins.elem arg.kind [ "identifier" "symbol" "integer_expr" ]) form.args)
+    && (names != null || lib.all (arg: !(arg.symbol or false || builtins.elem arg.kind [ "identifier" "symbol" ])) form.args)
+    && lib.all (arg: !(arg ? symbol) || arg.symbol == true && builtins.elem arg.kind [ "integer" "quoted" ]) form.args
     && lib.all
       (arg: arg.kind != "identifier" || (
         (!(arg ? length) || (builtins.attrNames arg.length == [ "max" ] && builtins.isInt arg.length.max && arg.length.max > 0))
@@ -399,6 +403,7 @@ let
 
   emitScalar = arg: value:
     if arg ? alternatives && builtins.elem value arg.alternatives then value
+    else if arg.symbol or false && builtins.isAttrs value then spell value.symbol
     else if arg.kind == "boolean" then (if value then arg.yes else arg.no)
       # force a network parse even if the interface name cannot be resolved
     else if arg.kind == "ip" && arg ? prefix && builtins.match ".*%[a-zA-Z_.][^/]*" value != null then "${value}/128"
@@ -409,7 +414,6 @@ let
         (entry: emit entry + arg.terminator)
         value
     else if arg.kind == "block" then emitItems value
-    else if arg.kind == "integer_expr" && builtins.isAttrs value then spell value.symbol
     else if arg.kind == "identifier" || arg.kind == "symbol" then spell value
     else if arg.kind == "braced" then "{${value}}"
     else if arg.kind == "escaped" then if !canQuote value then value else "\"" + builtins.replaceStrings [ "\"" ] [ "\\\"" ] value + "\""
@@ -424,7 +428,8 @@ let
           (arg.optional.prefix or "") + emitScalar arg args.${arg.name} + (arg.optional.suffix or "")
         else "";
     in
-    lib.warnIf (service && form ? notice) "${form.id} ${form.notice}" (template form.emit (byName slot form.args));
+    # a constant can come from a file outside the store
+    lib.warnIf (service && form ? notice && !lib.any (value: value ? symbol) (builtins.attrValues args)) "${form.id} ${form.notice}" (template form.emit (byName slot form.args));
   emitItems = lib.concatMapStringsSep "\n" emit;
 
   # A prefix collision would silently merge an option with its descendants.

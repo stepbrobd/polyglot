@@ -406,7 +406,7 @@ deeper: NATIVE;
 loop: FIRST | loop;
 body: FIRST expr;|}
   in
-  let integer ranges = Schema.Integer_expr ranges, [] in
+  let integer ranges = Schema.Or_symbol (Integer ranges), [] in
   let read =
     Scalars.operands
       (Source.create "fixture")
@@ -429,8 +429,9 @@ body: FIRST expr;|}
                 } )
           ] )
       ; ( "retry"
-        , [ "value", Or_token { item = Integer_expr [ 0L, 10L ]; tokens = [ "native" ] } ]
-        )
+        , [ ( "value"
+            , Or_token { item = Or_symbol (Integer [ 0L, 10L ]); tokens = [ "native" ] } )
+          ] )
       ; ( "mode"
         , [ ( "value"
             , Or_token { item = Syntax "body"; tokens = [ "auto"; "other"; "native" ] } )
@@ -438,7 +439,9 @@ body: FIRST expr;|}
       ; "policy", [ "value", Syntax "body" ]
       ; "setting", [ "value", Syntax "loop" ]
       ; ( "retry-other"
-        , [ "value", Integer_expr [ 0L, 10L ]; "other", Integer_expr [ 0L, 20L ] ] )
+        , [ "value", Or_symbol (Integer [ 0L, 10L ])
+          ; "other", Or_symbol (Integer [ 0L, 20L ])
+          ] )
       ]);
   let protected =
     fixture

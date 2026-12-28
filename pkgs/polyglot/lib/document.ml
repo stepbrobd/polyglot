@@ -60,12 +60,12 @@ let rec argument schema at (kind : Schema.kind) value =
      | _ -> argument schema at item value)
   | Boolean { yes; no } -> Boolean { value = Json.bool at value; yes; no }
   | Integer ranges -> integer at ranges value
-  | Integer_expr ranges ->
+  | Or_symbol item ->
     (match value with
      | `Assoc _ ->
        let get = Json.record at [ "symbol" ] value in
        Identifier (identifier schema (at ^ ".symbol") (get "symbol"))
-     | _ -> integer at ranges value)
+     | _ -> argument schema at item value)
   | Quoted { min_length; max_length; forbid } ->
     let valid s =
       let n = String.length s in

@@ -62,7 +62,7 @@ let
             boolean = [ true false ] ++ (arg.alternatives or [ ]);
             enum = arg.tokens;
             variant = arg.alternatives ++ [{ filter = "allow_routes"; } { where = condition; } { inherit inline; }];
-            integer_expr = lib.unique (builtins.head arg.ranges);
+            integer = lib.unique (builtins.head arg.ranges);
             ip = [ "192.0.2.5" "2001:db8::5" ];
             symbol = if f.name == "igp-table-ipv4" then [ "master4" ] else [ "master6" ];
             syntax = {

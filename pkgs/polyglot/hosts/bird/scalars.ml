@@ -17,25 +17,14 @@ let definition build =
   | _ -> Source.fail "stale BIRD action for %s" (Grammar.describe rule)
 ;;
 
-let expression_origins build (evidence : Evidence.t) =
-  let rule = Build.rule build in
-  [ Build.plain build "expr" "NUM"
-  ; evidence.number
-  ; rule "expr" "conf_expr" ~action:"cf_assert_type($1, T_INT); $$ = $1.val.i;"
-  ; rule
-      "conf_expr"
-      "symbol_known"
-      ~action:
-        {|/* If the symbol is not a constant, we pass empty f_val and fail later on type check */
-     $$ = (($1->class & ~0xff) == SYM_CONSTANT) ? *$1->val : (struct f_val) {};|}
-  ; Build.plain build "symbol_known" "CF_SYM_KNOWN"
-  ]
-  @ evidence.bounds
-;;
-
 let integer_expression build (evidence : Evidence.t) =
-  let origins = lazy (expression_origins build evidence) in
-  fun ranges -> Integer_expr ranges, Lazy.force origins
+  let origins =
+    lazy
+      (Build.plain build "expr" "NUM"
+       :: evidence.number
+       :: Evidence.constant build evidence "expr" ("T_INT", "i"))
+  in
+  fun ranges -> Or_symbol (Integer ranges), Lazy.force origins
 ;;
 
 let switch build =

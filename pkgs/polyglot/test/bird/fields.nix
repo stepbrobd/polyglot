@@ -56,9 +56,9 @@ let
           argument = arg: {
             block.table = target;
             boolean = id != "pipe" || key != "import-keep-filtered";
-            integer = [ 0 ];
-            integer_expr =
-              if builtins.elem key [ "tx-buffer-limit" "ecmp-limit" "vni" ] then builtins.elemAt (builtins.head arg.ranges) 1
+            integer =
+              if !(arg ? symbol) then [ 0 ]
+              else if builtins.elem key [ "tx-buffer-limit" "ecmp-limit" "vni" ] then builtins.elemAt (builtins.head arg.ranges) 1
               else if lib.hasSuffix "version" key then 1 else 10;
             symbol = if key == "peer-table" then "backup" else if key == "igp-table-ipv6" then "master6" else "master4";
             ip = "192.0.2.1";

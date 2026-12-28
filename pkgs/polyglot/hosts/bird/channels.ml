@@ -76,7 +76,7 @@ let operand build read spellings branches =
   in
   let combine (item, extra) at =
     match item with
-    | (Integer_expr _ | Ip _ | Syntax _ | Variant _)
+    | (Or_symbol _ | Ip _ | Syntax _ | Variant _)
       when tokens <> [] && not (List.mem "bool" words) ->
       Some (Or_token { item; tokens }, at @ origins @ extra)
     | _ -> Some (item, at @ spellings @ extra)

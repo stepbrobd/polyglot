@@ -60,7 +60,8 @@ let
         (declaration // { args = [ (arg // { alternatives = [ "default" ]; }) ]; })
         (form "limit" "optional" [{
           name = "value";
-          kind = "integer_expr";
+          kind = "integer";
+          symbol = true;
           ranges = [ [ 1 4 ] ];
           alternatives = [ "off" ];
         }] [ (slot "value") ])

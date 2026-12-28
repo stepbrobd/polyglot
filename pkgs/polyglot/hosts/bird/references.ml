@@ -129,13 +129,17 @@ let declarations doc =
          | Some kind when not (List.mem (doc.scope.id ^ "." ^ kind) targets) ->
            Source.fail "%s cannot reference %s of kind %s" at name kind
          | _ -> ())
-      | Identifier name, Integer_expr ranges ->
+      | Identifier name, Or_symbol item ->
         let check binding =
-          match binding.form.name, List.assoc_opt "value" binding.args with
-          | "define", Some (Integer n) ->
+          match item, binding.form.name, List.assoc_opt "value" binding.args with
+          | Schema.Integer ranges, "define", Some (Integer n) ->
             if not (List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges)
             then Source.fail "%s constant %s is outside the permitted range" at name
-          | _ -> Source.fail "%s requires an integer definition of %s" at name
+          | Integer _, _, _ ->
+            Source.fail "%s requires an integer definition of %s" at name
+          (* BIRD evaluates the term and checks its type *)
+          | _, "syntax-define", _ -> ()
+          | _ -> Source.fail "%s requires a text definition of %s" at name
         in
         Option.iter check (lookup at name)
       | Variant choice, _ -> check_arguments choice
