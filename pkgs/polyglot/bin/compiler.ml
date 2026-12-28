@@ -3,11 +3,13 @@ open Polyglot
 type prepared =
   | Bird of int option
   | Caddy
+  | Nginx
   | Openntpd
 
 let readers = function
   | Bird major -> Polyglot_bird.Discovery.read ?major, Polyglot_bird.Frontend.read ?major
   | Caddy -> Polyglot_caddy.Discovery.read, Polyglot_caddy.Frontend.read
+  | Nginx -> Polyglot_nginx.Discovery.read, Polyglot_nginx.Frontend.read
   | Openntpd -> Polyglot_openntpd.Discovery.read, Polyglot_openntpd.Frontend.read
 ;;
 

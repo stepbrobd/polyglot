@@ -19,6 +19,7 @@ module Binding = Polyglot_nixos.Binding
 let presentation = function
   | "bird" -> Presentations.Bird.Layout.layout
   | "bind" -> Presentations.Bind.Layout.layout
+  | "nginx" -> Presentations.Nginx.Layout.layout
   | _ -> Presentation.default
 ;;
 

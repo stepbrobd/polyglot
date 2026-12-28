@@ -15,6 +15,7 @@ let adapters =
     ; "bird2", Prepared (Bird (Some 2))
     ; "bird3", Prepared (Bird (Some 3))
     ; "caddy", Prepared Caddy
+    ; "nginx", Prepared Nginx
     ; "openntpd", Prepared Openntpd
     ]
 ;;

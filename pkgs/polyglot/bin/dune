@@ -9,6 +9,7 @@
   polyglot_caddy
   polyglot_docs
   polyglot_native
+  polyglot_nginx
   polyglot_nix
   polyglot_nixos
   polyglot_openntpd))

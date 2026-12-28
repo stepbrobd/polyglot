@@ -1,0 +1,3 @@
+(library
+ (name polyglot_nginx)
+ (libraries polyglot polyglot_c re xmlm yojson))
