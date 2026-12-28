@@ -63,9 +63,11 @@ let origin file ?last name = fst (section file.path file.lines ?last name)
 let require file name fragments =
   let origin, body = section file.path file.lines name in
   let body = String.concat "\n" body in
+  let code = lazy (Polyglot_c.active ~path:file.path body) in
   List.iter
     (fun affix ->
-       if not (String.includes ~affix body)
+       let text = if String.contains affix '"' then body else Lazy.force code in
+       if not (String.includes ~affix text)
        then Source.fail "%s: expected %S in %s" file.path affix name)
     fragments;
   origin

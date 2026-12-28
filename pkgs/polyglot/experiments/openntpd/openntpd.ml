@@ -15,6 +15,18 @@ let spell (report : Report.t) epilogue =
     |> List.filter (( <> ) "")
   in
   let count s = List.length (List.filter (String.equal s) lines) in
+  let scanner =
+    [ {|case '"':|}
+    ; "if (c == '-' || isdigit(c)) {"
+    ; "} while ((c = lgetc(0)) != EOF && isdigit(c));"
+    ]
+  in
+  let size = Re.Perl.compile_pat {|^(?:u_)?char buf\[([1-9][0-9]*)\];$|} in
+  (match List.filter_map (Re.exec_opt size) lines with
+   | [ m ]
+     when Option.value ~default:0 (int_of_string_opt (Re.Group.get m 1)) >= 257
+          && List.for_all (fun line -> count line = 1) scanner -> ()
+   | _ -> Source.fail "unexpected OpenNTPD scanner");
   let lookup =
     "p = bsearch(s, keywords, sizeof(keywords)/sizeof(keywords[0]), sizeof(keywords[0]), \
      kw_cmp); if (p) return (p->k_val); else return (STRING); }"

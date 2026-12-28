@@ -24,7 +24,7 @@ let hide buffer first last =
 let quoted = '\'' ([^ '\\' '\'' '\n'] | '\\' _) + '\''
 let string_literal = '"' ([^ '\\' '"' '\n'] | '\\' _)* '"'
 
-let line_comment = "//" ([^ '\n' '\\'] | '\\' _)*
+let line_comment = "//" ([^ '\n'] | '\\' '\r'? '\n')*
 let literal = quoted | string_literal
 
 rule comment = parse

@@ -48,7 +48,7 @@ let filename = '"' ([^ '"' '\n']+ as file) '"'
 let string_literal = '"' ([^ '\\' '"' '\n'] | '\\' _)* '"'
 
 let marker = "#line " (['0'-'9']+ as number) (' ' filename)? '\n'
-let line_comment = "//" ([^ '\n' '\\'] | '\\' _)*
+let line_comment = "//" ([^ '\n'] | '\\' '\r'? '\n')*
 let literal = quoted | string_literal
 
 rule header tokens aliases = parse

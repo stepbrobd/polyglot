@@ -30,6 +30,12 @@ let rejects f = assert (Result.is_error (Polyglot.Source.protect f))
 
 let check_source filename text =
   let read_source = Grammar.read ~filename in
+  List.iter
+    (fun n ->
+       let comment = "// ignored " ^ String.make n '\\' ^ "\n%%\n" in
+       let source = read_source (comment ^ "%%\ncommand: SHOW;\n") in
+       assert ((List.hd source.rules).origin.line = 4))
+    [ 1; 2; 3 ];
   let mapped = read_source ("#line 81 \"grammar.y\"\n" ^ text) in
   let physical = (List.hd mapped.rules).physical in
   assert (physical.path = filename && physical.line = 10);

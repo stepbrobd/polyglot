@@ -10,6 +10,7 @@ type t =
 
 (* The m4 generator emits both keyword tokens and numeric enum initializers. *)
 let read text =
+  let text = Polyglot_c.active ~keep_literals:true ~path text in
   let word = Re.Perl.compile_pat {|^\{ "([a-z0-9_]+)", ([A-Z0-9_]+) \},$|} in
   let enum =
     Re.Perl.compile_pat

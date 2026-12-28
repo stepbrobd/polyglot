@@ -171,6 +171,8 @@ rejectReplacement lib/isccfg/namedconf.c 'strcasecmp("cname", cfg_obj_asstring(o
 rejectReplacement lib/isccfg/namedconf.c 'strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) != 0' \
   $'/*\nif (strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) != 0) {\n*/ strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) == 0' 'in cfg_parse_rpz_policy'
 rejectReplacement lib/isccfg/namedconf.c 'if (!has_none)' 'if (has_none)' 'in parse_querysource'
+rejectReplacement lib/isccfg/namedconf.c 'return cfg_parse_bracketed_list(pctx, type, ret);' \
+  '(void)"return cfg_parse_bracketed_list(pctx, type, ret);"; return ISC_R_UNEXPECTEDTOKEN;' 'in parse_updatepolicy'
 rejectReplacement lib/isccfg/namedconf.c 'if (obj->value.tuple[fn] == NULL &&' \
   'if (f->flags == 0 && obj->value.tuple[fn] == NULL &&' 'in cfg_parse_kv_tuple'
 
