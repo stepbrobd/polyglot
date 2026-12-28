@@ -197,6 +197,7 @@
         "path": [ "anonymous", "protocol", "bgp" ],
         "inline": "body"
       }
-    }
+    },
+    "order": "order"
   }
 }

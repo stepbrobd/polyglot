@@ -222,6 +222,13 @@ let includes schema renders =
        then failwith ("unexpected BIRD include boundary: " ^ splice);
        check true splice;
        check true prelude;
+       let placed =
+         Yojson.Safe.Util.(
+           renders |> member "documents" |> member "placed" |> member "text" |> to_string)
+       in
+       if placed <> lines [ header; links; templates; peers ]
+       then failwith ("unexpected explicit include order: " ^ placed);
+       check true placed;
        check true (lines [ header; links; parent; peers ]);
        check false (lines [ peers; header; links; parent ]))
 ;;

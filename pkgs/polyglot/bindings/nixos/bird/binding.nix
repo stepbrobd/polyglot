@@ -13,7 +13,7 @@ assert schema.host.name == "bird" && schema.root == "root" && builtins.elem majo
   options.services.bird = {
     settings = api.settings // {
       description = api.settings.description + ''
-        The include list precedes all declarations in the generated file.
+        Includes precede other declarations by default. Use `order` to place them explicitly.
         Supply its files at check time and at runtime.
       '';
     };

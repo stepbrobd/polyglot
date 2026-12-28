@@ -380,7 +380,7 @@ let
       separate = prev: path: lib.take (builtins.length prev) path != prev;
     in
     lib.all valid fields
-    && (ordering == [ ] || (lib.all validPath ordering && sequences == [ ] && (id != scope || presentation == null)))
+    && (ordering == [ ] || (lib.all validPath ordering && sequences == [ ]))
     && lib.all (xs: lib.all (f: f.sequence == (builtins.head xs).sequence) xs) (builtins.attrValues groups)
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
@@ -398,7 +398,7 @@ let
         if queue == [ ] || selectorFor (builtins.head queue) != selector then throw "Unknown or exhausted order selector ${k} in ${id}"
         else {
           queues = state.queues // { ${k} = builtins.tail queue; };
-          reversed = [ (builtins.head queue).index ] ++ state.reversed;
+          reversed = [ (builtins.head queue) ] ++ state.reversed;
         };
       result = lib.foldl' take { queues = lib.groupBy (item: builtins.toJSON (selectorFor item)) items; reversed = [ ]; } requested;
     in
@@ -476,25 +476,26 @@ let
             else if value == null then [ ]
             else if repeated form then lib.imap0 (position: v: item null v // { inherit position; }) value
             else [ (item null value) ];
-          items = lib.imap0 (index: item: item // { inherit index; }) (lib.concatMap occurrences forms ++ explicit);
-          indices = map (item: item.index) items;
+          original = lib.concatMap occurrences forms ++ explicit;
           requested = if key == null then null else merged.${key};
+          placed = if requested == null then original else arrange id original requested;
+          items = lib.imap0
+            (index: item: item // { inherit index; entry = lower item.form item.name item.value; })
+            placed;
+          indices = map (item: item.index) items;
           order =
-            if requested != null then arrange id items requested
-            else if id == scope && presentation != null
-            then presentation { inherit lib definitions values items; }
+            if id == scope && presentation != null
+            then presentation { inherit lib byId items; }
             else indices;
           valid = index: original:
-            (builtins.elemAt items index).name != null || index == original;
-          lowerAt = index:
-            let item = builtins.elemAt items index; in
-            lower item.form item.name item.value;
+            index == original || (requested == null && (builtins.elemAt items index).name != null);
         in
         assert conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
+        assert builtins.length placed == builtins.length original || throw "Incomplete order for ${id}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
-          && (requested != null || lib.all lib.id (lib.zipListsWith valid order indices))
-          || throw "Invalid schedule for ${id}";
-        map lowerAt order;
+          && lib.all lib.id (lib.zipListsWith valid order indices)
+          || throw "Invalid declaration order for ${id}";
+        map (i: (builtins.elemAt items i).entry) order;
     in
     { type = types.submodule { inherit options; }; inherit options forms declared; lower = occurrencesIn; tags = byName lib.id forms; };
   scopes = lib.mapAttrs makeScope definitions;

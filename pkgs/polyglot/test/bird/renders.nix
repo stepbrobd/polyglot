@@ -71,6 +71,11 @@ let
     exec = [{ return = result; }];
   };
   caller = unary { plus = [ (call "transit_cost" [ "link_cost" ]) 10 ]; };
+  placed = root.eval [
+    { settings = base; }
+    { settings.include = [ "templates.conf" "peers.conf" ]; }
+    { settings.order = [ "router-id" { protocol.device = "links"; } "include" "include" ]; }
+  ];
   functions.settings.function = {
     adjusted_med = caller;
     transit_cost = unary { plus = [ "link_cost" 1 ]; };
@@ -214,6 +219,40 @@ assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_
   == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
 assert root.render { protocol.device.links = { }; } == "protocol device links { }";
 assert root.render { } == "";
+assert root.render placed.declared == placed.text;
+assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
+  { settings = base; order = [ "router-id" ]; }
+  { settings = base; order = [ "router-id" "router-id" ]; }
+  { settings = base; order = [ "router-id" { protocol.device = "missing"; } ]; }
+  {
+    settings = functions.settings;
+    order = [{ function = "adjusted_med"; } { function = "transit_cost"; }];
+  }
+  {
+    settings = functions.settings // { inherit (policy.settings) filter; };
+    order = [{ function = "transit_cost"; } { filter = "set_med"; } { function = "adjusted_med"; }];
+  }
+  {
+    settings = { template.bgp.base = { }; protocol.bgp.edge.from = "base"; };
+    order = [{ protocol.bgp = "edge"; } { template.bgp = "base"; }];
+  }
+  {
+    settings = { define.INTERVAL = 30; protocol.bgp.edge.hold-time.symbol = "INTERVAL"; };
+    order = [{ protocol.bgp = "edge"; } { define = "INTERVAL"; }];
+  }
+  {
+    settings = { filter.discard.exec = [ "reject" ]; protocol.bgp.edge.ipv4.import.filter = "discard"; };
+    order = [{ protocol.bgp = "edge"; } { filter = "discard"; }];
+  }
+  {
+    settings = { table.ipv4.routes = { }; protocol.bgp.edge.ipv4.table = "routes"; };
+    order = [{ protocol.bgp = "edge"; } { table.ipv4 = "routes"; }];
+  }
+  {
+    settings = { anonymous.template.bgp = [{ }]; protocol.bgp.bgp1 = { }; };
+    order = [ "anonymous.template.bgp" { protocol.bgp = "bgp1"; } ];
+  }
+];
 assert splice.resolved.membership.state == "unknown";
 assert lib.all (v: rejects (root.render { splice = [ v ]; })) [
   { before = fragment [ "two tokens" ]; file = "middle.conf"; }
@@ -303,7 +342,7 @@ assert lib.all invalid [
     { settings.include = lib.mkBefore [ "templates.conf" ]; }
   ];
   documents = {
-    inherit splice;
+    inherit splice placed;
     program = inspect [ example ];
     copy = inspect [ transit6 upstream ];
     calls = inspect [{ settings = base; } policy functions];

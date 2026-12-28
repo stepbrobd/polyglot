@@ -256,10 +256,10 @@ let check_scheduler schema =
     [ "import"; "export" ]
 ;;
 
-(* map includes are expanded in place, relative to the current directory *)
+(* an include may depend on preceding declarations and affect later ones *)
 let order language scope =
   if
-    language = "bind"
+    (language = "bind" || (language = "bird" && scope.id = "root"))
     && List.exists
          (fun (f : form) -> f.name = "include" && f.cardinality = Many)
          scope.forms
