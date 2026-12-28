@@ -71,6 +71,9 @@ jq -e '
   ["directory"]
 ' "$out/docs/options.json"
 
+rejectReplacement lib/isccfg/namedconf.c 'parse_remoteselement(' 'read_remoteselement(' \
+  'lib/isccfg/namedconf.c: expected one complete definition of parse_remoteselement'
+
 rejectPortEdit() {
   rejectReplacement "$1" "$2" "$3" "$1: stale options.port"
 }

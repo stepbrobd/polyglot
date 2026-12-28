@@ -7,10 +7,8 @@ let quoted = Quoted { allow_backslash = false; nonempty = false }
 
 (* The configured list descriptor ends at a handwritten element parser.
    Its branches choose an address, a name, a key, a nested list or negation. *)
-let scopes source ~docs =
-  let path = "lib/isccfg/parser.c" in
-  let lines = Source.read source path |> String.split_on_char '\n' |> Array.of_list in
-  let origin name = fst (Port.section path lines name) in
+let scopes ~docs ~parser =
+  let origin = C_source.origin parser in
   let branch = origin "parse_addrmatchelt" in
   let series = origin "cfg_parse_bracketed_list" in
   let docs = Option.map (fun d -> { d with relation = Enclosing }) (docs "acl") in

@@ -98,13 +98,9 @@ let tuple fields =
   derive [] fields
 ;;
 
-let scopes source ~docs =
-  let origins path =
-    let lines = Source.read source path |> String.split_on_char '\n' |> Array.of_list in
-    fun name -> fst (Port.section path lines name)
-  in
-  let parser = origins "lib/isccfg/parser.c" in
-  let named = origins "lib/isccfg/namedconf.c" in
+let scopes ~docs ~parser ~named =
+  let parser = C_source.origin parser in
+  let named = C_source.origin named in
   let endpoint = [ parser "parse_sockaddrsub"; parser "cfg_parse_rawport" ] in
   let choice enclosing origins name first rest =
     let docs = Option.map (fun d -> { d with relation = Enclosing }) (docs enclosing) in

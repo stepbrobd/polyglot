@@ -43,7 +43,9 @@ let read ~descriptors root =
       Discovery.configured source configured
     in
     Recipe.check_version version;
-    let ports = Port.read source in
+    let parser = C_source.read source "lib/isccfg/parser.c" in
+    let named = C_source.read source "lib/isccfg/namedconf.c" in
+    let ports = Port.read source ~parser in
     let docs = Manual.read ~version source in
     let descriptor_origin =
       let last =
@@ -87,7 +89,9 @@ let read ~descriptors root =
     in
     let scopes, excluded = List.split (List.map project scopes) in
     let scopes = List.map (Port.header_limits source) scopes in
-    let scopes = scopes @ Matches.scopes source ~docs @ Fields.scopes source ~docs in
+    let scopes =
+      scopes @ Matches.scopes ~docs ~parser @ Fields.scopes ~docs ~parser ~named
+    in
     Schema.
       { language = "bind"
       ; version

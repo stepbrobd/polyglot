@@ -454,10 +454,11 @@ let evidence () =
   in
   let moved = read ("/* unrelated */\n\n" ^ body) in
   check (pair int int) "moved lines" (3, 6) (moved.line, moved.last);
+  reject "check.c: expected one complete definition of check" (fun () ->
+    read (body ^ "\n" ^ body));
   List.iter
     (fun source -> reject "check.c: stale options.port" (fun () -> read source))
-    [ body ^ "\n" ^ body
-    ; "#define UINT16_MAX 3\n" ^ body
+    [ "#define UINT16_MAX 3\n" ^ body
     ; "static int\ncheck(int level) {\n  return level != 0;\n}"
     ]
 ;;
