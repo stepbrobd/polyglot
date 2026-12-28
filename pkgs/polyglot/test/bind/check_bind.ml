@@ -197,7 +197,19 @@ type master;|}
           then failwith "explicit zone type moved");
         if name = "included"
         then expect [ "type secondary;"; "primaries {"; "192.0.2.1;" ];
-        if name = "shared" then expect [ {|in-view "first";|} ];
+        if name = "roots"
+        then (
+          expect [ "type hint;"; "type redirect;" ];
+          match
+            String.split_on_char '\n' text |> List.filter (String.ends_with ~suffix:"{")
+          with
+          | [ {|zone "." {|}; "options {"; {|zone "." {|} ] -> ()
+          | _ -> failwith "repeated zone declarations merged or reordered");
+        if name = "shared"
+        then (
+          expect [ {|in-view "first";|}; "forward only;" ];
+          if not (String.includes ~affix:"forward only;\nin-view \"first\";" text)
+          then failwith "explicit in-view moved");
         if name = "forwarding"
         then
           expect

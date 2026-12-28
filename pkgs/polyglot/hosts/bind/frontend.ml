@@ -1,9 +1,9 @@
 open Polyglot
 
-let zone_form ~docs ~origins ?review kind fields tag =
+let zone_form ~docs ~origins ?review ?identity kind fields tag =
   let open Schema in
   form
-    ~identity:"name"
+    ?identity
     ~cardinality:Many
     ?docs:(docs "zone")
     ~origins
@@ -25,29 +25,29 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
   let row = Export.find scope discriminator (List.map fst entries) in
   let descriptor : Discovery.descriptor = List.assoc row entries in
   if descriptor.flags <> [] then Source.fail "disabled zone discriminator for %s" kind;
-  let fields, tag, clause =
+  let fields, tag, value =
     match kind, descriptor.codec with
     | "in-view", String ->
       ( [ "view", Matches.astring ]
       , [ Literal "in-view "; Argument "view"; Literal ";\n" ]
-      , None )
-    | _, Enum values ->
-      let clause =
-        form
-          ~origins:[ row.origin ]
-          "type"
-          [ "value", Enum values ]
-          [ Literal "type "; Argument "value"; Literal ";" ]
-      in
-      [], [ Literal ("type " ^ kind ^ ";\n") ], Some clause
+      , Matches.astring )
+    | _, Enum values -> [], [ Literal ("type " ^ kind ^ ";\n") ], Enum values
     | _ -> Source.fail "unexpected zone discriminator for %s" kind
   in
-  zone_form ~docs ~origins:[ header.origin; row.origin ] kind fields tag, clause
+  let clause =
+    form
+      ~origins:[ row.origin ]
+      discriminator
+      [ "value", value ]
+      [ Literal (discriminator ^ " "); Argument "value"; Literal ";" ]
+  in
+  ( zone_form ~docs ~origins:[ header.origin; row.origin ] ~identity:"name" kind fields tag
+  , clause )
 ;;
 
 (* an explicit or included discriminator admits fields from any zone type
    but their argument types must agree across the exports *)
-let zone_block types scopes =
+let zone_block discriminators scopes =
   let open Schema in
   let add acc (f : form) =
     match List.assoc_opt f.name acc with
@@ -61,7 +61,7 @@ let zone_block types scopes =
   let forms =
     List.filter (fun s -> String.starts_with ~prefix:"zone." s.id) scopes
     |> List.concat_map (fun s -> s.forms)
-    |> List.append (List.filter_map Fun.id types)
+    |> List.append discriminators
     |> List.fold_left add []
     |> List.sort compare
     |> List.map snd
@@ -92,10 +92,9 @@ let alternatives zones scopes excluded registrations =
         (match List.find_opt (fun e -> (e.scope, e.name) = (scope, name)) excluded with
          | None -> Source.fail "unaccounted BIND registration %s.%s" scope name
          | Some { reason = "scope discriminator"; _ } ->
-           let fields = if name = "type" then [ "zone.block.type" ] else [] in
            Constructor
-             (fields
-              @ declarations ("zone-" ^ String.sub scope 5 (String.length scope - 5)))
+             (("zone.block." ^ name)
+              :: declarations ("zone-" ^ String.sub scope 5 (String.length scope - 5)))
          | Some e -> Gap e.reason)
     in
     Inventory.project entry state
@@ -125,18 +124,19 @@ let read ~descriptors root =
     let named = C_source.read source "lib/isccfg/namedconf.c" in
     let ports = Port.read source ~parser ~descriptors:configured in
     let docs = Manual.read ~version source in
+    (* the name alone does not distinguish hint and redirect zones *)
     let block =
       zone_form
         ~docs
         ~origins:[ C_source.origin parser "cfg_parse_mapbody" ]
         ~review:
-          "Set type here to choose its position or an alias. An include can also supply \
-           the discriminator. BIND checks the combined clauses."
+          "Use explicit blocks for repeated names, aliases, late or included type and \
+           in-view clauses. BIND checks the combined clauses and enclosing view."
         "block"
         []
         []
     in
-    let zones, types = List.map (zone ~docs rows) headers |> List.split in
+    let zones, discriminators = List.map (zone ~docs rows) headers |> List.split in
     let zones = zones @ [ block ] in
     let project scope =
       match scope with
@@ -174,7 +174,7 @@ let read ~descriptors root =
       List.map (Port.header_limits source) scopes |> Callbacks.maps source ~parser
     in
     let scopes =
-      (zone_block types scopes :: scopes)
+      (zone_block discriminators scopes :: scopes)
       @ Matches.scopes ~docs ~parser
       @ Fields.scopes ~docs ~parser ~named
       @ choices

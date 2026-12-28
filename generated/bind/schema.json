@@ -1858,7 +1858,6 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2207, "last": 2434 }
         ],
-        "identity": "name",
         "docs": {
           "text": "Specifies the zone in a BIND 9 configuration.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zone",
@@ -1869,7 +1868,7 @@
             "last": 7058
           }
         },
-        "review": "Set type here to choose its position or an alias. An include can also supply the discriminator. BIND checks the combined clauses."
+        "review": "Use explicit blocks for repeated names, aliases, late or included type and in-view clauses. BIND checks the combined clauses and enclosing view."
       },
       {
         "name": "include",
@@ -15711,7 +15710,6 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2207, "last": 2434 }
         ],
-        "identity": "name",
         "docs": {
           "text": "Specifies the zone in a BIND 9 configuration.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zone",
@@ -15722,7 +15720,7 @@
             "last": 7058
           }
         },
-        "review": "Set type here to choose its position or an alias. An include can also supply the discriminator. BIND checks the combined clauses."
+        "review": "Use explicit blocks for repeated names, aliases, late or included type and in-view clauses. BIND checks the combined clauses and enclosing view."
       },
       {
         "name": "include",
@@ -17866,6 +17864,19 @@
             "last": 2806
           }
         }
+      },
+      {
+        "name": "in-view",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "in-view ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/in-view.zoneopt", "line": 2 } ]
       },
       {
         "name": "include",

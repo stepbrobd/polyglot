@@ -21,6 +21,24 @@ let
   nested = eval [ staff ];
   composed = nested.config.services.bind;
   zone.settings.zone.primary."example.test".file = "${../../../../examples/bind/example.test.zone}";
+  hints = builtins.toFile "root.hints" ''
+    . 3600 NS a.root-servers.net.
+    a.root-servers.net. 3600 A 192.0.2.53
+  '';
+  hint.settings.zone.block = lib.mkBefore [{
+    name = ".";
+    include = [ (builtins.toFile "hint.conf" ''type hint; file "${hints}";'') ];
+  }];
+  root = builtins.toFile "redirect.zone" ''
+    $TTL 300
+    @ IN SOA ns.example.test. hostmaster.example.test. ( 1 3600 900 604800 300 )
+    @ IN NS ns.example.test.
+    ns.example.test. IN A 192.0.2.53
+  '';
+  redirect.settings.zone.block = [{
+    name = ".";
+    include = [ (builtins.toFile "redirect.conf" ''type redirect; file "${root}";'') ];
+  }];
   original.zones."public.test" = { master = true; file = "db.public"; };
   upstream.settings = import ../../../../examples/bind/secondary.nix;
   secondary.settings.view = lib.mkAfter [{
@@ -67,6 +85,10 @@ assert rejects (get [{ settings.options.transfer-source-v6.address = "192.0.2.1"
 assert rejects (get [ staff custom ]).configFile;
 assert rejects (get [ staff { extraConfig = "view \"other\" { };"; } ]).extraConfig;
 assert rejects (get [ staff zone ]).extraConfig;
+assert rejects (get [ staff hint ]).extraConfig;
+assert rejects (get [ original redirect ]).extraConfig;
+assert (get [ staff { settings.zone.block = [ ]; } ]).extraConfig == composed.extraConfig;
+assert (get [ redirect hint ]).extraConfig == (get [ hint redirect ]).extraConfig;
 assert rejects (get [ original staff ]).extraConfig;
 assert rejects (get [ original zone ]).extraConfig;
 assert rejects (get [{ settings.acl.CacheNetworks = [ ]; }]).extraConfig;
@@ -88,4 +110,4 @@ assert documents nested "acl.<name>.*.network" "match.network" "Match this IP ad
 assert !(documents nested "acl.<name>.*.network" "match.network" "Assigns a symbolic name");
 assert documents nested "view.*.zone.primary.<name>.file" "zone.primary.file" "doc/misc/primary.zoneopt";
 assert documents sys "options.check-names" "options.check-names" "doc/misc/options:98";
-[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile (get [ staff secondary ]).configFile (get [ upstream ]).configFile ]
+[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile (get [ staff secondary ]).configFile (get [ upstream ]).configFile (get [ hint redirect ]).configFile ]

@@ -127,9 +127,12 @@ let
   };
   # the same zone fields when an included file chooses the discriminator
   included = kind: body: {
-    zone.block.${zoneName kind} = body // {
-      include = [ (builtins.toFile "type-${kind}.inc" "type ${kind};") ] ++ (body.include or [ ]);
-    };
+    zone.block = [
+      (body // {
+        name = zoneName kind;
+        include = [ (builtins.toFile "type-${kind}.inc" "type ${kind};") ] ++ (body.include or [ ]);
+      })
+    ];
   };
   zones = lib.mapAttrs'
     (kind: _: lib.nameValuePair "zone-${kind}" {

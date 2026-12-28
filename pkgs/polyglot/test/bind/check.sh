@@ -32,7 +32,9 @@ jq -e '
   def forms($scope; $name):
     .alternatives[] | select(.scope == $scope and .name == $name) | .facts.projection.forms;
   def zones($scope):
-    [.trace | to_entries[] | select(.value.scope == $scope and .value.identity == "name" and (.value.name | startswith("zone-"))) | .key] | sort;
+    [.trace | to_entries[] | select(.value.scope == $scope and
+      (.value.identity == "name" or .value.name == "zone-block") and (.value.name | startswith("zone-"))) | .key] | sort;
+  (forms("zone.in-view";"in-view") | sort) == ["view.zone-in-view", "zone.block.in-view"] and
   (.alternatives | length) == 918 and
   (all(.alternatives[].facts.projection; (.status == "constructor" and (.forms | length) > 0) or .status == "outside")) and
   (.trace["fields.default-masters.entry"].nixos.paths |

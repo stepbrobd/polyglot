@@ -12,7 +12,7 @@ let
     else (named.fromMerged (settings // { options = null; })).text;
   active = optionText != "" || declarations != "";
   hasViews = (settings.view or null) != null && settings.view != [ ];
-  hasZones = lib.any (zones: zones != { }) (builtins.attrValues (settings.zone or { }));
+  hasZones = lib.any (zones: zones != null && zones != { } && zones != [ ]) (builtins.attrValues (settings.zone or { }));
   acls = map lib.toLower (builtins.attrNames (settings.acl or { }));
   reserved = [ "any" "none" "localhost" "localnets" "cachenetworks" "badnetworks" ];
 

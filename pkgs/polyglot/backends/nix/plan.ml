@@ -58,7 +58,7 @@ let local ~service language scope (form : form) =
       String.split_on_char '-' form.name
     | "bind", _
       when List.mem scope.id [ "named"; "view" ]
-           && form.identity = Some "name"
+           && (form.identity = Some "name" || form.name = "zone-block")
            && String.starts_with ~prefix:"zone-" form.name ->
       [ "zone"; String.sub form.name 5 (String.length form.name - 5) ]
     | _ -> [ form.name ]

@@ -221,24 +221,43 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       }];
     };
     included = inspect {
-      zone.block."edge.test" = {
+      zone.block = [{
+        name = "edge.test";
         continue = [{ file = builtins.toFile "next.inc" "include"; tail = [{ text = "/dev/null"; }]; }];
         primaries.addresses = [{ server.address = "192.0.2.1"; }];
         include = [ (builtins.toFile "type.inc" "type secondary;") ];
-      };
+      }];
     };
     aliases = inspect {
-      zone.block = {
-        "primary.test" = { file = "db"; type = "master"; order = [ "file" "type" ]; };
-        "secondary.test" = { primaries.addresses = [{ server.address = "192.0.2.1"; }]; type = "slave"; };
-      };
+      zone.block = [
+        { name = "primary.test"; file = "db"; type = "master"; order = [ "file" "type" ]; }
+        { name = "secondary.test"; primaries.addresses = [{ server.address = "192.0.2.1"; }]; type = "slave"; }
+      ];
+    };
+    roots = inspect {
+      order = [ "zone.block" "options" "zone.block" ];
+      options.recursion = false;
+      zone.block = [
+        { name = "."; include = [ (builtins.toFile "root.inc" ''type hint; file "db.hint";'') ]; }
+        { name = "."; include = [ (builtins.toFile "redirect.inc" ''type redirect; file "db";'') ]; }
+      ];
     };
     shared = inspect {
       view = [
         { name = "first"; zone.primary."edge.test".file = "db"; }
         {
           name = "second";
-          zone.block."edge.test".include = [ (builtins.toFile "view.inc" ''in-view "first";'') ];
+          zone.block = [{ name = "edge.test"; include = [ (builtins.toFile "view.inc" ''in-view "first";'') ]; }];
+        }
+        {
+          name = "third";
+          zone.block = [{
+            name = "edge.test";
+            order = [ "forwarders" "forward" "in-view" ];
+            forwarders.addresses = [{ address = "192.0.2.1"; }];
+            forward = "only";
+            in-view = "first";
+          }];
         }
       ];
     };

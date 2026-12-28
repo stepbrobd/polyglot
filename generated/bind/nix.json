@@ -899,6 +899,7 @@
       "file": { "inline": "value" },
       "forward": { "inline": "value" },
       "forwarders": {},
+      "in-view": { "inline": "value" },
       "include": { "inline": "value" },
       "inline-signing": { "inline": "value" },
       "ixfr-from-differences": { "inline": "value" },
