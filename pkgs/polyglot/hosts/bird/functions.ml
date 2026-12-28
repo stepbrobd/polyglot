@@ -54,7 +54,6 @@ let initialization source build =
   if List.map snd actions <> List.map snd build.Build.initial_actions
   then Source.fail "BIRD %%initial-action does not match %s" base;
   match actions with
-  | [] -> []
   | [ (line, "f_parse_init();") ] ->
     let original, assembled =
       Evidence.prelude
@@ -83,7 +82,7 @@ let integer_constant build =
   ]
 ;;
 
-let definitions build ~wrapped ~initialized =
+let definitions build ~wrapped =
   (* bind the checks to the selected actions, including those between symbols *)
   let lines body =
     Polyglot_c.active ~keep_literals:true body
@@ -123,11 +122,11 @@ let definitions build ~wrapped ~initialized =
     [ "$7->args = this_function->function->args;"
     ; "$7->arg_list = this_function->function->arg_list;"
     ; "$7->return_type = this_function->function->return_type;"
-    ; (if initialized then "this_function->function = $7;" else "$2->function = $7;")
+    ; "this_function->function = $7;"
     ; "cf_pop_scope(new_config);"
     ]
     @ leave
-    @ if initialized then [ "this_function = NULL;" ] else []
+    @ [ "this_function = NULL;" ]
   in
   let begin_filter =
     [ "$2 = cf_define_symbol(new_config, $2, SYM_FILTER, filter, NULL);" ]
@@ -142,7 +141,6 @@ let definitions build ~wrapped ~initialized =
     ]
     @ leave
   in
-  if wrapped && not initialized then Source.fail "missing BIRD filter initialization";
   ( check
       "function_def"
       "FUNCTION symbol $@ function_args function_type $@ function_body"
@@ -266,7 +264,6 @@ let variables build parser ~wrapped =
 let read source build ~(evidence : Evidence.t) ~manual =
   let symbol = filter_symbol build in
   let wrapped = symbol = "symbol_known" in
-  let initial = initialization source build in
   let rule = Build.rule build in
   let word = keyword build in
   let parser =
@@ -353,13 +350,11 @@ let read source build ~(evidence : Evidence.t) ~manual =
     @ variables build parser ~wrapped
     @ attributes source build ~wrapped ~manual ~lexer:evidence.lexer
     @ integer_constant build
-    @ initial
+    @ initialization source build
     @ evidence.word
     @ evidence.bounds
   in
-  let function_header, filter_header =
-    definitions build ~wrapped ~initialized:(initial <> [])
-  in
+  let function_header, filter_header = definitions build ~wrapped in
   let parameter = rule "function_argsn" "function_argsn type symbol ';'" in
   let parameters =
     [ rule "function_args" "'(' ')'"

@@ -610,7 +610,7 @@ let initializer_action () =
   let build = fixture "dynamic_attr: BGP_MED;" in
   let read build = Functions.initialization (Source.create "fixture") build in
   write "conf/confbase.Y" "%start config";
-  assert (read build = []);
+  rejects [ "unreviewed"; "%initial-action" ] (fun () -> read build);
   write "conf/confbase.Y" "%initial-action { other(); }";
   rejects [ "does not match"; "conf/confbase.Y" ] (fun () -> read build);
   rejects [ "unreviewed"; "%initial-action" ] (fun () ->

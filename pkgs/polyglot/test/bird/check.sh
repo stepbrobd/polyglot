@@ -380,10 +380,8 @@ rejectAction proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'unexpected peer acces
 rejectAction filter/config.Y 'tmp->next = dummy->arg_list;' 'unexpected BIRD actions for function_def'
 rejectAction filter/config.Y '$2->filter = f;' 'unexpected BIRD actions for filter_def'
 rejectAction filter/config.Y 'cmd_var: var | cmd ;' 'unexpected BIRD action for cmd_var' 'cmd_var: var | cmd { $$ = NULL; } ;'
-if grep -qx 'f_parse_init(void)' filter/config.Y; then
-  rejectReplacement obj/conf/cf-parse.y $'this_for_scope = NULL;\n  f_method_scope_pos = -1;' \
-    'this_for_scope = reset;' 'section f_parse_init'
-fi
+rejectReplacement obj/conf/cf-parse.y $'this_for_scope = NULL;\n  f_method_scope_pos = -1;' \
+  'this_for_scope = reset;' 'section f_parse_init'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
 polyglot inspect --host "$profile" --source . | jq -e '
