@@ -92,9 +92,7 @@ let select
     , [ "multi" ]
     , _ ) ->
     let args, body =
-      clauses
-        "view"
-        [ "name", Matches.quoted; "class", Optional_arg { prefix = " "; item = Word } ]
+      clauses "view" [ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word ]
     in
     make
       ~review:"BIND uses the first matching view. Keep the list in selection order."

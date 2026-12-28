@@ -5,6 +5,6 @@ let
 in
 import ./runtime.nix {
   inherit lib schema plan scope service;
-  resolver = resolvers.${schema.language}.${scope} or null;
-  presentation = presentations.${schema.language}.${scope} or null;
+  resolver = resolvers.${schema.host.name}.${scope} or null;
+  presentation = presentations.${schema.host.name}.${scope} or null;
 }

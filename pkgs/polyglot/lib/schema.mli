@@ -2,7 +2,7 @@ include module type of Schema_types
 
 type t
 
-val build : ?source_url:string -> ?profile:string -> int -> build
+val optional : ?prefix:string -> ?suffix:string -> kind -> kind
 val origin : ?column:int -> ?last:int -> string -> int -> origin
 
 val form
@@ -17,6 +17,7 @@ val form
   -> piece list
   -> form
 
+val check_sources : string option -> (string * string) list -> unit
 val check : candidate -> (t, string) result
 val data : t -> candidate
 val scope : t -> string -> scope

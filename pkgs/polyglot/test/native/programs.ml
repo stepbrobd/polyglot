@@ -44,7 +44,8 @@ let candidate ?(args = args) program =
   in
   { language = "demo"
   ; version = "1"
-  ; build = build 0
+  ; compiler = "test"
+  ; url = None
   ; files = [ "grammar", Source.digest "" ]
   ; root = "config"
   ; program

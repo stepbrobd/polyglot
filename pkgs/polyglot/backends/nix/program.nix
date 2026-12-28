@@ -4,7 +4,7 @@ let
   inherit (builtins) attrNames isAttrs isInt isList isString length;
 
   nameType = identifier spec;
-  scalar = types.enum [ spec.scalar ];
+  scalar = types.enum [ spec.scalar.name ];
   pair = xs: isList xs && length xs == 2;
   assignment = mkOption {
     type = types.addCheck types.raw pair;
@@ -56,7 +56,7 @@ let
       operator = spec.operators.${op};
     in
     if isInt value then
-      assert spec.minimum <= value && value <= spec.maximum || throw "Program literal outside range";
+      assert spec.scalar.minimum <= value && value <= spec.scalar.maximum || throw "Program literal outside range";
       toString value
     else if isString value then
       assert initialized value || throw "Uninitialized local ${value}";
@@ -65,9 +65,9 @@ let
     else if op == "call" then
       assert isAttrs call && attrNames call == [ "args" "name" ]
         && nameType.check call.name && isList call.args || throw "Invalid program call";
-      template spec.call {
+      template spec.emit.call {
         inherit (call) name;
-        args = lib.concatMapStringsSep spec.call_sep recurse call.args;
+        args = lib.concatMapStringsSep spec.separator.call recurse call.args;
       }
     else
       assert op != null && spec.operators ? ${op} && pair operands || throw "Invalid binary expression";
@@ -99,10 +99,10 @@ let
         if tag v == "attribute" then attribute true v.attribute
         else if isString v && builtins.elem v names then v
         else throw "Invalid assignment destination";
-      assign = w: template spec.assign { target = target w.target; value = read w.index w.value; };
+      assign = w: template spec.emit.assign { target = target w.target; value = read w.index w.value; };
       terminal =
         if finish == "return" && last ? return then
-          template spec.return_value { value = read (length statements) last.return; }
+          template spec.emit.return { value = read (length statements) last.return; }
         else if finish == "decision" && isString last then spec.exits.${last}
         else throw "Expected a final ${finish}";
     in
@@ -110,7 +110,7 @@ let
     assert lib.allUnique names || throw "Duplicate parameter or local";
     assert lib.all nameType.check names || throw "Invalid local name";
     assert lib.all (n: !(spec.attributes ? ${n})) names || throw "Local shadows a program attribute";
-    lib.concatStringsSep spec.statement_sep (map assign writes ++ [ terminal ]);
+    lib.concatStringsSep spec.separator.statement (map assign writes ++ [ terminal ]);
 
   render = descriptors: args:
     let
@@ -119,17 +119,17 @@ let
       vars = if roles ? locals then args.${roles.locals.name} else { };
     in
     {
-      parameters = lib.concatMapStringsSep spec.parameter_sep (template spec.parameter) inputs;
-      locals = lib.concatStrings (lib.mapAttrsToList (name: type: template spec.local { inherit name type; }) vars);
+      parameters = lib.concatMapStringsSep spec.separator.parameter (template spec.emit.parameter) inputs;
+      locals = lib.concatStrings (lib.mapAttrsToList (name: type: template spec.emit.local { inherit name type; }) vars);
       commands = commands (map (p: p.name) inputs) (attrNames vars) roles.commands.finish args.${roles.commands.name};
     };
 in
 assert !(spec.operators ? attribute || spec.operators ? call)
-  && validTemplate [ "type" "name" ] spec.parameter
-  && validTemplate [ "type" "name" ] spec.local
-  && validTemplate [ "target" "value" ] spec.assign
-  && validTemplate [ "value" ] spec.return_value
-  && validTemplate [ "name" "args" ] spec.call
+  && validTemplate [ "type" "name" ] spec.emit.parameter
+  && validTemplate [ "type" "name" ] spec.emit.local
+  && validTemplate [ "target" "value" ] spec.emit.assign
+  && validTemplate [ "value" ] spec.emit.return
+  && validTemplate [ "name" "args" ] spec.emit.call
   && lib.all (op: builtins.isBool (op.nonzero or null) && validTemplate [ "left" "right" ] op.emit)
   (builtins.attrValues spec.operators)
   || throw "Invalid program operator or template";

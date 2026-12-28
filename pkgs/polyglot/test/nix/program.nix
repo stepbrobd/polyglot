@@ -3,29 +3,29 @@ let
   evaluate = api: modules: (api.eval modules).text;
   binary = op: nonzero: { inherit nonzero; emit = [ "(" (slot "left") op (slot "right") ")" ]; };
   program = {
-    scalar = "num";
-    max_length = 4;
-    minimum = 0;
-    maximum = 4294967295;
+    scalar.name = "num";
+    length.max = 4;
+    scalar.minimum = 0;
+    scalar.maximum = 4294967295;
     operators.add = binary " + " false;
     operators.ratio = binary " / " true;
     attributes.mark = { optional = true; writable = true; };
     attributes.seen = { optional = false; writable = false; };
-    parameter = [ (slot "type") " " (slot "name") ];
-    parameter_sep = ", ";
-    local = [ (slot "type") " " (slot "name") ";\n" ];
-    assign = [ (slot "target") " := " (slot "value") ";" ];
-    return_value = [ "yield " (slot "value") ";" ];
+    emit.parameter = [ (slot "type") " " (slot "name") ];
+    separator.parameter = ", ";
+    emit.local = [ (slot "type") " " (slot "name") ";\n" ];
+    emit.assign = [ (slot "target") " := " (slot "value") ";" ];
+    emit.return = [ "yield " (slot "value") ";" ];
     exits = { yes = "ok;"; no = "stop;"; };
-    call = [ (slot "name") "(" (slot "args") ")" ];
-    call_sep = "; ";
-    statement_sep = "\n";
+    emit.call = [ (slot "name") "(" (slot "args") ")" ];
+    separator.call = "; ";
+    separator.statement = "\n";
   };
-  name = { name = "name"; kind = "identifier"; max_length = 4; };
+  name = { name = "name"; kind = "identifier"; length.max = 4; };
   inputs = { name = "inputs"; kind = "parameters"; };
   scratch = { name = "scratch"; kind = "locals"; };
   steps = finish: { name = "steps"; kind = "commands"; inherit finish; };
-  function = form "file" "fn" "optional"
+  function = form "fn" "optional"
     [ name inputs { name = "result"; kind = "enum"; tokens = [ "num" ]; } scratch (steps "return") ]
     [
       "fn "
@@ -39,22 +39,22 @@ let
       (slot "steps")
       "\n}"
     ];
-  rule = form "file" "rule" "many" [ name scratch (steps "decision") ]
+  rule = form "rule" "many" [ name scratch (steps "decision") ]
     [ "rule " (slot "name") " {\n" (slot "scratch") (slot "steps") "\n}" ];
-  choice = form "file" "choice" "optional" [{
+  choice = form "choice" "optional" [{
     name = "value";
     kind = "named_choice";
     tokens = [ "always" "never" ];
     tag = "use";
     prefix = "apply ";
-    max_length = 4;
+    length.max = 4;
   }] [ "choose " (slot "value") ";" ];
   schema = {
     inherit program;
-    language = "test";
+    host.name = "test";
     root = "file";
-    format = 1;
-    scopes.file.forms = [ function rule choice ];
+    format = 2;
+    scopes.file = [ function rule choice ];
   };
   file = runtime { inherit lib schema; };
   docs = lib.optionAttrSetToDocList (lib.evalModules {
@@ -114,7 +114,7 @@ assert file.render { rule = [{ name = "r"; steps = [ "yes" ]; }]; } == "rule r {
 assert !programError { };
 assert programError { exits = { }; };
 assert programError { operators.call = binary "?" false; };
-assert programError { assign = [ (slot "target") ]; };
+assert programError { emit = program.emit // { assign = [ (slot "target") ]; }; };
 assert programError { operators.bad = binary "?" false // { emit = [ (slot "right") (slot "right") ]; }; };
 assert rejects ((runtime { inherit lib; schema = schema // { program = null; }; }).eval [ ]);
 assert lib.all (v: rejects (file.render { choice = v; })) [

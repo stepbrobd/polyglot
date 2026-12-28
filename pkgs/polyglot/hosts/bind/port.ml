@@ -158,8 +158,8 @@ let header_limits source =
       let arg = function
         | ( "port"
           , Schema.Optional_arg
-              { prefix = " port "; item = Integer [ (0L, 4294967295L) ] } ) ->
-          "port", Schema.Optional_arg { prefix = " port "; item = Integer [ 0L, bound ] }
+              { prefix = " port "; item = Integer [ (0L, 4294967295L) ]; suffix = "" } )
+          -> "port", Schema.optional ~prefix:" port " (Integer [ 0L, bound ])
         | "port", _ -> Source.fail "unexpected port in %s.%s" scope f.name
         | arg -> arg
       in

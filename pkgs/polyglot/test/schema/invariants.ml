@@ -21,7 +21,8 @@ let root = { id = "config"; forms = [ limits ] }
 let candidate =
   { language = "test"
   ; version = "1"
-  ; build = build 1
+  ; compiler = "test"
+  ; url = None
   ; files = [ path, Source.digest "example\n" ]
   ; root = root.id
   ; program = None
@@ -96,11 +97,12 @@ let test_candidate () =
   kind "duplicate" (Enum [ "one"; "one" ]);
   kind "duplicate" (Boolean { yes = "a"; no = "a" });
   kind "invalid tokens" (Enum [ ";" ]);
-  let optional item = Optional_arg { prefix = " on "; item } in
-  kind "optional scalar" (optional (Block "absent"));
-  kind "optional scalar" (optional (optional Word));
+  let optional item = optional ~prefix:" on " item in
+  kind "optional value" (optional (Block "absent"));
+  kind "optional value" (optional (optional Word));
   kind "no interval" (optional (Integer []));
-  kind "argument prefix" (Optional_arg { prefix = "\000"; item = Word });
+  kind "argument prefix" (Schema.optional ~prefix:"\000" Word);
+  kind "argument suffix" (Schema.optional ~suffix:"\000" Word);
   kind "no interval" (Integer []);
   let alternative item tokens = Or_token { item; tokens } in
   kind "invalid alternatives" (alternative Ip []);
@@ -162,8 +164,18 @@ let test_wire () =
   let invalid msg v = rejects msg (Schema_json.decode v) in
   let set name value = change name (Fun.const value) json in
   invalid "unsupported schema format" (set "format" (`Int 0));
-  invalid "inconsistent" (set "id" (`String "config.other"));
+  invalid
+    "unknown field"
+    (change
+       "config"
+       (function
+         | `List [ `Assoc f ] -> `List [ `Assoc (("id", `String "config.other") :: f) ]
+         | v -> v)
+       json);
   invalid "argument reference" (set "emit" (`List [ `Assoc [ "call", `String "x" ] ]));
+  List.iter
+    (fun k -> invalid "must omit" (set k `Null))
+    [ "docs"; "review"; "assigns"; "last"; "column" ];
   invalid "unknown kind" (set "kind" (`String "unknown"));
   invalid "argument once" (set "arg" (`String "min"));
   invalid

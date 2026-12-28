@@ -107,9 +107,16 @@ Comparing syntax does not require the profile's scheduler inputs.
 A saved inspection retains paths chosen by the publishing compiler.
 
   $ polyglot inspect --schema schema.json > published
-  $ sed 's/"local_path": \[ "item" \]/"local_path": [ "former" ]/' published > older
+  $ sed 's/"path": \[ "item" \]/"path": [ "former" ]/' published > older
   $ polyglot diff older published | grep '"kind": "projection"'
         "kind": "projection",
+
+A changed source link is visible even if the option paths agree.
+
+  $ sed 's/"files":/"url": "https:\/\/example.org", "files":/' schema.json > linked.json
+  $ polyglot inspect --schema linked.json > linked
+  $ polyglot diff published linked | grep '"kind": "inspection"'
+        "kind": "inspection",
 
 Source inspections include a denominator that is absent from a saved schema.
 

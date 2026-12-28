@@ -21,11 +21,7 @@ let form
 ;;
 
 let data t = t
-
-let build ?source_url ?profile recipe =
-  { compiler = Version.value; recipe; source_url; profile }
-;;
-
+let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
 let form_id scope (form : form) = scope.id ^ "." ^ form.name
 
 let scope t id =
@@ -97,12 +93,16 @@ let check_tokens at tokens =
 ;;
 
 let rec check_kind at = function
-  | Optional_arg { prefix; item } ->
-    if String.contains prefix '\000' || not (String.is_valid_utf_8 prefix)
-    then fail "%s has an invalid argument prefix" at;
+  | Optional_arg { prefix; suffix; item } ->
+    let check side value =
+      if String.contains value '\000' || not (String.is_valid_utf_8 value)
+      then fail "%s has an invalid argument %s" at side
+    in
+    check "prefix" prefix;
+    check "suffix" suffix;
     (match item with
-     | Optional_arg _ | Block _ | Variant _ | Series _ | Parameters | Locals | Commands _
-       -> fail "%s requires an optional scalar argument" at
+     | Optional_arg _ | Block _ | Parameters | Locals | Commands _ ->
+       fail "%s requires an optional value or choice" at
      | _ -> check_kind at item)
   | Or_token { item; tokens } ->
     if tokens = [] || not (List.for_all (fun t -> word t || t = "*") tokens)
@@ -352,28 +352,30 @@ let check_scopes t =
   ignore (List.fold_left (visit Names.empty) Names.empty t.scopes)
 ;;
 
+let check_sources url files =
+  Option.iter (text "source URL") url;
+  distinct "path" (List.map fst files);
+  List.iter
+    (fun (path, hash) ->
+       Source.check_path path;
+       if
+         String.length hash <> 64
+         || not
+              (String.for_all
+                 (function
+                   | '0' .. '9' | 'a' .. 'f' -> true
+                   | _ -> false)
+                 hash)
+       then fail "invalid SHA-256 for %s" path)
+    files
+;;
+
 let check t =
   Source.protect (fun () ->
     name "language" t.language;
     text "version" t.version;
-    text "compiler version" t.build.compiler;
-    if t.build.recipe < 0 then fail "negative recipe revision";
-    Option.iter (text "build profile") t.build.profile;
-    Option.iter (text "source URL") t.build.source_url;
-    distinct "path" (List.map fst t.files);
-    List.iter
-      (fun (path, hash) ->
-         Source.check_path path;
-         if
-           String.length hash <> 64
-           || not
-                (String.for_all
-                   (function
-                     | '0' .. '9' | 'a' .. 'f' -> true
-                     | _ -> false)
-                   hash)
-         then fail "invalid SHA-256 for %s" path)
-      t.files;
+    text "compiler version" t.compiler;
+    check_sources t.url t.files;
     Option.iter check_program t.program;
     check_scopes t;
     List.iter

@@ -62,9 +62,13 @@ let exact at names fields =
 
 let record ?(defaults = []) at names obj =
   let actual = fields at obj in
-  let fields =
-    actual @ List.filter (fun (key, _) -> not (List.mem_assoc key actual)) defaults
+  let missing (key, _) =
+    match List.assoc_opt key actual with
+    | None -> true
+    | Some `Null -> Source.fail "%s must omit %S instead of supplying null" at key
+    | Some _ -> false
   in
+  let fields = actual @ List.filter missing defaults in
   exact at names fields;
   get at fields
 ;;

@@ -2,7 +2,6 @@
     blocks are derived separately for documentation and coverage. *)
 type field =
   { path : string list
-  ; key : string option
   ; inline : string option
   ; sequence : string option
   ; delegated : string list option
@@ -16,4 +15,4 @@ type t
 val make : Polyglot.Schema.t -> (t, string) result
 val find : t -> string -> field
 val service_owner : Polyglot.Schema.t -> string -> string list option
-val encode : t -> Polyglot.Json.t
+val encode : Polyglot.Schema.t -> t -> Polyglot.Json.t

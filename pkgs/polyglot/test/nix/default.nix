@@ -2,70 +2,68 @@
 let
   evaluate = api: modules: (api.eval modules).text;
   # Synthetic forms use the default field layout.
-  plan = schema: builtins.listToAttrs (map
-    (f: lib.nameValuePair f.id {
-      path = [ f.name ];
-      key = null;
-      inline = if map (a: a.name) f.args == [ "value" ] then "value" else null;
-      delegated = null;
-    })
-    (lib.concatMap (s: s.forms) (builtins.attrValues schema.scopes)));
+  plan = schema: lib.mapAttrs
+    (_: forms: builtins.listToAttrs (map
+      (f: lib.nameValuePair f.name (lib.optionalAttrs
+        (map (a: a.name) f.args == [ "value" ])
+        { inline = "value"; }))
+      forms))
+    schema.scopes;
   runtime = args: import ../../backends/nix ({ plan = plan args.schema; } // args);
   origin = { path = "grammar"; line = 8; last = 9; };
-  form = scope: name: cardinality: args: emit: {
+  form = name: cardinality: args: emit: {
     inherit name cardinality args emit;
-    id = "${scope}.${name}";
-    docs = null;
     origins = [ origin ];
   };
   slot = arg: { inherit arg; };
-  scalar = name: cardinality: type: form "body" name cardinality
+  scalar = name: cardinality: type: form name cardinality
     [ (type // { name = "value"; }) ] [ "${name} " (slot "value") ";" ];
   switch = scalar "switch" "optional" { kind = "boolean"; yes = "on"; no = "off"; } // {
-    origins = [ origin (origin // { path = "lexer"; last = 8; column = 2; }) ];
+    origins = [ origin ({ path = "lexer"; line = 8; column = 2; }) ];
     docs.text = "Enable the switch.";
     docs.anchor = "https://example.test/manual#switch";
     review = "Use on and off.";
   };
   word = scalar "item" "many" { kind = "word"; };
   number = { kind = "integer"; ranges = [ [ 0 0 ] [ 3 65535 ] ]; };
-  pair = form "body" "pair" "many"
+  pair = form "pair" "many"
     [ (number // { name = "count"; }) { name = "policy"; kind = "enum"; tokens = [ "a" "b" ]; } ]
     [ "pair " (slot "count") ", " (slot "policy") ";" ];
-  name = { name = "name"; kind = "identifier"; max_length = 3; };
+  name = { name = "name"; kind = "identifier"; length.max = 3; };
   matches = { name = "value"; kind = "series"; scope = "match"; separator = " "; terminator = ";"; };
   schema = {
-    format = 1;
-    language = "test";
-    build.source_url = "https://example.test/release";
+    format = 2;
+    host.name = "test";
+    source.url = "https://example.test/release";
     root = "file";
-    scopes.body.forms = [ switch word pair ];
-    scopes.match.forms = [
-      (form "match" "endpoint" "optional" [
+    scopes.body = [ switch word pair ];
+    scopes.match = [
+      (form "endpoint" "optional" [
         { name = "address"; kind = "ip"; }
-        (number // { name = "port"; optional_prefix = " port "; })
+        (number // { name = "port"; optional.prefix = " port "; })
       ] [ (slot "address") (slot "port") ])
-      (form "match" "network" "optional" [{ name = "value"; kind = "network"; }] [ (slot "value") ])
-      (form "match" "negate" "optional" [{ name = "value"; kind = "variant"; scope = "match"; }] [ "!" (slot "value") ])
-      (form "match" "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
+      (form "network" "optional" [{ name = "value"; kind = "network"; }] [ (slot "value") ])
+      (form "negate" "optional" [{ name = "value"; kind = "variant"; scope = "match"; }] [ "!" (slot "value") ])
+      (form "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
     ];
-    scopes.file.forms = [
-      (scalar "size" "optional" { kind = "lexeme"; pattern = "[0-9]+[KMG]?"; } // { id = "file.size"; })
-      (scalar "label" "optional" { kind = "escaped"; } // { id = "file.label"; })
-      (scalar "plugin" "optional" { kind = "braced"; } // { id = "file.plugin"; })
-      (form "file" "accept" "optional" [ matches ] [ "accept { " (slot "value") " };" ])
-      (form "file" "source" "optional" [{ name = "value"; kind = "quoted"; allow_backslash = false; nonempty = true; }] [ (slot "value") ])
-      (form "file" "listen" "optional" [
+    scopes.file = [
+      (scalar "size" "optional" { kind = "lexeme"; pattern = "[0-9]+[KMG]?"; })
+      (scalar "label" "optional" { kind = "escaped"; })
+      (scalar "plugin" "optional" { kind = "braced"; })
+      (form "accept" "optional" [ matches ] [ "accept { " (slot "value") " };" ])
+      (form "source" "optional" [{ name = "value"; kind = "quoted"; allow.backslash = false; allow.empty = false; }] [ (slot "value") ])
+      (form "listen" "optional" [
         { name = "address"; kind = "ip"; }
-        (number // { name = "port"; optional_prefix = " port "; })
-      ] [ "listen " (slot "address") (slot "port") ";" ])
-      (form "file" "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
-      (scalar "via" "optional" { kind = "ipv6"; alternatives = [ "*" "none" ]; } // { id = "file.via"; })
-      (scalar "mode" "optional" { kind = "boolean"; yes = "yes"; no = "no"; alternatives = [ "auto" ]; } // { id = "file.mode"; })
-      (scalar "peer" "optional" { kind = "ip"; } // { id = "file.peer"; })
-      (form "file" "address" "optional" [{ name = "value"; kind = "ipv4"; }]
+        (number // { name = "port"; optional.prefix = " port "; })
+        (matches // { name = "allow"; optional = { prefix = " allow { "; suffix = " }"; }; })
+      ] [ "listen " (slot "address") (slot "port") (slot "allow") ";" ])
+      (form "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
+      (scalar "via" "optional" { kind = "ipv6"; alternatives = [ "*" "none" ]; })
+      (scalar "mode" "optional" { kind = "boolean"; yes = "yes"; no = "no"; alternatives = [ "auto" ]; })
+      (scalar "peer" "optional" { kind = "ip"; })
+      (form "address" "optional" [{ name = "value"; kind = "ipv4"; }]
         [ "address " (slot "value") ";" ])
-      (form "file" "group" "many" [ name { name = "body"; kind = "block"; scope = "body"; } ]
+      (form "group" "many" [ name { name = "body"; kind = "block"; scope = "body"; } ]
         [ "group " (slot "name") " {\n" (slot "body") "\n}" ])
     ];
   };
@@ -74,8 +72,8 @@ let
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
   unsupported = change: rejects (runtime {
     inherit lib;
-    schema = schema // { scopes.body.forms = [ (switch // change) ]; root = "body"; };
-  }).settings;
+    schema = schema // { scopes.body = [ (switch // change) ]; root = "body"; };
+  }).settings.description;
 
   common.settings = { switch = lib.mkDefault false; item = [ "a" ]; };
   local.settings = { switch = true; item = lib.mkBefore [ "b" ]; };
@@ -95,14 +93,35 @@ let
   }).options);
   switchDoc = lib.findFirst (o: o.name == "services.test.settings.switch") null docs;
 in
-assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings)
-  [ 0 2 1.0 "1" ];
-assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings;
+assert !rejects file.settings.description;
+assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings.description)
+  [ 0 1 3 2.0 "2" ];
+assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings.description;
 assert rejects (runtime {
   inherit lib schema;
-  plan = lib.recursiveUpdate (plan schema) { "match.network".path = [ "host" ]; };
-}).settings;
+  plan = lib.recursiveUpdate (plan schema) { match.network.path = [ "host" ]; };
+}).settings.description;
+assert lib.all
+  (change: rejects (runtime {
+    inherit lib schema;
+    plan = lib.recursiveUpdate (plan schema) change;
+  }).settings.description) [
+  { obsolete = { }; }
+  { file.stale = { }; }
+  { body.item.key = "value"; }
+  { body.item.identity = "value"; }
+  { file.accept.inline = "missing"; }
+  { file.peer.path = [ "via" "address" ]; }
+];
+assert rejects (runtime {
+  inherit lib schema;
+  plan = (plan schema) // { file = { }; };
+}).settings.description;
 assert !unsupported { };
+assert unsupported { path = [ "foreign" ]; };
+assert unsupported { id = "unrelated"; };
+assert unsupported { docs = null; };
+assert unsupported { assigns = null; };
 assert unsupported { cardinality = "required"; };
 assert unsupported { args = [{ name = "value"; kind = "raw"; }]; };
 assert unsupported { emit = [{ expression = "value"; }]; };
@@ -207,6 +226,12 @@ assert lib.all (ip: rejects (file.render { peer = ip; }))
   [ "001.2.3.4" "1:2:3" "1::2::3" ":::1" "1:2:3:4:5:6:7::8" "1::12345" "fe80::1%eth0" "::ffff:192.0.2.300" "::1/128" "2001:db8::1;" ];
 assert file.render { listen.address = "::1"; } == "listen ::1;";
 assert evaluate file [{ settings.listen.address = "::1"; } { settings.listen.port = 0; }] == "listen ::1 port 0;";
+assert file.render { listen = { address = "::1"; allow = [ ]; }; } == "listen ::1 allow {  };";
+assert evaluate file [
+  { settings.listen.address = "::1"; }
+  { settings.listen = { port = 0; allow = [{ network = "192.0.2.0/24"; }]; }; }
+] == "listen ::1 port 0 allow { 192.0.2.0/24; };";
+assert rejects (file.render { listen = { address = "::1"; allow = [{ network = "bogus"; }]; }; });
 assert rejects (file.render { listen = { address = "::1"; port = 65536; }; });
 assert evaluate file [
   { settings = { empty = lib.mkAfter [{ name = "a"; }]; group = [ group ]; }; }

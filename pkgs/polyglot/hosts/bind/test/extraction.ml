@@ -411,7 +411,7 @@ let tuples () =
     true
     (form.args
      = [ "limit", Fields.uint32
-       ; "attempts", Optional_arg { prefix = " attempts "; item = Fields.uint32 }
+       ; "attempts", Schema.optional ~prefix:" attempts " Fields.uint32
        ]);
   check
     bool

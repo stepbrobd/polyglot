@@ -20,7 +20,7 @@ let
     else import ./program.nix { inherit lib identifier template validTemplate; spec = schema.program; };
   identifier = arg: types.addCheck
     (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
-    (s: builtins.stringLength s <= arg.max_length);
+    (s: builtins.stringLength s <= arg.length.max);
   octet = "(0|[1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-5])";
   ipv4 = lib.concatStringsSep "[.]" (lib.replicate 4 octet);
   # a trailing dotted IPv4 address occupies two of the eight groups
@@ -82,8 +82,8 @@ let
       };
     });
     quoted = arg: types.addCheck types.str (s:
-      (!arg.nonempty || s != "") &&
-        builtins.match "[^\"\n\r]*" s != null && (arg.allow_backslash || !lib.hasInfix "\\" s));
+      (arg.allow.empty || s != "") &&
+        builtins.match "[^\"\n\r]*" s != null && (arg.allow.backslash || !lib.hasInfix "\\" s));
     enum = arg: types.enum arg.tokens;
     lexeme = arg: types.strMatching arg.pattern;
     escaped = _: types.strMatching "([^\\\\]|\\\\[^\"])*";
@@ -147,7 +147,7 @@ let
 
   payloadFields = form: {
     inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
-    args = builtins.filter (arg: arg.name != form.key && arg.name != form.inline) form.args;
+    args = builtins.filter (arg: arg.name != form.identity && arg.name != form.inline) form.args;
   };
   payloadType = visited: form:
     let
@@ -157,28 +157,58 @@ let
         else argType arg;
       inherit (payloadFields form) inline args;
       option = arg: mkOption ({
-        type = if arg ? optional_prefix then types.nullOr (fieldType arg) else fieldType arg;
+        type = if arg ? optional then types.nullOr (fieldType arg) else fieldType arg;
         description = "Argument `${arg.name}` of `${form.id}`.";
-      } // (if arg ? optional_prefix then { default = null; } else program.defaults.${arg.kind} or { }));
+      } // (if arg ? optional then { default = null; } else program.defaults.${arg.kind} or { }));
       children = if inline == null then { } else scopes.${inline.scope}.options;
     in
     if inline != null && args == [ ] then fieldType inline
     else types.submodule { options = byName option args // children; };
 
+  # each decision belongs to a known form and cannot override its semantics
+  definitions = lib.mapAttrs
+    (scope: forms:
+      let
+        decisions = plan.${scope};
+        bind = form:
+          let
+            field = decisions.${form.name};
+            known = keys: set: builtins.isAttrs set && lib.all
+              (key: builtins.elem key keys && set.${key} != null)
+              (builtins.attrNames set);
+          in
+          assert known [ "name" "cardinality" "args" "emit" "origins" "identity" "assigns" "docs" "review" ] form
+            || throw "Invalid schema form ${scope}.${form.name}";
+          assert known [ "path" "inline" "sequence" "delegated" "notice" ] field
+            || throw "Unknown Nix decision for ${scope}.${form.name}";
+          {
+            identity = null;
+            inline = null;
+            delegated = null;
+            path = [ form.name ];
+          } // form // field // { id = "${scope}.${form.name}"; };
+      in
+      assert builtins.sort builtins.lessThan (map (f: f.name) forms) == builtins.attrNames decisions
+        || throw "Nix plan disagrees with scope ${scope}";
+      map bind forms)
+    schema.scopes;
+
   # reject unsupported operations even when the user omits the corresponding setting
   validVariant = form:
-    let field = plan.${form.id}; in
-    field.path == [ form.name ] && field.delegated == null && field.key == null
-    && form.cardinality == "optional" && !(field ? sequence);
+    form.path == [ form.name ] && form.delegated == null && form.identity == null
+    && form.cardinality == "optional" && !(form ? sequence);
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
     && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
     && lib.all
-      (arg: !builtins.elem arg.kind [ "variant" "series" ] || lib.all validVariant schema.scopes.${arg.scope}.forms)
+      (arg: !builtins.elem arg.kind [ "variant" "series" ] || lib.all validVariant definitions.${arg.scope})
       form.args
     && lib.all
-      (arg: !(arg ? optional_prefix) || (
-        builtins.isString arg.optional_prefix && !builtins.elem arg.kind [ "block" "variant" "series" "parameters" "locals" "commands" ]
+      (arg: !(arg ? optional) || (
+        builtins.isAttrs arg.optional
+        && lib.all (key: builtins.elem key [ "prefix" "suffix" ] && builtins.isString arg.optional.${key})
+          (builtins.attrNames arg.optional)
+        && !builtins.elem arg.kind [ "block" "parameters" "locals" "commands" ]
         && arg.name != (form.identity or null)
       ))
       form.args
@@ -189,26 +219,26 @@ let
   source = o:
     "${o.path}:${toString o.line}"
     + lib.optionalString ((o.column or null) != null) ":${toString o.column}"
-    + lib.optionalString (o.line != o.last) "-${toString o.last}";
+    + lib.optionalString (o.line != (o.last or o.line)) "-${toString o.last}";
   repeated = form: form.cardinality == "many" && !(form ? sequence);
   formOption = form:
     let
       item = payloadType [ ] form;
       field = if repeated form then types.listOf item else item;
-      keyed = form.key != null;
-      key = lib.findFirst (arg: arg.name == form.key) null form.args;
+      keyed = form.identity != null;
+      key = lib.findFirst (arg: arg.name == form.identity) null form.args;
       grammar = builtins.head form.origins;
-      base = schema.build.source_url or null;
+      base = schema.source.url or null;
       sources = lib.concatMapStringsSep ", " (o: "`${source o}`") form.origins;
-      links = lib.optional (form.docs != null && form.docs ? anchor) "[Manual](${form.docs.anchor})"
+      links = lib.optional (form ? docs && form.docs ? anchor) "[Manual](${form.docs.anchor})"
         ++ lib.optional (base != null) "[Declaration](${base}/${grammar.path}#L${toString grammar.line})";
     in
     mkOption ({
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
       description = lib.optionalString (form ? notice) "**${form.notice}**\n\n"
-        + lib.optionalString (form.docs != null && (form.docs.relation or "direct") == "direct") "${form.docs.text}\n\n"
-        + lib.optionalString (form ? review && form.review != null) "${form.review}\n\n"
+        + lib.optionalString (form ? docs && (form.docs.relation or "direct") == "direct") "${form.docs.text}\n\n"
+        + lib.optionalString (form ? review) "${form.review}\n\n"
         + "`${form.id}` from ${sources}."
         + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
     } // lib.optionalAttrs keyed {
@@ -245,10 +275,10 @@ let
   lower = form: identity: value:
     let
       get = arg:
-        if arg.name == form.key then identity
+        if arg.name == form.identity then identity
         else if arg.name == form.inline then value
         else value.${arg.name};
-      present = arg: !(arg ? optional_prefix) || get arg != null;
+      present = arg: !(arg ? optional) || get arg != null;
     in
     # force the submodule check even for an empty or identity-only payload
     builtins.seq value {
@@ -278,43 +308,43 @@ let
       code = if program == null then { } else program.render form.args args;
       slot = arg:
         if args ? ${arg.name} then
-          code.${arg.kind} or ((arg.optional_prefix or "") + emitScalar arg args.${arg.name})
+          code.${arg.kind} or ((arg.optional.prefix or "") + emitScalar arg args.${arg.name} + (arg.optional.suffix or ""))
         else "";
     in
     lib.warnIf (service && form ? notice) "${form.id} ${form.notice}" (template form.emit (byName slot form.args));
   emitItems = lib.concatMapStringsSep "\n" emit;
 
   # A prefix collision would silently merge an option with its descendants.
-  checkScope = spec:
+  checkScope = fields:
     let
+      validPath = path: builtins.isList path && path != [ ] && lib.all (s: builtins.isString s && s != "") path;
       valid = f:
         let
-          field = plan.${f.id};
-          payload = builtins.filter (arg: arg.name != field.key) f.args;
-          inline = lib.findFirst (arg: arg.name == field.inline) null payload;
-          headers = map (arg: arg.name) (builtins.filter (arg: arg.name != field.inline) payload);
+          payload = builtins.filter (arg: arg.name != f.identity) f.args;
+          inline = lib.findFirst (arg: arg.name == f.inline) null payload;
+          headers = map (arg: arg.name) (builtins.filter (arg: arg.name != f.inline) payload);
           distinct = child:
-            let path = plan.${child.id}; in
-            !builtins.elem (builtins.head path.path) headers && !builtins.elem (path.sequence or null) headers;
+            !builtins.elem (builtins.head child.path) headers && !builtins.elem (child.sequence or null) headers;
         in
-        supported f && plan ? ${f.id} && field.path != [ ]
-        && field.key == (f.identity or null)
-        && (!(field ? sequence) || (field.sequence != "" && f.cardinality == "many" && f ? assigns && field.key == null))
-        && (field.inline == null || (inline != null && !(inline ? optional_prefix) && (
-          headers == [ ] || (inline.kind == "block" && lib.all distinct schema.scopes.${inline.scope}.forms)
+        supported f && validPath f.path && (f.delegated == null || validPath f.delegated)
+        && (f.identity == null || lib.any (arg: arg.name == f.identity && builtins.elem arg.kind [ "identifier" "word" "escaped" ]) f.args)
+        && (!(f ? notice) || builtins.isString f.notice)
+        && (!(f ? sequence) || (builtins.isString f.sequence && f.sequence != "" && f.cardinality == "many" && f ? assigns && f.identity == null))
+        && (f.inline == null || (inline != null && !(inline ? optional) && (
+          headers == [ ] || (inline.kind == "block" && lib.all distinct definitions.${inline.scope})
         )));
-      fields = map (f: plan.${f.id}) spec.forms;
+      groups = lib.groupBy (f: f.assigns) (builtins.filter (f: f ? assigns && f ? sequence) fields);
       sequences = lib.unique (lib.concatMap (p: lib.optional (p ? sequence) [ p.sequence ]) fields);
       paths = builtins.sort builtins.lessThan (map (p: p.path) fields ++ sequences);
       separate = prev: path: lib.take (builtins.length prev) path != prev;
     in
-    lib.allUnique (map (f: f.name) spec.forms) && lib.all valid spec.forms
+    lib.all valid fields
+    && lib.all (xs: lib.all (f: f.sequence == (builtins.head xs).sequence) xs) (builtins.attrValues groups)
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
   # Lower once, after module merging. Only identity-bearing forms may be scheduled.
-  makeScope = id: spec:
+  makeScope = id: configured:
     let
-      configured = map (form: form // plan.${form.id}) spec.forms;
       forms = builtins.filter (form: !(service && form.delegated != null)) configured;
       groups = lib.groupBy (f: f.sequence) (builtins.filter (f: f ? sequence) forms);
       sequence = _: group: mkOption {
@@ -339,11 +369,11 @@ let
               value = lib.getAttrFromPath form.path merged;
               payload = declaredPayload form;
               result =
-                if form.key != null then lib.mapAttrs (_: payload) value
+                if form.identity != null then lib.mapAttrs (_: payload) value
                 else if repeated form then map payload value
                 else payload value;
             in
-            lib.optionalAttrs (value != null && (form.key == null || value != { }))
+            lib.optionalAttrs (value != null && (form.identity == null || value != { }))
               (lib.setAttrByPath form.path result);
         in
         lib.foldl' lib.recursiveUpdate sequences (map field forms);
@@ -370,7 +400,7 @@ let
               value = values.${form.name};
               item = name: value: { inherit form name value; };
             in
-            if form.key != null then lib.mapAttrsToList item value
+            if form.identity != null then lib.mapAttrsToList item value
             else if value == null then [ ]
             else if repeated form then lib.imap0 (position: v: item null v // { inherit position; }) value
             else [ (item null value) ];
@@ -378,7 +408,7 @@ let
           indices = map (item: item.index) items;
           order =
             if id == scope && presentation != null
-            then presentation { inherit lib schema plan values items; }
+            then presentation { inherit lib definitions values items; }
             else indices;
           valid = index: original:
             (builtins.elemAt items index).name != null || index == original;
@@ -393,7 +423,7 @@ let
         map lowerAt order;
     in
     { type = types.submodule { inherit options; }; inherit options forms declared; lower = occurrencesIn; tags = byName lib.id forms; };
-  scopes = lib.mapAttrs makeScope schema.scopes;
+  scopes = lib.mapAttrs makeScope definitions;
 
   byId = builtins.listToAttrs (map (f: lib.nameValuePair f.id f)
     (lib.concatMap (s: s.forms) (builtins.attrValues scopes)));
@@ -401,7 +431,7 @@ let
   settings = mkOption {
     type = types.nullOr selected.type;
     default = null;
-    description = "Structured settings for `${schema.language}` scope `${scope}`.";
+    description = "Structured settings for `${schema.host.name}` scope `${scope}`.";
   };
   # service bindings already have values merged with this option type
   fromMerged = merged:
@@ -414,9 +444,9 @@ let
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
-assert builtins.isInt schema.format && schema.format == 1 || throw "Polyglot requires schema format 1";
+assert builtins.isInt schema.format && schema.format == 2 || throw "Polyglot requires schema format 2";
 assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";
-assert lib.all checkScope (builtins.attrValues schema.scopes) || throw "Invalid Nix plan";
+assert builtins.attrNames definitions == builtins.attrNames plan && lib.all checkScope (builtins.attrValues definitions) || throw "Invalid Nix plan";
 {
   inherit settings eval schema plan;
   inherit (selected) type;

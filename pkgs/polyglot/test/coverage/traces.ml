@@ -16,7 +16,8 @@ let schema language root scopes =
   check
     { language
     ; version = "1"
-    ; build = build 1
+    ; compiler = "test"
+    ; url = None
     ; files = [ "grammar", Source.digest "" ]
     ; root
     ; program = None
@@ -118,6 +119,20 @@ let alternatives () =
     "dangling constructor"
     true
     (Result.is_error (Index.snapshot (Index.inventory ~cases plan s)));
+  let report = Json.fields "report" (Index.inventory plan s) in
+  let malformed files =
+    let source =
+      `Assoc [ "files", `Assoc (List.map (fun (k, v) -> k, `String v) files) ]
+    in
+    let snapshot =
+      Index.snapshot (`Assoc (("source", source) :: List.remove_assoc "source" report))
+    in
+    Alcotest.(check bool) "invalid inspection source" true (Result.is_error snapshot)
+  in
+  malformed [];
+  let path, hash = List.hd (data s).files in
+  malformed [ path, "bad" ];
+  malformed [ "../file", hash; path, hash ];
   let before = inspect (Gap "unknown shape") in
   let after = inspect (Cited [ "root.router-id" ]) in
   let diff = ok (Inventory.diff before after) in

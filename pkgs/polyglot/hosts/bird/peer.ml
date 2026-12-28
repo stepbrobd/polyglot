@@ -63,8 +63,7 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
     let trailing = options "bgp_nbr_opts" "remote" in
     let make token kind =
       let word, spelling = keyword token in
-      ( ( String.lowercase_ascii token
-        , Optional_arg { prefix = " " ^ word ^ " "; item = kind } )
+      ( (String.lowercase_ascii token, Schema.optional ~prefix:(" " ^ word ^ " ") kind)
       , spelling )
     in
     let asn, as_word = make "AS" asn in
@@ -86,10 +85,10 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
      if ($4) BGP_CFG->iface = $4;|}
     in
     let args =
-      [ "address", Optional_arg { prefix = " "; item = Ip }
+      [ "address", Schema.optional ~prefix:" " Ip
       ; port
       ; asn
-      ; "peer-type", Optional_arg { prefix = " "; item = Enum modes }
+      ; "peer-type", Schema.optional ~prefix:" " (Enum modes)
       ]
     in
     let origins =

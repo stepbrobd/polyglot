@@ -138,14 +138,15 @@ let facts plan scope f =
   ; "structure", `String (structure f)
   ; "typedness", `Assoc (List.map slot f.args)
   ; "verification", `String theorem
-  ; "local_path", path field.path
+  ; ( "local"
+    , `Assoc
+        ([ "path", path field.path ]
+         @ optional "inline" field.inline
+         @ optional "sequence" field.sequence
+         @ optional "notice" field.notice) )
   ; "standalone", standalone
   ; "nixos", nixos
   ]
-  @ optional "notice" field.notice
-  @ optional "key" field.key
-  @ optional "inline" field.inline
-  @ optional "sequence" field.sequence
 ;;
 
 let exclusion schema (e : exclusion) =

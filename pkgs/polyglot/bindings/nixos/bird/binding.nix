@@ -6,9 +6,9 @@ let
   evaluation = api.fromMerged cfg.settings;
   rendered = evaluation.text;
   active = rendered != "";
-  major = lib.versions.major schema.version;
+  major = lib.versions.major schema.host.version;
 in
-assert schema.language == "bird" && schema.root == "root" && builtins.elem major [ "2" "3" ];
+assert schema.host.name == "bird" && schema.root == "root" && builtins.elem major [ "2" "3" ];
 {
   options.services.bird = {
     settings = api.settings // {

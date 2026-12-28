@@ -35,7 +35,7 @@ let
     "pid-file"
   ];
 in
-assert schema.language == "bind" && schema.root == "named";
+assert schema.host.name == "bind" && schema.root == "named";
 assert lib.all (name: !(builtins.hasAttr name (global.type.getSubOptions [ ]))) owned
   || throw "Polyglot cannot redefine an option owned by services.bind";
 {

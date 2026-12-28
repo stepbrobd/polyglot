@@ -12,13 +12,8 @@ let read ?major dir =
     ( Schema.
         { language = "bird"
         ; version
-        ; build =
-            build
-              7
-              ~source_url:("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
-              ~profile:
-                "Tables, devices, BGP templates, peers, channels and straight-line \
-                 integer functions and filters"
+        ; compiler = Version.value
+        ; url = Some ("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
         ; files = Source.files source
         ; root = "root"
         ; program = Some program

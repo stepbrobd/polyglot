@@ -90,10 +90,10 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     # the pre-generation inventory must also cover the C dependencies of the published schema
     jq -e --slurpfile inventory "$out/evidence.json" '
       ($inventory[0].entries | map(select(.kind == "source") | {key: .name, value: .facts.sha256}) | from_entries) as $files |
-      all(.files | to_entries[] | select(.key | (endswith(".c") or endswith(".h")) and (startswith("obj/") | not)); $files[.key] == .value)
+      all(.source.files | to_entries[] | select(.key | (endswith(".c") or endswith(".h")) and (startswith("obj/") | not)); $files[.key] == .value)
     ' "$out/schema.json"
     jq -e --slurpfile docs ${pkgsFinal.writeText "${name}-paths.json" (builtins.toJSON docs)} '
-      all(.trace[]; .id as $id |
+      all(.trace | to_entries[]; .key as $id | .value |
         if .nixos.status == "generated" then
           (.nixos.paths | length) > 0 and
           all(.nixos.paths[]; (join(".")) as $path |

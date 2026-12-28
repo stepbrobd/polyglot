@@ -6,7 +6,7 @@ and occurrence { form; args; _ } =
   let slot key =
     match List.assoc key args, List.assoc key form.args with
     | Omitted, _ -> ""
-    | value, Optional_arg { prefix; _ } -> prefix ^ argument value
+    | value, Optional_arg { prefix; suffix; _ } -> prefix ^ argument value ^ suffix
     | value, _ -> argument value
   in
   Syntax.template form.emit slot

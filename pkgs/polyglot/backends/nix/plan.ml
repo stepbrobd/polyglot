@@ -4,7 +4,6 @@ module Fields = Map.Make (String)
 
 type field =
   { path : string list
-  ; key : string option
   ; inline : string option
   ; sequence : string option
   ; delegated : string list option
@@ -89,7 +88,7 @@ let local language scope (form : form) =
     | "bird", "bgp", Many, Some _ -> Some "updates"
     | _ -> None
   in
-  { path; key; inline; sequence; delegated; notice; paths = []; service_paths = [] }
+  { path; inline; sequence; delegated; notice; paths = []; service_paths = [] }
 ;;
 
 let rec prefix xs ys =
@@ -301,12 +300,13 @@ let make schema =
         Fields.add id { field with paths = public @ field.paths; service_paths } plan
       in
       let payload =
-        match field.key, f.cardinality with
+        match f.identity, f.cardinality with
         | Some _, _ -> path @ [ "<name>" ]
         | None, Many -> path @ [ "*" ]
         | None, Optional -> path
       in
-      let child plan = function
+      let rec child plan = function
+        | arg, Optional_arg { item; _ } -> child plan (arg, item)
         | arg, Block id ->
           let nested = scope schema id in
           let prefix =
@@ -316,7 +316,7 @@ let make schema =
               let headers =
                 List.filter_map
                   (fun (key, _) ->
-                     if Some key = field.key || key = arg
+                     if Some key = f.identity || key = arg
                      then None
                      else Some ([ key ], f.name ^ "." ^ key))
                   f.args
@@ -363,27 +363,22 @@ let make schema =
     walk [] fields [] true (scope schema t.root))
 ;;
 
-let encode plan : Json.t =
-  let option f = function
-    | None -> `Null
-    | Some v -> f v
-  in
+let encode schema plan : Json.t =
+  let optional key f value = Option.fold ~none:[] ~some:(fun v -> [ key, f v ]) value in
   let text v = `String v in
   let path xs = `List (List.map text xs) in
-  let field (id, f) =
-    let optional name = function
-      | Some value -> [ name, text value ]
-      | None -> []
+  let scope s =
+    let field (form : form) =
+      let f = find plan (form_id s form) in
+      ( form.name
+      , `Assoc
+          ((if f.path = [ form.name ] then [] else [ "path", path f.path ])
+           @ optional "inline" text f.inline
+           @ optional "sequence" text f.sequence
+           @ optional "delegated" path f.delegated
+           @ optional "notice" text f.notice) )
     in
-    ( id
-    , `Assoc
-        (optional "notice" f.notice
-         @ optional "sequence" f.sequence
-         @ [ "path", path f.path
-           ; "key", option text f.key
-           ; "inline", option text f.inline
-           ; "delegated", option path f.delegated
-           ]) )
+    s.id, `Assoc (List.map field s.forms)
   in
-  `Assoc (List.map field (Fields.bindings plan))
+  `Assoc (List.map scope (data schema).scopes)
 ;;

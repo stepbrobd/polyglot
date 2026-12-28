@@ -237,7 +237,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       let _, inherited = name_rule build named in
       let targets = [ "root.template-bgp"; "root.protocol-bgp" ] in
       let parent =
-        Optional_arg { prefix = " " ^ from ^ " "; item = Symbol { max_length; targets } }
+        Schema.optional ~prefix:(" " ^ from ^ " ") (Symbol { max_length; targets })
       in
       header
         named

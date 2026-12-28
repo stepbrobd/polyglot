@@ -13,7 +13,13 @@ let program at names spec body =
       `Assoc [ "read", place src; "optional", `Bool a.optional ]
     | Load src -> `Assoc [ "read", place src ]
     | Invoke name -> `Assoc [ "call", `String name ]
-    | Check_nonzero op -> `Assoc [ "requires_nonzero_rhs", `String op ]
+    | Check_nonzero op ->
+      `Assoc
+        [ ( "requires"
+          , `Assoc
+              [ "nonzero", `Assoc [ "operator", `String op; "operand", `String "right" ] ]
+          )
+        ]
   in
   let statement cmd =
     let result =
@@ -30,6 +36,6 @@ let program at names spec body =
     ; "identifiers", `Assoc names
     ; "parameters", strings body.parameters
     ; "locals", strings body.locals
-    ; "direct_effects", `List (List.map statement body.commands)
+    ; "effects", `Assoc [ "direct", `List (List.map statement body.commands) ]
     ]
 ;;

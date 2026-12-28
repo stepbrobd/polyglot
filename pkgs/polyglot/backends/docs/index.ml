@@ -2,9 +2,9 @@ open Polyglot
 open Schema
 
 let header t =
-  [ "language", `String t.language
-  ; "version", `String t.version
-  ; "build", Schema_json.Encode.build t.build
+  [ "host", Schema_json.Encode.host t
+  ; "source", Schema_json.Encode.source t
+  ; "compiler", `String t.compiler
   ; "root", `String t.root
   ; "claims", Coverage.claims
   ]
@@ -23,8 +23,11 @@ let coverage t =
     , `Assoc
         (Coverage.counts s
          @ [ "forms", `Int (List.length s.forms)
-           ; "exclusion_entries", `Int (List.length excluded)
-           ; "excluded_units", `Int (List.fold_left (fun n e -> n + e.count) 0 excluded)
+           ; ( "excluded"
+             , `Assoc
+                 [ "entries", `Int (List.length excluded)
+                 ; "units", `Int (List.fold_left (fun n e -> n + e.count) 0 excluded)
+                 ] )
            ; "direct", count (Some Direct)
            ; "enclosing", count (Some Enclosing)
            ; "missing", count None
@@ -36,7 +39,7 @@ let coverage t =
 let entries plan t project =
   let of_scope s =
     let of_form f =
-      let info = ("scope", `String s.id) :: Schema_json.Encode.form s f in
+      let info = ("scope", `String s.id) :: Schema_json.Encode.form f in
       let trace = Coverage.facts plan s f in
       form_id s f, `Assoc (project f info trace)
     in
@@ -56,7 +59,7 @@ let inventory ?cases plan schema =
   let traces = entries plan t inspect in
   `Assoc
     (header t
-     @ [ "inspection", `Int 1
+     @ [ "inspection", `Int 2
        ; coverage t
        ; "selected", `List (List.map (fun (id, _) -> `String id) traces)
        ; "trace", `Assoc traces
@@ -72,7 +75,7 @@ let inventory ?cases plan schema =
 let options plan schema =
   let t = data schema in
   let source f =
-    match t.build.source_url, f.origins with
+    match t.url, f.origins with
     | Some base, o :: _ -> `String (Printf.sprintf "%s/%s#L%d" base o.path o.line)
     | _ -> `Null
   in
@@ -86,15 +89,18 @@ let snapshot value =
   Source.protect (fun () ->
     let fields = Json.fields "inspection" value in
     let get = Json.get "inspection" fields in
-    if Json.int "inspection" (get "inspection") <> 1
+    if Json.int "inspection" (get "inspection") <> 2
     then Source.fail "unknown inspection format";
+    let host = Json.record "host" [ "name"; "version" ] (get "host") in
+    let url, files = Schema_json.Decode.source (get "source") in
+    Schema.check_sources url files;
     let root = Json.string "root" (get "root") in
     let row (id, value) =
       let fields = Json.fields id value in
       let arg = Json.get id fields in
       let scope = Json.string id (arg "scope") in
       let name = Json.string id (arg "name") in
-      if id <> scope ^ "." ^ name || Json.string id (arg "id") <> id
+      if id <> scope ^ "." ^ name
       then Source.fail "inconsistent form in inspection: %s" id;
       let origins = List.map Schema_json.Decode.origin (Json.list id (arg "origins")) in
       Inventory.entry
@@ -128,15 +134,16 @@ let snapshot value =
       let metadata =
         List.filter
           (fun (k, _) ->
-             not
-               (List.mem k [ "language"; "version"; "trace"; "excluded"; "alternatives" ]))
+             not (List.mem k [ "host"; "source"; "trace"; "excluded"; "alternatives" ]))
           fields
+        @ Option.fold ~none:[] ~some:(fun url -> [ "url", `String url ]) url
       in
       Inventory.entry ~kind:"inspection" ~scope:"root" root metadata
     in
     Inventory.make
-      ~host:(Json.string "language" (get "language"))
-      ~version:(Json.string "version" (get "version"))
+      ~files
+      ~host:(Json.string "host" (host "name"))
+      ~version:(Json.string "version" (host "version"))
       ~features:[]
-      (header :: (entries @ excluded @ cases)))
+      (header :: (entries @ excluded @ cases @ List.map Inventory.file files)))
 ;;

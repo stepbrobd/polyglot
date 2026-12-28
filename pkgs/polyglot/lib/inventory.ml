@@ -81,8 +81,16 @@ let project e state =
   { e with facts = canonical e.name (`Assoc facts) }
 ;;
 
-let make ~host ~version ~features entries =
+let make ?files ~host ~version ~features entries =
   let add map e =
+    Option.iter
+      (fun files ->
+         List.iter
+           (fun (o : Schema.origin) ->
+              if not (List.mem_assoc o.path files)
+              then Source.fail "%s cites missing source %S" e.name o.path)
+           e.origins)
+      files;
     let id = e.kind, e.scope, e.name in
     if Entries.mem id map
     then Source.fail "duplicate inventory %s in %s: %s" e.kind e.scope e.name;
@@ -99,6 +107,10 @@ let make ~host ~version ~features entries =
 ;;
 
 (* line shifts affect provenance, not the identity of a form *)
+let file (path, hash) =
+  entry ~kind:"source" ~scope:"files" path [ "sha256", `String hash ]
+;;
+
 let of_schema schema =
   let open Schema in
   let data = data schema in
@@ -110,7 +122,7 @@ let of_schema schema =
         f.origins @ List.map (fun (d : doc) -> d.origin) (Option.to_list f.docs)
       in
       let facts =
-        Schema_json.Encode.form scope f
+        Schema_json.Encode.form f
         |> List.remove_assoc "origins"
         |> List.map (function
           | "docs", `Assoc fields -> "docs", `Assoc (List.remove_assoc "origin" fields)
@@ -133,11 +145,9 @@ let of_schema schema =
       ~kind:"schema"
       ~scope:"root"
       data.language
-      ([ "root", `String data.root; "build", Schema_json.Encode.build data.build ]
+      ([ "root", `String data.root; "compiler", `String data.compiler ]
+       @ Option.fold ~none:[] ~some:(fun url -> [ "url", `String url ]) data.url
        @ Schema_json.Encode.program_fields data.program)
-  in
-  let file (path, hash) =
-    entry ~kind:"source" ~scope:"files" path [ "sha256", `String hash ]
   in
   Source.protect (fun () ->
     make

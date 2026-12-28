@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 : "${out:?}"
 
-digest=$(jq -er '.files["descriptors.json"]' "$out/schema.json")
+digest=$(jq -er '.source.files["descriptors.json"]' "$out/schema.json")
 echo "$digest  $out/descriptors.json" | sha256sum --check
 jq -e '
   def names($scope; $reason):
@@ -26,7 +26,7 @@ jq -e '
   def forms($scope; $name):
     .alternatives[] | select(.scope == $scope and .name == $name) | .facts.projection.forms;
   def zones($scope):
-    [.trace[] | select(.scope == $scope and .identity == "name" and (.name | startswith("zone-"))) | .id] | sort;
+    [.trace | to_entries[] | select(.value.scope == $scope and .value.identity == "name" and (.value.name | startswith("zone-"))) | .key] | sort;
   forms("named";"zone") == zones("named") and forms("view";"zone") == zones("view") and
   forms("view";"zone-statistics") == ["view.zone-statistics"]
 ' "$out/inventory.json"
@@ -63,7 +63,7 @@ compareNames() {
   python3 doc/misc/parsegrammar.py "doc/misc/$1" \
     | jq --arg key "$2" '.[$key]._mapbody | keys' > "$TMPDIR/upstream"
   jq --arg key "$3" --arg file "doc/misc/$1" '
-    [(.scopes[$key].forms[] | select(.origins[0].path == $file) | .name), (.excluded[] | select(.scope == $key and .origin.path == $file) | .name)] | sort
+    [(.scopes[$key][] | select(.origins[0].path == $file) | .name), (.excluded[] | select(.scope == $key and .origin.path == $file) | .name)] | sort
   ' "$out/schema.json" > "$TMPDIR/discovered"
   diff -u "$TMPDIR/upstream" "$TMPDIR/discovered"
 }
@@ -75,7 +75,7 @@ for file in doc/misc/*.zoneopt; do
 done
 jq -e '
   def zones($root):
-    [.scopes[$root].forms[] | select(.origins[0].path | endswith(".zoneopt")) |
+    [.scopes[$root][] | select(.origins[0].path | endswith(".zoneopt")) |
      .name == ("zone-" + (.origins[0].path | split("/")[-1] | rtrimstr(".zoneopt")))];
   all(zones("named")[],zones("view")[]; .) and
   (zones("named")|length) == 8 and (zones("view")|length) == 9 and

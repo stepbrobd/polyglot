@@ -46,9 +46,15 @@ let schema =
     ; form
         "listen"
         [ "address", Ip
-        ; "port", Optional_arg { prefix = " port "; item = Integer [ 0L, 65535L ] }
+        ; "port", Schema.optional ~prefix:" port " (Integer [ 0L, 65535L ])
+        ; "allow", Schema.optional ~prefix:" allow { " ~suffix:" }" matches
         ]
-        [ Literal "listen "; Argument "address"; Argument "port"; Literal ";" ]
+        [ Literal "listen "
+        ; Argument "address"
+        ; Argument "port"
+        ; Argument "allow"
+        ; Literal ";"
+        ]
     ; field "word" Word
     ; field "label" Escaped
     ; field "plugin" Braced
@@ -74,7 +80,8 @@ let schema =
   check
     { language = "test"
     ; version = "1"
-    ; build = build 0
+    ; compiler = "test"
+    ; url = None
     ; files = [ "example", Source.digest "example" ]
     ; root = "root"
     ; program = None
@@ -157,6 +164,9 @@ let optional () =
   in
   check "" [];
   check " port 0" [ "port", `Int 0 ];
+  check " allow {  }" [ "allow", `List [] ];
+  let net = item "match.network" [ "value", `String "192.0.2.0/24" ] in
+  check " port 0 allow { 192.0.2.0/24; }" [ "allow", `List [ net ]; "port", `Int 0 ];
   List.iter
     (fun value ->
        Alcotest.(check bool)
@@ -305,7 +315,7 @@ let () =
       , [ Alcotest.test_case "ordered occurrences" `Quick order
         ; Alcotest.test_case "structured references and presence" `Quick structure
         ; Alcotest.test_case "recursive variants" `Quick variants
-        ; Alcotest.test_case "optional scalar slots" `Quick optional
+        ; Alcotest.test_case "optional values and groups" `Quick optional
         ; Alcotest.test_case "token boundaries" `Quick lexical
         ; Alcotest.test_case "invalid data" `Quick invalid
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) ranges

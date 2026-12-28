@@ -12,6 +12,7 @@ type finish =
 type kind =
   | Optional_arg of
       { prefix : string
+      ; suffix : string
       ; item : kind
       }
   | Or_token of
@@ -135,17 +136,11 @@ type exclusion =
   ; origin : origin
   }
 
-type build =
-  { compiler : string
-  ; recipe : int
-  ; source_url : string option
-  ; profile : string option
-  }
-
 type candidate =
   { language : string
   ; version : string
-  ; build : build
+  ; compiler : string
+  ; url : string option
   ; files : (string * string) list
   ; root : string
   ; program : program option

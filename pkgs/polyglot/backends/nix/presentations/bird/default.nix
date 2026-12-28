@@ -1,6 +1,12 @@
-{ lib, schema, plan, values, items }:
+{ lib, definitions, values, items }:
 let
   inherit (builtins) attrNames;
+
+  fields = lib.mapAttrs (_: forms: builtins.listToAttrs (map (f: lib.nameValuePair f.name f) forms)) definitions;
+  argument = form: key: value:
+    if value == null || form.inline == key then value else value.${key};
+  read = form: options: argument form "value" (lib.getAttrFromPath form.path options);
+  bodyOf = item: argument item.form "body" item.value;
 
   # calls can occur in either operand and inside other calls
   calls = path: value:
@@ -35,27 +41,30 @@ let
       (calls "${kind}.${name}.exec" body.exec);
   constants = lib.concatMap
     (form: map (arg: { inherit form arg; }) (builtins.filter (arg: arg.kind == "integer_expr") form.args))
-    schema.scopes.bgp.forms;
+    definitions.bgp;
   reference = pathPrefix: body: { form, arg }:
     let
-      field = plan.${form.id};
       check = path: input: checkNumber ("${pathPrefix}." + lib.concatStringsSep "." path) input arg;
-      path = field.path ++ lib.optional (field.inline != arg.name) arg.name;
+      path = form.path ++ lib.optional (form.inline != arg.name) arg.name;
       update = i: entry: !(entry ? ${form.name})
-        || check [ "${field.sequence}[${toString i}]" form.name ] entry.${form.name};
+        || check [ "${form.sequence}[${toString i}]" form.name ] (argument form arg.name entry.${form.name});
     in
     check path (lib.attrByPath path null body)
-    && (!(field ? sequence) || lib.all lib.id (lib.imap0 update (lib.defaultTo [ ] body.${field.sequence})));
+    && (!(form ? sequence) || lib.all lib.id (lib.imap0 update (lib.defaultTo [ ] body.${form.sequence})));
   checkNumber = at: input: arg:
     let
-      number = values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}");
+      number = argument fields.root.define "value" (values.define.${input.symbol} or (throw "${at} references undefined constant ${input.symbol}"));
       inside = range: builtins.head range <= number && number <= builtins.elemAt range 1;
     in
     !builtins.isAttrs input || lib.any inside arg.ranges
     || throw "Constant ${input.symbol} is outside the range of ${at}";
 
   # ipa_nonzero tests all 128 bits, including the IPv4 mapping
-  address = item: item.value.neighbor.address or null;
+  address = item:
+    if !(fields.bgp ? neighbor) then null
+    else
+      let neighbor = lib.getAttrFromPath fields.bgp.neighbor.path (bodyOf item); in
+        neighbor.address or null;
   hasAddress = item:
     let ip = address item; in
     if ip != null then !(lib.hasInfix ":" ip && builtins.match "[0:.]+" ip != null)
@@ -64,28 +73,30 @@ let
     address item == null || item.value.from == null || !hasAddress declarations.${item.value.from}
     || throw "${pathOf item}.neighbor.address repeats an inherited address";
 
-  channels = builtins.filter (form: lib.any (arg: arg.kind == "block") form.args) schema.scopes.bgp.forms;
+  channels = builtins.filter (form: lib.any (arg: arg.kind == "block") form.args) definitions.bgp;
   masters = { master4 = "table-ipv4"; master6 = "table-ipv6"; };
   validName = item: !(masters ? ${item.name}) || item.form.name == masters.${item.name}
     || throw "${pathOf item} conflicts with BIRD table ${item.name}";
   tableKind = name: masters.${name} or (declarations.${name}.form.name or null);
   policies = item:
     let
-      body = item.value;
+      body = bodyOf item;
       pathPrefix = pathOf item;
       channel = form:
         let
-          options = lib.getAttrFromPath plan.${form.id}.path body;
+          options = read form body;
+          children = fields.${(builtins.head form.args).scope};
+          table = read children.table options;
           at = "${pathPrefix}.${form.name}";
           family = builtins.head (lib.splitString "-" form.name);
           check = direction:
-            let policy = options.${direction} or null; in
+            let policy = read children.${direction} options; in
             !builtins.isAttrs policy || ((policy ? filter) && filters ? ${policy.filter})
             || throw "${at}.${direction} requires a declared filter";
         in
         options == null || (
-          (options.table == null || tableKind options.table == "table-${family}"
-          || throw "${at} requires a ${family} table, got ${options.table}")
+          (table == null || tableKind table == "table-${family}"
+          || throw "${at} requires a ${family} table, got ${table}")
           && lib.all check [ "import" "export" ]
         );
     in

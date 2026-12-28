@@ -23,10 +23,7 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
     ?docs:(docs "zone")
     ~origins:[ header.origin; row.origin ]
     ("zone-" ^ kind)
-    [ "name", Matches.quoted
-    ; "class", Optional_arg { prefix = " "; item = Word }
-    ; argument
-    ]
+    [ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word; argument ]
     ([ Literal "zone "; Argument "name"; Argument "class"; Literal " {\n" ]
      @ body
      @ [ Literal "\n};" ])
@@ -127,11 +124,8 @@ let read ~descriptors root =
     ( Schema.
         { language = "bind"
         ; version
-        ; build =
-            build
-              5
-              ~source_url:("https://github.com/isc-projects/bind9/blob/v" ^ version)
-              ~profile:"Configured BIND maps, address match lists, views and zone kinds"
+        ; compiler = Version.value
+        ; url = Some ("https://github.com/isc-projects/bind9/blob/v" ^ version)
         ; files = ("descriptors.json", Source.digest bytes) :: Source.files source
         ; root = "named"
         ; program = None

@@ -78,7 +78,7 @@ let list_item (codec : Discovery.codec) =
 
 (* Each field consumes its own leading space, including optional keywords. *)
 let required name item = [ name, item ], [ Literal " "; Argument name ]
-let optional name prefix item = [ name, Optional_arg { prefix; item } ], [ Argument name ]
+let optional name prefix item = [ name, Schema.optional ~prefix item ], [ Argument name ]
 let keyword name item = optional name (" " ^ name ^ " ") item
 let group name item = [ name, item ], [ Literal " { "; Argument name; Literal " }" ]
 

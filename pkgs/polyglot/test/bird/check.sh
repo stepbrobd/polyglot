@@ -24,11 +24,11 @@ jq -e --argjson rules "$rules" --rawfile grammar obj/conf/cf-parse.y '
       ($lines[.line - 1][.column - 1:] | startswith($token))))
 ' "$out/evidence.json"
 jq -e --argjson rules "$rules" '
-  ([.scopes[].forms[].origins[] | select(.column)] | unique | length) +
+  ([.scopes[][].origins[] | select(.column)] | unique | length) +
   ([.excluded[] | .count // 1] | add) == $rules
 ' "$out/schema.json"
 jq -e '
-  (.options["bgp.password"].trace.notice | contains("Nix store")) and
+  (.options["bgp.password"].trace.local.notice | contains("Nix store")) and
   .options["bgp.hold-time"].args[0].ranges == [[0,0],[3,65535]] and
   .options["bgp.send-hold-time"].args[0].ranges == [[0,2147483647]] and
   .options["bgp.allow-local-as"].args[0].ranges == [[0,2147483646]] and
@@ -50,41 +50,41 @@ jq -e '
   .trace["root.function"].verification == "Template.complete_spec"
 ' "$out/inventory.json"
 # require the definition only when the schema offers symbolic numbers
-jq 'del(.scopes.root.forms[] | select(.name == "define"))' "$out/schema.json" > missing.json
+jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json
 expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema missing.json
-jq '(.scopes.bgp.forms[].args[] | select(.kind == "integer_expr")) |=
-  (.kind = "integer" | del(.max_length))' missing.json > literal.json
+jq '(.scopes.bgp[].args[] | select(.kind == "integer_expr")) |=
+  (.kind = "integer" | del(.length))' missing.json > literal.json
 polyglot diff literal.json "$out/schema.json" > additions.json
 jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
 
-jq '(.scopes.root.forms[] | select(.name == "router-id") | .args[0]) +=
-  {kind:"integer_expr", max_length:64, ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
+jq '(.scopes.root[] | select(.name == "router-id") | .args[0]) +=
+  {kind:"integer_expr", length:{max:64}, ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
 expectFailure 'unsupported BIRD integer reference in root.router-id' polyglot inspect --schema symbolic.json
 
 invalidPlan() {
   jq "$1" "$out/schema.json" > invalid.json
   expectFailure "$2" polyglot generate --schema invalid.json --target nix --out "$TMPDIR/invalid"
 }
-invalidPlan '.scopes.root.forms |= sort_by(.name != "protocol-bgp")' 'invalid BIRD declaration order'
-invalidPlan 'del(.scopes.channel.forms[] | select(.name == "table"))' 'missing BIRD scheduler input channel.table'
-invalidPlan '(.scopes.bgp.forms[] | select(.name == "ipv6")).cardinality = "many"' 'single BIRD setting at bgp.ipv6'
-invalidPlan '(.scopes.root.forms[] | select(.name == "protocol-bgp")) |=
+invalidPlan '.scopes.root |= sort_by(.name != "protocol-bgp")' 'invalid BIRD declaration order'
+invalidPlan 'del(.scopes.channel[] | select(.name == "table"))' 'missing BIRD scheduler input channel.table'
+invalidPlan '(.scopes.bgp[] | select(.name == "ipv6")).cardinality = "many"' 'single BIRD setting at bgp.ipv6'
+invalidPlan '(.scopes.root[] | select(.name == "protocol-bgp")) |=
   (.args += [{name:"updates",kind:"word"}] | .emit += [{arg:"updates"}])' 'Nix option collision'
-invalidPlan '(.scopes.bgp.forms[] | select(.name == "neighbor") | .args[0]) +=
-  {kind:"symbol",targets:["root.define"],max_length:64}' 'unsupported BIRD symbol reference'
+invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
+  {kind:"symbol",targets:["root.define"],length:{max:64}}' 'unsupported BIRD symbol reference'
 
 # a saved schema can still render when it loses an assignment used by the query
-jq '(.scopes.bgp.forms[] | select(.name == "disabled")).assigns = "other"' "$out/schema.json" > changed.json
+jq '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"' "$out/schema.json" > changed.json
 polyglot generate --schema changed.json --target nix --out "$TMPDIR/changed"
 test ! -e "$TMPDIR/changed/resolve.nix"
 echo '{"scope":"root","items":[]}' > empty.json
 expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema changed.json --values empty.json
 
-jq '.scopes.channel.forms[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
+jq '.scopes.channel[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
 expectFailure 'filter reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
 polyglot inspect --schema "$out/schema.json" --values "$medExample" > effects.json
 jq -e '
-  .programs[0].direct_effects as $fn | .programs[1].direct_effects as $filter |
+  .programs[0].effects.direct as $fn | .programs[1].effects.direct as $filter |
   $fn[0].write.local == "total_med" and
   $fn[1].accesses == [{read:{local:"total_med"}},{read:{attribute:"bgp_med"},optional:true}] and
   $fn[2].return == "int" and

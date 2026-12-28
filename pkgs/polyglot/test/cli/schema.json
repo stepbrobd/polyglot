@@ -1,24 +1,17 @@
 {
-  "format": 1,
-  "language": "demo",
-  "version": "1",
-  "build": {"compiler": "test", "recipe": 1, "profile": null, "source_url": null},
-  "files": {"example": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"},
+  "format": 2,
+  "compiler": "test",
+  "host": {"name": "demo", "version": "1"},
+  "source": {"files": {"example": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"}},
   "root": "main",
   "scopes": {
-    "main": {
-      "forms": [{
-        "name": "item",
-        "id": "main.item",
-        "identity": null,
-        "cardinality": "many",
-        "args": [{"name": "value", "kind": "word"}],
-        "emit": ["item ", {"arg": "value"}, ";"],
-        "docs": null,
-        "review": null,
-        "origins": [{"path": "example", "line": 1, "last": 1}]
-      }]
-    }
+    "main": [{
+      "name": "item",
+      "cardinality": "many",
+      "args": [{"name": "value", "kind": "word"}],
+      "emit": ["item ", {"arg": "value"}, ";"],
+      "origins": [{"path": "example", "line": 1}]
+    }]
   },
   "excluded": []
 }

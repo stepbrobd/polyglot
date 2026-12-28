@@ -51,7 +51,7 @@ let files ?binding ~peers plan schema =
     | Some _ -> ("program.nix", program) :: assets
   in
   ("schema.json", Json.encode (Schema_json.encode schema))
-  :: ("nix.json", Json.encode (Plan.encode plan))
+  :: ("nix.json", Json.encode (Plan.encode schema plan))
   :: ("runtime.nix", runtime)
   :: (entry @ assets)
 ;;

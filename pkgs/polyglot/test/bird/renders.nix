@@ -122,7 +122,12 @@ let
     { connect-delay-time = 20; }
   ];
   updates = writes: peer (session // { updates = writes; });
-  plan = lib.importJSON (../../../../generated + "/bird${lib.versions.major schema.version}/nix.json");
+  plan = lib.importJSON (../../../../generated + "/bird${lib.versions.major schema.host.version}/nix.json");
+  relocated = import ../../backends/nix {
+    inherit lib schema;
+    plan = lib.recursiveUpdate plan { channel.import.path = [ "policy" ]; };
+  };
+  relocatedPolicy = value: relocated.render { protocol.bgp.transit4 = session // { ipv4 = { inherit (session.ipv4) export; policy = value; }; }; };
   malformed = change:
     let api = import ../../backends/nix/runtime.nix ({ inherit lib schema plan; } // change); in
     rejects (api.render { protocol.device.links = { }; });
@@ -132,10 +137,13 @@ assert lib.all (n: rejects (bgp.render { hold-time = n; })) [ 1 2 65536 ];
 assert rejects (bgp.render { error-wait-time = { lower = 5; }; });
 assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }; });
 assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
-assert malformed { plan = lib.recursiveUpdate plan { "channel.export".path = [ "import" ]; }; };
+assert malformed { plan = lib.recursiveUpdate plan { channel.export.path = [ "import" ]; }; };
+assert malformed { plan = lib.recursiveUpdate plan { bgp.direct.sequence = "extra"; }; };
+assert lib.hasInfix "import all;" (relocatedPolicy "all");
+assert rejects (relocatedPolicy { filter = "absent"; });
 assert malformed { presentation = _: [ ]; };
 assert malformed { presentation = _: [ 0 0 ]; };
-assert malformed { plan = lib.recursiveUpdate plan { "bgp.neighbor".path = [ "from" ]; }; };
+assert malformed { plan = lib.recursiveUpdate plan { bgp.neighbor.path = [ "from" ]; }; };
 assert rejects (symbolic 2);
 assert bgp.render { start-delay-time = 10; } == "start delay time 10;";
 assert (root.eval [{ settings = base; }]).declared == base;
@@ -174,7 +182,7 @@ assert rejects (bgp.render { hold-time.symbol = "invalid;"; });
 assert rejects (bgp.render { interface = "uplink\"; passive on;"; });
 assert rejects (bgp.render { interface = "uplink\n"; });
 assert rejects (root.render { define.links = 30; protocol.device.links = { }; });
-assert if lib.versions.major schema.version == "3" then bgp.render { tx-size-warning = 2048; } == "tx size warning 2048;"
+assert if lib.versions.major schema.host.version == "3" then bgp.render { tx-size-warning = 2048; } == "tx size warning 2048;"
 else rejects (bgp.render { tx-size-warning = 2048; });
 assert peers.config.peers.transit4.neighbor == session.neighbor // { port = null; peer-type = null; };
 assert bgp.render { neighbor.as = 64513; } == "neighbor as 64513;";

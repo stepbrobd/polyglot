@@ -1,59 +1,54 @@
 open Schema
 
-let format = 1
+let format = 2
 
 module Encode = struct
   let string s = `String s
   let list f xs = `List (List.map f xs)
   let number n = `Intlit (Int64.to_string n)
   let table f xs = `Assoc (List.map (fun (k, v) -> k, f v) xs)
-
-  let option f = function
-    | None -> `Null
-    | Some x -> f x
-  ;;
-
-  let build b =
-    `Assoc
-      [ "compiler", string b.compiler
-      ; "recipe", `Int b.recipe
-      ; "profile", option string b.profile
-      ; "source_url", option string b.source_url
-      ]
-  ;;
+  let optional key f value = Option.fold ~none:[] ~some:(fun v -> [ key, f v ]) value
+  let host t = `Assoc [ "name", string t.language; "version", string t.version ]
+  let source t = `Assoc (optional "url" string t.url @ [ "files", table string t.files ])
 
   let origin o =
-    let columns =
-      match o.column with
-      | None -> []
-      | Some c -> [ "column", `Int c ]
-    in
-    `Assoc ([ "path", string o.path; "line", `Int o.line; "last", `Int o.last ] @ columns)
+    `Assoc
+      ([ "path", string o.path; "line", `Int o.line ]
+       @ (if o.last = o.line then [] else [ "last", `Int o.last ])
+       @ optional "column" (fun c -> `Int c) o.column)
   ;;
+
+  let length limit = "length", `Assoc [ "max", `Int limit ]
 
   let arg (name, kind) =
     let token key value = key, string value in
     let range (lo, hi) = `List [ number lo; number hi ] in
     let rec descriptor = function
-      | Optional_arg { prefix; item } ->
+      | Optional_arg { prefix; suffix; item } ->
         let tag, params = descriptor item in
-        tag, token "optional_prefix" prefix :: params
+        let affix key s = if s = "" then [] else [ token key s ] in
+        ( tag
+        , ("optional", `Assoc (affix "prefix" prefix @ affix "suffix" suffix)) :: params )
       | Or_token { item; tokens } ->
         let tag, params = descriptor item in
         tag, ("alternatives", list string tokens) :: params
       | Boolean { yes; no } -> "boolean", [ token "yes" yes; token "no" no ]
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Integer_expr { ranges; max_length } ->
-        "integer_expr", [ "ranges", list range ranges; "max_length", `Int max_length ]
+        "integer_expr", [ "ranges", list range ranges; length max_length ]
       | Quoted { allow_backslash; nonempty } ->
-        "quoted", [ "allow_backslash", `Bool allow_backslash; "nonempty", `Bool nonempty ]
+        ( "quoted"
+        , [ ( "allow"
+            , `Assoc [ "backslash", `Bool allow_backslash; "empty", `Bool (not nonempty) ]
+            )
+          ] )
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
       | Named_choice { tokens; tag; prefix; max_length } ->
         ( "named_choice"
         , [ "tokens", list string tokens
           ; token "tag" tag
           ; token "prefix" prefix
-          ; "max_length", `Int max_length
+          ; length max_length
           ] )
       | Parameters -> "parameters", []
       | Locals -> "locals", []
@@ -69,9 +64,9 @@ module Encode = struct
       | Escaped -> "escaped", []
       | Braced -> "braced", []
       | Lexeme pattern -> "lexeme", [ token "pattern" pattern ]
-      | Identifier { max_length } -> "identifier", [ "max_length", `Int max_length ]
+      | Identifier { max_length } -> "identifier", [ length max_length ]
       | Symbol { max_length; targets } ->
-        "symbol", [ "max_length", `Int max_length; "targets", list string targets ]
+        "symbol", [ length max_length; "targets", list string targets ]
       | Ipv4 -> "ipv4", []
       | Ipv6 -> "ipv6", []
       | Ip -> "ip", []
@@ -102,21 +97,30 @@ module Encode = struct
       `Assoc [ "optional", `Bool a.optional; "writable", `Bool a.writable ]
     in
     `Assoc
-      [ "scalar", string p.scalar
-      ; "max_length", `Int p.max_length
-      ; "minimum", number p.minimum
-      ; "maximum", number p.maximum
+      [ ( "scalar"
+        , `Assoc
+            [ "name", string p.scalar
+            ; "minimum", number p.minimum
+            ; "maximum", number p.maximum
+            ] )
+      ; length p.max_length
       ; "operators", table operator p.operators
       ; "attributes", table attribute p.attributes
-      ; "parameter", list piece p.parameter
-      ; "parameter_sep", string p.parameter_sep
-      ; "local", list piece p.local
-      ; "assign", list piece p.assign
-      ; "return_value", list piece p.return_value
       ; "exits", table string p.exits
-      ; "call", list piece p.call
-      ; "call_sep", string p.call_sep
-      ; "statement_sep", string p.statement_sep
+      ; ( "emit"
+        , `Assoc
+            [ "parameter", list piece p.parameter
+            ; "local", list piece p.local
+            ; "assign", list piece p.assign
+            ; "return", list piece p.return_value
+            ; "call", list piece p.call
+            ] )
+      ; ( "separator"
+        , `Assoc
+            [ "parameter", string p.parameter_sep
+            ; "call", string p.call_sep
+            ; "statement", string p.statement_sep
+            ] )
       ]
   ;;
 
@@ -138,10 +142,8 @@ module Encode = struct
       ]
   ;;
 
-  let form scope (f : form) =
+  let form (f : form) =
     [ "name", string f.name
-    ; "id", string (form_id scope f)
-    ; "identity", option string f.identity
     ; ( "cardinality"
       , string
           (match f.cardinality with
@@ -149,17 +151,15 @@ module Encode = struct
            | Many -> "many") )
     ; "args", list arg f.args
     ; "emit", list piece f.emit
-    ; "docs", option doc f.docs
-    ; "review", option string f.review
     ; "origins", list origin f.origins
     ]
-    @
-    match f.assigns with
-    | None -> []
-    | Some field -> [ "assigns", string field ]
+    @ optional "identity" string f.identity
+    @ optional "assigns" string f.assigns
+    @ optional "docs" doc f.docs
+    @ optional "review" string f.review
   ;;
 
-  let scope s = s.id, `Assoc [ "forms", list (fun f -> `Assoc (form s f)) s.forms ]
+  let scope s = s.id, list (fun f -> `Assoc (form f)) s.forms
 
   let exclusion e =
     `Assoc
@@ -177,10 +177,9 @@ let encode schema =
   let open Encode in
   `Assoc
     ([ "format", `Int format
-     ; "language", string t.language
-     ; "version", string t.version
-     ; "build", build t.build
-     ; "files", table string t.files
+     ; "compiler", string t.compiler
+     ; "host", host t
+     ; "source", source t
      ; "root", string t.root
      ; "scopes", `Assoc (List.map scope t.scopes)
      ; "excluded", list exclusion t.excluded
@@ -200,22 +199,23 @@ module Decode = struct
 
   let text r key = string key (r key)
 
-  let build v =
-    let r = record "build" [ "compiler"; "recipe"; "source_url"; "profile" ] v in
-    { compiler = text r "compiler"
-    ; recipe = int "recipe" (r "recipe")
-    ; source_url = optional (string "source_url") (r "source_url")
-    ; profile = optional (string "profile") (r "profile")
-    }
+  let length r =
+    let bound = record "length" [ "max" ] (r "length") in
+    int "max" (bound "max")
   ;;
 
   let origin v =
     let r =
-      record ~defaults:[ "column", `Null ] "origin" [ "path"; "line"; "last"; "column" ] v
+      record
+        ~defaults:[ "column", `Null; "last", `Null ]
+        "origin"
+        [ "path"; "line"; "last"; "column" ]
+        v
     in
+    let line = int "line" (r "line") in
     { path = text r "path"
-    ; line = int "line" (r "line")
-    ; last = int "last" (r "last")
+    ; line
+    ; last = Option.value ~default:line (optional (int "last") (r "last"))
     ; column = optional (int "column") (r "column")
     }
   ;;
@@ -234,24 +234,23 @@ module Decode = struct
       | "boolean" -> [ "yes"; "no" ], Boolean { yes = text r "yes"; no = text r "no" }
       | "integer" -> [ "ranges" ], Integer (items at range (r "ranges"))
       | "integer_expr" ->
-        ( [ "ranges"; "max_length" ]
-        , Integer_expr
-            { ranges = items at range (r "ranges"); max_length = int at (r "max_length") }
-        )
+        ( [ "ranges"; "length" ]
+        , Integer_expr { ranges = items at range (r "ranges"); max_length = length r } )
       | "quoted" ->
-        ( [ "allow_backslash"; "nonempty" ]
+        let allow = record at [ "empty"; "backslash" ] (r "allow") in
+        ( [ "allow" ]
         , Quoted
-            { allow_backslash = bool at (r "allow_backslash")
-            ; nonempty = bool at (r "nonempty")
+            { allow_backslash = bool at (allow "backslash")
+            ; nonempty = not (bool at (allow "empty"))
             } )
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
       | "named_choice" ->
-        ( [ "tokens"; "tag"; "prefix"; "max_length" ]
+        ( [ "tokens"; "tag"; "prefix"; "length" ]
         , Named_choice
             { tokens = items at (string at) (r "tokens")
             ; tag = text r "tag"
             ; prefix = text r "prefix"
-            ; max_length = int at (r "max_length")
+            ; max_length = length r
             } )
       | "parameters" -> [], Parameters
       | "locals" -> [], Locals
@@ -267,14 +266,10 @@ module Decode = struct
       | "escaped" -> [], Escaped
       | "braced" -> [], Braced
       | "lexeme" -> [ "pattern" ], Lexeme (text r "pattern")
-      | "identifier" ->
-        [ "max_length" ], Identifier { max_length = int at (r "max_length") }
+      | "identifier" -> [ "length" ], Identifier { max_length = length r }
       | "symbol" ->
-        ( [ "max_length"; "targets" ]
-        , Symbol
-            { max_length = int at (r "max_length")
-            ; targets = items at (string at) (r "targets")
-            } )
+        ( [ "length"; "targets" ]
+        , Symbol { max_length = length r; targets = items at (string at) (r "targets") } )
       | "ipv4" -> [], Ipv4
       | "ipv6" -> [], Ipv6
       | "ip" -> [], Ip
@@ -298,11 +293,18 @@ module Decode = struct
         , Or_token { item = kind; tokens = items at (string at) tokens } )
     in
     let params, kind =
-      match List.assoc_opt "optional_prefix" fields with
+      match List.assoc_opt "optional" fields with
       | None -> params, kind
-      | Some prefix ->
-        ( "optional_prefix" :: params
-        , Optional_arg { prefix = string at prefix; item = kind } )
+      | Some value ->
+        let r =
+          record
+            ~defaults:[ "prefix", `String ""; "suffix", `String "" ]
+            at
+            [ "prefix"; "suffix" ]
+            value
+        in
+        ( "optional" :: params
+        , Schema.optional ~prefix:(text r "prefix") ~suffix:(text r "suffix") kind )
     in
     exact at ("name" :: "kind" :: params) fields;
     name, kind
@@ -318,23 +320,15 @@ module Decode = struct
     let r =
       record
         "program"
-        [ "scalar"
-        ; "max_length"
-        ; "minimum"
-        ; "maximum"
-        ; "operators"
-        ; "attributes"
-        ; "parameter"
-        ; "parameter_sep"
-        ; "local"
-        ; "assign"
-        ; "return_value"
-        ; "exits"
-        ; "call"
-        ; "call_sep"
-        ; "statement_sep"
-        ]
+        [ "scalar"; "length"; "operators"; "attributes"; "exits"; "emit"; "separator" ]
         v
+    in
+    let scalar = record "scalar" [ "name"; "minimum"; "maximum" ] (r "scalar") in
+    let emit =
+      record "emit" [ "parameter"; "local"; "assign"; "return"; "call" ] (r "emit")
+    in
+    let separator =
+      record "separator" [ "parameter"; "call"; "statement" ] (r "separator")
     in
     let template at v = items at (piece at) v in
     let table key parse =
@@ -348,22 +342,22 @@ module Decode = struct
       let r = record name [ "optional"; "writable" ] v in
       { optional = bool name (r "optional"); writable = bool name (r "writable") }
     in
-    let emit key = template key (r key) in
-    { scalar = text r "scalar"
-    ; max_length = int "max_length" (r "max_length")
-    ; minimum = int64 "minimum" (r "minimum")
-    ; maximum = int64 "maximum" (r "maximum")
+    let emit key = template key (emit key) in
+    { scalar = text scalar "name"
+    ; max_length = length r
+    ; minimum = int64 "minimum" (scalar "minimum")
+    ; maximum = int64 "maximum" (scalar "maximum")
     ; operators = table "operators" operator
     ; attributes = table "attributes" attribute
     ; parameter = emit "parameter"
-    ; parameter_sep = text r "parameter_sep"
+    ; parameter_sep = text separator "parameter"
     ; local = emit "local"
     ; assign = emit "assign"
-    ; return_value = emit "return_value"
+    ; return_value = emit "return"
     ; exits = table "exits" string
     ; call = emit "call"
-    ; call_sep = text r "call_sep"
-    ; statement_sep = text r "statement_sep"
+    ; call_sep = text separator "call"
+    ; statement_sep = text separator "statement"
     }
   ;;
 
@@ -385,11 +379,10 @@ module Decode = struct
   let form scope v =
     let r =
       record
-        ~defaults:[ "assigns", `Null ]
+        ~defaults:[ "assigns", `Null; "identity", `Null; "docs", `Null; "review", `Null ]
         scope
         [ "name"
         ; "assigns"
-        ; "id"
         ; "identity"
         ; "cardinality"
         ; "args"
@@ -401,9 +394,7 @@ module Decode = struct
         v
     in
     let name = text r "name" in
-    let id = text r "id" in
-    if id <> scope ^ "." ^ name
-    then Source.fail "form %S is inconsistent with %s.%s" id scope name;
+    let id = scope ^ "." ^ name in
     let cardinality =
       match text r "cardinality" with
       | "optional" -> Optional
@@ -422,10 +413,7 @@ module Decode = struct
     }
   ;;
 
-  let scope (id, obj) =
-    let r = record id [ "forms" ] obj in
-    { id; forms = items id (form id) (r "forms") }
-  ;;
+  let scope (id, obj) = { id; forms = items id (form id) obj }
 
   let exclusion obj =
     let r =
@@ -443,16 +431,23 @@ module Decode = struct
     }
   ;;
 
+  let source obj =
+    let r = record ~defaults:[ "url", `Null ] "source" [ "url"; "files" ] obj in
+    let file (path, value) = path, string path value in
+    optional (string "url") (r "url"), List.map file (fields "files" (r "files"))
+  ;;
+
   let candidate obj =
+    let revision = int "format" (get "schema" (fields "schema" obj) "format") in
+    if revision <> format then Source.fail "unsupported schema format %d" revision;
     let r =
       record
         ~defaults:[ "program", `Null ]
         "schema"
         [ "format"
-        ; "language"
-        ; "version"
-        ; "build"
-        ; "files"
+        ; "compiler"
+        ; "host"
+        ; "source"
         ; "root"
         ; "program"
         ; "scopes"
@@ -460,13 +455,13 @@ module Decode = struct
         ]
         obj
     in
-    let revision = int "format" (r "format") in
-    if revision <> format then Source.fail "unsupported schema format %d" revision;
-    let file (path, value) = path, string path value in
-    { language = text r "language"
-    ; version = text r "version"
-    ; build = build (r "build")
-    ; files = List.map file (fields "files" (r "files"))
+    let host = record "host" [ "name"; "version" ] (r "host") in
+    let url, files = source (r "source") in
+    { language = text host "name"
+    ; version = text host "version"
+    ; compiler = text r "compiler"
+    ; url
+    ; files
     ; root = text r "root"
     ; program = optional program (r "program")
     ; scopes = List.map scope (fields "scopes" (r "scopes"))
