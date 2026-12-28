@@ -4292,22 +4292,23 @@
         "origins": [
           { "path": "nest/config.Y", "line": 362, "last": 366, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
           { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
           { "path": "conf/cf-lex.l", "line": 270 },
-          { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "docs": {
-          "text": "Specify a table to which the channel is connected.",
+          "text": "Specify a table to which the channel is connected. Default: the first table of given nettype.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1228, "last": 1229 }
+          "origin": { "path": "doc/bird.sgml", "line": 1228, "last": 1230 }
         },
         "review": "BIRD checks the table type against the channel."
       },
@@ -4326,6 +4327,7 @@
         "origins": [
           { "path": "nest/config.Y", "line": 367, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 408 },
           { "path": "nest/config.Y", "line": 432, "column": 4 },
           { "path": "nest/config.Y", "line": 433, "column": 4 },
@@ -4357,43 +4359,8 @@
         "origins": [
           { "path": "nest/config.Y", "line": 374, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 410 },
-          { "path": "nest/config.Y", "line": 432, "column": 4 },
-          { "path": "nest/config.Y", "line": 433, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 400 },
-          { "path": "obj/conf/keywords.h", "line": 412 },
-          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
-          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ],
-        "assigns": "out_filter",
-        "docs": {
-          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. If in keyword is used, only routes inside the given prefix are exported. Other routes are completely ignored (e.g. no logging and no statistics). Default: none (except for EBGP and L3VPN).",
-          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
-          "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
-        }
-      },
-      {
-        "name": "export-in",
-        "cardinality": "optional",
-        "args": [
-          { "name": "network", "kind": "syntax", "start": "net_any" },
-          {
-            "name": "policy",
-            "kind": "variant",
-            "alternatives": [ "all", "none" ],
-            "scope": "policy"
-          }
-        ],
-        "emit": [
-          "export in ", { "arg": "network" }, " ", { "arg": "policy" }, ";"
-        ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 368, "last": 373, "column": 4 },
-          { "path": "nest/config.Y", "line": 392, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 410 },
-          { "path": "obj/conf/keywords.h", "line": 248 },
           { "path": "nest/config.Y", "line": 432, "column": 4 },
           { "path": "nest/config.Y", "line": 433, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 400 },
@@ -5438,6 +5405,50 @@
         }
       },
       {
+        "name": "export-in",
+        "cardinality": "optional",
+        "args": [
+          { "name": "network", "kind": "syntax", "start": "net_any" },
+          {
+            "name": "policy",
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
+          }
+        ],
+        "emit": [
+          "export",
+          " ",
+          "in",
+          " ",
+          { "arg": "network" },
+          " ",
+          { "arg": "policy" },
+          ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 368, "last": 373, "column": 4 },
+          { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 410 },
+          { "path": "obj/conf/keywords.h", "line": 248 },
+          { "path": "nest/config.Y", "line": 432, "column": 4 },
+          { "path": "nest/config.Y", "line": 433, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "obj/conf/keywords.h", "line": 412 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "out_filter",
+        "docs": {
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. If in keyword is used, only routes inside the given prefix are exported. Other routes are completely ignored (e.g. no logging and no statistics). Default: none (except for EBGP and L3VPN).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
+        }
+      },
+      {
         "name": "statements",
         "cardinality": "many",
         "args": [
@@ -5471,22 +5482,23 @@
         "origins": [
           { "path": "nest/config.Y", "line": 362, "last": 366, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
           { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
           { "path": "conf/cf-lex.l", "line": 270 },
-          { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "docs": {
-          "text": "Specify a table to which the channel is connected.",
+          "text": "Specify a table to which the channel is connected. Default: the first table of given nettype.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1228, "last": 1229 }
+          "origin": { "path": "doc/bird.sgml", "line": 1228, "last": 1230 }
         },
         "review": "BIRD checks the table type against the channel."
       },
@@ -5505,6 +5517,7 @@
         "origins": [
           { "path": "nest/config.Y", "line": 367, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 408 },
           { "path": "nest/config.Y", "line": 432, "column": 4 },
           { "path": "nest/config.Y", "line": 433, "column": 4 },
@@ -5536,43 +5549,8 @@
         "origins": [
           { "path": "nest/config.Y", "line": 374, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 410 },
-          { "path": "nest/config.Y", "line": 432, "column": 4 },
-          { "path": "nest/config.Y", "line": 433, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 400 },
-          { "path": "obj/conf/keywords.h", "line": 412 },
-          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
-          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ],
-        "assigns": "out_filter",
-        "docs": {
-          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. If in keyword is used, only routes inside the given prefix are exported. Other routes are completely ignored (e.g. no logging and no statistics). Default: none (except for EBGP and L3VPN).",
-          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
-          "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
-        }
-      },
-      {
-        "name": "export-in",
-        "cardinality": "optional",
-        "args": [
-          { "name": "network", "kind": "syntax", "start": "net_any" },
-          {
-            "name": "policy",
-            "kind": "variant",
-            "alternatives": [ "all", "none" ],
-            "scope": "policy"
-          }
-        ],
-        "emit": [
-          "export in ", { "arg": "network" }, " ", { "arg": "policy" }, ";"
-        ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 368, "last": 373, "column": 4 },
-          { "path": "nest/config.Y", "line": 392, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 410 },
-          { "path": "obj/conf/keywords.h", "line": 248 },
           { "path": "nest/config.Y", "line": 432, "column": 4 },
           { "path": "nest/config.Y", "line": 433, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 400 },
@@ -6610,6 +6588,50 @@
         }
       },
       {
+        "name": "export-in",
+        "cardinality": "optional",
+        "args": [
+          { "name": "network", "kind": "syntax", "start": "net_any" },
+          {
+            "name": "policy",
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
+          }
+        ],
+        "emit": [
+          "export",
+          " ",
+          "in",
+          " ",
+          { "arg": "network" },
+          " ",
+          { "arg": "policy" },
+          ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 368, "last": 373, "column": 4 },
+          { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 410 },
+          { "path": "obj/conf/keywords.h", "line": 248 },
+          { "path": "nest/config.Y", "line": 432, "column": 4 },
+          { "path": "nest/config.Y", "line": 433, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "obj/conf/keywords.h", "line": 412 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "out_filter",
+        "docs": {
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. If in keyword is used, only routes inside the given prefix are exported. Other routes are completely ignored (e.g. no logging and no statistics). Default: none (except for EBGP and L3VPN).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
+        }
+      },
+      {
         "name": "statements",
         "cardinality": "many",
         "args": [
@@ -7221,22 +7243,22 @@
         "origins": [
           { "path": "nest/config.Y", "line": 362, "last": 366, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
           { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
           { "path": "conf/cf-lex.l", "line": 270 },
-          { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "docs": {
-          "text": "Specify a table to which the channel is connected.",
+          "text": "Specify a table to which the channel is connected. Default: the first table of given nettype.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1228, "last": 1229 }
+          "origin": { "path": "doc/bird.sgml", "line": 1228, "last": 1230 }
         },
         "review": "BIRD checks the table type against the channel."
       },
@@ -7287,42 +7309,6 @@
           { "path": "nest/config.Y", "line": 374, "column": 4 },
           { "path": "nest/config.Y", "line": 392, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 410 },
-          { "path": "nest/config.Y", "line": 432, "column": 4 },
-          { "path": "nest/config.Y", "line": 433, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 400 },
-          { "path": "obj/conf/keywords.h", "line": 412 },
-          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
-          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ],
-        "assigns": "out_filter",
-        "docs": {
-          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. If in keyword is used, only routes inside the given prefix are exported. Other routes are completely ignored (e.g. no logging and no statistics). Default: none (except for EBGP and L3VPN).",
-          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
-          "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
-        }
-      },
-      {
-        "name": "export-in",
-        "cardinality": "optional",
-        "args": [
-          { "name": "network", "kind": "syntax", "start": "net_any" },
-          {
-            "name": "policy",
-            "kind": "variant",
-            "alternatives": [ "all", "none" ],
-            "scope": "policy"
-          }
-        ],
-        "emit": [
-          "export in ", { "arg": "network" }, " ", { "arg": "policy" }, ";"
-        ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 368, "last": 373, "column": 4 },
-          { "path": "nest/config.Y", "line": 392, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 410 },
-          { "path": "obj/conf/keywords.h", "line": 248 },
           { "path": "nest/config.Y", "line": 432, "column": 4 },
           { "path": "nest/config.Y", "line": 433, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 400 },
@@ -7528,6 +7514,49 @@
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#channel-debug",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1218, "last": 1226 }
+        }
+      },
+      {
+        "name": "export-in",
+        "cardinality": "optional",
+        "args": [
+          { "name": "network", "kind": "syntax", "start": "net_any" },
+          {
+            "name": "policy",
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
+          }
+        ],
+        "emit": [
+          "export",
+          " ",
+          "in",
+          " ",
+          { "arg": "network" },
+          " ",
+          { "arg": "policy" },
+          ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 368, "last": 373, "column": 4 },
+          { "path": "nest/config.Y", "line": 392, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 410 },
+          { "path": "obj/conf/keywords.h", "line": 248 },
+          { "path": "nest/config.Y", "line": 432, "column": 4 },
+          { "path": "nest/config.Y", "line": 433, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "obj/conf/keywords.h", "line": 412 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "out_filter",
+        "docs": {
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. If in keyword is used, only routes inside the given prefix are exported. Other routes are completely ignored (e.g. no logging and no statistics). Default: none (except for EBGP and L3VPN).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
         }
       },
       {

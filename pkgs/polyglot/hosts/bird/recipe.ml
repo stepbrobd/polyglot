@@ -211,15 +211,6 @@ let project source build docs (evidence : Evidence.t) grammar =
   let targets = List.map (fun (t : form) -> "root." ^ t.name) tables in
   let reference = Symbol targets in
   let lookup = lookup @ evidence.bounds in
-  let table_ref =
-    scalar
-      ~review:"BIRD checks the table type against the channel."
-      "table"
-      "proto-table"
-      [ "TABLE" ]
-      (Families.channel_table build @ lookup)
-      reference
-  in
   let define =
     make
       "define"
@@ -357,12 +348,11 @@ let project source build docs (evidence : Evidence.t) grammar =
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
-  let policy, policies = Channels.policies build evidence docs in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
   let tables_body, table_rules =
     Channels.tables build evidence read docs grammar auxiliary
   in
-  let known = table_ref :: policies in
+  let policy, read = Channels.policies build evidence read in
   let channel prefix ids =
     let statements, extra = Language.statements grammar (prefix ^ "channel_opts") in
     let scope id =
@@ -372,11 +362,10 @@ let project source build docs (evidence : Evidence.t) grammar =
           evidence
           ~read
           ~manual:docs
-          ~known
           ~flow:(id = "bgp.flow")
           (prefix ^ "channel_item")
       in
-      { id; forms = known @ fields @ [ statements ] }
+      { id; forms = fields @ [ statements ] }
     in
     List.map scope ids, extra
   in

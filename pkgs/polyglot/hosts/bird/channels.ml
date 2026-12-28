@@ -41,7 +41,7 @@ let check_peer_access build =
 ;;
 
 (* an alias can add alternatives from another section of the grammar
-   group rules by the literal words preceding the last operand. *)
+   group single operands by prefix and retain other sequences as products *)
 let directives build start =
   let keyword = Build.is_keyword build in
   let rec visit seen parents lhs =
@@ -54,7 +54,8 @@ let directives build start =
         match List.rev rule.rhs with
         | [ child ] when not (keyword child) -> visit (lhs :: seen) origins child
         | value :: (_ :: _ as words) when List.for_all keyword words ->
-          [ List.rev words, (rule, value, origins) ]
+          [ Either.Left (List.rev words, (rule, value, origins)) ]
+        | _ when List.exists keyword rule.rhs -> [ Either.Right (rule, origins) ]
         | _ -> [])
   in
   let rec groups = function
@@ -63,7 +64,8 @@ let directives build start =
       let same, other = List.partition (fun (key, _) -> key = words) rest in
       (words, first :: List.map snd same) :: groups other
   in
-  groups (visit [] [] start)
+  let singles, products = List.partition_map Fun.id (visit [] [] start) in
+  groups singles, products
 ;;
 
 (* expand finite aliases before combining alternatives. Leave other branches
@@ -117,70 +119,120 @@ let operand build read spellings branches =
       Some (kind, at @ spellings @ origins))
 ;;
 
-let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
+let require rule expected =
+  if Build.code rule <> Build.compact expected
+  then Source.fail "unexpected channel action for %s" (Grammar.describe rule)
+;;
+
+let product build evidence read manual =
+  let field = Scalars.field build evidence read in
+  fun ((rule : Grammar.rule), origins) ->
+    let labels, assigns, title =
+      match rule.rhs with
+      | [ "EXPORT"; "IN"; "net_any"; "imexport" ] ->
+        require
+          rule
+          {|if (this_channel->net_type && ($3->type != this_channel->net_type)) cf_error();
+          this_channel->out_subprefix = $3;
+          this_channel->out_filter = $4;|};
+        [ "network"; "policy" ], Some "out_filter", Some "export"
+      | [ "CORK"; "THRESHOLD"; "expr"; "expr" ] ->
+        require
+          rule
+          {|if ($3 > $4) cf_error();
+          this_table->cork_threshold.low = $3;
+          this_table->cork_threshold.high = $4;|};
+        [ "low"; "high" ], None, None
+      | _ -> [], None, None
+    in
+    field ~labels rule origins rule.rhs
+    |> Option.map (fun (f : form) ->
+      let text =
+        Option.value ~default:(String.concat " " (String.split_on_char '-' f.name)) title
+      in
+      let assigns =
+        match assigns with
+        | Some _ -> assigns
+        | None -> f.assigns
+      in
+      { f with docs = Manual.option manual rule.lhs text; assigns })
+;;
+
+let fields build (evidence : Evidence.t) ~read ~manual ~flow start =
+  let groups, products = directives build start in
+  let products = List.filter_map (product build evidence read manual) products in
   let project (tokens, branches) =
     let words, spellings = List.split (List.map (Build.keyword build) tokens) in
     let name = String.concat "-" words in
-    if List.exists (fun (f : form) -> name = f.name) known
-    then None
-    else
-      Option.bind (operand build read spellings branches) (fun (kind, at) ->
-        let (rule : Grammar.rule), _, _ = List.hd branches in
-        let text = String.concat " " words in
-        let docs = Manual.option manual rule.lhs text in
-        let origins = at @ evidence.word in
-        let make ?review kind =
-          Some
-            (form
-               ?docs
-               ?review
-               ~cardinality:Optional
-               ~origins
-               name
-               [ "value", kind ]
-               [ Literal (text ^ " "); Argument "value"; Literal ";" ])
-        in
-        let require expected =
-          if Build.code rule <> Build.compact expected
-          then Source.fail "unexpected channel action for %s" (Grammar.describe rule)
-        in
-        let ip = Symbol [ "root.table-ipv4"; "root.table-ipv6" ] in
-        let only_flow = "if (BGP_SAFI(BGP_CC->afi) != BGP_SAFI_FLOW) cf_error();" in
-        let canonical () =
-          if name <> String.lowercase_ascii (String.concat "-" tokens)
-          then Source.fail "unexpected channel keyword for %s" (Grammar.describe rule)
-        in
-        if rule.lhs = "table_opt" && tokens = [ "TRIE" ] then canonical ();
-        if rule.lhs = "table_opt" && tokens = [ "SORTED" ]
-        then require "this_table->sorted = $2;";
-        match tokens, kind with
-        | [ "IGP"; "TABLE" ], Symbol _ ->
-          canonical ();
-          require
-            {|if (BGP_CC->desc->no_igp) cf_error();
+    Option.bind (operand build read spellings branches) (fun (kind, at) ->
+      let (rule : Grammar.rule), _, _ = List.hd branches in
+      let text = String.concat " " words in
+      let docs = Manual.option manual rule.lhs text in
+      let origins = at @ evidence.word in
+      let make ?assigns ?review kind =
+        Some
+          (form
+             ?docs
+             ?assigns
+             ?review
+             ~cardinality:Optional
+             ~origins
+             name
+             [ "value", kind ]
+             [ Literal (text ^ " "); Argument "value"; Literal ";" ])
+      in
+      let require = require rule in
+      let ip = Symbol [ "root.table-ipv4"; "root.table-ipv6" ] in
+      let only_flow = "if (BGP_SAFI(BGP_CC->afi) != BGP_SAFI_FLOW) cf_error();" in
+      let canonical () =
+        if name <> String.lowercase_ascii (String.concat "-" tokens)
+        then Source.fail "unexpected channel keyword for %s" (Grammar.describe rule)
+      in
+      if rule.lhs = "table_opt" && tokens = [ "TRIE" ] then canonical ();
+      if rule.lhs = "table_opt" && tokens = [ "SORTED" ]
+      then require "this_table->sorted = $2;";
+      match tokens, kind with
+      | [ "TABLE" ], Symbol _ when rule.lhs = "channel_item_" ->
+        require
+          {|if (this_channel->net_type && ($2->addr_type != this_channel->net_type))
+              cf_error();
+            this_channel->table = $2;|};
+        make ~review:"BIRD checks the table type against the channel." kind
+      | [ "IMPORT" ], Or_token _ when rule.lhs = "channel_item_" ->
+        require "this_channel->in_filter = $2;";
+        make kind
+      | [ "EXPORT" ], Or_token _ when rule.lhs = "channel_item_" ->
+        require "this_channel->out_filter = $2;";
+        if List.exists (fun (f : form) -> f.assigns = Some "out_filter") products
+        then make ~assigns:"out_filter" kind
+        else make kind
+      | [ "IGP"; "TABLE" ], Symbol _ ->
+        canonical ();
+        require
+          {|if (BGP_CC->desc->no_igp) cf_error();
                  if ($3->addr_type == NET_IP4) BGP_CC->igp_table_ip4 = $3;
                  else if ($3->addr_type == NET_IP6) BGP_CC->igp_table_ip6 = $3;
                  else cf_error();|};
-          if flow then None else make ip
-        | [ "BASE"; "TABLE" ], Symbol _ ->
-          canonical ();
-          require
-            (only_flow
-             ^ {|if (((BGP_CC->afi == BGP_AF_FLOW4) && ($3->addr_type == NET_IP4)) ||
+        if flow then None else make ip
+      | [ "BASE"; "TABLE" ], Symbol _ ->
+        canonical ();
+        require
+          (only_flow
+           ^ {|if (((BGP_CC->afi == BGP_AF_FLOW4) && ($3->addr_type == NET_IP4)) ||
                      ((BGP_CC->afi == BGP_AF_FLOW6) && ($3->addr_type == NET_IP6)))
                    BGP_CC->base_table = $3;
                  else cf_error();|}
-            );
-          if flow then make ip else None
-        | [ "VALIDATE" ], Boolean _ ->
-          require ("BGP_CC->validate = $2;" ^ only_flow);
-          if flow then make kind else None
-        | [ "MISSING"; "LLADDR" ], _ ->
-          require "cf_warn(, this_proto->name, this_channel->name);";
-          make ~review:"BIRD deprecates and ignores this option." kind
-        | ([ "IGP"; "TABLE" ] | [ "BASE"; "TABLE" ] | [ "VALIDATE" ]), _ ->
-          Source.fail "unknown channel operand for %s" (Grammar.describe rule)
-        | _ -> make kind)
+          );
+        if flow then make ip else None
+      | [ "VALIDATE" ], Boolean _ ->
+        require ("BGP_CC->validate = $2;" ^ only_flow);
+        if flow then make kind else None
+      | [ "MISSING"; "LLADDR" ], _ ->
+        require "cf_warn(, this_proto->name, this_channel->name);";
+        make ~review:"BIRD deprecates and ignores this option." kind
+      | ([ "IGP"; "TABLE" ] | [ "BASE"; "TABLE" ] | [ "VALIDATE" ]), _ ->
+        Source.fail "unknown channel operand for %s" (Grammar.describe rule)
+      | _ -> make kind)
   in
   let field ((tokens, _) as entry) =
     match project entry with
@@ -188,10 +240,11 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
     | Some f when tokens = [ "IGP"; "TABLE" ] -> Families.igp f
     | Some f -> [ f ]
   in
-  List.concat_map field (directives build start)
+  List.concat_map field groups @ products
 ;;
 
-let policies build (evidence : Evidence.t) manual =
+let policies build (evidence : Evidence.t) read =
+  ignore (Build.plain build "channel_item" "channel_item_");
   let word = Build.keyword build in
   let rule = Build.rule build in
   let token (r : Grammar.rule) =
@@ -247,82 +300,18 @@ let policies build (evidence : Evidence.t) manual =
       [ Build.plain build "imexport" "where_filter"; where ]
       (Syntax "term")
   in
-  let make ?assigns name tokens origins args tail =
-    let words, spellings = List.split (List.map word tokens) in
-    let origins =
-      origins
-      @ [ Build.plain build "channel_item" "channel_item_" ]
-      @ spellings
-      @ operators
-    in
-    let docs = Manual.lookup ~whole:true manual ("proto-" ^ List.hd words) in
-    let head = Literal (String.concat " " words ^ " ") in
-    form ?assigns ~origins ~docs name args ((head :: tail) @ [ Literal ";" ])
+  let operand = function
+    | "imexport" -> Some (fun _ _ -> policy, operators)
+    | "net_any" -> Some (fun _ _ -> Syntax "net_any", [])
+    | other -> read other
   in
-  let prefix = [ "EXPORT"; "IN"; "net_any"; "imexport" ] in
-  let subnet =
-    Build.branches build "channel_item_"
-    |> List.filter_map (fun (r : Grammar.rule) ->
-      if r.rhs <> prefix
-      then None
-      else (
-        Build.check build r;
-        if
-          not
-            (String.ends_with
-               ~suffix:"this_channel->out_subprefix=$3;this_channel->out_filter=$4;"
-               (Build.code r))
-        then Source.fail "unknown BIRD export prefilter action";
-        Some
-          (make
-             ~assigns:"out_filter"
-             "export-in"
-             [ "EXPORT"; "IN" ]
-             [ r.origin ]
-             [ "network", Syntax "net_any"; "policy", policy ]
-             [ Argument "network"; Literal " "; Argument "policy" ])))
-  in
-  let direction ?assigns token action =
-    let name = fst (word token) in
-    make
-      ?assigns
-      name
-      [ token ]
-      [ rule "channel_item_" (token ^ " imexport") ~action ]
-      [ "value", policy ]
-      [ Argument "value" ]
-  in
-  let import = direction "IMPORT" "this_channel->in_filter = $2;" in
-  let export =
-    direction
-      ?assigns:(if subnet = [] then None else Some "out_filter")
-      "EXPORT"
-      "this_channel->out_filter = $2;"
-  in
-  { id = "policy"; forms = [ filter; inline; where ] }, import :: export :: subnet
+  { id = "policy"; forms = [ filter; inline; where ] }, operand
 ;;
 
 let tables build evidence read manual grammar auxiliary =
   let statements, extra = Language.statements grammar "table_opts" in
-  let common = fields build evidence ~read ~manual ~known:[] ~flow:false "table_opt" in
-  let more = Scalars.field build evidence read in
-  let pair (rule : Grammar.rule) =
-    match List.rev rule.rhs with
-    | "expr" :: "expr" :: _ ->
-      let labels =
-        if rule.rhs = [ "CORK"; "THRESHOLD"; "expr"; "expr" ]
-        then [ "low"; "high" ]
-        else []
-      in
-      more ~labels rule [ Build.checked build rule ] rule.rhs
-      |> Option.map (fun (f : form) ->
-        let words = String.concat " " (String.split_on_char '-' f.name) in
-        { f with docs = Manual.option manual rule.lhs words })
-    | _ -> None
-  in
-  let options =
-    common @ List.filter_map pair (Build.branches build "table_opt") @ [ statements ]
-  in
+  let common = fields build evidence ~read ~manual ~flow:false "table_opt" in
+  let options = common @ [ statements ] in
   let review (f : form) =
     if f.name <> "trie" || auxiliary = []
     then f

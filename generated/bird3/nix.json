@@ -194,7 +194,6 @@
       "table": { "inline": "value" },
       "import": { "inline": "value" },
       "export": { "inline": "value" },
-      "export-in": {},
       "receive-limit": { "inline": "value" },
       "import-limit": { "inline": "value" },
       "export-limit": { "inline": "value" },
@@ -234,6 +233,7 @@
         "path": [ "igp-table", "ipv6" ],
         "inline": "value"
       },
+      "export-in": {},
       "statements": { "inline": "value" }
     },
     "order": "order"
@@ -243,7 +243,6 @@
       "table": { "inline": "value" },
       "import": { "inline": "value" },
       "export": { "inline": "value" },
-      "export-in": {},
       "receive-limit": { "inline": "value" },
       "import-limit": { "inline": "value" },
       "export-limit": { "inline": "value" },
@@ -277,6 +276,7 @@
       "aigp": { "inline": "value" },
       "cost": { "inline": "value" },
       "base-table": { "inline": "value" },
+      "export-in": {},
       "statements": { "inline": "value" }
     },
     "order": "order"
@@ -317,7 +317,6 @@
       "table": { "inline": "value" },
       "import": { "inline": "value" },
       "export": { "inline": "value" },
-      "export-in": {},
       "receive-limit": { "inline": "value" },
       "import-limit": { "inline": "value" },
       "export-limit": { "inline": "value" },
@@ -325,6 +324,7 @@
       "import-keep-filtered": { "inline": "value" },
       "rpki-reload": { "inline": "value" },
       "debug": { "inline": "value" },
+      "export-in": {},
       "statements": { "inline": "value" }
     },
     "order": "order"

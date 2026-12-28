@@ -235,6 +235,9 @@ rejectAction() {
   expectRejection "$3"
   substituteInPlace "${files[@]}" --replace-fail "$replacement" "$2"
 }
+if [[ $profile == bird3 ]]; then
+  rejectAction nest/config.Y 'this_table->cork_threshold.low = $3;' 'unexpected channel action' 'this_table->cork_threshold.low = $4;'
+fi
 rejectAction proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'unknown text assignment'
 rejectAction nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'unknown text assignment'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'

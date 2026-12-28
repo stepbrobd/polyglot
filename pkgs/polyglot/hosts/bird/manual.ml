@@ -152,7 +152,10 @@ let option manual lhs words =
     | "bgp_channel_item" -> manual.channel
     | _ -> manual.common
   in
-  entry ~whole:true manual labels words
+  match lhs, words with
+  | "channel_item_", ("import" | "export") ->
+    Some (lookup ~whole:true manual ("proto-" ^ words))
+  | _ -> entry ~whole:true manual labels words
 ;;
 
 let bgp manual words =

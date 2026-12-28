@@ -466,7 +466,9 @@ let channel () =
 common: FIRST SECOND mode | shared;
 mode: bool | AUTO | OTHER;
 shared: RETRY expr { if ($2 > 10) cf_error("retry too large"); }
- | MODE AUTO | MODE OTHER | MODE extended | MODE body | POLICY body | common;
+ | MODE AUTO | MODE OTHER | MODE extended | MODE body | POLICY body
+ | RETRY expr OTHER expr { if ($2 > 10) cf_error("first"); if ($4 > 20) cf_error("last"); }
+ | common;
 extended: AUTO | NATIVE;
 body: FIRST expr;|}
   in
@@ -480,9 +482,7 @@ body: FIRST expr;|}
       ~table:(Schema.Symbol [ "root.table" ], [])
   in
   let manual = Manual.parse ~version:"test" "" in
-  let fields =
-    Channels.fields build test_lexer ~read ~manual ~known:[] ~flow:false "common"
-  in
+  let fields = Channels.fields build test_lexer ~read ~manual ~flow:false "common" in
   let open Schema in
   let arg (f : form) = f.name, f.args in
   assert (
@@ -497,10 +497,12 @@ body: FIRST expr;|}
       ; "retry", [ "value", Integer_expr [ 0L, 10L ] ]
       ; "mode", [ "value", Enum [ "auto"; "other"; "native" ] ]
       ; "policy", [ "value", Syntax "body" ]
+      ; ( "retry-other"
+        , [ "value", Integer_expr [ 0L, 10L ]; "other", Integer_expr [ 0L, 20L ] ] )
       ]);
   let changed = { build with sources = [] } in
   rejects [ "does not match"; "common" ] (fun () ->
-    Channels.fields changed test_lexer ~read ~manual ~known:[] ~flow:false "common")
+    Channels.fields changed test_lexer ~read ~manual ~flow:false "common")
 ;;
 
 let documentation () =

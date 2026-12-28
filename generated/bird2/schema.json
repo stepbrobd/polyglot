@@ -4250,22 +4250,23 @@
         "origins": [
           { "path": "nest/config.Y", "line": 308, "last": 312, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
           { "path": "nest/config.Y", "line": 356, "column": 9 },
           { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
           { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
           { "path": "conf/conf.h", "line": 164 },
           { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
           { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 423 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify a table to which the channel is connected.",
+          "text": "Specify a table to which the channel is connected. Default: the first table of given nettype.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1127 }
+          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1128 }
         },
         "review": "BIRD checks the table type against the channel."
       },
@@ -4284,6 +4285,7 @@
         "origins": [
           { "path": "nest/config.Y", "line": 313, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
@@ -4315,6 +4317,7 @@
         "origins": [
           { "path": "nest/config.Y", "line": 314, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
@@ -5371,22 +5374,23 @@
         "origins": [
           { "path": "nest/config.Y", "line": 308, "last": 312, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
           { "path": "nest/config.Y", "line": 356, "column": 9 },
           { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
           { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
           { "path": "conf/conf.h", "line": 164 },
           { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
           { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 423 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify a table to which the channel is connected.",
+          "text": "Specify a table to which the channel is connected. Default: the first table of given nettype.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1127 }
+          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1128 }
         },
         "review": "BIRD checks the table type against the channel."
       },
@@ -5405,6 +5409,7 @@
         "origins": [
           { "path": "nest/config.Y", "line": 313, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
@@ -5436,6 +5441,7 @@
         "origins": [
           { "path": "nest/config.Y", "line": 314, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
@@ -7058,22 +7064,22 @@
         "origins": [
           { "path": "nest/config.Y", "line": 308, "last": 312, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
           { "path": "nest/config.Y", "line": 356, "column": 9 },
           { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
           { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
           { "path": "conf/conf.h", "line": 164 },
           { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
           { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 423 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify a table to which the channel is connected.",
+          "text": "Specify a table to which the channel is connected. Default: the first table of given nettype.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1127 }
+          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1128 }
         },
         "review": "BIRD checks the table type against the channel."
       },

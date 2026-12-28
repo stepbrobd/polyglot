@@ -301,16 +301,3 @@ c->def_tables[NET_IP6] = cf_implicit_symbol(c, "master6", SYM_TABLE, table, NULL
   in
   name, auxiliary, [ ref_rule.origin; masters ]
 ;;
-
-let channel_table build =
-  [ Build.rule
-      build
-      "channel_item_"
-      "TABLE rtable"
-      ~action:
-        {|if (this_channel->net_type && ($2->addr_type != this_channel->net_type))
-       cf_error("Incompatible table type");
-     this_channel->table = $2;|}
-  ; Build.plain build "channel_item" "channel_item_"
-  ]
-;;
