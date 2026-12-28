@@ -6,6 +6,12 @@ let
   protocol = copyAs "protocol";
   inherited = query [ upstream transit6 ];
   direct = inherited.resolved.protocol.bgp.transit6;
+  withRoutes = query [
+    upstream
+    transit6
+    { settings.template.static.base_routes.ipv4 = { }; }
+    { settings.protocol.static.backup.from = "base_routes"; }
+  ];
   anonymous = run {
     define.bgp1 = 1;
     anonymous.template.bgp = [{ disabled = true; }];
@@ -97,6 +103,7 @@ assert !(builtins.tryEval (root.resolve invalid).membership.state).success;
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { peer-type = "internal"; }; }; };
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { as = 64512; peer-type = "external"; }; }; };
 assert openFile.resolved.membership.state == "unknown" && !(openFile.resolved ? protocol);
+assert inherited.resolved == withRoutes.resolved;
 assert mixed.resolved.membership.value == [ "transit4" ];
 assert partial.hold-time.state == "unknown" && partial.multihop.state == "unknown";
 assert partial.disabled.value == false && partial.disabled.origin.index == 3;
@@ -127,4 +134,4 @@ assert (peers ordered.resolved) == { neighbors = [ "192.0.2.11" ]; sources = [ "
 assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit mixed wideTimer addresses anonymous external inherited internal ordered protocol template openFile; }
+{ inherit withRoutes mixed wideTimer addresses anonymous external inherited internal ordered protocol template openFile; }

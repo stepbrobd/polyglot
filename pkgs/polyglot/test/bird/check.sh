@@ -86,6 +86,8 @@ invalidPlan() {
 }
 invalidPlan '.scopes.root |= sort_by(.name != "protocol-bgp")' 'invalid BIRD declaration order'
 invalidPlan 'del(.scopes.channel[] | select(.name == "table"))' 'missing BIRD scheduler input channel.table'
+invalidPlan '(.scopes.root[] | select(.name | endswith("-ospfv2")).args[] | select(.name == "body")).scope = "rip"' \
+  'unexpected BIRD protocol body for ospfv2'
 invalidPlan '(.scopes.bgp[] | select(.name == "ipv6")).cardinality = "many"' 'single BIRD setting at bgp.ipv6'
 invalidPlan '(.scopes.root[] | select(.name == "protocol-bgp")) |=
   (.args += [{name:"updates",kind:"word"}] | .emit += [{arg:"updates"}])' 'Nix option collision'
@@ -98,6 +100,9 @@ invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
 jq '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"' "$out/schema.json" > changed.json
 polyglot generate --schema changed.json --target nix --out "$TMPDIR/changed"
 test ! -e "$TMPDIR/changed/resolve.nix"
+jq '(.scopes.bgp[] | select(.name == "statements")).assigns = "other"' "$out/schema.json" > stale.json
+polyglot generate --schema stale.json --target nix --out "$TMPDIR/stale"
+test ! -e "$TMPDIR/stale/resolve.nix"
 echo '{"scope":"root","items":[]}' > empty.json
 expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema changed.json --values empty.json
 

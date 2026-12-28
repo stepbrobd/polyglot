@@ -151,7 +151,11 @@ let check_scheduler schema =
   let validate id =
     let scope =
       match body (declaration ("protocol-" ^ id)) with
-      | Some scope when (id <> "bgp" && id <> "device") || id = scope -> scope
+      | Some scope
+        when id = scope
+             || ((not (List.mem id [ "bgp"; "device" ]))
+                 && (not (List.mem scope [ "bgp"; "device" ]))
+                 && String.starts_with ~prefix:scope id) -> scope
       | _ -> Source.fail "unexpected BIRD protocol body for %s" id
     in
     let peers = [ "template-" ^ id; "protocol-" ^ id ] in

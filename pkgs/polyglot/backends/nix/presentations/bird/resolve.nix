@@ -112,13 +112,15 @@ let
     "root.anonymous-protocol-bgp"
     "root.anonymous-template-bgp"
   ];
-  closed = form: bgp form || lib.hasPrefix "root.table-" form || builtins.elem form [
+  closed = form: bgp form
+    || lib.hasPrefix "root.table-" form
+    || lib.hasPrefix "root.protocol-" form
+    || lib.hasPrefix "root.template-" form
+    || builtins.elem form [
     "root.define"
     "root.router-id"
     "root.function"
     "root.filter"
-    "root.protocol-device"
-    "root.template-device"
     "root.anonymous-protocol-device"
     "root.anonymous-template-device"
   ];

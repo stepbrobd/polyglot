@@ -34,6 +34,9 @@ let supported schema =
     in
     scope.id = "bgp"
     && List.for_all matches writes
+    && (match find "statements" with
+        | None | Some { assigns = None; args = [ ("value", Syntax _) ]; _ } -> true
+        | _ -> false)
     &&
     match find "neighbor" with
     | Some
@@ -357,12 +360,17 @@ let resolve declarations =
     | ( ( "router-id"
         | "function"
         | "filter"
-        | "protocol-device"
-        | "template-device"
         | "anonymous-template-device"
         | "anonymous-protocol-device" )
       , _ ) -> None
     | kind, _ when String.starts_with ~prefix:"table-" kind -> None
+    | kind, Some _
+      when (String.starts_with ~prefix:"protocol-" kind
+            || String.starts_with ~prefix:"template-" kind)
+           &&
+           match arg "body" with
+           | Some (Block block) -> block.scope.id <> "bgp"
+           | _ -> false -> None
     | kind, _ ->
       gaps := ("root." ^ kind) :: !gaps;
       Some None
