@@ -30,6 +30,7 @@ let program ~bgp =
 ;;
 
 let project source build docs (evidence : Evidence.t) grammar =
+  Limits.check_guards build;
   let manual = Manual.lookup docs in
   let identifier = Schema.identifier () in
   let bgp = Build.has_bgp build.Build.rules in

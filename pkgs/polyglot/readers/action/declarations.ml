@@ -196,11 +196,16 @@ let fields t name =
   let heading = Re.Perl.compile_pat ({|(?:^|\s)|} ^ name ^ {|\s*\{|}) in
   let declaration =
     Re.Perl.compile_pat
-      {|^(?:(?:const|volatile|_Atomic) )*((?:struct |union |enum )\w+|unsigned(?: (?:int|short|char))?|\w+) ([^()\[\]:=]+)$|}
+      {|^(?:(?:const|volatile|_Atomic) )*((?:struct |union |enum )\w+|unsigned(?: (?:int|short|char))?|\w+) ([^()\[\]=]+)$|}
   in
   let lines s = List.length (String.split_on_char '\n' s) - 1 in
   let entry kind origin name =
-    let name = String.trim name in
+    (* the width of a bit-field is not an integer type *)
+    let name, kind =
+      match String.split_first ~sep:":" name with
+      | Some (name, _) -> String.trim name, kind ^ " bits"
+      | None -> String.trim name, kind
+    in
     match String.split_first ~sep:"*" name with
     | Some ("", name) -> String.trim name, { kind = kind ^ " *"; origin }
     | _ -> name, { kind; origin }

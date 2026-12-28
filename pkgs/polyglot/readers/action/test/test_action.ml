@@ -24,6 +24,7 @@ struct peer {
   struct peer *next;
   level level;
   char *name;
+  u16 flags : 3, mode : 2;
 #ifdef DEBUG
   int trace;
 #endif
@@ -138,6 +139,7 @@ let unmodeled =
   ; "PEER->hold = (speed) $1;"
   ; "next->hold = $1;"
   ; "PEER->hold = $1 * MODE;"
+  ; "PEER->mode = $1;"
   ; "PEER->hold = sizeof(u16) * $1;"
   ; "PEER->trace = $1;"
   ; "PEER->name = $1;"

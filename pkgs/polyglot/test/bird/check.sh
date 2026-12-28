@@ -237,6 +237,11 @@ rangeAfter nest/route.h 'uint gc_threshold;' 'u16 gc_threshold;' table.gc-thresh
 rangeAfter conf/conf.h 'int cli_debug;' 'u8 cli_debug;' root.global-debug-commands '[[0,255]]'
 rangeAfter sysdep/config.h 'typedef uint16_t u16;' 'typedef uint8_t u16;' rpki.port '[[0,255]]'
 rangeAfter lib/birdlib.h $'(btime) 1000\n' $'(btime) 100\n' duration.gc.ms '[[1,36000000]]'
+# a guard follows the field through a renamed rule and cannot disappear with the field
+files=(proto/evpn/config.Y obj/conf/cf-parse.y obj/conf/cf-parse.xml)
+substituteInPlace "${files[@]}" --replace-fail evpn_proto_item evpn_statement
+expectRange evpn.vni '[[0,16777215]]'
+substituteInPlace "${files[@]}" --replace-fail evpn_statement evpn_proto_item
 rejectReplacement proto/bgp/bgp.c '.copy_config =' '.no_copy_config =' \
   "missing BGP configuration copy callback"
 rejectReplacement proto/bgp/bgp.c 'bgp_copy_config,' 'other_copy_config,' \
@@ -260,9 +265,6 @@ rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\@\@ return END;' 'reserved 
 rejectReplacement conf/cf-lex.l '\-\> return IMP;' '\-\< return IMP;' 'function return arrow'
 rejectReplacement obj/filter/inst-gen.c 'f_register_method(T_NET, "type", method);' \
   $'/*\nf_register_method(T_NET, "type", method);\n*/' 'missing method registration'
-rejectReplacement proto/bmp/bmp.h '#define MIB_II_STR_LEN 255' '#define MIB_II_STR_LEN 0100' 'MIB_II_STR_LEN'
-rejectReplacement nest/iface.c 'strncpy(i->name, name, sizeof(i->name)-1);' \
-  $'/*\nstrncpy(i->name, name, sizeof(i->name)-1);\n*/\nstrncpy(i->name, name, 12);' 'section strncpy'
 rejectAction() {
   local files=("$1" obj/conf/cf-parse.y)
   local replacement=${4:-'unknown_assignment();'}
@@ -293,6 +295,9 @@ preference='this_channel->preference = $2; check_u16($2);'
 treeAfter nest/config.Y "$preference" "\$2 = 0; $preference" channel.preference
 treeAfter nest/config.Y "$preference" "$preference this_channel->preference = 99;" channel.preference
 rangeAfter nest/config.Y "$preference" 'this_channel->preference = $2;' channel.preference '[[0,65535]]'
+treeAfter proto/bgp/bgp.h 'u32 local_as, remote_as;' 'u32 local_as : 24, remote_as;' bgp.local-as
+treeAfter proto/bmp/bmp.h '#define MIB_II_STR_LEN 255' '#define MIB_II_STR_LEN 0100' bmp.system-name
+treeAfter nest/iface.c 'strncpy(i->name, name, sizeof(i->name)-1);' 'strncpy(i->name, name, 12);' bgp.vrf
 treeAfter proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'BMP_CFG->sys_name = trim($4);' bmp.system-name
 treeAfter nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'this_proto->vrf = if_find($2);' bgp.vrf
 treeAfter proto/bgp/config.Y 'BGP_CFG->dynamic_name = $4;' 'BGP_CFG->dynamic_name = trim($4);' bgp.dynamic-name
@@ -318,6 +323,7 @@ hiddenAfter proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'this_proto->disabled =
 hiddenAfter proto/bgp/bgp.c 'if (cf->min_hold_time > cf->hold_time)' \
   'cf->connect_delay_time = 0; if (cf->min_hold_time > cf->hold_time)'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
+rejectAction proto/evpn/config.Y 'EVPN_CFG->vni = $2;' 'no BIRD action stores the guarded field EVPN_CFG->vni' 'EVPN_CFG->id = $2;'
 rejectAction filter/config.Y 'tmp->next = dummy->arg_list;' 'unexpected BIRD actions for function_def'
 rejectAction filter/config.Y '$2->filter = f;' 'unexpected BIRD actions for filter_def'
 rejectAction filter/config.Y 'cmd_var: var | cmd ;' 'unexpected BIRD action for cmd_var' 'cmd_var: var | cmd { $$ = NULL; } ;'

@@ -4,22 +4,53 @@ module D = Polyglot_action.Declarations
 module R = Polyglot_action.Range
 
 (* BIRD reports its own later checks when it reads the file. These values would instead
-   be changed silently or crash it, so each condition rejects them in the parser *)
-let missing (rule : Grammar.rule) =
-  match rule.lhs, List.filter (( <> ) "';'") rule.rhs with
-  | "evpn_proto_item", [ "VNI"; "expr" ] -> "if ($2 > EVPN_VNI_MAX) cf_error();"
-  (* the AS path check adds one to the signed field *)
-  | "bgp_proto", [ _; "ALLOW"; "LOCAL"; "AS"; "expr" ] ->
-    "if ($5 >= 0x7fffffff) cf_error();"
-  (* the scheduler takes a remainder modulo the period *)
-  | "table_opt", [ "GC"; "PERIOD"; "expr_us" ] -> "if ($3 == 0) cf_error();"
-  (* the netlink functions take both as a signed int *)
-  | "kern_sys_item", [ "KERNEL"; "TABLE"; "expr" ] -> "if ($3 > 0x7fffffff) cf_error();"
-  | "kern_sys_item", [ "NETLINK"; "RX"; "BUFFER"; "expr" ] ->
-    "if ($4 > 0x7fffffff) cf_error();"
-  (* the benchmark shifts a 32-bit one by the exponent *)
-  | "perf_proto_item", [ "EXP"; ("FROM" | "TO"); "expr" ] -> "if ($3 > 31) cf_error();"
-  | _ -> ""
+   be changed silently or crash it. Each condition belongs to the field that stores the
+   operand, so it holds in every rule that writes the field *)
+let guards =
+  [ "EVPN_CFG->vni", "> EVPN_VNI_MAX"
+  ; (* the AS path check adds one to the signed field *)
+    "BGP_CFG->allow_local_as", ">= 0x7fffffff"
+  ; (* the scheduler takes a remainder modulo the period *)
+    "this_table->gc_period", "== 0"
+  ; (* the netlink functions take both as a signed int *)
+    "THIS_KRT->sys.table_id", "> 0x7fffffff"
+  ; "THIS_KRT->sys.netlink_rx_buffer", "> 0x7fffffff"
+  ; (* the benchmark shifts a 32-bit one by the exponent *)
+    "PERF_CFG->from", "> 31"
+  ; "PERF_CFG->to", "> 31"
+  ]
+;;
+
+let stores =
+  let store = Re.Perl.compile_pat {|([\w.>-]+)=(?:\(\w+\))?\$(\d+);|} in
+  fun rule ->
+    Re.all store (Build.code rule)
+    |> List.map (fun m -> Re.Group.get m 1, Re.Group.get m 2)
+;;
+
+let missing rule =
+  let guard (field, slot) =
+    List.assoc_opt field guards
+    |> Option.map (fun condition ->
+      Printf.sprintf "if ($%s %s) cf_error();" slot condition)
+  in
+  List.filter_map guard (stores rule) |> String.concat ""
+;;
+
+(* a renamed field would lose its condition and widen the published range *)
+let check_guards (build : Build.t) =
+  let base field = Option.map fst (String.split_first ~sep:"->" field) in
+  let stored =
+    List.concat_map
+      (fun (rule, active) -> if active then List.map fst (stores rule) else [])
+      build.rules
+  in
+  let bases = List.map base stored in
+  List.iter
+    (fun (field, _) ->
+       if List.mem (base field) bases && not (List.mem field stored)
+       then Source.fail "no BIRD action stores the guarded field %s" field)
+    guards
 ;;
 
 let field structure name : Polyglot_action.Ast.expr =
@@ -43,13 +74,14 @@ let action build (rule : Grammar.rule) apply =
     | name -> D.macro t name |> Option.map (fun (body, at) -> body, [ at ]) |> note
   in
   let typedef name = note (D.integer t name) in
-  (* a protocol copies a setting to the field of the same name in its runtime state *)
+  (* a protocol copies a setting to the field of the same name in its runtime state. A
+     copy of unknown type leaves the stored value unknown *)
   let runtime structure name =
     match String.split_first ~sep:"_config" structure with
     | Some (stem, _) ->
-      List.filter_map
-        (fun s -> note (D.storage t (field s name)))
-        [ stem; stem ^ "_proto" ]
+      List.map (fun s -> field s name) [ stem; stem ^ "_proto" ]
+      |> List.filter (fun copy -> Option.is_some (D.declared t copy))
+      |> List.map (fun copy -> note (D.storage t copy))
     | None -> []
   in
   let storage : Polyglot_action.Ast.expr -> R.integer list = function
@@ -58,10 +90,8 @@ let action build (rule : Grammar.rule) apply =
       Option.to_list (note (D.storage t (field ("struct " ^ kind) name)))
     | Member (base, name) as target ->
       let structure = Option.fold ~none:"" ~some:fst (D.declared t base) in
-      Option.fold
-        ~none:[]
-        ~some:(fun kind -> kind :: runtime structure name)
-        (note (D.storage t target))
+      let types = note (D.storage t target) :: runtime structure name in
+      if List.for_all Option.is_some types then List.filter_map Fun.id types else []
     | _ -> []
   in
   let parse macro = Polyglot_action.Lexer.parse ~macro ~is_type:(D.is_type t) in
@@ -167,9 +197,12 @@ let text source build (evidence : Evidence.t) (rule : Grammar.rule) =
     Schema.Quoted { min_length; max_length; forbid }, origins @ extra
   in
   let code = Build.code rule in
-  (* an unknown action keeps the grammar tree and claims no length *)
+  (* an unknown action or a missing premise keeps the grammar tree and claims no length *)
   let known allowed bound =
-    if List.mem code allowed then bound () else Schema.Syntax "text", []
+    let tree = Schema.Syntax "text", [] in
+    if List.mem code allowed
+    then Source.protect bound |> Result.value ~default:tree
+    else tree
   in
   let interface allowed =
     known allowed (fun () ->
