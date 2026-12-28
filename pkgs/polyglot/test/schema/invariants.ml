@@ -25,6 +25,7 @@ let candidate =
   ; url = None
   ; files = [ path, Source.digest "example\n" ]
   ; root = root.id
+  ; identifier = None
   ; grammar = None
   ; program = None
   ; scopes = [ root ]
@@ -54,6 +55,8 @@ let test_candidate () =
   let invalid msg f =
     rejects msg (check { candidate with scopes = [ { root with forms = [ f ] } ] })
   in
+  let identifier = Some { pattern = "[a-z]+"; quote = None } in
+  rejects "unused identifier syntax" (check { candidate with identifier });
   rejects "duplicate scope" (check { candidate with scopes = [ root; root ] });
   rejects
     "duplicate config form"
@@ -113,7 +116,8 @@ let test_candidate () =
   kind "token alternatives" (alternative Word [ "different" ]);
   kind "reversed" (Integer [ 3L, 1L ]);
   kind "overlapping" (Integer [ 1L, 5L; 5L, 7L ]);
-  let symbol targets = Symbol { max_length = 4; targets } in
+  kind "missing identifier syntax" Identifier;
+  let symbol targets = Symbol targets in
   kind "no symbol targets" (symbol []);
   kind "missing declaration" (optional (symbol [ "config.limits" ]));
   kind "duplicate" (symbol [ "foo.bar"; "foo.bar" ]);

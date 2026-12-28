@@ -179,7 +179,7 @@ let of_schema schema =
       data.language
       ([ "root", `String data.root; "compiler", `String data.compiler ]
        @ Option.fold ~none:[] ~some:(fun url -> [ "url", `String url ]) data.url
-       @ Schema_json.Encode.program_fields data.program)
+       @ Schema_json.Encode.language_fields data)
   in
   Source.protect (fun () ->
     make

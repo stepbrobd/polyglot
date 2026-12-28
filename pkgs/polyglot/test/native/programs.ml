@@ -4,7 +4,6 @@ open Schema
 let dialect =
   let pair = [ Argument "type"; Literal " "; Argument "name" ] in
   { scalar = "num"
-  ; max_length = 4
   ; minimum = 0L
   ; maximum = 9L
   ; operators =
@@ -48,6 +47,7 @@ let candidate ?(args = args) program =
   ; url = None
   ; files = [ "grammar", Source.digest "" ]
   ; root = "config"
+  ; identifier = Some { pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}"; quote = None }
   ; grammar = None
   ; program
   ; scopes = [ { id = "config"; forms = [ fn ] } ]

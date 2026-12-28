@@ -4,7 +4,6 @@ let
   binary = op: nonzero: { inherit nonzero; emit = [ "(" (slot "left") op (slot "right") ")" ]; };
   program = {
     scalar.name = "num";
-    length.max = 4;
     scalar.minimum = 0;
     scalar.maximum = 4294967295;
     operators.add = binary " + " false;
@@ -21,7 +20,7 @@ let
     separator.call = "; ";
     separator.statement = "\n";
   };
-  name = { name = "name"; kind = "identifier"; length.max = 4; };
+  name = { name = "name"; kind = "identifier"; };
   inputs = { name = "inputs"; kind = "parameters"; };
   scratch = { name = "scratch"; kind = "locals"; };
   steps = finish: { name = "steps"; kind = "commands"; inherit finish; };
@@ -47,11 +46,11 @@ let
     tokens = [ "always" "never" ];
     tag = "use";
     prefix = "apply ";
-    length.max = 4;
   }] [ "choose " (slot "value") ";" ];
   schema = {
     inherit program;
     host.name = "test";
+    identifier.pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}";
     root = "file";
     format = 2;
     scopes.file = [ function rule choice ];

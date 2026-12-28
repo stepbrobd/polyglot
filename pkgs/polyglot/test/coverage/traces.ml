@@ -20,6 +20,7 @@ let schema language root scopes =
     ; url = None
     ; files = [ "grammar", Source.digest "" ]
     ; root
+    ; identifier = None
     ; grammar = None
     ; program = None
     ; scopes

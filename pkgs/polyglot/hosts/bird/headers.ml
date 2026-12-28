@@ -150,7 +150,6 @@ let copy_evidence source =
 ;;
 
 let derive source build (evidence : Evidence.t) ~manual ~root =
-  let max_length = evidence.max_length in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let from, spelling = keyword "FROM" in
@@ -230,7 +229,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
         | None -> args, body, origins
         | Some hooks ->
           let targets = [ "root.template-" ^ id; "root.protocol-" ^ id ] in
-          let item = Symbol { max_length; targets } in
+          let item = Symbol targets in
           let arg = optional ~prefix:(" " ^ from ^ " ") item in
           ( ("from", arg) :: args
           , Argument "from" :: body
@@ -240,7 +239,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
         if named
         then
           ( Some "name"
-          , ("name", Identifier { max_length }) :: args
+          , ("name", Identifier) :: args
           , Literal " " :: Argument "name" :: body
           , (rule "symbol" "CF_SYM_UNDEFINED" :: evidence.bounds) @ origins )
         else (

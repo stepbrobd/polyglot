@@ -35,8 +35,7 @@ let expression_origins build (evidence : Evidence.t) =
 
 let integer_expression build (evidence : Evidence.t) =
   let origins = lazy (expression_origins build evidence) in
-  fun ranges ->
-    Integer_expr { ranges; max_length = evidence.max_length }, Lazy.force origins
+  fun ranges -> Integer_expr ranges, Lazy.force origins
 ;;
 
 let switch build =

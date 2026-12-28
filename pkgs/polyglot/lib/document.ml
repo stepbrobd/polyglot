@@ -48,11 +48,8 @@ let token at expected valid value =
   s
 ;;
 
-let identifier at max_length =
-  token
-    at
-    (Printf.sprintf "an identifier of at most %d characters" max_length)
-    (Schema.identifier ~max_length)
+let identifier schema at =
+  token at "an identifier" (fun s -> Option.is_some (Schema.spell schema s))
 ;;
 
 let integer at ranges value =
@@ -64,9 +61,9 @@ let integer at ranges value =
   Integer n
 ;;
 
-let reference at ~tag ~prefix max_length value =
+let reference schema at ~tag ~prefix value =
   let get = Json.record at [ tag ] value in
-  let name = identifier (at ^ "." ^ tag) max_length (get tag) in
+  let name = identifier schema (at ^ "." ^ tag) (get tag) in
   Reference { tag; prefix; name }
 ;;
 
@@ -79,9 +76,9 @@ let rec argument schema program at (kind : Schema.kind) value =
      | _ -> argument schema program at item value)
   | Boolean { yes; no } -> Boolean { value = Json.bool at value; yes; no }
   | Integer ranges -> integer at ranges value
-  | Integer_expr { ranges; max_length } ->
+  | Integer_expr ranges ->
     (match value with
-     | `Assoc _ -> reference at ~tag:"symbol" ~prefix:"" max_length value
+     | `Assoc _ -> reference schema at ~tag:"symbol" ~prefix:"" value
      | _ -> integer at ranges value)
   | Quoted { min_length; max_length; forbid } ->
     let valid s =
@@ -117,12 +114,11 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Braced ->
     Token ("{" ^ token at "text with balanced braces" Lexical.balanced value ^ "}")
   | Word -> Token (token at "an unquoted word" Schema.word value)
-  | Identifier { max_length } | Symbol { max_length; _ } ->
-    Identifier (identifier at max_length value)
-  | Named_choice { tokens; tag; prefix; max_length } ->
+  | Identifier | Symbol _ -> Identifier (identifier schema at value)
+  | Named_choice { tokens; tag; prefix } ->
     (match value with
      | `String _ -> argument schema program at (Enum tokens) value
-     | _ -> reference at ~tag ~prefix max_length value)
+     | _ -> reference schema at ~tag ~prefix value)
   | Parameters -> Parameters (Lazy.force program)
   | Locals -> Locals (Lazy.force program)
   | Commands _ -> Commands (Lazy.force program)
@@ -155,7 +151,7 @@ and occurrence schema at (form : Schema.form) args =
     lazy
       (match (Schema.data schema).program with
        | None -> Source.fail "%s needs a program specification" at
-       | Some spec -> { spec; body = Program.parse spec at form.args read })
+       | Some spec -> { spec; body = Program.parse schema spec at form.args read })
   in
   let slot (key, kind) =
     match args with

@@ -1,30 +1,33 @@
 open Polyglot.Document
 
-let rec document doc = String.concat "\n" (List.map occurrence doc.items)
+let rec document doc =
+  let spell name = Option.get (Polyglot.Schema.spell doc.schema name) in
+  String.concat "\n" (List.map (occurrence spell) doc.items)
 
-and occurrence { form; args; _ } =
+and occurrence spell { form; args; _ } =
   let slot key =
     match List.assoc key args, List.assoc key form.args with
     | Omitted, _ -> ""
-    | value, Optional_arg { prefix; suffix; _ } -> prefix ^ argument value ^ suffix
-    | value, _ -> argument value
+    | value, Optional_arg { prefix; suffix; _ } -> prefix ^ argument spell value ^ suffix
+    | value, _ -> argument spell value
   in
   Syntax.template form.emit slot
 
-and argument = function
+and argument spell = function
   | Boolean { value; yes; no } -> if value then yes else no
   | Integer n -> Int64.to_string n
   | Quoted s -> "\"" ^ s ^ "\""
-  | Token s | Identifier s -> s
-  | Reference { prefix; name; _ } -> prefix ^ name
+  | Token s -> s
+  | Identifier s -> spell s
+  | Reference { prefix; name; _ } -> prefix ^ spell name
   | Block doc -> document doc
-  | Variant item -> occurrence item
+  | Variant item -> occurrence spell item
   | Series { entries; separator; terminator } ->
     String.concat
       separator
-      (List.map (fun entry -> occurrence entry ^ terminator) entries)
-  | Parameters { spec; body } -> Syntax.parameters spec body
-  | Locals { spec; body } -> Syntax.locals spec body
-  | Commands { spec; body } -> Syntax.commands spec body
+      (List.map (fun entry -> occurrence spell entry ^ terminator) entries)
+  | Parameters { spec; body } -> Syntax.parameters spell spec body
+  | Locals { spec; body } -> Syntax.locals spell spec body
+  | Commands { spec; body } -> Syntax.commands spell spec body
   | Omitted -> ""
 ;;

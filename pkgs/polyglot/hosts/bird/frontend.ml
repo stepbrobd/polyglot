@@ -19,6 +19,12 @@ let read ?major dir =
         ; url = Some ("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
         ; files = Source.files source
         ; root = "root"
+        ; identifier =
+            Some
+              { pattern =
+                  Terminals.symbol ~quoted:evidence.text_length evidence.max_length
+              ; quote = Some "'"
+              }
         ; grammar = Some grammar
         ; program = Some program
         ; scopes

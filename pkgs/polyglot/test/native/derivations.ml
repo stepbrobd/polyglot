@@ -31,6 +31,7 @@ let candidate =
   ; compiler = "test"
   ; url = None
   ; files = [ "grammar", Source.digest "" ]
+  ; identifier = None
   ; grammar = Some grammar
   ; program = None
   ; root = "file"

@@ -191,7 +191,6 @@
           {
             "name": "value",
             "kind": "symbol",
-            "length": { "max": 64 },
             "targets": [
               "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
               "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
@@ -223,8 +222,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 65535 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 65535 ] ]
           }
         ],
         "emit": [ "preference", " ", { "arg": "value" }, ";" ],
@@ -315,7 +313,6 @@
           {
             "name": "value",
             "kind": "symbol",
-            "length": { "max": 64 },
             "targets": [
               "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
               "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
@@ -819,8 +816,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 65535 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 65535 ] ]
           }
         ],
         "emit": [ "local port ", { "arg": "value" }, ";" ],
@@ -862,8 +858,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "local as ", { "arg": "value" }, ";" ],
@@ -907,15 +902,13 @@
             "name": "port",
             "kind": "integer_expr",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 1, 65535 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 65535 ] ]
           },
           {
             "name": "as",
             "kind": "integer_expr",
             "optional": { "prefix": " as " },
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           },
           {
             "name": "peer-type",
@@ -1128,8 +1121,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "confederation ", { "arg": "value" }, ";" ],
@@ -1196,8 +1188,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 0 ], [ 3, 65535 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 0 ], [ 3, 65535 ] ]
           }
         ],
         "emit": [ "hold time ", { "arg": "value" }, ";" ],
@@ -1237,8 +1228,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "min hold time ", { "arg": "value" }, ";" ],
@@ -1279,8 +1269,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "startup hold time ", { "arg": "value" }, ";" ],
@@ -1321,8 +1310,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 255 ] ]
           }
         ],
         "emit": [ "multihop ", { "arg": "value" }, ";" ],
@@ -1400,8 +1388,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 10 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 10 ] ]
           }
         ],
         "emit": [ "dynamic name digits ", { "arg": "value" }, ";" ],
@@ -1638,8 +1625,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "default bgp_med ", { "arg": "value" }, ";" ],
@@ -1679,8 +1665,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "default bgp_local_pref ", { "arg": "value" }, ";" ],
@@ -1747,8 +1732,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "start delay time ", { "arg": "value" }, ";" ],
@@ -1789,8 +1773,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "connect delay time ", { "arg": "value" }, ";" ],
@@ -1831,8 +1814,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "connect retry time ", { "arg": "value" }, ";" ],
@@ -1873,8 +1855,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 65535 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 65535 ] ]
           }
         ],
         "emit": [ "keepalive time ", { "arg": "value" }, ";" ],
@@ -1914,8 +1895,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "min keepalive time ", { "arg": "value" }, ";" ],
@@ -1956,8 +1936,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 2147483647 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 2147483647 ] ]
           }
         ],
         "emit": [ "send hold time ", { "arg": "value" }, ";" ],
@@ -1999,8 +1978,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "error forget time ", { "arg": "value" }, ";" ],
@@ -2557,8 +2535,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 2147483646 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 2147483646 ] ]
           }
         ],
         "emit": [ "allow local as ", { "arg": "value" }, ";" ],
@@ -2714,8 +2691,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4095 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4095 ] ]
           }
         ],
         "emit": [ "graceful restart time ", { "arg": "value" }, ";" ],
@@ -2756,8 +2732,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4095 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4095 ] ]
           }
         ],
         "emit": [ "min graceful restart time ", { "arg": "value" }, ";" ],
@@ -2799,8 +2774,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4095 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4095 ] ]
           }
         ],
         "emit": [ "max graceful restart time ", { "arg": "value" }, ";" ],
@@ -2872,8 +2846,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 16777215 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 16777215 ] ]
           }
         ],
         "emit": [ "long lived stale time ", { "arg": "value" }, ";" ],
@@ -2915,8 +2888,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 16777215 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 16777215 ] ]
           }
         ],
         "emit": [ "min long lived stale time ", { "arg": "value" }, ";" ],
@@ -2959,8 +2931,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 16777215 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 16777215 ] ]
           }
         ],
         "emit": [ "max long lived stale time ", { "arg": "value" }, ";" ],
@@ -3306,14 +3277,12 @@
           {
             "name": "lower",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           },
           {
             "name": "upper",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [
@@ -4327,8 +4296,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 4194303 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 4194303 ] ]
           }
         ],
         "emit": [
@@ -4628,7 +4596,6 @@
           {
             "name": "value",
             "kind": "symbol",
-            "length": { "max": 64 },
             "targets": [
               "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
               "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
@@ -4668,8 +4635,7 @@
             "kind": "named_choice",
             "tokens": [ "all", "none" ],
             "tag": "filter",
-            "prefix": "filter ",
-            "length": { "max": 64 }
+            "prefix": "filter "
           }
         ],
         "emit": [ "import ", { "arg": "value" }, ";" ],
@@ -4712,8 +4678,7 @@
             "kind": "named_choice",
             "tokens": [ "all", "none" ],
             "tag": "filter",
-            "prefix": "filter ",
-            "length": { "max": 64 }
+            "prefix": "filter "
           }
         ],
         "emit": [ "export ", { "arg": "value" }, ";" ],
@@ -4870,8 +4835,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "scan", " ", "time", " ", { "arg": "value" }, ";" ],
@@ -5364,8 +5328,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "vni", " ", { "arg": "value" }, ";" ],
@@ -5398,8 +5361,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4095 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4095 ] ]
           }
         ],
         "emit": [ "vid", " ", { "arg": "value" }, ";" ],
@@ -5432,8 +5394,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "tag", " ", { "arg": "value" }, ";" ],
@@ -5516,8 +5477,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "kernel", " ", "table", " ", { "arg": "value" }, ";" ],
@@ -5550,8 +5510,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "metric", " ", { "arg": "value" }, ";" ],
@@ -5583,8 +5542,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [
@@ -5834,8 +5792,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "scan", " ", "time", " ", { "arg": "value" }, ";" ],
@@ -6294,7 +6251,6 @@
           {
             "name": "value",
             "kind": "symbol",
-            "length": { "max": 64 },
             "targets": [
               "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
               "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
@@ -6346,8 +6302,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "period", " ", { "arg": "value" }, ";" ],
@@ -6704,8 +6659,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 1800 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 1800 ] ]
           }
         ],
         "emit": [
@@ -6771,8 +6725,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [
@@ -6848,8 +6801,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 4294967295 ] ]
           }
         ],
         "emit": [ "tick", " ", { "arg": "value" }, ";" ],
@@ -6882,8 +6834,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [ "instance", " ", "id", " ", { "arg": "value" }, ";" ],
@@ -7342,8 +7293,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 1800 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 1800 ] ]
           }
         ],
         "emit": [
@@ -7409,8 +7359,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [
@@ -7486,8 +7435,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 1, 4294967295 ] ]
           }
         ],
         "emit": [ "tick", " ", { "arg": "value" }, ";" ],
@@ -7520,8 +7468,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [ "instance", " ", "id", " ", { "arg": "value" }, ";" ],
@@ -7662,8 +7609,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "exp", " ", "from", " ", { "arg": "value" }, ";" ],
@@ -7697,8 +7643,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "exp", " ", "to", " ", { "arg": "value" }, ";" ],
@@ -7732,8 +7677,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "repeat", " ", { "arg": "value" }, ";" ],
@@ -7766,8 +7710,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 4294967295 ] ]
           }
         ],
         "emit": [ "attributes", " ", { "arg": "value" }, ";" ],
@@ -8072,7 +8015,6 @@
           {
             "name": "value",
             "kind": "symbol",
-            "length": { "max": 64 },
             "targets": [
               "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
               "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
@@ -8103,8 +8045,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 65535 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 65535 ] ]
           }
         ],
         "emit": [ "preference", " ", { "arg": "value" }, ";" ],
@@ -8192,7 +8133,6 @@
           {
             "name": "value",
             "kind": "symbol",
-            "length": { "max": 64 },
             "targets": [
               "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
               "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
@@ -8573,8 +8513,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [
@@ -8625,8 +8564,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [ "infinity", " ", { "arg": "value" }, ";" ],
@@ -8837,8 +8775,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [
@@ -8889,8 +8826,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 255 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 255 ] ]
           }
         ],
         "emit": [ "infinity", " ", { "arg": "value" }, ";" ],
@@ -8989,7 +8925,7 @@
         "name": "define",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "value",
             "kind": "integer",
@@ -9086,9 +9022,7 @@
       {
         "name": "table-ipv4",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "ipv4 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9123,9 +9057,7 @@
       {
         "name": "table-ipv6",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "ipv6 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9160,9 +9092,7 @@
       {
         "name": "table-ipv6-sadr",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "ipv6 sadr table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9198,9 +9128,7 @@
       {
         "name": "table-vpn4",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "vpn4 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9235,9 +9163,7 @@
       {
         "name": "table-vpn6",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "vpn6 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9272,9 +9198,7 @@
       {
         "name": "table-roa4",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "roa4 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9309,9 +9233,7 @@
       {
         "name": "table-roa6",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "roa6 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9346,9 +9268,7 @@
       {
         "name": "table-flow4",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "flow4 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9383,9 +9303,7 @@
       {
         "name": "table-flow6",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "flow6 table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9420,9 +9338,7 @@
       {
         "name": "table-eth",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "eth table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9457,9 +9373,7 @@
       {
         "name": "table-aspa",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "aspa table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9494,9 +9408,7 @@
       {
         "name": "table-evpn",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "evpn table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9531,9 +9443,7 @@
       {
         "name": "table-mpls",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "mpls table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9567,9 +9477,7 @@
       {
         "name": "table-neighbor",
         "cardinality": "many",
-        "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } }
-        ],
+        "args": [ { "name": "name", "kind": "identifier" } ],
         "emit": [ "neighbor table ", { "arg": "name" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 214, "last": 216, "column": 14 },
@@ -9604,7 +9512,7 @@
         "name": "template-device",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "device" }
         ],
         "emit": [
@@ -9649,7 +9557,7 @@
         "name": "protocol-device",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "device" }
         ],
         "emit": [
@@ -9694,7 +9602,7 @@
         "name": "function",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "args", "kind": "parameters" },
           { "name": "return", "kind": "enum", "tokens": [ "int" ] },
           { "name": "vars", "kind": "locals" },
@@ -9864,7 +9772,7 @@
         "name": "filter",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "vars", "kind": "locals" },
           { "name": "exec", "kind": "commands", "finish": "decision" }
         ],
@@ -10014,12 +9922,11 @@
         "name": "template-direct",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-direct", "root.protocol-direct" ]
           },
           { "name": "body", "kind": "block", "scope": "direct" }
@@ -10070,12 +9977,11 @@
         "name": "protocol-direct",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-direct", "root.protocol-direct" ]
           },
           { "name": "body", "kind": "block", "scope": "direct" }
@@ -10126,7 +10032,7 @@
         "name": "template-aggregator",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "aggregator" }
         ],
         "emit": [
@@ -10175,7 +10081,7 @@
         "name": "protocol-aggregator",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "aggregator" }
         ],
         "emit": [
@@ -10224,12 +10130,11 @@
         "name": "template-bfd",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bfd", "root.protocol-bfd" ]
           },
           { "name": "body", "kind": "block", "scope": "bfd" }
@@ -10286,12 +10191,11 @@
         "name": "protocol-bfd",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bfd", "root.protocol-bfd" ]
           },
           { "name": "body", "kind": "block", "scope": "bfd" }
@@ -10348,7 +10252,7 @@
         "name": "template-babel",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "babel" }
         ],
         "emit": [
@@ -10397,7 +10301,7 @@
         "name": "protocol-babel",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "babel" }
         ],
         "emit": [
@@ -10446,7 +10350,7 @@
         "name": "template-bmp",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "bmp" }
         ],
         "emit": [
@@ -10494,7 +10398,7 @@
         "name": "protocol-bmp",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "bmp" }
         ],
         "emit": [
@@ -10542,12 +10446,11 @@
         "name": "template-bridge",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bridge", "root.protocol-bridge" ]
           },
           { "name": "body", "kind": "block", "scope": "bridge" }
@@ -10604,12 +10507,11 @@
         "name": "protocol-bridge",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bridge", "root.protocol-bridge" ]
           },
           { "name": "body", "kind": "block", "scope": "bridge" }
@@ -10666,12 +10568,11 @@
         "name": "template-evpn",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-evpn", "root.protocol-evpn" ]
           },
           { "name": "body", "kind": "block", "scope": "evpn" }
@@ -10728,12 +10629,11 @@
         "name": "protocol-evpn",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-evpn", "root.protocol-evpn" ]
           },
           { "name": "body", "kind": "block", "scope": "evpn" }
@@ -10790,12 +10690,11 @@
         "name": "template-l3vpn",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-l3vpn", "root.protocol-l3vpn" ]
           },
           { "name": "body", "kind": "block", "scope": "l3vpn" }
@@ -10852,12 +10751,11 @@
         "name": "protocol-l3vpn",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-l3vpn", "root.protocol-l3vpn" ]
           },
           { "name": "body", "kind": "block", "scope": "l3vpn" }
@@ -10914,12 +10812,11 @@
         "name": "template-mrt",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-mrt", "root.protocol-mrt" ]
           },
           { "name": "body", "kind": "block", "scope": "mrt" }
@@ -10976,12 +10873,11 @@
         "name": "protocol-mrt",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-mrt", "root.protocol-mrt" ]
           },
           { "name": "body", "kind": "block", "scope": "mrt" }
@@ -11038,7 +10934,7 @@
         "name": "template-ospf",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ospf" }
         ],
         "emit": [
@@ -11087,7 +10983,7 @@
         "name": "protocol-ospf",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ospf" }
         ],
         "emit": [
@@ -11136,7 +11032,7 @@
         "name": "template-ospfv2",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ospf" }
         ],
         "emit": [
@@ -11186,7 +11082,7 @@
         "name": "protocol-ospfv2",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ospf" }
         ],
         "emit": [
@@ -11236,7 +11132,7 @@
         "name": "template-ospfv3",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ospfv3" }
         ],
         "emit": [
@@ -11286,7 +11182,7 @@
         "name": "protocol-ospfv3",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ospfv3" }
         ],
         "emit": [
@@ -11336,12 +11232,11 @@
         "name": "template-perf",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-perf", "root.protocol-perf" ]
           },
           { "name": "body", "kind": "block", "scope": "perf" }
@@ -11397,12 +11292,11 @@
         "name": "protocol-perf",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-perf", "root.protocol-perf" ]
           },
           { "name": "body", "kind": "block", "scope": "perf" }
@@ -11458,12 +11352,11 @@
         "name": "template-pipe",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-pipe", "root.protocol-pipe" ]
           },
           { "name": "body", "kind": "block", "scope": "pipe" }
@@ -11519,12 +11412,11 @@
         "name": "protocol-pipe",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-pipe", "root.protocol-pipe" ]
           },
           { "name": "body", "kind": "block", "scope": "pipe" }
@@ -11580,12 +11472,11 @@
         "name": "template-radv",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-radv", "root.protocol-radv" ]
           },
           { "name": "body", "kind": "block", "scope": "radv" }
@@ -11642,12 +11533,11 @@
         "name": "protocol-radv",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-radv", "root.protocol-radv" ]
           },
           { "name": "body", "kind": "block", "scope": "radv" }
@@ -11704,7 +11594,7 @@
         "name": "template-rip",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "rip" }
         ],
         "emit": [
@@ -11754,7 +11644,7 @@
         "name": "protocol-rip",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "rip" }
         ],
         "emit": [
@@ -11804,7 +11694,7 @@
         "name": "template-ripng",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ripng" }
         ],
         "emit": [
@@ -11855,7 +11745,7 @@
         "name": "protocol-ripng",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           { "name": "body", "kind": "block", "scope": "ripng" }
         ],
         "emit": [
@@ -11906,12 +11796,11 @@
         "name": "template-rpki",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-rpki", "root.protocol-rpki" ]
           },
           { "name": "body", "kind": "block", "scope": "rpki" }
@@ -11968,12 +11857,11 @@
         "name": "protocol-rpki",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-rpki", "root.protocol-rpki" ]
           },
           { "name": "body", "kind": "block", "scope": "rpki" }
@@ -12030,12 +11918,11 @@
         "name": "template-static",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-static", "root.protocol-static" ]
           },
           { "name": "body", "kind": "block", "scope": "static" }
@@ -12091,12 +11978,11 @@
         "name": "protocol-static",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-static", "root.protocol-static" ]
           },
           { "name": "body", "kind": "block", "scope": "static" }
@@ -12152,12 +12038,11 @@
         "name": "template-kernel",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-kernel", "root.protocol-kernel" ]
           },
           { "name": "body", "kind": "block", "scope": "kernel" }
@@ -12214,12 +12099,11 @@
         "name": "protocol-kernel",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-kernel", "root.protocol-kernel" ]
           },
           { "name": "body", "kind": "block", "scope": "kernel" }
@@ -12276,12 +12160,11 @@
         "name": "template-bgp",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bgp", "root.protocol-bgp" ]
           },
           { "name": "body", "kind": "block", "scope": "bgp" }
@@ -12357,12 +12240,11 @@
         "name": "protocol-bgp",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "length": { "max": 64 } },
+          { "name": "name", "kind": "identifier" },
           {
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bgp", "root.protocol-bgp" ]
           },
           { "name": "body", "kind": "block", "scope": "bgp" }
@@ -12508,7 +12390,6 @@
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bgp", "root.protocol-bgp" ]
           },
           { "name": "body", "kind": "block", "scope": "bgp" }
@@ -12580,7 +12461,6 @@
             "name": "from",
             "kind": "symbol",
             "optional": { "prefix": " from " },
-            "length": { "max": 64 },
             "targets": [ "root.template-bgp", "root.protocol-bgp" ]
           },
           { "name": "body", "kind": "block", "scope": "bgp" }
@@ -12838,8 +12718,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 65535 ] ],
-            "length": { "max": 64 }
+            "ranges": [ [ 0, 65535 ] ]
           }
         ],
         "emit": [ "port", " ", { "arg": "value" }, ";" ],
@@ -12916,12 +12795,7 @@
         "name": "min-version",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "integer_expr",
-            "ranges": [ [ 0, 2 ] ],
-            "length": { "max": 64 }
-          }
+          { "name": "value", "kind": "integer_expr", "ranges": [ [ 0, 2 ] ] }
         ],
         "emit": [ "min", " ", "version", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12957,12 +12831,7 @@
         "name": "max-version",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "integer_expr",
-            "ranges": [ [ 0, 2 ] ],
-            "length": { "max": 64 }
-          }
+          { "name": "value", "kind": "integer_expr", "ranges": [ [ 0, 2 ] ] }
         ],
         "emit": [ "max", " ", "version", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -13454,7 +13323,6 @@
           {
             "name": "value",
             "kind": "symbol",
-            "length": { "max": 64 },
             "targets": [ "root.table-ipv4", "root.table-ipv6" ]
           }
         ],
@@ -33526,9 +33394,12 @@
       ]
     }
   },
+  "identifier": {
+    "pattern": "([G-Zg-z_]([A-Za-z0-9_]){0,63}|[A-Fa-f](([0-9A-Fa-f]){0,18}|([0-9A-Fa-f]{2}){0,31}|[0-9A-Fa-f]{0}[G-Zg-z_][A-Za-z0-9_]{0,62}|[0-9A-Fa-f]{1}[G-Zg-z_][A-Za-z0-9_]{0,61}|[0-9A-Fa-f]{2}[G-Zg-z_][A-Za-z0-9_]{0,60}|[0-9A-Fa-f]{3}[G-Zg-z_][A-Za-z0-9_]{0,59}|[0-9A-Fa-f]{4}[G-Zg-z_][A-Za-z0-9_]{0,58}|[0-9A-Fa-f]{5}[G-Zg-z_][A-Za-z0-9_]{0,57}|[0-9A-Fa-f]{6}[G-Zg-z_][A-Za-z0-9_]{0,56}|[0-9A-Fa-f]{7}[G-Zg-z_][A-Za-z0-9_]{0,55}|[0-9A-Fa-f]{8}[G-Zg-z_][A-Za-z0-9_]{0,54}|[0-9A-Fa-f]{9}[G-Zg-z_][A-Za-z0-9_]{0,53}|[0-9A-Fa-f]{10}[G-Zg-z_][A-Za-z0-9_]{0,52}|[0-9A-Fa-f]{11}[G-Zg-z_][A-Za-z0-9_]{0,51}|[0-9A-Fa-f]{12}[G-Zg-z_][A-Za-z0-9_]{0,50}|[0-9A-Fa-f]{13}[G-Zg-z_][A-Za-z0-9_]{0,49}|[0-9A-Fa-f]{14}[G-Zg-z_][A-Za-z0-9_]{0,48}|[0-9A-Fa-f]{15}[G-Zg-z_][A-Za-z0-9_]{0,47}|[0-9A-Fa-f]{16}[G-Zg-z_][A-Za-z0-9_]{0,46}|[0-9A-Fa-f]{17}[G-Zg-z_][A-Za-z0-9_]{0,45}|[0-9A-Fa-f]{18}[G-Zg-z_][A-Za-z0-9_]{0,44}|[0-9A-Fa-f]{19}[G-Zg-z_][A-Za-z0-9_]{0,43}|[0-9A-Fa-f]{20}[G-Zg-z_][A-Za-z0-9_]{0,42}|[0-9A-Fa-f]{21}[G-Zg-z_][A-Za-z0-9_]{0,41}|[0-9A-Fa-f]{22}[G-Zg-z_][A-Za-z0-9_]{0,40}|[0-9A-Fa-f]{23}[G-Zg-z_][A-Za-z0-9_]{0,39}|[0-9A-Fa-f]{24}[G-Zg-z_][A-Za-z0-9_]{0,38}|[0-9A-Fa-f]{25}[G-Zg-z_][A-Za-z0-9_]{0,37}|[0-9A-Fa-f]{26}[G-Zg-z_][A-Za-z0-9_]{0,36}|[0-9A-Fa-f]{27}[G-Zg-z_][A-Za-z0-9_]{0,35}|[0-9A-Fa-f]{28}[G-Zg-z_][A-Za-z0-9_]{0,34}|[0-9A-Fa-f]{29}[G-Zg-z_][A-Za-z0-9_]{0,33}|[0-9A-Fa-f]{30}[G-Zg-z_][A-Za-z0-9_]{0,32}|[0-9A-Fa-f]{31}[G-Zg-z_][A-Za-z0-9_]{0,31}|[0-9A-Fa-f]{32}[G-Zg-z_][A-Za-z0-9_]{0,30}|[0-9A-Fa-f]{33}[G-Zg-z_][A-Za-z0-9_]{0,29}|[0-9A-Fa-f]{34}[G-Zg-z_][A-Za-z0-9_]{0,28}|[0-9A-Fa-f]{35}[G-Zg-z_][A-Za-z0-9_]{0,27}|[0-9A-Fa-f]{36}[G-Zg-z_][A-Za-z0-9_]{0,26}|[0-9A-Fa-f]{37}[G-Zg-z_][A-Za-z0-9_]{0,25}|[0-9A-Fa-f]{38}[G-Zg-z_][A-Za-z0-9_]{0,24}|[0-9A-Fa-f]{39}[G-Zg-z_][A-Za-z0-9_]{0,23}|[0-9A-Fa-f]{40}[G-Zg-z_][A-Za-z0-9_]{0,22}|[0-9A-Fa-f]{41}[G-Zg-z_][A-Za-z0-9_]{0,21}|[0-9A-Fa-f]{42}[G-Zg-z_][A-Za-z0-9_]{0,20}|[0-9A-Fa-f]{43}[G-Zg-z_][A-Za-z0-9_]{0,19}|[0-9A-Fa-f]{44}[G-Zg-z_][A-Za-z0-9_]{0,18}|[0-9A-Fa-f]{45}[G-Zg-z_][A-Za-z0-9_]{0,17}|[0-9A-Fa-f]{46}[G-Zg-z_][A-Za-z0-9_]{0,16}|[0-9A-Fa-f]{47}[G-Zg-z_][A-Za-z0-9_]{0,15}|[0-9A-Fa-f]{48}[G-Zg-z_][A-Za-z0-9_]{0,14}|[0-9A-Fa-f]{49}[G-Zg-z_][A-Za-z0-9_]{0,13}|[0-9A-Fa-f]{50}[G-Zg-z_][A-Za-z0-9_]{0,12}|[0-9A-Fa-f]{51}[G-Zg-z_][A-Za-z0-9_]{0,11}|[0-9A-Fa-f]{52}[G-Zg-z_][A-Za-z0-9_]{0,10}|[0-9A-Fa-f]{53}[G-Zg-z_][A-Za-z0-9_]{0,9}|[0-9A-Fa-f]{54}[G-Zg-z_][A-Za-z0-9_]{0,8}|[0-9A-Fa-f]{55}[G-Zg-z_][A-Za-z0-9_]{0,7}|[0-9A-Fa-f]{56}[G-Zg-z_][A-Za-z0-9_]{0,6}|[0-9A-Fa-f]{57}[G-Zg-z_][A-Za-z0-9_]{0,5}|[0-9A-Fa-f]{58}[G-Zg-z_][A-Za-z0-9_]{0,4}|[0-9A-Fa-f]{59}[G-Zg-z_][A-Za-z0-9_]{0,3}|[0-9A-Fa-f]{60}[G-Zg-z_][A-Za-z0-9_]{0,2}|[0-9A-Fa-f]{61}[G-Zg-z_][A-Za-z0-9_]{0,1}|[0-9A-Fa-f]{62}[G-Zg-z_][A-Za-z0-9_]{0,0})|'([A-Za-z0-9_.:-]){0,64}')",
+    "quote": "'"
+  },
   "program": {
     "scalar": { "name": "int", "minimum": 0, "maximum": 4294967295 },
-    "length": { "max": 64 },
     "operators": {
       "divide": {
         "emit": [ "(", { "arg": "left" }, " / ", { "arg": "right" }, ")" ],

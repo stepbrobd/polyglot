@@ -392,7 +392,7 @@ channel_end: ;|}
     [ "new"; "newv3"; "item" ]
     (List.map (fun (h : Protocols.t) -> h.id) headers);
   let integer ranges = Schema.Integer ranges, [] in
-  let table = Schema.Symbol { max_length = 64; targets = [ "root.table-ipv8" ] }, [] in
+  let table = Schema.Symbol [ "root.table-ipv8" ], [] in
   let fields =
     Protocols.body
       (Source.create "fixture")

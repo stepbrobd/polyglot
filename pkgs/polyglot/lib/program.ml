@@ -67,11 +67,10 @@ let defaults : (string * kind) list -> Json.fields =
     | _ -> None)
 ;;
 
-let parse spec at descriptors read =
+let parse schema spec at descriptors read =
   let identifier at value =
     let s = Json.string at value in
-    if not (Schema.identifier ~max_length:spec.max_length s)
-    then Json.mismatch at "an identifier" value;
+    if Option.is_none (Schema.spell schema s) then Json.mismatch at "an identifier" value;
     s
   in
   let place ~write at = function

@@ -5,7 +5,7 @@ module Encode : sig
   val origin : Schema.origin -> Json.t
   val source : Schema.candidate -> Json.t
   val host : Schema.candidate -> Json.t
-  val program_fields : Schema.program option -> Json.fields
+  val language_fields : Schema.candidate -> Json.fields
   val grammar : Schema.grammar -> Json.t
   val terminal : Schema.token -> Json.t
   val form : Schema.form -> Json.fields

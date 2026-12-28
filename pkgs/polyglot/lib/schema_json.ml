@@ -53,19 +53,14 @@ module Encode = struct
         tag, ("alternatives", list string tokens) :: params
       | Boolean { yes; no } -> "boolean", [ token "yes" yes; token "no" no ]
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
-      | Integer_expr { ranges; max_length } ->
-        "integer_expr", [ "ranges", list range ranges; length max_length ]
+      | Integer_expr ranges -> "integer_expr", [ "ranges", list range ranges ]
       | Quoted { min_length; max_length; forbid } ->
         let exclude = if forbid = "" then [] else [ token "forbid" forbid ] in
         "quoted", length ~min:min_length max_length :: exclude
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
-      | Named_choice { tokens; tag; prefix; max_length } ->
+      | Named_choice { tokens; tag; prefix } ->
         ( "named_choice"
-        , [ "tokens", list string tokens
-          ; token "tag" tag
-          ; token "prefix" prefix
-          ; length max_length
-          ] )
+        , [ "tokens", list string tokens; token "tag" tag; token "prefix" prefix ] )
       | Parameters -> "parameters", []
       | Locals -> "locals", []
       | Commands finish ->
@@ -80,9 +75,8 @@ module Encode = struct
       | Escaped bare -> "escaped", optional "bare" string bare
       | Braced -> "braced", []
       | Lexeme pattern -> "lexeme", [ token "pattern" pattern ]
-      | Identifier { max_length } -> "identifier", [ length max_length ]
-      | Symbol { max_length; targets } ->
-        "symbol", [ length max_length; "targets", list string targets ]
+      | Identifier -> "identifier", []
+      | Symbol targets -> "symbol", [ "targets", list string targets ]
       | Ip { family; prefix; zone } ->
         let family =
           match family with
@@ -125,7 +119,6 @@ module Encode = struct
             ; "minimum", number p.minimum
             ; "maximum", number p.maximum
             ] )
-      ; length p.max_length
       ; "operators", table operator p.operators
       ; "attributes", table attribute p.attributes
       ; "exits", table string p.exits
@@ -146,9 +139,11 @@ module Encode = struct
       ]
   ;;
 
-  let program_fields = function
-    | None -> []
-    | Some p -> [ "program", program p ]
+  let language_fields t =
+    let identifier spec =
+      `Assoc (("pattern", string spec.pattern) :: optional "quote" string spec.quote)
+    in
+    optional "identifier" identifier t.identifier @ optional "program" program t.program
   ;;
 
   let doc d =
@@ -207,7 +202,7 @@ let encode schema =
      ; "excluded", list exclusion t.excluded
      ]
      @ optional "grammar" grammar t.grammar
-     @ program_fields t.program)
+     @ language_fields t)
 ;;
 
 module Decode = struct
@@ -222,9 +217,9 @@ module Decode = struct
 
   let text r key = string key (r key)
 
-  let length r =
-    let bound = record "length" [ "max" ] (r "length") in
-    int "max" (bound "max")
+  let identifier v =
+    let r = record ~defaults:[ "quote", `Null ] "identifier" [ "pattern"; "quote" ] v in
+    { pattern = text r "pattern"; quote = optional (string "quote") (r "quote") }
   ;;
 
   let origin v =
@@ -286,9 +281,7 @@ module Decode = struct
       match text r "kind" with
       | "boolean" -> [ "yes"; "no" ], Boolean { yes = text r "yes"; no = text r "no" }
       | "integer" -> [ "ranges" ], Integer (items at range (r "ranges"))
-      | "integer_expr" ->
-        ( [ "ranges"; "length" ]
-        , Integer_expr { ranges = items at range (r "ranges"); max_length = length r } )
+      | "integer_expr" -> [ "ranges" ], Integer_expr (items at range (r "ranges"))
       | "quoted" ->
         let bound = record ~defaults:[ "min", `Int 0 ] at [ "min"; "max" ] (r "length") in
         let min_length = int at (bound "min")
@@ -301,12 +294,11 @@ module Decode = struct
         params, Quoted { min_length; max_length; forbid }
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
       | "named_choice" ->
-        ( [ "tokens"; "tag"; "prefix"; "length" ]
+        ( [ "tokens"; "tag"; "prefix" ]
         , Named_choice
             { tokens = items at (string at) (r "tokens")
             ; tag = text r "tag"
             ; prefix = text r "prefix"
-            ; max_length = length r
             } )
       | "parameters" -> [], Parameters
       | "locals" -> [], Locals
@@ -325,10 +317,8 @@ module Decode = struct
          | None -> [], Escaped None)
       | "braced" -> [], Braced
       | "lexeme" -> [ "pattern" ], Lexeme (text r "pattern")
-      | "identifier" -> [ "length" ], Identifier { max_length = length r }
-      | "symbol" ->
-        ( [ "length"; "targets" ]
-        , Symbol { max_length = length r; targets = items at (string at) (r "targets") } )
+      | "identifier" -> [], Identifier
+      | "symbol" -> [ "targets" ], Symbol (items at (string at) (r "targets"))
       | "ip" ->
         let family =
           match List.assoc_opt "family" fields with
@@ -389,7 +379,7 @@ module Decode = struct
     let r =
       record
         "program"
-        [ "scalar"; "length"; "operators"; "attributes"; "exits"; "emit"; "separator" ]
+        [ "scalar"; "operators"; "attributes"; "exits"; "emit"; "separator" ]
         v
     in
     let scalar = record "scalar" [ "name"; "minimum"; "maximum" ] (r "scalar") in
@@ -413,7 +403,6 @@ module Decode = struct
     in
     let emit key = template key (emit key) in
     { scalar = text scalar "name"
-    ; max_length = length r
     ; minimum = int64 "minimum" (scalar "minimum")
     ; maximum = int64 "maximum" (scalar "maximum")
     ; operators = table "operators" operator
@@ -511,13 +500,14 @@ module Decode = struct
     if revision <> format then Source.fail "unsupported schema format %d" revision;
     let r =
       record
-        ~defaults:[ "program", `Null; "grammar", `Null ]
+        ~defaults:[ "program", `Null; "grammar", `Null; "identifier", `Null ]
         "schema"
         [ "format"
         ; "compiler"
         ; "host"
         ; "source"
         ; "root"
+        ; "identifier"
         ; "program"
         ; "grammar"
         ; "scopes"
@@ -533,6 +523,7 @@ module Decode = struct
     ; url
     ; files
     ; root = text r "root"
+    ; identifier = optional identifier (r "identifier")
     ; grammar = optional grammar (r "grammar")
     ; program = optional program (r "program")
     ; scopes = List.map scope (fields "scopes" (r "scopes"))

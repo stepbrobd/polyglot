@@ -74,11 +74,11 @@ let declarations doc =
     let rec check (kind : Schema.kind) =
       match value, kind with
       | _, Optional_arg { item; _ } -> check item
-      | Identifier name, Symbol { targets; _ } ->
+      | Identifier name, Symbol targets ->
         let kind = symbol at name in
         if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
         then Source.fail "%s cannot reference %s of kind %s" at name kind
-      | Reference { name; _ }, Integer_expr { ranges; _ } ->
+      | Reference { name; _ }, Integer_expr ranges ->
         let binding = lookup at name in
         (match binding.form.name, List.assoc_opt "value" binding.args with
          | "define", Some (Integer n) ->

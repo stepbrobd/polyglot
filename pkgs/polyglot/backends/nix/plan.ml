@@ -167,8 +167,7 @@ let check_scheduler schema =
       slot f "body" (Block scope);
       match List.assoc_opt "from" f.args with
       | None when id <> "bgp" -> ()
-      | Some (Optional_arg { item = Symbol { targets = actual; _ }; _ })
-        when actual = targets -> ()
+      | Some (Optional_arg { item = Symbol actual; _ }) when actual = targets -> ()
       | _ -> Source.fail "unsupported protocol parent in root.%s" f.name
     in
     List.iter (fun name -> header (declaration name)) peers;
@@ -196,7 +195,7 @@ let check_scheduler schema =
          (fun (f : form) ->
             List.iter
               (function
-                | _, Symbol { targets; _ }
+                | _, Symbol targets
                   when List.for_all (fun target -> List.mem target tables) targets
                        && (scope.id = "channel" || List.mem scope.id protocols) -> ()
                 | key, (Symbol _ | Optional_arg { item = Symbol _; _ })
@@ -259,7 +258,7 @@ let check_scheduler schema =
   in
   List.iter (fun id -> List.iter (check_channel id) (scope schema id).forms) protocols;
   (match single channel "table" with
-   | [ ("value", Symbol { targets; _ }) ] when targets = tables -> ()
+   | [ ("value", Symbol targets) ] when targets = tables -> ()
    | _ -> Source.fail "expected a BIRD table reference in %s.table" channel);
   let fn = declaration "function" in
   slot fn "args" Parameters;

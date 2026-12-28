@@ -189,7 +189,7 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
       let targets = [ "root.table-ipv4"; "root.table-ipv6" ] in
       let restrict (f : form) =
         { f with
-          args = [ "value", Symbol { max_length = evidence.max_length; targets } ]
+          args = [ "value", Symbol targets ]
         ; cardinality = Many
         ; review =
             Some

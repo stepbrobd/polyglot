@@ -8,7 +8,7 @@ let header t =
   ; "root", `String t.root
   ; "claims", Coverage.claims
   ]
-  @ Schema_json.Encode.program_fields t.program
+  @ Schema_json.Encode.language_fields t
   @ Option.fold
       ~none:[]
       ~some:(fun g -> [ "grammar", Schema_json.Encode.grammar g ])

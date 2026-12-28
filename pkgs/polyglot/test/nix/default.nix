@@ -31,11 +31,12 @@ let
   pair = form "pair" "many"
     [ (number // { name = "count"; }) { name = "policy"; kind = "enum"; tokens = [ "a" "b" ]; } ]
     [ "pair " (slot "count") ", " (slot "policy") ";" ];
-  name = { name = "name"; kind = "identifier"; length.max = 3; };
+  name = { name = "name"; kind = "identifier"; };
   matches = { name = "value"; kind = "series"; scope = "match"; separator = " "; terminator = ";"; };
   schema = {
     format = 2;
     host.name = "test";
+    identifier.pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,2}";
     source.url = "https://example.test/release";
     root = "file";
     scopes.body = [ switch word pair ];

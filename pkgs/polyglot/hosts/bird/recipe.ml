@@ -32,7 +32,7 @@ let error_wait_time build directives =
   d, lo, hi
 ;;
 
-let program max_length ~bgp =
+let program ~bgp =
   let infix symbol nonzero =
     { emit =
         [ Literal "("; Argument "left"; Literal symbol; Argument "right"; Literal ")" ]
@@ -41,7 +41,6 @@ let program max_length ~bgp =
   in
   let parameter = [ Argument "type"; Literal " "; Argument "name" ] in
   { scalar = "int"
-  ; max_length
   ; minimum = 0L
   ; maximum = 4294967295L
   ; operators = [ "plus", infix " + " false; "divide", infix " / " true ]
@@ -60,10 +59,9 @@ let program max_length ~bgp =
 
 let project source build docs (evidence : Evidence.t) grammar =
   let manual = Manual.lookup docs in
-  let max_length = evidence.max_length in
-  let identifier = Identifier { max_length } in
+  let identifier = Identifier in
   let bgp = Build.has_bgp build.Build.rules in
-  let program = program max_length ~bgp in
+  let program = program ~bgp in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let integer = Scalars.integer_expression build evidence in
@@ -171,8 +169,7 @@ let project source build docs (evidence : Evidence.t) grammar =
        ]
        @ Functions.filter_ref build
        @ evidence.bounds)
-      (Named_choice
-         { tokens = [ all; none ]; tag = "filter"; prefix = "filter "; max_length })
+      (Named_choice { tokens = [ all; none ]; tag = "filter"; prefix = "filter " })
   in
   let root =
     [ rule "config" "conf_entries END"
@@ -220,7 +217,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   in
   let tables = List.map table (Families.tables build) in
   let targets = List.map (fun (t : form) -> "root." ^ t.name) tables in
-  let reference = Symbol { max_length; targets } in
+  let reference = Symbol targets in
   let lookup = Families.table_reference source build @ evidence.bounds in
   let table_ref =
     scalar

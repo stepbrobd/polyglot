@@ -15,7 +15,7 @@ let schema =
     form
       ~cardinality:Many
       "member"
-      [ "label", Identifier { max_length = 4 }; "fields", Block "fields" ]
+      [ "label", Identifier; "fields", Block "fields" ]
       [ Literal "member "
       ; Argument "label"
       ; Literal " {"
@@ -71,12 +71,7 @@ let schema =
     ; field "tag" (Enum [ "a"; "b" ])
     ; field
         "import"
-        (Named_choice
-           { tokens = [ "all"; "none" ]
-           ; tag = "filter"
-           ; prefix = "filter "
-           ; max_length = 8
-           })
+        (Named_choice { tokens = [ "all"; "none" ]; tag = "filter"; prefix = "filter " })
     ; field "enable" (Boolean { yes = "on"; no = "off" })
     ]
   in
@@ -87,6 +82,7 @@ let schema =
     ; url = None
     ; files = [ "example", Source.digest "example" ]
     ; root = "root"
+    ; identifier = Some { pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}"; quote = None }
     ; grammar = None
     ; program = None
     ; scopes =

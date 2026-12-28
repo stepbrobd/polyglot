@@ -3,6 +3,7 @@ include Schema_types
 type t =
   { data : candidate
   ; syntax : Syntax.renderer option
+  ; spell : string -> string option
   }
 
 let origin ?column ?last path line =
@@ -71,16 +72,24 @@ let text what s =
 ;;
 
 let word = Lexical.word
+let spell t = t.spell
 
-let identifier ~max_length s =
-  let letter = function
-    | 'a' .. 'z' | 'A' .. 'Z' | '_' -> true
-    | _ -> false
-  in
-  s <> ""
-  && String.length s <= max_length
-  && letter s.[0]
-  && String.for_all (fun c -> letter c || Char.Ascii.is_digit c) s
+let spelling { pattern; quote } =
+  let matches = Lexical.compile pattern in
+  Option.iter
+    (fun q ->
+       if String.length q <> 1 || q.[0] <= ' ' || q.[0] > '~'
+       then fail "invalid identifier delimiter")
+    quote;
+  fun name ->
+    if name = "" || Option.exists (fun q -> String.contains name q.[0]) quote
+    then None
+    else if matches name
+    then Some name
+    else
+      Option.bind quote (fun q ->
+        let quoted = q ^ name ^ q in
+        if matches quoted then Some quoted else None)
 ;;
 
 let name what s =
@@ -126,10 +135,7 @@ let rec check_kind at = function
     in
     distinct (at ^ " alternative") disjoint;
     check_kind at item
-  | Integer_expr { ranges; max_length } ->
-    check_kind at (Integer ranges);
-    check_kind at (Identifier { max_length })
-  | Integer ranges ->
+  | Integer_expr ranges | Integer ranges ->
     let check prev (lo, hi) =
       if lo > hi || Option.fold ~none:false ~some:(fun p -> lo <= p) prev
       then fail "%s has reversed, overlapping or unsorted intervals" at;
@@ -139,17 +145,14 @@ let rec check_kind at = function
     ignore (List.fold_left check None ranges)
   | Boolean { yes; no } -> check_tokens at [ yes; no ]
   | Enum tokens -> check_tokens at tokens
-  | Named_choice { tokens; tag; prefix; max_length } ->
+  | Named_choice { tokens; tag; prefix } ->
     check_tokens at tokens;
     name "reference tag" tag;
-    text "reference prefix" prefix;
-    if max_length < 1 then fail "%s has an empty identifier domain" at
-  | Symbol { max_length; targets } ->
+    text "reference prefix" prefix
+  | Symbol targets ->
     if targets = [] then fail "%s has no symbol targets" at;
-    distinct (at ^ " symbol target") targets;
-    check_kind at (Identifier { max_length })
-  | Identifier { max_length } ->
-    if max_length < 1 then fail "%s has an empty identifier domain" at
+    distinct (at ^ " symbol target") targets
+  | Identifier -> ()
   | Quoted { min_length; max_length; forbid } ->
     if min_length < 0 || max_length < min_length then fail "%s has invalid text bounds" at;
     if not (String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '"') forbid)
@@ -198,9 +201,8 @@ let check_template id declared emit =
       (String.concat ", " declared)
 ;;
 
-let check_program p =
+let check_program spell p =
   if p.minimum > p.maximum then fail "invalid program integer range";
-  if p.max_length < 1 then fail "empty program identifier domain";
   if not (word p.scalar) then fail "invalid program scalar";
   let keys label fields =
     let keys = List.map fst fields in
@@ -216,9 +218,7 @@ let check_program p =
        check_template key [ "left"; "right" ] op.emit)
     p.operators;
   List.iter
-    (fun (key, _) ->
-       if not (identifier ~max_length:p.max_length key)
-       then fail "invalid attribute %S" key)
+    (fun (key, _) -> if spell key <> Some key then fail "invalid attribute %S" key)
     p.attributes;
   List.iter (fun (key, code) -> text key code) p.exits;
   List.iter
@@ -260,7 +260,7 @@ let check_form t scope (f : form) =
   Option.iter
     (fun key ->
        match List.assoc_opt key f.args with
-       | Some (Identifier _ | Word | Escaped _) -> ()
+       | Some (Identifier | Word | Escaped _) -> ()
        | _ -> fail "%s identity %s must name an identifier, word or escaped string" id key)
     f.identity;
   let roles =
@@ -342,7 +342,7 @@ let check_scopes t =
           choice id;
           if not (productive Names.empty id) then fail "unproductive variant scope %s" id;
           seen
-        | key, Symbol { targets; _ } ->
+        | key, Symbol targets ->
           List.iter
             (fun target ->
                if not (Names.mem target declarations)
@@ -383,8 +383,29 @@ let check t =
     text "version" t.version;
     text "compiler version" t.compiler;
     check_sources t.url t.files;
-    Option.iter check_program t.program;
     check_scopes t;
+    let rec uses_identifier = function
+      | Optional_arg { item; _ } -> uses_identifier item
+      | Identifier | Symbol _ | Integer_expr _ | Named_choice _ -> true
+      | _ -> false
+    in
+    let needs_names =
+      Option.is_some t.program
+      || List.exists
+           (fun s ->
+              List.exists
+                (fun f -> List.exists (fun (_, k) -> uses_identifier k) f.args)
+                s.forms)
+           t.scopes
+    in
+    let spell =
+      match needs_names, t.identifier with
+      | true, Some spec -> spelling spec
+      | true, None -> fail "missing identifier syntax"
+      | false, Some _ -> fail "unused identifier syntax"
+      | false, None -> Fun.const None
+    in
+    Option.iter (check_program spell) t.program;
     List.iter
       (fun e ->
          let s = find_scope t e.scope in
@@ -430,5 +451,5 @@ let check t =
       ; scopes = List.sort (fun a b -> String.compare a.id b.id) t.scopes
       }
     in
-    { data; syntax })
+    { data; syntax; spell })
 ;;

@@ -29,10 +29,7 @@ type kind =
       ; no : string
       }
   | Integer of (int64 * int64) list
-  | Integer_expr of
-      { ranges : (int64 * int64) list
-      ; max_length : int
-      }
+  | Integer_expr of (int64 * int64) list
   | Quoted of
       { min_length : int
       ; max_length : int
@@ -43,17 +40,13 @@ type kind =
       { tokens : string list
       ; tag : string
       ; prefix : string
-      ; max_length : int
       }
   | Word
   | Lexeme of string
   | Escaped of string option
   | Braced
-  | Identifier of { max_length : int }
-  | Symbol of
-      { max_length : int
-      ; targets : string list
-      }
+  | Identifier
+  | Symbol of string list
   | Ip of
       { family : family
       ; prefix : bool
@@ -104,7 +97,6 @@ type attribute =
 (* straight-line programs with a single bounded integer type *)
 type program =
   { scalar : string
-  ; max_length : int
   ; minimum : int64
   ; maximum : int64
   ; operators : (string * operator) list
@@ -160,6 +152,11 @@ type exclusion =
   ; origin : origin
   }
 
+type identifier =
+  { pattern : string
+  ; quote : string option
+  }
+
 type candidate =
   { language : string
   ; version : string
@@ -167,6 +164,7 @@ type candidate =
   ; url : string option
   ; files : (string * string) list
   ; root : string
+  ; identifier : identifier option
   ; grammar : grammar option
   ; program : program option
   ; scopes : scope list

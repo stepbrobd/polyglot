@@ -28,7 +28,8 @@ type access =
 val defaults : (string * Schema.kind) list -> Json.fields
 
 val parse
-  :  Schema.program
+  :  Schema.t
+  -> Schema.program
   -> string
   -> (string * Schema.kind) list
   -> (string -> Json.t)

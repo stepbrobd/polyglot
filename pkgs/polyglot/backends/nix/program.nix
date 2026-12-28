@@ -1,9 +1,8 @@
-{ lib, spec, identifier, template, validTemplate }:
+{ lib, spec, identifier, spell, template, validTemplate }:
 let
   inherit (lib) mkOption types;
   inherit (builtins) attrNames isAttrs isInt isList isString length;
 
-  nameType = identifier spec;
   scalar = types.enum [ spec.scalar.name ];
   pair = xs: isList xs && length xs == 2;
   assignment = mkOption {
@@ -23,7 +22,7 @@ let
   kinds = {
     parameters = _: types.listOf (types.submodule {
       options = {
-        name = mkOption { type = nameType; description = "Parameter name."; };
+        name = mkOption { type = identifier; description = "Parameter name."; };
         type = mkOption { type = scalar; description = "Parameter type."; };
       };
     });
@@ -60,13 +59,13 @@ let
       toString value
     else if isString value then
       assert initialized value || throw "Uninitialized local ${value}";
-      value
+      spell value
     else if op == "attribute" then attribute false value.attribute
     else if op == "call" then
       assert isAttrs call && attrNames call == [ "args" "name" ]
-        && nameType.check call.name && isList call.args || throw "Invalid program call";
+        && identifier.check call.name && isList call.args || throw "Invalid program call";
       template spec.emit.call {
-        inherit (call) name;
+        name = spell call.name;
         args = lib.concatMapStringsSep spec.separator.call recurse call.args;
       }
     else
@@ -97,7 +96,7 @@ let
           (firstWrite.${name} or index) < index);
       target = v:
         if tag v == "attribute" then attribute true v.attribute
-        else if isString v && builtins.elem v names then v
+        else if isString v && builtins.elem v names then spell v
         else throw "Invalid assignment destination";
       assign = w: template spec.emit.assign { target = target w.target; value = read w.index w.value; };
       terminal =
@@ -108,7 +107,7 @@ let
     in
     assert statements != [ ] || throw "Empty program";
     assert lib.allUnique names || throw "Duplicate parameter or local";
-    assert lib.all nameType.check names || throw "Invalid local name";
+    assert lib.all identifier.check names || throw "Invalid local name";
     assert lib.all (n: !(spec.attributes ? ${n})) names || throw "Local shadows a program attribute";
     lib.concatStringsSep spec.separator.statement (map assign writes ++ [ terminal ]);
 
@@ -117,10 +116,11 @@ let
       roles = builtins.listToAttrs (map (arg: lib.nameValuePair arg.kind arg) (fields descriptors));
       inputs = if roles ? parameters then args.${roles.parameters.name} else [ ];
       vars = if roles ? locals then args.${roles.locals.name} else { };
+      declare = emit: { name, type }: template emit { name = spell name; inherit type; };
     in
     {
-      parameters = lib.concatMapStringsSep spec.separator.parameter (template spec.emit.parameter) inputs;
-      locals = lib.concatStrings (lib.mapAttrsToList (name: type: template spec.emit.local { inherit name type; }) vars);
+      parameters = lib.concatMapStringsSep spec.separator.parameter (declare spec.emit.parameter) inputs;
+      locals = lib.concatStrings (lib.mapAttrsToList (name: type: declare spec.emit.local { inherit name type; }) vars);
       commands = commands (map (p: p.name) inputs) (attrNames vars) roles.commands.finish args.${roles.commands.name};
     };
 in

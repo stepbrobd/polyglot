@@ -88,19 +88,20 @@ jq -e '
 # require the definition only when the schema offers symbolic numbers
 jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json
 expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema missing.json
-jq '(.scopes[][].args[] | select(.kind == "integer_expr")) |=
-  (.kind = "integer" | del(.length))' missing.json > literal.json
+jq '(.scopes[][].args[] | select(.kind == "integer_expr") | .kind) = "integer"' missing.json > literal.json
 polyglot diff literal.json "$out/schema.json" > additions.json
 jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
 
 jq '(.scopes.root[] | select(.name == "router-id") | .args[0]) =
-  {name:"value", kind:"integer_expr", length:{max:64}, ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
+  {name:"value", kind:"integer_expr", ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
 expectFailure 'unsupported BIRD integer reference in root.router-id' polyglot inspect --schema symbolic.json
 
 invalidPlan() {
   jq "$1" "${3:-$out/schema.json}" > invalid.json
   expectFailure "$2" polyglot generate --schema invalid.json --target nix --out "$TMPDIR/invalid"
 }
+invalidPlan 'del(.identifier)' 'missing identifier syntax'
+invalidPlan '.identifier.quote = "xx"' 'invalid identifier delimiter'
 invalidPlan '(.scopes.static[] | select(.name == "ipv4")).args[0].scope = "device"' \
   'unexpected BIRD channel static.ipv4' static-module/schema.json
 invalidPlan '(.scopes.static[] | select(.name == "ipv4")).cardinality = "many"' \
@@ -117,7 +118,7 @@ invalidPlan '(.scopes.root[] | select(.name == "protocol-bgp")) |=
 invalidPlan '(.scopes.pipe[] | select(.name == "peer-table") | .args[0].targets) = ["root.define"]' \
   'unsupported BIRD symbol reference'
 invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
-  {kind:"symbol",targets:["root.define"],length:{max:64}}' 'unsupported BIRD symbol reference'
+  {kind:"symbol",targets:["root.define"]}' 'unsupported BIRD symbol reference'
 
 # a saved schema can still render when it loses an assignment used by the query
 jq '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"' "$out/schema.json" > changed.json

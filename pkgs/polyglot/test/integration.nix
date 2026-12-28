@@ -79,6 +79,19 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     ''}
     diff -u ${../bindings/nixos + "/${host}/binding.nix"} "$out/binding.nix"
 
+    # field names are single words. Keys of maps are host data
+    jq -e --slurpfile plan "$out/nix.json" '
+      def fields($map):
+        if type == "object" then all(to_entries[];
+          .key as $k |
+          ($map or ($k | test("^[a-z]+$"))) and
+          (.value | fields(($map | not) and
+            (["scopes","fields","files","operators","exits","attributes","tokens","rules"] | index($k) != null))))
+        elif type == "array" then all(.[]; fields(false))
+        else . != null end;
+      fields(false) and ($plan[0] | fields(true))
+    ' "$out/schema.json"
+
     # the projection must account for the original occurrences, including duplicate shapes
     jq -e --slurpfile evidence "$out/evidence.json" '
       def ordered: sort_by(.kind,.scope,.name);

@@ -26,4 +26,6 @@ val scope : t -> string -> scope
 val select : t -> string -> (t, string) result
 val form_id : scope -> form -> string
 val word : string -> bool
-val identifier : max_length:int -> string -> bool
+
+(** Source spelling of a logical identifier, including delimiters when necessary. *)
+val spell : t -> string -> string option

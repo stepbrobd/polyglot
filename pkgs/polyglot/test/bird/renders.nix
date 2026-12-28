@@ -70,6 +70,34 @@ let
     args = [{ name = "link_cost"; type = "int"; }];
     exec = [{ return = result; }];
   };
+  identifiers = root.eval [
+    { settings = base; }
+    {
+      settings = {
+        define."as-local" = 64512;
+        table.ipv4."edge.4" = { };
+        function."med-offset" = {
+          return = "int";
+          args = [{ name = "base-med"; type = "int"; }];
+          vars."next-med" = "int";
+          exec = [
+            { assign = [ "next-med" { plus = [ "base-med" 4 ]; } ]; }
+            { return = "next-med"; }
+          ];
+        };
+        filter."policy:in".exec = [
+          { assign = [{ attribute = "bgp_med"; } (call "med-offset" [ 8 ])]; }
+          "accept"
+        ];
+        template.bgp."aaaaaaaaaaaaaaaaaaaa" = {
+          local.as.symbol = "as-local";
+          ipv4 = { table = "edge.4"; import.filter = "policy:in"; export = "none"; };
+        };
+        protocol.bgp."peer-1" = { from = "aaaaaaaaaaaaaaaaaaaa"; neighbor.as = 64513; };
+      };
+    }
+    { settings.protocol.bgp."peer-1".neighbor.address = "192.0.2.11"; }
+  ];
   caller = unary { plus = [ (call "transit_cost" [ "link_cost" ]) 10 ]; };
   placed = root.eval [
     { settings = base; }
@@ -290,6 +318,9 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { anonymous.template.bgp = [{ ipv6.table = "missing"; }]; }
   { protocol.bgp.transit4.router-id = "192.0.2.10"; }
   { protocol.device."bad ;" = { }; }
+  { protocol.device."'peer'" = { }; }
+  { protocol.device."" = { }; }
+  { protocol.device."${lib.concatStrings (lib.replicate 65 "a")}" = { }; }
   { protocol.device.links.unknown = true; }
   { protocol.bgp.transit4.local.as = 4294967296; }
   { protocol.bgp.transit4.neighbor.as.symbol = "MISSING"; }
@@ -348,6 +379,11 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
     inherit splice placed;
+    names =
+      assert identifiers.declared.protocol.bgp.peer-1.neighbor.as == 64513;
+      assert identifiers.resolved.protocol.bgp.peer-1.parsed.local.as.value == 64512;
+      assert lib.hasInfix "protocol bgp 'peer-1' from 'aaaaaaaaaaaaaaaaaaaa'" identifiers.text;
+      { inherit (identifiers) text document; };
     late = inspect [
       { settings = base; }
       {

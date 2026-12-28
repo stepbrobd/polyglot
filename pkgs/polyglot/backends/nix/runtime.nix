@@ -17,13 +17,24 @@ let
 
   program =
     if (schema.program or null) == null then null
-    else import ./program.nix { inherit lib identifier template validTemplate; spec = schema.program; };
+    else import ./program.nix { inherit lib identifier spell template validTemplate; spec = schema.program; };
   syntax =
     if (schema.grammar or null) == null then null
     else import ./syntax.nix { inherit lib; inherit (schema) grammar; };
-  identifier = arg: types.addCheck
-    (types.strMatching "[a-zA-Z_][a-zA-Z0-9_]*")
-    (s: builtins.stringLength s <= arg.length.max);
+  names = schema.identifier or null;
+  spelling = name:
+    let
+      matches = text: builtins.match names.pattern text != null;
+      quoted = names.quote + name + names.quote;
+    in
+    if name == "" || (names ? quote && lib.hasInfix names.quote name) then null
+    else if matches name then name
+    else if names ? quote && matches quoted then quoted
+    else null;
+  spell = name:
+    let text = spelling name; in
+    if text == null then throw "Invalid identifier '${name}'" else text;
+  identifier = types.addCheck types.str (name: spelling name != null);
   octet = "(0|[1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-5])";
   ipv4 = lib.concatStringsSep "[.]" (lib.replicate 4 octet);
   # a trailing dotted IPv4 address occupies two of the eight groups
@@ -81,13 +92,13 @@ let
     arg.ranges);
   canQuote = x: builtins.match "([^\\\\]|\\\\[^\"])*" x != null;
   kinds = {
-    inherit identifier;
-    symbol = identifier;
+    identifier = _: identifier;
+    symbol = _: identifier;
     boolean = _: types.bool;
     inherit integer;
     integer_expr = arg: types.either (integer arg) (types.attrTag {
       symbol = mkOption {
-        type = identifier arg;
+        type = identifier;
         description = "Name of an integer constant.";
       };
     });
@@ -115,7 +126,7 @@ let
     word = _: types.strMatching "[a-zA-Z0-9._-]+";
     named_choice = arg: types.either (types.enum arg.tokens) (types.attrTag {
       ${arg.tag} = mkOption {
-        type = identifier arg;
+        type = identifier;
         description = "Name of the referenced `${arg.tag}`.";
       };
     });
@@ -223,6 +234,7 @@ let
       form.args
     && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
     && lib.all (arg: !(arg ? alternatives) || builtins.elem arg.kind [ "boolean" "ip" "integer" "lexeme" ]) form.args
+    && (names != null || lib.all (arg: !builtins.elem arg.kind [ "identifier" "symbol" "integer_expr" "named_choice" ]) form.args)
     && lib.all (arg: arg.kind != "syntax" || (builtins.isString (arg.start or null) && schema.grammar.rules ? ${arg.start})) form.args
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
@@ -336,8 +348,9 @@ let
         (entry: emit entry + arg.terminator)
         value
     else if arg.kind == "block" then emitItems value
-    else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
-    else if arg.kind == "integer_expr" && builtins.isAttrs value then value.symbol
+    else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + spell value.${arg.tag}
+    else if arg.kind == "integer_expr" && builtins.isAttrs value then spell value.symbol
+    else if arg.kind == "identifier" || arg.kind == "symbol" then spell value
     else if arg.kind == "braced" then "{${value}}"
     else if arg.kind == "escaped" then if !canQuote value then value else "\"" + builtins.replaceStrings [ "\"" ] [ "\\\"" ] value + "\""
     else if arg.kind == "quoted" then "\"${value}\""
@@ -526,6 +539,10 @@ let
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
 assert builtins.isInt schema.format && schema.format == 2 || throw "Polyglot requires schema format 2";
+assert (if names == null then program == null else
+builtins.match names.pattern "" == null &&
+  (!(names ? quote) || builtins.match "[!-~]" names.quote != null))
+  || throw "Invalid identifier syntax";
 assert syntax == null || syntax.valid || throw "Invalid grammar";
 assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";
 assert builtins.attrNames definitions == builtins.attrNames plan && lib.all (id: checkScope id definitions.${id}) (builtins.attrNames definitions) || throw "Invalid Nix plan";
