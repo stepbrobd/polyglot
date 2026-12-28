@@ -4,7 +4,7 @@ let
   cfg = config.services.openntpd;
   api = runtime { inherit lib schema; service = true; };
   result = api.fromMerged cfg.settings;
-  active = result.document.items != [ ];
+  active = cfg.enable && result.document.items != [ ];
 in
 assert schema.host.name == "openntpd" && schema.root == "root";
 {
@@ -13,7 +13,7 @@ assert schema.host.name == "openntpd" && schema.root == "root";
       description = api.settings.description + ''
 
         Use `directives` in file order. A query source applies to subsequent servers.
-        Providing directives or a file tree replaces the default server list.
+        When enabled, providing directives or a file tree replaces the default server list, even for an empty list.
       '';
     };
     servers = lib.mkOption {
@@ -34,5 +34,8 @@ assert schema.host.name == "openntpd" && schema.root == "root";
         else flags;
     };
   };
-  config.services.openntpd.servers = lib.mkIf active (lib.mkDefault [ ]);
+  config = lib.mkIf active {
+    services.openntpd.servers = lib.mkDefault [ ];
+    systemd.services.openntpd.restartTriggers = [ config.environment.etc."ntpd.conf".source ];
+  };
 }
