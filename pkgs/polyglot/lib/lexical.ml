@@ -86,10 +86,11 @@ let address ~family ~zone ~prefix text =
     | Some n when n >= 0 && n <= max && string_of_int n = s -> n
     | _ -> raise Invalid
   in
-  let octets s =
+  let octets ?(compact = false) s =
     let fields = String.split_on_char '.' s in
-    require (List.length fields = 4);
-    List.map (fun field -> decimal field 255) fields
+    let missing = 4 - List.length fields in
+    require (missing = 0 || (compact && missing > 0));
+    List.map (fun field -> decimal field 255) fields @ List.init missing (fun _ -> 0)
   in
   let words s =
     let hex field =
@@ -126,7 +127,7 @@ let address ~family ~zone ~prefix text =
       match String.split_first ~sep:"/" text with
       | None -> text, None
       | Some (host, n) ->
-        require prefix;
+        require (Option.is_some prefix);
         host, Some (decimal n 128)
     in
     let v6 = String.contains host ':' in
@@ -140,7 +141,13 @@ let address ~family ~zone ~prefix text =
     require
       (family = Schema_types.Both
        || family = if v6 then Schema_types.V6 else Schema_types.V4);
-    let width, values = if v6 then 16, words address else 8, octets address in
+    let width, values =
+      if v6
+      then 16, words address
+      else (
+        let compact = prefix = Some Schema_types.Compact && Option.is_some length in
+        8, octets ~compact address)
+    in
     (* all host bits of a prefix must be zero *)
     let rec aligned bits = function
       | [] -> bits <= 0

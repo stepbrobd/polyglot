@@ -125,7 +125,7 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Ip { family; prefix; zone } ->
     let expected =
       match family, prefix with
-      | _, true -> "an IP address or network prefix"
+      | _, Some _ -> "an IP address or network prefix"
       | V4, _ -> "an IPv4 address in dotted decimal"
       | V6, _ -> "an IPv6 address"
       | Both, _ -> "an IPv4 or IPv6 address"

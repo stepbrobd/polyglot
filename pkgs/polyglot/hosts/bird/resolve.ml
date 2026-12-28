@@ -58,7 +58,7 @@ let supported schema =
   let input (form : form) =
     match form.args with
     | [] -> `Flag
-    | [ ("value", Ip { family = Both; zone = false; prefix = false }) ] -> `Address
+    | [ ("value", Ip { family = Both; zone = false; prefix = None }) ] -> `Address
     | [ ("value", Boolean { yes = "on"; no = "off" }) ] -> `Switch
     | [ ("value", Integer_expr _) ] -> `Number
     | _ -> `Other

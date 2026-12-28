@@ -47,7 +47,7 @@ let access f =
            min_length
            max_length
            ("\"" ^ forbid))
-    | _, Ip { prefix = true; _ } ->
+    | _, Ip { prefix = Some _; _ } ->
       Some "Only literal addresses and numeric prefix lengths are represented."
     | _, Ip { family = Both; _ } ->
       Some "Only literal IPv4 and IPv6 addresses are represented."
@@ -85,8 +85,8 @@ let structure f =
 let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
   | Or_token _ -> "scalar_or_token"
-  | Boolean _ | Enum _ | Ip { prefix = false; _ } -> "semantic"
-  | Ip { prefix = true; _ } -> "address_or_prefix"
+  | Boolean _ | Enum _ | Ip { prefix = None; _ } -> "semantic"
+  | Ip { prefix = Some _; _ } -> "address_or_prefix"
   | Variant _ -> "tagged_choice"
   | Series _ -> "ordered_choices"
   | Braced -> "balanced_text"

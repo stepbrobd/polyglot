@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 4,
   "compiler": "2026.1227.0",
   "host": { "name": "bird", "version": "2.20.1" },
   "source": {

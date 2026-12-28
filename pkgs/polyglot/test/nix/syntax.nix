@@ -21,7 +21,7 @@ let
     inherit grammar;
     host.name = "test";
     root = "file";
-    format = 3;
+    format = 4;
     scopes.file = [ declaration ];
   };
   api = runtime { inherit lib schema; };

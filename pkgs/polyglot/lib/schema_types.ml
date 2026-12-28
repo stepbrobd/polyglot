@@ -14,6 +14,10 @@ type family =
   | V6
   | Both
 
+type prefix =
+  | Full
+  | Compact
+
 type kind =
   | Optional_arg of
       { prefix : string
@@ -49,7 +53,7 @@ type kind =
   | Symbol of string list
   | Ip of
       { family : family
-      ; prefix : bool
+      ; prefix : prefix option
       ; zone : bool
       }
   | Syntax of string

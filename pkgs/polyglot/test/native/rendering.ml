@@ -30,7 +30,7 @@ let schema =
     in
     { id = "match"
     ; forms =
-        [ tag "network" (Schema.address ~prefix:true ~zone:true ()) "" ""
+        [ tag "network" (Schema.address ~prefix:Full ~zone:true ()) "" ""
         ; tag "negate" (Variant "match") "!" ""
         ; tag "group" matches "{ " " }"
         ]
@@ -211,6 +211,7 @@ let variants () =
     ; network "::ffff:192.0.2.1/120"
     ; network "2001:db8:8080::/33"
     ; network "::/129"
+    ; network "10/8"
     ; network "192.0.2.0/33"
     ; network "192.0.2.1/01"
     ; field "peer" (`String "::")

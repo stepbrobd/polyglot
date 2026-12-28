@@ -6,12 +6,33 @@ let list = series "match"
 let word = "[^ \t\r\n{};/\"!#]+"
 let astring = Escaped (Some word)
 let quoted = Escaped None
+let network = Schema.address ~prefix:Compact ~zone:true ()
 
 (* The configured list descriptor ends at a handwritten element parser.
    Its branches choose an address, a name, a key, a nested list or negation. *)
 let scopes ~docs ~parser =
   let origin = C_source.origin parser in
   let branch = origin "parse_addrmatchelt" in
+  let address =
+    C_source.require
+      parser
+      "token_addr"
+      [ "(flags & CFG_ADDR_V4PREFIXOK) != 0"
+      ; "for (i = 0; i < 3; i++)"
+      ; "strlcat(buf, \".0\", sizeof(buf))"
+      ; "return ISC_R_IPV4PREFIX;"
+      ]
+  in
+  let prefix =
+    C_source.require
+      parser
+      "cfg_parse_netprefix"
+      [ "CFG_ADDR_V4OK | CFG_ADDR_V4PREFIXOK | CFG_ADDR_V6OK"
+      ; "expectprefix = (result == ISC_R_IPV4PREFIX);"
+      ; "if (expectprefix)"
+      ; "isc_netaddr_prefixok(&netaddr, prefixlen)"
+      ]
+  in
   let series = origin "cfg_parse_bracketed_list" in
   let strings id reader kind =
     { id
@@ -37,9 +58,9 @@ let scopes ~docs ~parser =
   [ { id = "match"
     ; forms =
         [ tag
-            ~extra:[ origin "cfg_lookingat_netaddr"; origin "cfg_parse_netprefix" ]
+            ~extra:[ origin "cfg_lookingat_netaddr"; address; prefix ]
             "network"
-            (Schema.address ~prefix:true ~zone:true ())
+            network
             ""
             ""
             "Match this IP address or network prefix."

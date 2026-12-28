@@ -1,6 +1,6 @@
 open Schema
 
-let format = 3
+let format = 4
 
 module Encode = struct
   let string s = `String s
@@ -85,7 +85,11 @@ module Encode = struct
           | V6 -> [ "family", `Int 6 ]
         in
         let flag name x = if x then [ name, `Bool true ] else [] in
-        "ip", family @ flag "prefix" prefix @ flag "zone" zone
+        let mode = function
+          | Full -> string "full"
+          | Compact -> string "compact"
+        in
+        "ip", family @ optional "prefix" mode prefix @ flag "zone" zone
       | Syntax start -> "syntax", [ token "start" start ]
       | Variant scope -> "variant", [ token "scope" scope ]
       | Series { scope; separator; terminator } ->
@@ -327,11 +331,18 @@ module Decode = struct
           | Some (`Int 6) -> V6
           | Some v -> mismatch at "IP family 4 or 6" v
         in
-        let flag name =
-          Option.fold ~none:false ~some:(bool at) (List.assoc_opt name fields)
+        let prefix =
+          match List.assoc_opt "prefix" fields with
+          | None -> None
+          | Some (`String "full") -> Some Full
+          | Some (`String "compact") -> Some Compact
+          | Some v -> mismatch at "full or compact prefix" v
+        in
+        let zone =
+          Option.fold ~none:false ~some:(bool at) (List.assoc_opt "zone" fields)
         in
         ( List.filter (fun k -> List.mem_assoc k fields) [ "family"; "prefix"; "zone" ]
-        , Ip { family; prefix = flag "prefix"; zone = flag "zone" } )
+        , Ip { family; prefix; zone } )
       | "syntax" -> [ "start" ], Syntax (text r "start")
       | "variant" -> [ "scope" ], Variant (text r "scope")
       | "series" ->

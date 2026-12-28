@@ -63,6 +63,9 @@ assert lib.all
   (low: rejects { options.fetch-quota-params = { frequency = 30; inherit low; high = "1."; discount = ".55"; }; })
   [ "0.123" "123456" "." ];
 assert rejects { options.query-source.endpoint = { address = "*"; port = 65536; }; };
+assert lib.all (network: rejects { acl.invalid = [{ inherit network; }]; })
+  [ "10" "10/" "01/8" "10/33" "10.1/8" "256/8" "192.168.3/16" "::ffff:192.0/112" ];
+assert rejects { options.query-source.endpoint.address = "10/8"; };
 assert rejects { server = [{ prefix = "192.0.2.1"; query-source.address = "none"; }]; };
 assert rejects { options.transfer-source.address = "::1"; };
 assert rejects { options.dnstap = [{ entry.type = "all"; }]; };
@@ -304,6 +307,10 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
           };
         }
       ];
+    };
+    compact = inspect {
+      acl.campus = map (network: { inherit network; }) [ "10/8" "172.16/12" "192.168/16" "192.0.2/24" "10/20" ];
+      server = [{ prefix = "172.16/12"; bogus = true; }];
     };
     scoped = inspect { acl.local = [{ network = "fe80::1%1"; }]; };
     recursive = inspect { acl.nested = [{ negate.group = [{ network = "::1/128"; }]; }]; };

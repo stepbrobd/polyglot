@@ -77,15 +77,19 @@ let
       zones = lib.splitString "%" (builtins.head pieces);
       address = builtins.head zones;
       length = lib.last pieces;
+      v4 =
+        if (arg.prefix or "") == "compact" && builtins.length pieces == 2
+        then "${octet}([.]${octet}){0,3}"
+        else ipv4;
       v6 = lib.hasInfix ":" address;
     in
     (!(arg ? family) || arg.family == (if v6 then 6 else 4))
-    && (if v6 then ipv6 address else builtins.match ipv4 address != null)
+    && (if v6 then ipv6 address else builtins.match v4 address != null)
     && (builtins.length zones == 1 || (
       arg.zone or false && v6 && builtins.length zones == 2 && builtins.match "[a-zA-Z0-9._-]+" (lib.last zones) != null
     ))
     && (builtins.length pieces == 1 || (
-      arg.prefix or false && builtins.length pieces == 2 && builtins.match "(0|[1-9][0-9]{0,2})" length != null
+      (arg ? prefix) && builtins.length pieces == 2 && builtins.match "(0|[1-9][0-9]{0,2})" length != null
       && aligned address (builtins.fromJSON length)
     ));
   integer = arg: types.oneOf (map
@@ -142,7 +146,8 @@ let
     ip = arg: types.addCheck types.str (ip arg) // {
       description = (if arg ? family then "IPv${toString arg.family}" else "IPv4 or IPv6") + " address"
         + lib.optionalString (arg.zone or false) " with optional IPv6 zone"
-        + lib.optionalString (arg.prefix or false) " with optional prefix length";
+        + lib.optionalString (arg ? prefix) " with optional prefix length"
+        + lib.optionalString ((arg.prefix or "") == "compact") " (IPv4 allows omitted trailing zero octets before /)";
     };
     variant = arg: variantType [ ] arg.scope;
     series = arg: types.listOf (variantType [ ] arg.scope);
@@ -239,7 +244,8 @@ let
     && lib.all
       (arg: arg.kind != "ip" || (
         (!(arg ? family) || builtins.elem arg.family [ 4 6 ])
-        && builtins.isBool (arg.zone or false) && builtins.isBool (arg.prefix or false)
+        && builtins.isBool (arg.zone or false)
+        && (!(arg ? prefix) || builtins.elem arg.prefix [ "full" "compact" ] && (arg.prefix != "compact" || (arg.family or null) != 6))
         && (!(arg.zone or false) || (arg.family or null) != 4)
       ))
       form.args
@@ -557,7 +563,7 @@ let
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
-assert builtins.isInt schema.format && schema.format == 3 || throw "Polyglot requires schema format 3";
+assert builtins.isInt schema.format && schema.format == 4 || throw "Polyglot requires schema format 4";
 assert (if names == null then program == null else
 builtins.match names.pattern "" == null &&
   (!(names ? quote) || builtins.match "[!-~]" names.quote != null))

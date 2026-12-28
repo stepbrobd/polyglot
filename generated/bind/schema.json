@@ -1,5 +1,5 @@
 {
-  "format": 3,
+  "format": 4,
   "compiler": "2026.1227.0",
   "host": { "name": "bind", "version": "9.20.32" },
   "source": {
@@ -687,13 +687,19 @@
         "name": "network",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ip", "prefix": true, "zone": true }
+          {
+            "name": "value",
+            "kind": "ip",
+            "prefix": "compact",
+            "zone": true
+          }
         ],
         "emit": [ "", { "arg": "value" }, "" ],
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
           { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
           { "path": "lib/isccfg/parser.c", "line": 3011, "last": 3020 },
+          { "path": "lib/isccfg/parser.c", "line": 2903, "last": 2973 },
           { "path": "lib/isccfg/parser.c", "line": 3148, "last": 3222 }
         ],
         "docs": {
@@ -1373,7 +1379,12 @@
         "name": "server",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
+          {
+            "name": "prefix",
+            "kind": "ip",
+            "prefix": "compact",
+            "zone": true
+          },
           { "name": "body", "kind": "block", "scope": "named.server" }
         ],
         "emit": [
@@ -5409,7 +5420,12 @@
         "name": "dns64",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
+          {
+            "name": "prefix",
+            "kind": "ip",
+            "prefix": "compact",
+            "zone": true
+          },
           { "name": "body", "kind": "block", "scope": "options.dns64" }
         ],
         "emit": [
@@ -12386,7 +12402,12 @@
         "name": "dns64",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
+          {
+            "name": "prefix",
+            "kind": "ip",
+            "prefix": "compact",
+            "zone": true
+          },
           { "name": "body", "kind": "block", "scope": "view.dns64" }
         ],
         "emit": [
@@ -14927,7 +14948,12 @@
         "name": "server",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
+          {
+            "name": "prefix",
+            "kind": "ip",
+            "prefix": "compact",
+            "zone": true
+          },
           { "name": "body", "kind": "block", "scope": "view.server" }
         ],
         "emit": [

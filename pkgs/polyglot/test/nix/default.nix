@@ -34,7 +34,7 @@ let
   name = { name = "name"; kind = "identifier"; };
   matches = { name = "value"; kind = "series"; scope = "match"; separator = " "; terminator = ";"; };
   schema = {
-    format = 3;
+    format = 4;
     host.name = "test";
     identifier.pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,2}";
     source.url = "https://example.test/release";
@@ -45,7 +45,7 @@ let
         { name = "address"; kind = "ip"; }
         (number // { name = "port"; optional.prefix = " port "; })
       ] [ (slot "address") (slot "port") ])
-      (form "network" "optional" [{ name = "value"; kind = "ip"; prefix = true; zone = true; }] [ (slot "value") ])
+      (form "network" "optional" [{ name = "value"; kind = "ip"; prefix = "full"; zone = true; }] [ (slot "value") ])
       (form "negate" "optional" [{ name = "value"; kind = "variant"; scope = "match"; }] [ "!" (slot "value") ])
       (form "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
     ];
@@ -99,7 +99,7 @@ let
 in
 assert !rejects file.settings.description;
 assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings.description)
-  [ 0 1 2 4 3.0 "3" ];
+  [ 0 1 2 3 5 4.0 "4" ];
 assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings.description;
 assert rejects (runtime {
   inherit lib schema;
@@ -140,6 +140,8 @@ assert unsupported { assigns = null; };
 assert unsupported { cardinality = "required"; };
 assert unsupported { args = [{ name = "value"; kind = "raw"; }]; };
 assert unsupported { args = [{ name = "value"; kind = "ip"; family = 4; zone = true; }]; };
+assert unsupported { args = [{ name = "value"; kind = "ip"; prefix = true; }]; };
+assert unsupported { args = [{ name = "value"; kind = "ip"; family = 6; prefix = "compact"; }]; };
 assert unsupported { args = [{ name = "value"; kind = "ip"; family = 7; }]; };
 assert unsupported { emit = [{ expression = "value"; }]; };
 assert unsupported { emit = [ (slot "missing") ]; };
@@ -183,6 +185,7 @@ assert file.render { accept = [ ]; } == "accept {  };";
 assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { endpoint = { inherit address; port = 65536; }; }
   { negate.group = [{ network = "::1/129"; }]; }
+  { network = "10/8"; }
   { network = "192.0.2.0/033"; }
   { network = "192.0.2.1/24"; }
   { network = "fe80::1%1/64"; }

@@ -151,6 +151,16 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
             if not (String.includes ~affix output)
             then failwith (name ^ " lost " ^ affix ^ "\n" ^ output))
         in
+        if name = "compact"
+        then
+          expect
+            [ "10.0.0.0/8;"
+            ; "172.16.0.0/12;"
+            ; "192.168.0.0/16;"
+            ; "192.0.2.0/24;"
+            ; "10.0.0.0/20;"
+            ; "server 172.16.0.0/12 {"
+            ];
         if name = "products" && output <> native "-p" products
         then failwith ("nested tuple values differ\n" ^ output);
         if name = "cases"

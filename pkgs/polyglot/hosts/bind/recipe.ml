@@ -174,11 +174,7 @@ let select
         | Tuple [ ("name", String); ("options", Map) ], [ Atom "<string>"; Complex ]
         | Named_map, [ Atom "<string>"; Complex ] -> named (id ^ "." ^ name)
         | Prefix_map, [ Atom "<netprefix>"; Complex ] ->
-          let args, body =
-            clauses
-              (id ^ "." ^ name)
-              [ "prefix", Schema.address ~prefix:true ~zone:true () ]
-          in
+          let args, body = clauses (id ^ "." ^ name) [ "prefix", Matches.network ] in
           make args ([ Argument "prefix"; Literal " " ] @ body)
         | Uint32, [ Atom "<integer>" ] -> scalar (Integer [ 0L, 4294967295L ])
         | Boolean, [ Atom "<boolean>" ] ->

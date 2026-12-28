@@ -2,7 +2,7 @@ include module type of Schema_types
 
 type t
 
-val address : ?family:family -> ?prefix:bool -> ?zone:bool -> unit -> kind
+val address : ?family:family -> ?prefix:prefix -> ?zone:bool -> unit -> kind
 val optional : ?prefix:string -> ?suffix:string -> kind -> kind
 val origin : ?column:int -> ?last:int -> string -> int -> origin
 

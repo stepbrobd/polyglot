@@ -33,11 +33,7 @@ let render_syntax t ~at ~start value =
 ;;
 
 let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
-
-let address ?(family = Both) ?(prefix = false) ?(zone = false) () =
-  Ip { family; prefix; zone }
-;;
-
+let address ?(family = Both) ?prefix ?(zone = false) () = Ip { family; prefix; zone }
 let form_id scope (form : form) = scope.id ^ "." ^ form.name
 
 let find_scope t id =
@@ -132,8 +128,8 @@ let rec check_kind at = function
     let disjoint =
       match item with
       | Boolean { yes; no } -> yes :: no :: tokens
-      | Ip { family; prefix = false; zone } ->
-        exclude (Lexical.address ~family ~zone ~prefix:false)
+      | Ip { family; prefix = None; zone } ->
+        exclude (Lexical.address ~family ~zone ~prefix:None)
       | Integer ranges ->
         exclude (fun s ->
           match Int64.of_string_opt s with
@@ -179,6 +175,8 @@ let rec check_kind at = function
     let (_ : string -> bool) = Lexical.compile pattern in
     ()
   | Syntax id -> text "syntax start" id
+  | Ip { family = V6; prefix = Some Compact; _ } ->
+    fail "%s allows compact prefixes only for IPv4" at
   | Ip { family = V4; zone = true; _ } ->
     fail "%s does not allow zones on IPv4 addresses" at
   | Word
