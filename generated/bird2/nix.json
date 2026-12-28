@@ -382,50 +382,6 @@
       "area": { "inline": "value" }
     }
   },
-  "ospfv2": {
-    "fields": {
-      "disabled": { "inline": "value" },
-      "hostname": { "inline": "value" },
-      "description": { "inline": "value" },
-      "vrf": { "inline": "value" },
-      "vrf-default": {},
-      "rfc1583compat": { "inline": "value" },
-      "rfc5838": { "inline": "value" },
-      "vpn-pe": { "inline": "value" },
-      "stub-router": { "inline": "value" },
-      "graceful-restart": { "inline": "value" },
-      "graceful-restart-aware": {},
-      "graceful-restart-time": { "inline": "value" },
-      "ecmp": { "inline": "value" },
-      "ecmp-limit": {},
-      "merge-external": { "inline": "value" },
-      "tick": { "inline": "value" },
-      "instance-id": { "inline": "value" },
-      "area": { "inline": "value" }
-    }
-  },
-  "ospfv3": {
-    "fields": {
-      "disabled": { "inline": "value" },
-      "hostname": { "inline": "value" },
-      "description": { "inline": "value" },
-      "vrf": { "inline": "value" },
-      "vrf-default": {},
-      "rfc1583compat": { "inline": "value" },
-      "rfc5838": { "inline": "value" },
-      "vpn-pe": { "inline": "value" },
-      "stub-router": { "inline": "value" },
-      "graceful-restart": { "inline": "value" },
-      "graceful-restart-aware": {},
-      "graceful-restart-time": { "inline": "value" },
-      "ecmp": { "inline": "value" },
-      "ecmp-limit": {},
-      "merge-external": { "inline": "value" },
-      "tick": { "inline": "value" },
-      "instance-id": { "inline": "value" },
-      "area": { "inline": "value" }
-    }
-  },
   "perf": {
     "fields": {
       "ipv4": { "inline": "value" },
@@ -491,30 +447,6 @@
     }
   },
   "rip": {
-    "fields": {
-      "disabled": { "inline": "value" },
-      "hostname": { "inline": "value" },
-      "description": { "inline": "value" },
-      "vrf": { "inline": "value" },
-      "vrf-default": {},
-      "ipv4": { "inline": "value" },
-      "ipv6": { "inline": "value" },
-      "ipv6-sadr": { "inline": "value" },
-      "vpn4": { "inline": "value" },
-      "vpn6": { "inline": "value" },
-      "roa4": { "inline": "value" },
-      "roa6": { "inline": "value" },
-      "flow4": { "inline": "value" },
-      "flow6": { "inline": "value" },
-      "eth": { "inline": "value" },
-      "aspa": { "inline": "value" },
-      "evpn": { "inline": "value" },
-      "ecmp": { "inline": "value" },
-      "ecmp-limit": {},
-      "infinity": { "inline": "value" }
-    }
-  },
-  "ripng": {
     "fields": {
       "disabled": { "inline": "value" },
       "hostname": { "inline": "value" },

@@ -163,6 +163,12 @@ let derive source build (evidence : Evidence.t) ~manual ~root ~integer =
       17
       "312d44027b7c46a9e42ed4a8d965aa7426e8be1e3bc80d0ff582e5faaf1eaa3c"
   in
+  let headers = Protocols.headers build in
+  (* variants with the same grammar share one body in the schema *)
+  let bodies =
+    List.map (fun (p : Protocols.t) -> p.sequence, p.id) headers
+    |> List.sort_uniq (fun (a, _) (b, _) -> String.compare a b)
+  in
   let declarations (proto : Protocols.t) =
     let id = proto.id in
     let word = List.hd proto.words in
@@ -210,7 +216,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root ~integer =
         @ root
       in
       let args, body, origins =
-        let args = [ "body", Block id ] in
+        let args = [ "body", Block (List.assoc proto.sequence bodies) ] in
         let body = [ Literal " {\n"; Argument "body"; Literal "\n}" ] in
         match inherited with
         | None -> args, body, origins
@@ -251,15 +257,12 @@ let derive source build (evidence : Evidence.t) ~manual ~root ~integer =
     | "device" | "bgp" -> variants true @ variants false
     | _ -> variants true
   in
-  let headers = Protocols.headers build in
   let body = Protocols.body build evidence ~integer in
   let scopes =
     List.filter_map
-      (fun (proto : Protocols.t) ->
-         if proto.id = "bgp"
-         then None
-         else Some { id = proto.id; forms = body proto.sequence })
-      headers
+      (fun (sequence, id) ->
+         if id = "bgp" then None else Some { id; forms = body sequence })
+      bodies
   in
   let selected name =
     List.filter (fun (p : Protocols.t) -> p.id = name) headers

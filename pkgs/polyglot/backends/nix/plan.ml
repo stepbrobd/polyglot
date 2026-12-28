@@ -141,6 +141,11 @@ let check_scheduler schema =
     "bgp" :: "device" :: List.filter_map body root |> List.sort_uniq String.compare
   in
   let validate id =
+    let scope =
+      match body (declaration ("protocol-" ^ id)) with
+      | Some scope when (id <> "bgp" && id <> "device") || id = scope -> scope
+      | _ -> Source.fail "unexpected BIRD protocol body for %s" id
+    in
     let peers = [ "template-" ^ id; "protocol-" ^ id ] in
     let targets = List.map (( ^ ) "root.") peers in
     let header (f : form) =
@@ -148,7 +153,7 @@ let check_scheduler schema =
       let expected = if id = "device" then Optional else Many in
       if f.cardinality <> expected || anonymous <> Option.is_none f.identity
       then Source.fail "unexpected protocol declaration shape in root.%s" f.name;
-      slot f "body" (Block id);
+      slot f "body" (Block scope);
       match List.assoc_opt "from" f.args with
       | None when id <> "bgp" -> ()
       | Some (Optional_arg { item = Symbol { targets = actual; _ }; _ })
@@ -159,7 +164,14 @@ let check_scheduler schema =
     if id = "device" || id = "bgp"
     then List.iter (fun name -> header (require "root" ("anonymous-" ^ name))) peers
   in
-  List.iter validate protocols;
+  let protocol (f : form) =
+    match String.split_on_char '-' f.name with
+    | [ ("protocol" | "template"); id ] -> Some id
+    | _ -> None
+  in
+  "bgp" :: "device" :: List.filter_map protocol root
+  |> List.sort_uniq String.compare
+  |> List.iter validate;
   let symbolic (_, kind) =
     match kind with
     | Integer_expr _ | Optional_arg { item = Integer_expr _; _ } -> true
