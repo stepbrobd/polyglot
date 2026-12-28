@@ -9,6 +9,10 @@ let header t =
   ; "claims", Coverage.claims
   ]
   @ Schema_json.Encode.program_fields t.program
+  @ Option.fold
+      ~none:[]
+      ~some:(fun g -> [ "grammar", Schema_json.Encode.grammar g ])
+      t.grammar
 ;;
 
 let coverage t =
@@ -123,6 +127,11 @@ let snapshot value =
         (List.remove_assoc "origin" fields)
     in
     let excluded = List.map exclusion (Json.list "excluded" (get "excluded")) in
+    let grammar =
+      match List.assoc_opt "grammar" fields with
+      | None -> []
+      | Some value -> Inventory.grammar (Schema_json.Decode.grammar value)
+    in
     let cases =
       match List.assoc_opt "alternatives" fields with
       | None -> []
@@ -134,7 +143,10 @@ let snapshot value =
       let metadata =
         List.filter
           (fun (k, _) ->
-             not (List.mem k [ "host"; "source"; "trace"; "excluded"; "alternatives" ]))
+             not
+               (List.mem
+                  k
+                  [ "host"; "source"; "trace"; "excluded"; "alternatives"; "grammar" ]))
           fields
         @ Option.fold ~none:[] ~some:(fun url -> [ "url", `String url ]) url
       in
@@ -145,5 +157,5 @@ let snapshot value =
       ~host:(Json.string "host" (host "name"))
       ~version:(Json.string "version" (host "version"))
       ~features:[]
-      (header :: (entries @ excluded @ cases @ List.map Inventory.file files)))
+      (header :: (entries @ grammar @ excluded @ cases @ List.map Inventory.file files)))
 ;;

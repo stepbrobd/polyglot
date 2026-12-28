@@ -34,6 +34,7 @@ val make
   -> t
 
 val file : string * string -> entry
+val grammar : Schema.grammar -> entry list
 val of_schema : Schema.t -> (t, string) result
 val encode : t -> Json.t
 val decode : Json.t -> (t, string) result

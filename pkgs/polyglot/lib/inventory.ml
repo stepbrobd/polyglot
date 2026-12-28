@@ -111,6 +111,30 @@ let file (path, hash) =
   entry ~kind:"source" ~scope:"files" path [ "sha256", `String hash ]
 ;;
 
+let grammar (g : Schema.grammar) =
+  let token (name, k) =
+    entry
+      ~kind:"terminal"
+      ~scope:"grammar"
+      name
+      [ "syntax", Schema_json.Encode.terminal k ]
+  in
+  let rule (lhs, branches) =
+    List.map
+      (fun (p : Schema.production) ->
+         entry
+           ~kind:"branch"
+           ~scope:lhs
+           ~origins:[ p.origin ]
+           (lhs ^ " ->" ^ if p.tag = "" then "" else " " ^ p.tag)
+           [ "symbols", `List (List.map (fun s -> `String s) p.symbols)
+           ; "tag", `String p.tag
+           ])
+      branches
+  in
+  List.map token g.tokens @ List.concat_map rule g.rules
+;;
+
 let of_schema schema =
   let open Schema in
   let data = data schema in
@@ -156,6 +180,7 @@ let of_schema schema =
       ~features:[]
       (header
        :: (List.concat_map of_scope data.scopes
+           @ List.concat_map grammar (Option.to_list data.grammar)
            @ List.map excluded data.excluded
            @ List.map file data.files)))
 ;;

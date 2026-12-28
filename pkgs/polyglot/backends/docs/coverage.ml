@@ -2,7 +2,8 @@ open Polyglot
 open Schema
 module Plan = Polyglot_nix.Plan
 
-let theorem = "Template.complete_spec"
+let template = "Template.complete_spec"
+let syntax = "Derivation.render_spec"
 
 let claims : Json.t =
   `Assoc
@@ -11,7 +12,13 @@ let claims : Json.t =
       , `String "The schema records selected forms without native acceptance witnesses." )
     ; "structure", `String "Ordered document occurrences within each scope."
     ; "typedness", `String "Counts cover individual slots and omit joint constraints."
-    ; ( theorem
+    ; ( syntax
+      , `String
+          "For a supplied grammar table and token predicates the extracted renderer \
+           succeeds exactly on finite derivations with the reported token yield. Grammar \
+           extraction, whitespace, the Nix evaluator and host acceptance are outside \
+           this theorem." )
+    ; ( template
       , `String
           "Schema.check uses the extracted Template.complete with string equality. It \
            checks that template slots permute declared arguments. Slot roles, host \
@@ -52,6 +59,7 @@ let structure f =
   match f.args with
   | [] -> "literal"
   | [ (_, Block _) ] -> "block"
+  | [ (_, Syntax _) ] -> "tree"
   | [ (_, (Parameters | Locals | Commands _)) ] -> "program"
   | [ _ ] -> "leaf"
   | _ -> "record"
@@ -70,9 +78,18 @@ let rec typedness = function
   | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"
   | Named_choice _ -> "enum_or_reference"
+  | Syntax _ -> "syntax"
   | Block _ -> "child_scope"
   | Parameters | Locals | Commands _ -> "program"
 ;;
+
+let rec uses_syntax = function
+  | Syntax _ -> true
+  | Optional_arg { item; _ } -> uses_syntax item
+  | _ -> false
+;;
+
+let tree f = List.exists (fun (_, k) -> uses_syntax k) f.args
 
 let counts scope =
   let module Counts = Map.Make (String) in
@@ -92,7 +109,13 @@ let counts scope =
   [ "access", count (fun f -> fst (access f)) scope.forms
   ; "structure", count structure scope.forms
   ; "typedness", count (fun (_, kind) -> typedness kind) args
-  ; "verification", `Assoc [ theorem, `Int (List.length scope.forms) ]
+  ; ( "verification"
+    , `Assoc
+        ([ "template", `Int (List.length scope.forms) ]
+         @
+         match List.length (List.filter tree scope.forms) with
+         | 0 -> []
+         | n -> [ "syntax", `Int n ]) )
   ]
 ;;
 
@@ -139,7 +162,10 @@ let facts plan scope f =
   ; "reason", `String reason
   ; "structure", `String (structure f)
   ; "typedness", `Assoc (List.map slot f.args)
-  ; "verification", `String theorem
+  ; ( "verification"
+    , `Assoc
+        ([ "template", `String template ]
+         @ if tree f then [ "syntax", `String syntax ] else []) )
   ; ( "local"
     , `Assoc
         ([ "path", path field.path ]

@@ -138,6 +138,7 @@ let rec argument schema program at (kind : Schema.kind) value =
       | Both, _ -> "an IPv4 or IPv6 address"
     in
     Token (token at expected (Lexical.address ~family ~prefix ~zone) value)
+  | Syntax start -> Token (Schema.render_syntax schema ~at ~start value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
   | Series { scope; separator; terminator } ->
     let scope = Schema.scope schema scope in

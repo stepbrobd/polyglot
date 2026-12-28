@@ -5,5 +5,5 @@
 
 (library
  (name polyglot)
- (private_modules schema_types)
+ (private_modules schema_types syntax)
  (libraries polyglot_extracted yojson digestif re))

@@ -16,6 +16,7 @@ let read ?major dir =
         ; url = Some ("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
         ; files = Source.files source
         ; root = "root"
+        ; grammar = None
         ; program = Some program
         ; scopes
         ; excluded = Recipe.exclusions prepared scopes

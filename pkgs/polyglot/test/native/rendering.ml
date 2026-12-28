@@ -86,6 +86,7 @@ let schema =
     ; url = None
     ; files = [ "example", Source.digest "example" ]
     ; root = "root"
+    ; grammar = None
     ; program = None
     ; scopes =
         [ variants

@@ -25,6 +25,7 @@ let candidate =
   ; url = None
   ; files = [ path, Source.digest "example\n" ]
   ; root = root.id
+  ; grammar = None
   ; program = None
   ; scopes = [ root ]
   ; excluded =

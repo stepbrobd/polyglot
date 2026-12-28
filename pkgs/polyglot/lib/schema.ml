@@ -1,6 +1,9 @@
 include Schema_types
 
-type t = candidate
+type t =
+  { data : candidate
+  ; syntax : Syntax.renderer option
+  }
 
 let origin ?column ?last path line =
   { path; line; last = Option.value ~default:line last; column }
@@ -20,7 +23,14 @@ let form
   { name; args; identity; assigns; cardinality; emit; origins; docs; review }
 ;;
 
-let data t = t
+let data t = t.data
+
+let render_syntax t ~at ~start value =
+  match t.syntax with
+  | Some render -> render ~at ~start value
+  | None -> Source.fail "%s: missing grammar for %s" at start
+;;
+
 let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
 
 let address ?(family = Both) ?(prefix = false) ?(zone = false) () =
@@ -29,16 +39,18 @@ let address ?(family = Both) ?(prefix = false) ?(zone = false) () =
 
 let form_id scope (form : form) = scope.id ^ "." ^ form.name
 
-let scope t id =
+let find_scope t id =
   match List.find_opt (fun s -> s.id = id) t.scopes with
   | Some s -> s
   | None -> Source.fail "unknown scope %S in %s" id t.language
 ;;
 
+let scope t id = find_scope t.data id
+
 let select t id =
   Source.protect (fun () ->
     let root = (scope t id).id in
-    { t with root })
+    { t with data = { t.data with root } })
 ;;
 
 let fail = Source.fail
@@ -146,6 +158,7 @@ let rec check_kind at = function
     text "lexeme pattern" pattern;
     let (_ : string -> bool) = Lexical.compile pattern in
     ()
+  | Syntax id -> text "syntax start" id
   | Ip { family = V4; zone = true; _ } ->
     fail "%s does not allow zones on IPv4 addresses" at
   | Word
@@ -270,7 +283,7 @@ let check_form t scope (f : form) =
 
 let check_scopes t =
   distinct "scope" (List.map (fun s -> s.id) t.scopes);
-  ignore (scope t t.root);
+  ignore (find_scope t t.root);
   let declarations =
     List.concat_map
       (fun s ->
@@ -281,7 +294,7 @@ let check_scopes t =
     |> Names.of_list
   in
   let choice id =
-    let variants = (scope t id).forms in
+    let variants = (find_scope t id).forms in
     if variants = [] then fail "empty variant scope %s" id;
     List.iter
       (fun (f : form) ->
@@ -308,7 +321,7 @@ let check_scopes t =
                 | _, Variant child -> productive (Names.add id seen) child
                 | _ -> true)
               f.args)
-         (scope t id).forms
+         (find_scope t id).forms
   in
   let rec visit path done_ s =
     if Names.mem s.id path then fail "cyclic block reference at %s" s.id;
@@ -321,7 +334,7 @@ let check_scopes t =
       List.iter (check_form t s) s.forms;
       let rec edge seen = function
         | key, Optional_arg { item; _ } -> edge seen (key, item)
-        | _, Block id -> visit path seen (scope t id)
+        | _, Block id -> visit path seen (find_scope t id)
         | _, (Variant id | Series { scope = id; _ }) ->
           choice id;
           if not (productive Names.empty id) then fail "unproductive variant scope %s" id;
@@ -371,7 +384,7 @@ let check t =
     check_scopes t;
     List.iter
       (fun e ->
-         let s = scope t e.scope in
+         let s = find_scope t e.scope in
          text "exclusion name" e.name;
          text "exclusion reason" e.reason;
          if e.count <= 0 then fail "invalid exclusion count for %s" e.name;
@@ -379,17 +392,40 @@ let check t =
          then fail "%s.%s both selected and excluded" e.scope e.name;
          check_origin t e.name e.origin)
       t.excluded;
-    { t with
-      files = List.sort compare t.files
-    ; program =
-        Option.map
-          (fun p ->
-             { p with
-               operators = List.sort compare p.operators
-             ; attributes = List.sort compare p.attributes
-             ; exits = List.sort compare p.exits
-             })
-          t.program
-    ; scopes = List.sort (fun a b -> String.compare a.id b.id) t.scopes
-    })
+    let rec start = function
+      | Syntax id -> Some id
+      | Optional_arg { item; _ } -> start item
+      | _ -> None
+    in
+    let starts =
+      List.concat_map
+        (fun s ->
+           List.concat_map
+             (fun (f : form) -> List.filter_map (fun (_, kind) -> start kind) f.args)
+             s.forms)
+        t.scopes
+    in
+    let syntax =
+      match starts, t.grammar with
+      | [], None -> None
+      | _, None -> fail "missing grammar for syntax arguments"
+      | [], Some _ -> fail "unused grammar"
+      | _, Some g -> Some (Syntax.compile ~check:(check_origin t) ~starts g)
+    in
+    let data =
+      { t with
+        files = List.sort compare t.files
+      ; program =
+          Option.map
+            (fun p ->
+               { p with
+                 operators = List.sort compare p.operators
+               ; attributes = List.sort compare p.attributes
+               ; exits = List.sort compare p.exits
+               })
+            t.program
+      ; scopes = List.sort (fun a b -> String.compare a.id b.id) t.scopes
+      }
+    in
+    { data; syntax })
 ;;

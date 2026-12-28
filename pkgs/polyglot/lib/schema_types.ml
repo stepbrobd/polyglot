@@ -58,6 +58,7 @@ type kind =
       ; prefix : bool
       ; zone : bool
       }
+  | Syntax of string
   | Variant of string
   | Series of
       { scope : string
@@ -68,6 +69,22 @@ type kind =
   | Parameters
   | Locals
   | Commands of finish
+
+type token =
+  | Fixed of string
+  | Pattern of string
+  | Choices of string list
+
+type production =
+  { tag : string
+  ; symbols : string list
+  ; origin : origin
+  }
+
+type grammar =
+  { tokens : (string * token) list
+  ; rules : (string * production list) list
+  }
 
 type piece =
   | Literal of string
@@ -149,6 +166,7 @@ type candidate =
   ; url : string option
   ; files : (string * string) list
   ; root : string
+  ; grammar : grammar option
   ; program : program option
   ; scopes : scope list
   ; excluded : exclusion list

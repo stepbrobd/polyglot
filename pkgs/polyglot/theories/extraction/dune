@@ -2,6 +2,8 @@
  (prelude Extract)
  (theories Polyglot Stdlib)
  (extracted_files
+  derivation.ml
+  derivation.mli
   flow.ml
   flow.mli
   grouping.ml

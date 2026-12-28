@@ -48,6 +48,7 @@ let candidate ?(args = args) program =
   ; url = None
   ; files = [ "grammar", Source.digest "" ]
   ; root = "config"
+  ; grammar = None
   ; program
   ; scopes = [ { id = "config"; forms = [ fn ] } ]
   ; excluded = []

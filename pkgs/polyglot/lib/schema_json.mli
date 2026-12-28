@@ -6,11 +6,14 @@ module Encode : sig
   val source : Schema.candidate -> Json.t
   val host : Schema.candidate -> Json.t
   val program_fields : Schema.program option -> Json.fields
+  val grammar : Schema.grammar -> Json.t
+  val terminal : Schema.token -> Json.t
   val form : Schema.form -> Json.fields
   val exclusion : Schema.exclusion -> Json.t
 end
 
 module Decode : sig
+  val grammar : Json.t -> Schema.grammar
   val source : Json.t -> string option * (string * string) list
   val origin : Json.t -> Schema.origin
 end

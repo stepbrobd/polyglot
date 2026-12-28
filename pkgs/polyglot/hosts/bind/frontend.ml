@@ -188,6 +188,7 @@ let read ~descriptors root =
         ; url = Some ("https://github.com/isc-projects/bind9/blob/v" ^ version)
         ; files = ("descriptors.json", Source.digest bytes) :: Source.files source
         ; root = "named"
+        ; grammar = None
         ; program = None
         ; scopes
         ; excluded

@@ -1,5 +1,5 @@
 (tests
- (names rendering programs)
+ (names rendering programs derivations)
  (libraries
   polyglot
   polyglot_native

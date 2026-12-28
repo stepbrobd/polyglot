@@ -47,7 +47,7 @@ jq -e '
   any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","template","bgp","<name>","local","as"]) and
   .trace["bgp.hold-time"].access == "restricted" and
   .trace["bgp.hold-time"].typedness.value == "range_or_reference" and
-  .trace["root.function"].verification == "Template.complete_spec"
+  .trace["root.function"].verification.template == "Template.complete_spec"
 ' "$out/inventory.json"
 # require the definition only when the schema offers symbolic numbers
 jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json

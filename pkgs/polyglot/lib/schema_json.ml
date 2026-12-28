@@ -18,6 +18,22 @@ module Encode = struct
        @ optional "column" (fun c -> `Int c) o.column)
   ;;
 
+  let terminal = function
+    | Fixed word -> string word
+    | Pattern pattern -> `Assoc [ "pattern", string pattern ]
+    | Choices words -> `Assoc [ "choices", list string words ]
+  ;;
+
+  let grammar g =
+    let branch p =
+      let tag =
+        if String.concat " " p.symbols = p.tag then [] else [ "tag", string p.tag ]
+      in
+      `Assoc (tag @ [ "symbols", list string p.symbols; "origin", origin p.origin ])
+    in
+    `Assoc [ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
+  ;;
+
   let length limit = "length", `Assoc [ "max", `Int limit ]
 
   let arg (name, kind) =
@@ -76,6 +92,7 @@ module Encode = struct
         in
         let flag name x = if x then [ name, `Bool true ] else [] in
         "ip", family @ flag "prefix" prefix @ flag "zone" zone
+      | Syntax start -> "syntax", [ token "start" start ]
       | Variant scope -> "variant", [ token "scope" scope ]
       | Series { scope; separator; terminator } ->
         ( "series"
@@ -189,6 +206,7 @@ let encode schema =
      ; "scopes", `Assoc (List.map scope t.scopes)
      ; "excluded", list exclusion t.excluded
      ]
+     @ optional "grammar" grammar t.grammar
      @ program_fields t.program)
 ;;
 
@@ -222,6 +240,36 @@ module Decode = struct
     ; line
     ; last = Option.value ~default:line (optional (int "last") (r "last"))
     ; column = optional (int "column") (r "column")
+    }
+  ;;
+
+  let grammar value =
+    let r = record "grammar" [ "tokens"; "rules" ] value in
+    let token (name, value) =
+      let kind =
+        match value with
+        | `String _ -> Fixed (string name value)
+        | `Assoc [ ("pattern", pattern) ] -> Pattern (string name pattern)
+        | `Assoc [ ("choices", choices) ] -> Choices (items name (string name) choices)
+        | _ -> mismatch name "a literal, pattern or set of spellings" value
+      in
+      name, kind
+    in
+    let production lhs value =
+      let get =
+        record ~defaults:[ "tag", `Null ] lhs [ "tag"; "symbols"; "origin" ] value
+      in
+      let symbols = items lhs (string lhs) (get "symbols") in
+      let tag =
+        Option.value
+          ~default:(String.concat " " symbols)
+          (optional (string lhs) (get "tag"))
+      in
+      { tag; symbols; origin = origin (get "origin") }
+    in
+    let rule (name, choices) = name, items name (production name) choices in
+    { tokens = List.map token (fields "tokens" (r "tokens"))
+    ; rules = List.map rule (fields "rules" (r "rules"))
     }
   ;;
 
@@ -291,6 +339,7 @@ module Decode = struct
         in
         ( List.filter (fun k -> List.mem_assoc k fields) [ "family"; "prefix"; "zone" ]
         , Ip { family; prefix = flag "prefix"; zone = flag "zone" } )
+      | "syntax" -> [ "start" ], Syntax (text r "start")
       | "variant" -> [ "scope" ], Variant (text r "scope")
       | "series" ->
         ( [ "scope"; "separator"; "terminator" ]
@@ -459,7 +508,7 @@ module Decode = struct
     if revision <> format then Source.fail "unsupported schema format %d" revision;
     let r =
       record
-        ~defaults:[ "program", `Null ]
+        ~defaults:[ "program", `Null; "grammar", `Null ]
         "schema"
         [ "format"
         ; "compiler"
@@ -467,6 +516,7 @@ module Decode = struct
         ; "source"
         ; "root"
         ; "program"
+        ; "grammar"
         ; "scopes"
         ; "excluded"
         ]
@@ -480,6 +530,7 @@ module Decode = struct
     ; url
     ; files
     ; root = text r "root"
+    ; grammar = optional grammar (r "grammar")
     ; program = optional program (r "program")
     ; scopes = List.map scope (fields "scopes" (r "scopes"))
     ; excluded = items "excluded" exclusion (r "excluded")
