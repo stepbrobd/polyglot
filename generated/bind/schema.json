@@ -1710,6 +1710,38 @@
         }
       },
       {
+        "name": "zone-included",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "class", "kind": "word", "optional": { "prefix": " " } },
+          { "name": "body", "kind": "block", "scope": "zone.included" }
+        ],
+        "emit": [
+          "zone ",
+          { "arg": "name" },
+          { "arg": "class" },
+          " {\n",
+          { "arg": "body" },
+          "\n};"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2207, "last": 2434 }
+        ],
+        "identity": "name",
+        "docs": {
+          "text": "Specifies the zone in a BIND 9 configuration.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zone",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7056,
+            "last": 7058
+          }
+        },
+        "review": "Use when an included file supplies type or in-view. BIND checks the combined clauses against the resulting zone type."
+      },
+      {
         "name": "include",
         "cardinality": "many",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -14306,6 +14338,38 @@
         }
       },
       {
+        "name": "zone-included",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          { "name": "class", "kind": "word", "optional": { "prefix": " " } },
+          { "name": "body", "kind": "block", "scope": "zone.included" }
+        ],
+        "emit": [
+          "zone ",
+          { "arg": "name" },
+          { "arg": "class" },
+          " {\n",
+          { "arg": "body" },
+          "\n};"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2207, "last": 2434 }
+        ],
+        "identity": "name",
+        "docs": {
+          "text": "Specifies the zone in a BIND 9 configuration.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zone",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7056,
+            "last": 7058
+          }
+        },
+        "review": "Use when an included file supplies type or in-view. BIND checks the combined clauses against the resulting zone type."
+      },
+      {
         "name": "include",
         "cardinality": "many",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -15596,6 +15660,2124 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      }
+    ],
+    "zone.included": [
+      {
+        "name": "allow-notify",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 3 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 3 }
+        ],
+        "docs": {
+          "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-notify",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2853,
+            "last": 2855
+          }
+        }
+      },
+      {
+        "name": "allow-query",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 4 },
+          { "path": "doc/misc/primary.zoneopt", "line": 3 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 3 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 4 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 3 },
+          { "path": "doc/misc/stub.zoneopt", "line": 3 }
+        ],
+        "docs": {
+          "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-query",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2908,
+            "last": 2910
+          }
+        }
+      },
+      {
+        "name": "allow-query-on",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 5 },
+          { "path": "doc/misc/primary.zoneopt", "line": 4 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 4 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 5 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 4 },
+          { "path": "doc/misc/stub.zoneopt", "line": 4 }
+        ],
+        "docs": {
+          "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-query-on",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2918,
+            "last": 2920
+          }
+        }
+      },
+      {
+        "name": "allow-transfer",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65534 ] ]
+          },
+          {
+            "name": "transport",
+            "kind": "escaped",
+            "optional": { "prefix": " transport " }
+          },
+          {
+            "name": "aml",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "allow-transfer",
+          { "arg": "port" },
+          { "arg": "transport" },
+          " { ",
+          { "arg": "aml" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 6 },
+          { "path": "doc/misc/primary.zoneopt", "line": 5 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 6 },
+          { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
+        ],
+        "docs": {
+          "text": "Defines an `address_match_list` of hosts that are allowed to transfer the zone information from this server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-transfer",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3037,
+            "last": 3039
+          }
+        }
+      },
+      {
+        "name": "allow-update",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 6 } ],
+        "docs": {
+          "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2994,
+            "last": 2996
+          }
+        }
+      },
+      {
+        "name": "allow-update-forwarding",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "match",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
+        ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 7 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 7 }
+        ],
+        "docs": {
+          "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-update-forwarding",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3013,
+            "last": 3015
+          }
+        }
+      },
+      {
+        "name": "also-notify",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "variant",
+            "optional": { "prefix": " source " },
+            "scope": "sockaddr4wild"
+          },
+          {
+            "name": "source-v6",
+            "kind": "variant",
+            "optional": { "prefix": " source-v6 " },
+            "scope": "v6addrportwild"
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "also-notify",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "bin/named/config.c", "line": 624, "last": 637 },
+          { "path": "doc/misc/mirror.zoneopt", "line": 8 },
+          { "path": "doc/misc/primary.zoneopt", "line": 7 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 8 }
+        ],
+        "docs": {
+          "text": "Defines one or more hosts that are sent ``NOTIFY`` messages when zone changes occur.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-also-notify",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3440,
+            "last": 3442
+          }
+        }
+      },
+      {
+        "name": "check-dup-records",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "fail", "warn", "ignore" ]
+          }
+        ],
+        "emit": [ "check-dup-records ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 8 } ],
+        "docs": {
+          "text": "Checks primary zones for records that are treated as different by DNSSEC but are semantically equal in plain DNS.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-dup-records",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2645,
+            "last": 2647
+          }
+        }
+      },
+      {
+        "name": "check-integrity",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "check-integrity ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 9 } ],
+        "docs": {
+          "text": "Performs post-load zone integrity checks on primary zones.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-integrity",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2671,
+            "last": 2673
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "check-mx",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "fail", "warn", "ignore" ]
+          }
+        ],
+        "emit": [ "check-mx ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 10 } ],
+        "docs": {
+          "text": "Checks whether an MX record appears to refer to an IP address.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-mx",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2653,
+            "last": 2655
+          }
+        }
+      },
+      {
+        "name": "check-mx-cname",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "fail", "warn", "ignore" ]
+          }
+        ],
+        "emit": [ "check-mx-cname ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 11 } ],
+        "docs": {
+          "text": "Sets the response to MX records that refer to CNAMEs.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-mx-cname",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2691,
+            "last": 2693
+          }
+        }
+      },
+      {
+        "name": "check-names",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "fail", "warn", "ignore" ]
+          }
+        ],
+        "emit": [ "check-names ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/hint.zoneopt", "line": 3 },
+          { "path": "doc/misc/mirror.zoneopt", "line": 9 },
+          { "path": "doc/misc/primary.zoneopt", "line": 12 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 9 },
+          { "path": "doc/misc/stub.zoneopt", "line": 5 }
+        ],
+        "docs": {
+          "text": "Restricts the character set and syntax of certain domain names in primary files and/or DNS responses received from the network.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-names",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2617,
+            "last": 2619
+          }
+        }
+      },
+      {
+        "name": "check-sibling",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "check-sibling ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 13 } ],
+        "docs": {
+          "text": "Specifies whether to check for sibling glue when performing integrity checks.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-sibling",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2705,
+            "last": 2707
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "check-spf",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "enum", "tokens": [ "warn", "ignore" ] }
+        ],
+        "emit": [ "check-spf ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 14 } ],
+        "docs": {
+          "text": "Specifies whether to check for a TXT Sender Policy Framework record, if an SPF record is present.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-spf",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2712,
+            "last": 2714
+          }
+        }
+      },
+      {
+        "name": "check-srv-cname",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "fail", "warn", "ignore" ]
+          }
+        ],
+        "emit": [ "check-srv-cname ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 15 } ],
+        "docs": {
+          "text": "Sets the response to SRV records that refer to CNAMEs.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-srv-cname",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2698,
+            "last": 2700
+          }
+        }
+      },
+      {
+        "name": "check-svcb",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "check-svcb ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 16 } ],
+        "docs": {
+          "text": "Specifies whether to perform additional checks on SVCB records.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-svcb",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2720,
+            "last": 2722
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "check-wildcard",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "check-wildcard ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 17 } ],
+        "docs": {
+          "text": "Checks for non-terminal wildcards.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-check-wildcard",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2661,
+            "last": 2663
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "checkds",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "explicit" ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "checkds ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 18 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 10 }
+        ],
+        "docs": {
+          "text": "Controls whether ``DS`` queries are sent to parental agents.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-checkds",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 6872,
+            "last": 6874
+          }
+        }
+      },
+      {
+        "name": "database",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "database ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 10 },
+          { "path": "doc/misc/primary.zoneopt", "line": 19 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 11 },
+          { "path": "doc/misc/stub.zoneopt", "line": 6 }
+        ],
+        "docs": {
+          "text": "Specifies the type of database to be used to store zone data.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-database",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7457,
+            "last": 7459
+          }
+        }
+      },
+      {
+        "name": "dialup",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [
+              "notify", "notify-passive", "passive", "refresh"
+            ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "dialup ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 20 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 12 },
+          { "path": "doc/misc/stub.zoneopt", "line": 7 }
+        ],
+        "docs": {
+          "text": "Concentrates zone maintenance so that all transfers take place once every `heartbeat-interval`, ideally during a single call.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dialup",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1996,
+            "last": 1998
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
+        "name": "dlz",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "dlz ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 21 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 5 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 13 }
+        ]
+      },
+      {
+        "name": "dnskey-sig-validity",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "dnskey-sig-validity ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 22 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 14 }
+        ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-dnskey-kskonly",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-dnskey-kskonly ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 23 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 15 }
+        ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-loadkeys-interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "dnssec-loadkeys-interval ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 24 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 16 }
+        ],
+        "docs": {
+          "text": "Sets the frequency of automatic checks of the DNSSEC key repository.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnssec-loadkeys-interval",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1785,
+            "last": 1787
+          }
+        }
+      },
+      {
+        "name": "dnssec-policy",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 25 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 17 }
+        ],
+        "docs": {
+          "text": "Defines a key and signing policy (KASP) for zones.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnssec-policy",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 6472,
+            "last": 6474
+          }
+        }
+      },
+      {
+        "name": "dnssec-secure-to-insecure",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "dnssec-secure-to-insecure ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 26 } ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "dnssec-update-mode",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "maintain", "no-resign" ]
+          }
+        ],
+        "emit": [ "dnssec-update-mode ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 27 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 18 }
+        ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "file",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "file ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/hint.zoneopt", "line": 4 },
+          { "path": "doc/misc/mirror.zoneopt", "line": 11 },
+          { "path": "doc/misc/primary.zoneopt", "line": 28 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 6 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 19 },
+          { "path": "doc/misc/stub.zoneopt", "line": 8 }
+        ],
+        "docs": {
+          "text": "Specifies the zone's filename.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-file",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7478,
+            "last": 7480
+          }
+        }
+      },
+      {
+        "name": "forward",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "enum", "tokens": [ "first", "only" ] }
+        ],
+        "emit": [ "forward ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/forward.zoneopt", "line": 3 },
+          { "path": "doc/misc/primary.zoneopt", "line": 29 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 20 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 5 },
+          { "path": "doc/misc/stub.zoneopt", "line": 9 },
+          { "path": "lib/isccfg/check.c", "line": 3605, "last": 3628 }
+        ],
+        "docs": {
+          "text": "Allows or disallows fallback to recursion if forwarding has failed; it is always used in conjunction with the `forwarders` statement.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forward",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2794,
+            "last": 2796
+          }
+        }
+      },
+      {
+        "name": "forwarders",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "tls",
+            "kind": "escaped",
+            "optional": { "prefix": " tls " }
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "forwarder",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "forwarders",
+          { "arg": "port" },
+          { "arg": "tls" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "bin/named/server.c", "line": 6435, "last": 6442 },
+          { "path": "doc/misc/forward.zoneopt", "line": 4 },
+          { "path": "doc/misc/primary.zoneopt", "line": 30 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 21 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 6 },
+          { "path": "doc/misc/stub.zoneopt", "line": 10 },
+          { "path": "lib/isccfg/check.c", "line": 3605, "last": 3628 }
+        ],
+        "docs": {
+          "text": "Defines one or more resolvers to which queries are forwarded.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2804,
+            "last": 2806
+          }
+        }
+      },
+      {
+        "name": "include",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "include ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "inline-signing",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "inline-signing ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 31 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 22 }
+        ],
+        "docs": {
+          "text": "Specifies whether BIND 9 maintains a separate signed version of a zone.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-inline-signing",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7647,
+            "last": 7649
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "ixfr-from-differences",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "ixfr-from-differences ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 12 },
+          { "path": "doc/misc/primary.zoneopt", "line": 32 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 23 }
+        ],
+        "docs": {
+          "text": "Controls how IXFR transfers are calculated.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-ixfr-from-differences",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2496,
+            "last": 2498
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "journal",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "journal ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 13 },
+          { "path": "doc/misc/primary.zoneopt", "line": 33 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 24 }
+        ],
+        "docs": {
+          "text": "Allows the default journal's filename to be overridden.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-journal",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7499,
+            "last": 7501
+          }
+        }
+      },
+      {
+        "name": "key-directory",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "key-directory ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 34 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 25 }
+        ],
+        "docs": {
+          "text": "Indicates the directory where public and private DNSSEC key files are found.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-key-directory",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1352,
+            "last": 1354
+          }
+        }
+      },
+      {
+        "name": "masterfile-format",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "enum", "tokens": [ "raw", "text" ] }
+        ],
+        "emit": [ "masterfile-format ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 14 },
+          { "path": "doc/misc/primary.zoneopt", "line": 35 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 7 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 26 },
+          { "path": "doc/misc/stub.zoneopt", "line": 11 }
+        ],
+        "docs": {
+          "text": "Specifies the file format of zone files.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-format",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4615,
+            "last": 4617
+          }
+        }
+      },
+      {
+        "name": "masterfile-style",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "full", "relative" ]
+          }
+        ],
+        "emit": [ "masterfile-style ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 15 },
+          { "path": "doc/misc/primary.zoneopt", "line": 36 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 8 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 27 },
+          { "path": "doc/misc/stub.zoneopt", "line": 12 }
+        ],
+        "docs": {
+          "text": "Specifies the format of zone files during a dump, when the `masterfile-format` is ``text``.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-masterfile-style",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4639,
+            "last": 4641
+          }
+        }
+      },
+      {
+        "name": "masters",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "variant",
+            "optional": { "prefix": " source " },
+            "scope": "sockaddr4wild"
+          },
+          {
+            "name": "source-v6",
+            "kind": "variant",
+            "optional": { "prefix": " source-v6 " },
+            "scope": "v6addrportwild"
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "masters",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "bin/named/config.c", "line": 624, "last": 637 },
+          { "path": "descriptors.json", "line": 1, "last": 17386 }
+        ],
+        "review": "BIND flags this declaration as nodoc."
+      },
+      {
+        "name": "max-ixfr-ratio",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[+-]?[0-9]+%"
+          }
+        ],
+        "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 16 },
+          { "path": "doc/misc/primary.zoneopt", "line": 37 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 28 }
+        ],
+        "docs": {
+          "text": "Sets the maximum size for IXFR responses to zone transfer requests.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-ixfr-ratio",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1403,
+            "last": 1405
+          }
+        }
+      },
+      {
+        "name": "max-journal-size",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+          }
+        ],
+        "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 17 },
+          { "path": "doc/misc/primary.zoneopt", "line": 38 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 29 }
+        ],
+        "docs": {
+          "text": "Controls the size of journal files.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-journal-size",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3686,
+            "last": 3688
+          }
+        }
+      },
+      {
+        "name": "max-records",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-records ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 18 },
+          { "path": "doc/misc/primary.zoneopt", "line": 39 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 9 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 30 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 7 },
+          { "path": "doc/misc/stub.zoneopt", "line": 13 }
+        ],
+        "docs": {
+          "text": "Sets the maximum number of records permitted in a zone.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-records",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3703,
+            "last": 3705
+          }
+        }
+      },
+      {
+        "name": "max-records-per-type",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-records-per-type ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 19 },
+          { "path": "doc/misc/primary.zoneopt", "line": 40 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 10 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 31 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 8 },
+          { "path": "doc/misc/stub.zoneopt", "line": 14 }
+        ],
+        "docs": {
+          "text": "Sets the maximum number of records that can be stored in an RRset.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-records-per-type",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3710,
+            "last": 3712
+          }
+        }
+      },
+      {
+        "name": "max-refresh-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-refresh-time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 20 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 32 },
+          { "path": "doc/misc/stub.zoneopt", "line": 15 }
+        ],
+        "docs": {
+          "text": "Limits the zone refresh interval to no less often than the specified value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-refresh-time",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4510,
+            "last": 4512
+          }
+        }
+      },
+      {
+        "name": "max-retry-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-retry-time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 21 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 33 },
+          { "path": "doc/misc/stub.zoneopt", "line": 16 }
+        ],
+        "docs": {
+          "text": "Limits the zone refresh retry interval to no less often than the specified value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-retry-time",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4542,
+            "last": 4544
+          }
+        }
+      },
+      {
+        "name": "max-transfer-idle-in",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-transfer-idle-in ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 22 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 34 },
+          { "path": "doc/misc/stub.zoneopt", "line": 17 }
+        ],
+        "docs": {
+          "text": "Specifies the number of minutes after which inbound zone transfers making no progress are terminated.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-idle-in",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3479,
+            "last": 3481
+          }
+        }
+      },
+      {
+        "name": "max-transfer-idle-out",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-transfer-idle-out ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 23 },
+          { "path": "doc/misc/primary.zoneopt", "line": 41 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 35 }
+        ],
+        "docs": {
+          "text": "Specifies the number of minutes after which outbound zone transfers making no progress are terminated.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-idle-out",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3501,
+            "last": 3503
+          }
+        }
+      },
+      {
+        "name": "max-transfer-time-in",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-transfer-time-in ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 24 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 36 },
+          { "path": "doc/misc/stub.zoneopt", "line": 18 }
+        ],
+        "docs": {
+          "text": "Specifies the number of minutes after which inbound zone transfers are terminated.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-time-in",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3471,
+            "last": 3473
+          }
+        }
+      },
+      {
+        "name": "max-transfer-time-out",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-transfer-time-out ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 25 },
+          { "path": "doc/misc/primary.zoneopt", "line": 42 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 37 }
+        ],
+        "docs": {
+          "text": "Specifies the number of minutes after which outbound zone transfers are terminated.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-transfer-time-out",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3493,
+            "last": 3495
+          }
+        }
+      },
+      {
+        "name": "max-types-per-name",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "max-types-per-name ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 26 },
+          { "path": "doc/misc/primary.zoneopt", "line": 43 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 11 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 38 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 9 },
+          { "path": "doc/misc/stub.zoneopt", "line": 19 }
+        ],
+        "docs": {
+          "text": "Sets the maximum number of RR types that can be stored for an owner name.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-types-per-name",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3725,
+            "last": 3727
+          }
+        }
+      },
+      {
+        "name": "max-zone-ttl",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "alternatives": [ "unlimited" ],
+            "pattern": "[Pp0-9][a-zA-Z0-9.]*"
+          }
+        ],
+        "emit": [ "max-zone-ttl ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 44 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 12 }
+        ],
+        "docs": {
+          "text": "Specifies a maximum permissible time-to-live (TTL) value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-max-zone-ttl",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1857,
+            "last": 1859
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
+        "name": "min-refresh-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "min-refresh-time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 27 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 39 },
+          { "path": "doc/misc/stub.zoneopt", "line": 20 }
+        ],
+        "docs": {
+          "text": "Limits the zone refresh interval to no more often than the specified value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-min-refresh-time",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4494,
+            "last": 4496
+          }
+        }
+      },
+      {
+        "name": "min-retry-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "min-retry-time ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 28 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 40 },
+          { "path": "doc/misc/stub.zoneopt", "line": 21 }
+        ],
+        "docs": {
+          "text": "Limits the zone refresh retry interval to no more often than the specified value, in seconds.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-min-retry-time",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4526,
+            "last": 4528
+          }
+        }
+      },
+      {
+        "name": "min-transfer-rate-in",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "traffic_bytes",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "time_minutes",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "min-transfer-rate-in",
+          " ",
+          { "arg": "traffic_bytes" },
+          " ",
+          { "arg": "time_minutes" },
+          ";"
+        ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 29 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 41 },
+          { "path": "doc/misc/stub.zoneopt", "line": 22 }
+        ],
+        "docs": {
+          "text": "Specifies the minimum traffic rate below which inbound zone transfers are terminated.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-min-transfer-rate-in",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3461,
+            "last": 3463
+          }
+        }
+      },
+      {
+        "name": "multi-master",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "multi-master ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 30 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 42 },
+          { "path": "doc/misc/stub.zoneopt", "line": 23 }
+        ],
+        "docs": {
+          "text": "Controls whether serial number mismatch errors are logged.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-multi-master",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2523,
+            "last": 2525
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "notify",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "explicit", "master-only", "primary-only" ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "notify ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 31 },
+          { "path": "doc/misc/primary.zoneopt", "line": 45 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 43 }
+        ],
+        "docs": {
+          "text": "Controls whether ``NOTIFY`` messages are sent on zone changes.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2160,
+            "last": 2162
+          }
+        }
+      },
+      {
+        "name": "notify-defer",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "notify-defer ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 32 },
+          { "path": "doc/misc/primary.zoneopt", "line": 46 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 44 }
+        ],
+        "docs": {
+          "text": "Sets the defer time (in seconds) before sending NOTIFY messages for a zone.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-defer",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4698,
+            "last": 4700
+          }
+        }
+      },
+      {
+        "name": "notify-delay",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "notify-delay ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 33 },
+          { "path": "doc/misc/primary.zoneopt", "line": 47 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 45 }
+        ],
+        "docs": {
+          "text": "Sets the delay (in seconds) between sending sets of NOTIFY messages for a zone.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-delay",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4721,
+            "last": 4723
+          }
+        }
+      },
+      {
+        "name": "notify-source",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
+        ],
+        "emit": [ "notify-source ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 34 },
+          { "path": "doc/misc/primary.zoneopt", "line": 48 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 46 }
+        ],
+        "docs": {
+          "text": "Defines the IPv4 address (and optional port) to be used for outgoing ``NOTIFY`` messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-source",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3650,
+            "last": 3652
+          }
+        }
+      },
+      {
+        "name": "notify-source-v6",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
+        ],
+        "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 35 },
+          { "path": "doc/misc/primary.zoneopt", "line": 49 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 47 }
+        ],
+        "docs": {
+          "text": "Defines the IPv6 address (and optional port) to be used for outgoing ``NOTIFY`` messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-source-v6",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3670,
+            "last": 3672
+          }
+        }
+      },
+      {
+        "name": "notify-to-soa",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "notify-to-soa ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 50 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 48 }
+        ],
+        "docs": {
+          "text": "Controls whether the name servers in the NS RRset are checked against the SOA MNAME.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-notify-to-soa",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2180,
+            "last": 2182
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "nsec3-test-zone",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "nsec3-test-zone ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 51 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 49 }
+        ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as testonly."
+      },
+      {
+        "name": "parental-agents",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "variant",
+            "optional": { "prefix": " source " },
+            "scope": "sockaddr4wild"
+          },
+          {
+            "name": "source-v6",
+            "kind": "variant",
+            "optional": { "prefix": " source-v6 " },
+            "scope": "v6addrportwild"
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "parental-agents",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "bin/named/config.c", "line": 624, "last": 637 },
+          { "path": "doc/misc/primary.zoneopt", "line": 52 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 50 }
+        ]
+      },
+      {
+        "name": "parental-source",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
+        ],
+        "emit": [ "parental-source ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 53 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 51 }
+        ],
+        "docs": {
+          "text": "Specifies which local IPv4 source address is used to send parental DS queries.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-parental-source",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 6892,
+            "last": 6894
+          }
+        }
+      },
+      {
+        "name": "parental-source-v6",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
+        ],
+        "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 54 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 52 }
+        ],
+        "docs": {
+          "text": "Specifies which local IPv6 source address is used to send parental DS queries.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-parental-source-v6",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 6910,
+            "last": 6912
+          }
+        }
+      },
+      {
+        "name": "primaries",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 65535 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "variant",
+            "optional": { "prefix": " source " },
+            "scope": "sockaddr4wild"
+          },
+          {
+            "name": "source-v6",
+            "kind": "variant",
+            "optional": { "prefix": " source-v6 " },
+            "scope": "v6addrportwild"
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "primaries",
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }",
+          ";"
+        ],
+        "origins": [
+          { "path": "bin/named/config.c", "line": 624, "last": 637 },
+          { "path": "doc/misc/mirror.zoneopt", "line": 36 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 13 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 53 },
+          { "path": "doc/misc/stub.zoneopt", "line": 24 }
+        ],
+        "docs": {
+          "text": "Defines one or more servers that zone transfer can be requested from.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-primaries",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3519,
+            "last": 3521
+          }
+        }
+      },
+      {
+        "name": "request-expire",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "request-expire ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 37 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 54 }
+        ],
+        "docs": {
+          "text": "Specifies whether the local server requests the EDNS EXPIRE value, when acting as a secondary.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-request-expire",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2470,
+            "last": 2472
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "request-ixfr",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "request-ixfr ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 38 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 55 }
+        ],
+        "docs": {
+          "text": "Controls whether a secondary requests an incremental zone transfer (IXFR) or a full zone transfer (AXFR).",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-request-ixfr",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2449,
+            "last": 2451
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "serial-update-method",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [ "date", "increment", "unixtime" ]
+          }
+        ],
+        "emit": [ "serial-update-method ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 55 } ],
+        "docs": {
+          "text": "Specifies the update method to be used for the zone serial number in the SOA record.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-serial-update-method",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1894,
+            "last": 1896
+          }
+        }
+      },
+      {
+        "name": "server-addresses",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "netaddr",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "server-addresses ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 10 } ],
+        "docs": {
+          "text": "Specifies a list of IP addresses to which queries should be sent in recursive resolution for a static-stub zone.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-server-addresses",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7552,
+            "last": 7554
+          }
+        }
+      },
+      {
+        "name": "server-names",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "strings",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "server-names ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 11 } ],
+        "docs": {
+          "text": "Specifies a list of domain names of name servers that act as authoritative servers of a static-stub zone.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-server-names",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7577,
+            "last": 7579
+          }
+        }
+      },
+      {
+        "name": "sig-signing-nodes",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "sig-signing-nodes ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 56 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 56 }
+        ],
+        "docs": {
+          "text": "Specifies the maximum number of nodes to be examined in each quantum, when signing a zone with a new DNSKEY.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-nodes",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4462,
+            "last": 4464
+          }
+        }
+      },
+      {
+        "name": "sig-signing-signatures",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "sig-signing-signatures ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 57 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 57 }
+        ],
+        "docs": {
+          "text": "Specifies the threshold for the number of signatures that terminates processing a quantum, when signing a zone with a new DNSKEY.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-signatures",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4468,
+            "last": 4470
+          }
+        }
+      },
+      {
+        "name": "sig-signing-type",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "sig-signing-type ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 58 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 58 }
+        ],
+        "docs": {
+          "text": "Specifies a private RDATA type to use when generating signing-state records.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-sig-signing-type",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4474,
+            "last": 4476
+          }
+        }
+      },
+      {
+        "name": "sig-validity-interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "validity",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "re-sign",
+            "kind": "integer",
+            "optional": { "prefix": " " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "sig-validity-interval",
+          " ",
+          { "arg": "validity" },
+          { "arg": "re-sign" },
+          ";"
+        ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 59 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 59 }
+        ],
+        "review": "BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "transfer-source",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
+        ],
+        "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 39 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 60 },
+          { "path": "doc/misc/stub.zoneopt", "line": 25 }
+        ],
+        "docs": {
+          "text": "Defines which local IPv4 address(es) are bound to TCP connections used to fetch zones transferred inbound by the server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-transfer-source",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3618,
+            "last": 3620
+          }
+        }
+      },
+      {
+        "name": "transfer-source-v6",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
+        ],
+        "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 40 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 61 },
+          { "path": "doc/misc/stub.zoneopt", "line": 26 }
+        ],
+        "docs": {
+          "text": "Defines which local IPv6 address(es) are bound to TCP connections used to fetch zones transferred inbound by the server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-transfer-source-v6",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3643,
+            "last": 3645
+          }
+        }
+      },
+      {
+        "name": "try-tcp-refresh",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "try-tcp-refresh ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 41 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 62 }
+        ],
+        "docs": {
+          "text": "Specifies that BIND 9 should attempt to refresh a zone using TCP if UDP queries fail.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-try-tcp-refresh",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2755,
+            "last": 2757
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "update-check-ksk",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "update-check-ksk ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/primary.zoneopt", "line": 60 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 63 }
+        ],
+        "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "update-policy",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "variant", "scope": "update" } ],
+        "emit": [ "update-policy ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 61 } ],
+        "docs": {
+          "text": "Sets fine-grained rules to allow or deny dynamic updates (DDNS), based on requester identity, updated content, etc.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-update-policy",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7688,
+            "last": 7690
+          }
+        }
+      },
+      {
+        "name": "zero-no-soa-ttl",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
+        ],
+        "emit": [ "zero-no-soa-ttl ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 42 },
+          { "path": "doc/misc/primary.zoneopt", "line": 62 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 64 }
+        ],
+        "docs": {
+          "text": "Specifies whether to set the time to live (TTL) of the SOA record to zero, when returning authoritative negative responses to SOA queries.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zero-no-soa-ttl",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 2730,
+            "last": 2732
+          }
+        },
+        "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "zone-statistics",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "boolean",
+            "alternatives": [ "full", "terse", "none" ],
+            "yes": "yes",
+            "no": "no"
+          }
+        ],
+        "emit": [ "zone-statistics ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "doc/misc/mirror.zoneopt", "line": 43 },
+          { "path": "doc/misc/primary.zoneopt", "line": 63 },
+          { "path": "doc/misc/redirect.zoneopt", "line": 14 },
+          { "path": "doc/misc/secondary.zoneopt", "line": 65 },
+          { "path": "doc/misc/static-stub.zoneopt", "line": 12 },
+          { "path": "doc/misc/stub.zoneopt", "line": 27 }
+        ],
+        "docs": {
+          "text": "Controls the level of statistics gathered for all zones.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-zone-statistics",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1916,
+            "last": 1918
+          }
+        }
       }
     ],
     "zone.mirror": [

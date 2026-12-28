@@ -1,5 +1,22 @@
 open Polyglot
 
+let zone_form ~docs ~origins ?review kind fields tag =
+  let open Schema in
+  form
+    ~identity:"name"
+    ~cardinality:Many
+    ?docs:(docs "zone")
+    ~origins
+    ?review
+    ("zone-" ^ kind)
+    ([ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word ]
+     @ fields
+     @ [ "body", Block ("zone." ^ kind) ])
+    ([ Literal "zone "; Argument "name"; Argument "class"; Literal " {\n" ]
+     @ tag
+     @ [ Argument "body"; Literal "\n};" ])
+;;
+
 let zone ~docs rows (kind, (header : _ Export.row)) =
   let open Schema in
   let scope = Export.Zone kind in
@@ -14,18 +31,30 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
       [ "view", Matches.quoted ], [ Literal "in-view "; Argument "view"; Literal ";\n" ]
     else [], [ Literal ("type " ^ kind ^ ";\n") ]
   in
-  form
-    ~identity:"name"
-    ~cardinality:Many
-    ?docs:(docs "zone")
-    ~origins:[ header.origin; row.origin ]
-    ("zone-" ^ kind)
-    ([ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word ]
-     @ fields
-     @ [ "body", Block (Export.id scope) ])
-    ([ Literal "zone "; Argument "name"; Argument "class"; Literal " {\n" ]
-     @ tag
-     @ [ Argument "body"; Literal "\n};" ])
+  zone_form ~docs ~origins:[ header.origin; row.origin ] kind fields tag
+;;
+
+(* when an include supplies the discriminator the remaining fields may
+   come from any zone type, but their argument types must agree *)
+let included_zone scopes =
+  let open Schema in
+  let add acc (f : form) =
+    match List.assoc_opt f.name acc with
+    | None -> (f.name, f) :: acc
+    | Some previous ->
+      if { f with origins = [] } <> { previous with origins = [] }
+      then Source.fail "conflicting zone signatures for %s" f.name;
+      let origins = List.sort_uniq compare (previous.origins @ f.origins) in
+      (f.name, { f with origins }) :: List.remove_assoc f.name acc
+  in
+  let forms =
+    List.filter (fun s -> String.starts_with ~prefix:"zone." s.id) scopes
+    |> List.concat_map (fun s -> s.forms)
+    |> List.fold_left add []
+    |> List.sort compare
+    |> List.map snd
+  in
+  { id = "zone.included"; forms }
 ;;
 
 let alternatives zones scopes excluded registrations =
@@ -82,7 +111,18 @@ let read ~descriptors root =
     let named = C_source.read source "lib/isccfg/namedconf.c" in
     let ports = Port.read source ~parser in
     let docs = Manual.read ~version source in
-    let zones = List.map (zone ~docs rows) headers in
+    let included =
+      zone_form
+        ~docs
+        ~origins:[ C_source.origin parser "cfg_parse_mapbody" ]
+        ~review:
+          "Use when an included file supplies type or in-view. BIND checks the combined \
+           clauses against the resulting zone type."
+        "included"
+        []
+        []
+    in
+    let zones = List.map (zone ~docs rows) headers @ [ included ] in
     let project scope =
       match scope with
       | Export.Named | View ->
@@ -118,7 +158,10 @@ let read ~descriptors root =
       List.map (Port.header_limits source) scopes |> Callbacks.maps source ~parser
     in
     let scopes =
-      scopes @ Matches.scopes ~docs ~parser @ Fields.scopes ~docs ~parser ~named @ choices
+      (included_zone scopes :: scopes)
+      @ Matches.scopes ~docs ~parser
+      @ Fields.scopes ~docs ~parser ~named
+      @ choices
     in
     let excluded = List.concat excluded in
     ( Schema.

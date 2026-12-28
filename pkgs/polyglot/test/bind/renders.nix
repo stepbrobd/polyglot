@@ -135,6 +135,21 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         addresses = [{ server = { address = "192.0.2.1"; port = 5353; }; }];
       };
     };
+    included = inspect {
+      zone.included."edge.test" = {
+        primaries.addresses = [{ server.address = "192.0.2.1"; }];
+        include = [ (builtins.toFile "type.inc" "type secondary;") ];
+      };
+    };
+    shared = inspect {
+      view = [
+        { name = "first"; zone.primary."edge.test".file = "db"; }
+        {
+          name = "second";
+          zone.included."edge.test".include = [ (builtins.toFile "view.inc" ''in-view "first";'') ];
+        }
+      ];
+    };
     forwarding = inspect {
       include = [ (includeFile "named" { acl.local = [{ network = "192.0.2.0/24"; }]; }) ];
       options.include = [ (includeFile "options" { recursion = false; }) ];
