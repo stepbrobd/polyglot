@@ -11,11 +11,14 @@ let program at lookup literal { spec; body } =
       if List.mem name body.parameters || List.mem name body.locals
       then Source.fail "%s calls local variable %s" at name;
       let fn = lookup at name in
-      (match fn.form.name, List.assoc_opt "exec" fn.args with
-       | "function", Some (Commands { body; _ }) ->
-         if List.compare_lengths body.parameters args <> 0
-         then Source.fail "%s calls %s with the wrong number of arguments" at name
-       | _ -> Source.fail "%s requires a function named %s" at name);
+      let check fn =
+        match fn.form.name, List.assoc_opt "exec" fn.args with
+        | "function", Some (Commands { body; _ }) ->
+          if List.compare_lengths body.parameters args <> 0
+          then Source.fail "%s calls %s with the wrong number of arguments" at name
+        | _ -> Source.fail "%s requires a function named %s" at name
+      in
+      Option.iter check fn;
       List.iter expression args
     | Binary (_, left, right) ->
       expression left;
@@ -50,16 +53,14 @@ let nonzero ip =
           ip)
 ;;
 
+(* these forms can declare names that the document does not show *)
+let opaque item = List.mem item.form.name [ "include"; "declarations"; "splice" ]
+
 (* a fragment may refer to a definition supplied by its enclosing file *)
 let declarations doc =
   let names = Hashtbl.create 16 in
   let device = ref false in
   let addresses = Hashtbl.create 16 in
-  let lookup at name =
-    match Hashtbl.find_opt names name with
-    | Some item -> item
-    | None -> Source.fail "%s requires a prior declaration of %s" at name
-  in
   let builtins = [ "master4", "table-ipv4"; "master6", "table-ipv6" ] in
   let declared =
     List.filter_map
@@ -69,19 +70,27 @@ let declarations doc =
          | _ -> None)
       doc.items
   in
+  let closed = not (List.exists opaque doc.items) in
+  let lookup at name =
+    let found = Hashtbl.find_opt names name in
+    if Option.is_none found && (closed || List.mem name declared)
+    then Source.fail "%s requires a prior declaration of %s" at name;
+    found
+  in
   let symbol at name =
     match List.assoc_opt name builtins with
-    | Some kind -> kind
+    | Some kind -> Some kind
     | None ->
-      let kind = (lookup at name).form.name in
-      (match String.split_on_char '-' kind with
-       | "anonymous" :: parts -> String.concat "-" parts
-       | _ -> kind)
+      let kind item =
+        match String.split_on_char '-' item.form.name with
+        | "anonymous" :: parts -> String.concat "-" parts
+        | _ -> item.form.name
+      in
+      Option.map kind (lookup at name)
   in
   let check_table channel item =
     match item.form.name, List.assoc_opt "value" item.args with
     | ("table" | "base-table"), Some (Identifier name) ->
-      let kind = symbol item.at name in
       let network =
         match item.form.name, String.split_on_char '-' channel with
         | "base-table", [ "flow4" ] -> "ipv4"
@@ -89,8 +98,10 @@ let declarations doc =
         | _, [ family; ("multicast" | "mpls") ] -> family
         | _ -> channel
       in
-      if kind <> "table-" ^ network
-      then Source.fail "%s requires a %s table, got %s" item.at network name
+      (match symbol item.at name with
+       | Some kind when kind <> "table-" ^ network ->
+         Source.fail "%s requires a %s table, got %s" item.at network name
+       | _ -> ())
     | _ -> ()
   in
   (* a symbol defined earlier changes the token returned by the scanner *)
@@ -155,16 +166,19 @@ let declarations doc =
       | Token name, Or_token { tokens; _ } when List.mem name tokens -> literal at name
       | _, Or_token { item; _ } -> check item
       | Identifier name, Symbol targets ->
-        let kind = symbol at name in
-        if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
-        then Source.fail "%s cannot reference %s of kind %s" at name kind
+        (match symbol at name with
+         | Some kind when not (List.mem (doc.scope.id ^ "." ^ kind) targets) ->
+           Source.fail "%s cannot reference %s of kind %s" at name kind
+         | _ -> ())
       | Identifier name, Integer_expr ranges ->
-        let binding = lookup at name in
-        (match binding.form.name, List.assoc_opt "value" binding.args with
-         | "define", Some (Integer n) ->
-           if not (List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges)
-           then Source.fail "%s constant %s is outside the permitted range" at name
-         | _ -> Source.fail "%s requires an integer definition of %s" at name)
+        let check binding =
+          match binding.form.name, List.assoc_opt "value" binding.args with
+          | "define", Some (Integer n) ->
+            if not (List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges)
+            then Source.fail "%s constant %s is outside the permitted range" at name
+          | _ -> Source.fail "%s requires an integer definition of %s" at name
+        in
+        Option.iter check (lookup at name)
       | Variant choice, _ -> check_arguments choice
       | Series { entries; _ }, Series { scope; _ } ->
         let visit entry =
@@ -245,7 +259,8 @@ let declarations doc =
         (match List.assoc key item.args with
          | Identifier name -> Some name
          | _ -> Source.fail "%s expected an identifier for %s" item.at key)
-      | None when String.starts_with ~prefix:"anonymous-" item.form.name ->
+      (* an opaque form can take a generated name first *)
+      | None when closed && String.starts_with ~prefix:"anonymous-" item.form.name ->
         Some (fresh (List.hd (List.rev (String.split_on_char '-' item.form.name))))
       | None -> None
     in

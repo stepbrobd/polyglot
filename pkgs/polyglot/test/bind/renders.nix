@@ -36,7 +36,7 @@ assert invalid { zone.primary.example.update-policy.local.bad = 1; };
 assert invalid { continue = [{ file = "start"; tail = [{ slash.invalid = 1; }]; }]; };
 assert rejects { order = [{ outPath = "include"; }]; include = [ "one" ]; };
 assert rejects { order = [ "include" "include" ]; include = [ "one" ]; };
-assert rejects { order = [ ]; include = [ "one" ]; };
+assert named { order = [ ]; include = [ "one" ]; } == named { include = [ "one" ]; };
 assert rejects { order = [{ acl = "unknown"; }]; acl.a = [ ]; };
 assert rejects { order = [{ acl = "a"; } { acl = "a"; }]; acl = { a = [ ]; b = [ ]; }; };
 assert rejects { options.order = [ "directory" ]; };

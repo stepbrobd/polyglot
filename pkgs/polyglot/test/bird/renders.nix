@@ -107,6 +107,27 @@ let
     { settings.include = [ "templates.conf" "peers.conf" ]; }
     { settings.order = [ "router-id" { protocol.device = "links"; } "include" "include" ]; }
   ];
+  chained = {
+    define.INTERVAL = 30;
+    template.bgp = { base.hold-time.symbol = "INTERVAL"; middle.from = "base"; };
+    protocol.bgp.edge = { from = "middle"; local.as = 64512; neighbor = { address = "192.0.2.11"; as = 64513; }; };
+    filter.discard.exec = [ "reject" ];
+  };
+  # every typed name below comes from the included file
+  borrowed = {
+    include = [ "names.conf" ];
+    define.LIMIT = 40;
+    function.adjusted_med = unary (call "transit_cost" [ "link_cost" 1 ]);
+    protocol.bgp = {
+      transit4 = {
+        from = "core";
+        inherit (session) neighbor;
+        hold-time.symbol = "INTERVAL";
+        ipv4 = { table = "edge_routes"; import.filter = "discard"; export = "none"; };
+      };
+      transit5 = session // { local.as.symbol = "AS_INTERNAL"; hold-time.symbol = "LIMIT"; neighbor = { address = "192.0.2.12"; as = 64514; }; };
+    };
+  };
   functions.settings.function = {
     adjusted_med = caller;
     transit_cost = unary { plus = [ "link_cost" 1 ]; };
@@ -287,7 +308,6 @@ assert root.render { protocol.device.links = { }; } == "protocol device links {\
 assert root.render { } == "";
 assert root.render placed.declared == placed.text;
 assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
-  { settings = base; order = [ "router-id" ]; }
   { settings = base; order = [ "router-id" "router-id" ]; }
   { settings = base; order = [ "router-id" { protocol.device = "missing"; } ]; }
   {
@@ -323,7 +343,22 @@ assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
     order = [ "anonymous.template.bgp" { protocol.bgp = "bgp1"; } ];
   }
 ];
+assert root.render (base // { order = [ "router-id" ]; }) == root.render base;
+# an unlisted constant still moves before its listed user
+assert root.render (chained // { order = [{ protocol.bgp = "edge"; } { filter = "discard"; }]; })
+  == "define INTERVAL = 30;\ntemplate bgp base {\nhold time INTERVAL;\n}\ntemplate bgp middle from base {\n\n}\n"
+  + "protocol bgp edge from middle {\nlocal as 64512;\nneighbor 192.0.2.11 as 64513;\n}\nfilter discard {\nreject;\n}";
+assert rejects (root.render (chained // { order = [{ protocol.bgp = "edge"; } { template.bgp = "base"; }]; }));
+assert evaluate bgp [{ settings.multihop = lib.mkDefault 2; } { settings.direct = { }; }] == "direct;";
 assert conditional.document == (root.eval (lib.reverseList filters)).document;
+assert rejects (root.render (removeAttrs borrowed [ "include" ]));
+# a declaration in the document still has to precede its users and have the right kind
+assert lib.all (settings: rejects (root.render (lib.recursiveUpdate borrowed settings))) [
+  { template.bgp.core = { }; order = [{ protocol.bgp = "transit4"; } { template.bgp = "core"; }]; }
+  { filter.transit_cost.exec = [ "reject" ]; }
+  { define.INTERVAL = 2; }
+  { table.ipv6.edge_routes = { }; }
+];
 assert rejects (evaluate root (filters ++ [{ settings.syntax.function.is_allowed.vars = [ boolean ]; }]));
 assert builtins.isString (root.render { syntax.filter.local.exec = [{ var = boolean // { value = literal; }; }]; });
 assert conditional.document == (root.eval [{ settings = conditional.declared; }]).document;
@@ -453,6 +488,7 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // globals // {
     inherit splice placed;
+    borrowed = inspect [{ settings = base; } { settings = borrowed; }];
     conditional = { inherit (conditional) text document resolved; };
     limit = inspect [ ({ config, ... }: (limit { config.services.bird = config; }).services.bird) ];
     applications = assert (applications retagged).text == (applications root).text; applications root;

@@ -62,7 +62,7 @@ let check schema renders =
               out
               (Yojson.Safe.pretty_to_string report)));
     let membership = member "membership" report in
-    if name = "openFile"
+    if name = "openFile" || name = "borrowed"
     then (
       if member "state" membership <> `String "unknown"
       then failwith "include closed the peer set")

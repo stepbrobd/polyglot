@@ -52,6 +52,28 @@ let
     };
     order = [{ define = "local"; } { syntax.function = "early"; }];
   };
+  # a block binds the name of another function. The global name is still visible after
+  # the block, unless that function calls this one
+  shadowed = last: evaluate
+    ({ config, ... }: {
+      settings.syntax.function = {
+        early = returning (config.settings.syntax.function.later { }) // {
+          exec = [
+            { command."IF term THEN cmd" = [{ constant = [{ TRUE = [ ]; }]; } (block [ (bind "later") (give (known "later")) ])]; }
+            { command."RETURN term ';'" = [ (if last == "later" then number else config.settings.syntax.function.later { }) ]; }
+          ];
+        };
+        later = returning (if last == "later" then config.settings.syntax.function.early { } else number);
+      };
+    })
+    null;
+  give = value: { cmd = [{ "RETURN term ';'" = [ value ]; }]; };
+  bind = name: { var = [{ "type symbol '=' term ';'" = [{ INT = [ ]; } { CF_SYM_UNDEFINED = [ name ]; } number]; }]; };
+  block = body:
+    let commands.cmds_int = [ (root.syntax.list.cmds_int (map (cmd: { cmd_var = [ cmd ]; }) body)) ]; in
+    if root.schema.grammar.rules ? cmds_scoped then { "'{' cmds_scoped '}'" = [{ "$@ cmds" = [ commands ]; }]; }
+    else { "'{' $@ cmds $@ '}'" = [ commands ]; };
+  functions = document: map (item: item.args.name) (builtins.filter (item: item.form == "root.syntax-function") document.items);
   documents = { settings, order }: {
     sorted = (evaluate settings null).document;
     given = (evaluate settings order).document;
@@ -66,10 +88,17 @@ assert lib.all (syntax: rejects (evaluate { settings = { inherit syntax; }; } nu
   { inherit (recursive) define; }
   { inherit (recursive) function; }
 ];
+assert functions (shadowed "early").document == [ "later" "early" ];
+assert functions (shadowed "later").document == [ "early" "later" ];
 assert rejects (evaluate { settings.protocol.static.disabled = { ipv4 = { }; disabled = true; }; } null).document;
 {
   ordered = lib.mapAttrs (_: documents) pairs;
   self = known "self";
-  hidden = [ (evaluate hidden.settings hidden.order).document (evaluate hidden.settings (lib.reverseList hidden.order)).document ];
+  hidden = [
+    (evaluate hidden.settings hidden.order).document
+    (evaluate hidden.settings (lib.reverseList hidden.order)).document
+    (shadowed "early").document
+    (shadowed "later").document
+  ];
   named = (evaluate { settings.protocol.static.idle = { ipv4 = { }; disabled = true; }; } null).document;
 }

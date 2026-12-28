@@ -1,4 +1,4 @@
-{ lib, byId, items, explicit, syntax, spec }:
+{ lib, byId, items, syntax, spec }:
 let
   named = builtins.filter (item: item.name != null) items;
   declared = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
@@ -7,20 +7,24 @@ let
   pathOf = item: lib.concatStringsSep "." item.form.path
     + (if item.name == null then "[${toString (item.position or item.index)}]" else ".${item.name}");
   lookup = path: name: declarations.${name} or (throw "${path} requires a declaration of ${name}");
+  names = import ./names.nix { inherit lib; };
+  open = names.opaque (map (item: item.entry) items) != [ ];
+  foreign = name: open && !(declarations ? ${name});
   masters = { master4 = "table-ipv4"; master6 = "table-ipv6"; };
   validName = item: !(masters ? ${item.name}) || item.form.name == masters.${item.name}
     || throw "${pathOf item} conflicts with BIRD table ${item.name}";
 
   # a reference to a generated name needs a fixed declaration order
+  explicit = lib.all (item: item.listed) items;
   ordered = if explicit then items else map (i: builtins.elemAt items i) order.result;
-  allocated = import ./names.nix { inherit lib; entries = map (item: item.entry) ordered; };
+  generated = names.generated (map (item: item.entry) ordered);
   alias = { name, index, ... }:
     let
       item = builtins.elemAt ordered index;
       form = byId."root.${lib.removePrefix "anonymous-" item.form.name}";
     in
     lib.nameValuePair name (item // { inherit form; });
-  declarations = declared // lib.optionalAttrs explicit (builtins.listToAttrs (map alias allocated));
+  declarations = declared // lib.optionalAttrs explicit (builtins.listToAttrs (map alias generated));
 
   # attribute accesses and calls can occur inside call arguments
   accesses = path: value:
@@ -50,8 +54,8 @@ let
         assert builtins.isString (call.name or null) && builtins.isList (call.args or null)
           || throw "Invalid call at ${path}";
         assert !builtins.elem call.name locals || throw "${path} calls local variable ${call.name}";
-        assert fn.form.name == "function" || throw "${path} requires a function named ${call.name}";
-        assert builtins.length call.args == builtins.length fn.entry.args.args
+        assert foreign call.name || fn.form.name == "function" || throw "${path} requires a function named ${call.name}";
+        assert foreign call.name || builtins.length call.args == builtins.length fn.entry.args.args
           || throw "${path} calls ${call.name} with the wrong number of arguments";
         # functions bind their own name before the body
         lib.optional (item.name != call.name) { inherit (call) name; path = "${path}.call"; };
@@ -90,7 +94,7 @@ let
           family = if x.form == "bgp.flow.base-table" then "ipv" + lib.removePrefix "flow" form.name else lib.removeSuffix "-mpls" (lib.removeSuffix "-multicast" form.name);
           kind = masters.${name} or ((lookup path name).form.name);
         in
-        kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
+        foreign name && !(masters ? ${name}) || kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
       child = x:
         assert !(builtins.elem x.form [ "channel.table" "bgp.channel.table" "bgp.flow.table" "bgp.flow.base-table" ]) || table x;
         references scoped "${path}.${byId.${x.form}.name}" x;
@@ -117,10 +121,10 @@ let
               id = if implicit then "root.${masters.${value}}" else (lookup at value).form.id;
             in
             assert value != (entry.args.name or null) || throw "${at} references itself";
-            assert builtins.elem id arg.targets || throw "${at} cannot reference ${value}";
+            assert !implicit && foreign value || builtins.elem id arg.targets || throw "${at} cannot reference ${value}";
             lib.optionals (!implicit) (ref value)
           else if arg.kind == "integer_expr" && builtins.isAttrs value then
-            assert (lookup at value.symbol).form.id == "root.define" && lib.any inside arg.ranges
+            assert foreign value.symbol || (lookup at value.symbol).form.id == "root.define" && lib.any inside arg.ranges
             || throw "Constant ${value.symbol} is invalid for ${at}";
             ref value.symbol
           else if builtins.elem arg.kind [ "parameters" "locals" ] then
@@ -150,15 +154,17 @@ let
         if use ? bind then
           assert !(locals ? ${use.bind}) || throw "${use.path} repeats local ${use.bind}";
           state // { locals = locals // { ${use.bind} = true; }; }
-        # BIRD checks where the scope of a name inside a tree ends
+        # BIRD checks where the scope of a name inside a tree ends. A later use can refer
+        # to the global name, which every scope can shadow, so prefer to declare it first
         else if use ? fresh then state // { bound = bound // { ${use.fresh} = true; }; }
         else if use ? known then
           assert !(use.called && locals ? ${use.known}) || throw "${use.path} calls local variable ${use.known}";
-          if (locals // bound // masters) ? ${use.known} || !(declared ? ${use.known}) || own use.known use.path then state
-          else assert use.known != item.name || throw "${use.path} references itself"; keep { name = use.known; inherit (use) path; }
+          if (locals // masters) ? ${use.known} || !(declared ? ${use.known}) || own use.known use.path then state
+          else assert use.known != item.name || throw "${use.path} references itself";
+            keep { name = use.known; inherit (use) path; preferred = bound ? ${use.known}; }
         else if use ? name then
           assert !(locals ? ${use.name}) || throw "${use.path} calls local variable ${use.name}";
-          if use.name == item.name then state else keep use
+          if use.name == item.name || foreign use.name then state else keep use
         else
           assert !(locals ? ${use.word} || own use.word use.path) || throw "${use.path} uses shadowed BIRD keyword ${use.word}";
           if declared ? ${use.word} then keep use else state;
@@ -166,12 +172,25 @@ let
     (builtins.foldl' visit { locals = { }; bound = { }; uses = [ ]; } events).uses;
   uses = map dependencies items;
   edges = map (builtins.filter (use: use ? name)) uses;
-  before = i: j: lib.any (ref: ref.name == (builtins.elemAt items i).name) (builtins.elemAt edges j);
+  # listed declarations and anonymous ones each keep their given order
+  tied = i: j:
+    let a = builtins.elemAt items i; b = builtins.elemAt items j; in
+    i < j && (a.listed && b.listed || a.name == null && b.name == null);
+  required = ref: !(ref.preferred or false);
+  before = select: i: j: tied i j
+    || lib.any (ref: ref.name == (builtins.elemAt items i).name && select ref) (builtins.elemAt edges j);
   indices = map (item: item.index) items;
   ready = i: lib.all
-    (ref: declarations.${ref.name}.index < i || (explicit && throw "${ref.path} must follow ${ref.name}"))
+    (ref:
+      let target = declarations.${ref.name}; in
+      target.index < i || (target.listed && (builtins.elemAt items i).listed
+        && (!required ref || throw "${ref.path} must follow ${ref.name}")))
     (builtins.elemAt edges i);
-  order = if lib.all ready indices then { result = indices; } else lib.toposort before indices;
+  order =
+    let preferred = lib.toposort (before (_: true)) indices; in
+    if lib.all ready indices then { result = indices; }
+    else if preferred ? result then preferred
+    else lib.toposort (before required) indices;
   # a keyword can become a constant after dependency sorting
   rank = builtins.listToAttrs (lib.imap0 (position: i: lib.nameValuePair (toString i) position) order.result);
   unshadowed = i: lib.all
@@ -182,7 +201,8 @@ let
   back = builtins.head order.loops;
   loop = lib.drop (lib.lists.findFirstIndex (index: index == back) null order.cycle) order.cycle;
   cycle = lib.zipListsWith
-    (caller: callee: (lib.findFirst (ref: ref.name == (builtins.elemAt items callee).name) null
+    (caller: callee: (lib.findFirst (ref: ref.name == (builtins.elemAt items callee).name)
+      { path = "order of ${pathOf (builtins.elemAt items caller)}"; }
       (builtins.elemAt edges caller)).path)
     loop
     (builtins.tail loop ++ [ back ]);
@@ -196,8 +216,8 @@ let
   assigned = item:
     let
       ip = address item;
-      parent = declarations.${item.entry.args.from};
-      inherited = item.entry.args ? from && addresses.${toString parent.index};
+      inherit (item.entry.args) from;
+      inherited = item.entry.args ? from && !(foreign from) && addresses.${toString declarations.${from}.index};
     in
     if ip == null then inherited else
       assert !inherited || throw "${pathOf item}.neighbor.address repeats an inherited address";
@@ -209,6 +229,6 @@ assert builtins.length devices <= 1 || throw "Only one BIRD device declaration i
 assert builtins.deepSeq edges true;
 assert order ? result || throw "Cyclic BIRD dependencies: ${lib.concatStringsSep " -> " cycle}";
 assert lib.all unshadowed indices;
-assert builtins.seq allocated true;
+assert builtins.seq generated true;
 assert lib.all (i: builtins.seq (addresses.${toString i} or false) true) order.result;
 order.result

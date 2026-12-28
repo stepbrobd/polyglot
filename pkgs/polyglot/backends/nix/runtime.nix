@@ -199,6 +199,8 @@ let
     inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
     args = builtins.filter (arg: arg.name != form.identity && arg.name != form.inline) form.args;
   };
+  # settings of one scope can compare their priorities
+  submodule = declare: types.submodule ({ options, ... }: { options = declare options; });
   payloadType = visited: form:
     let
       fieldType = argType visited;
@@ -207,10 +209,10 @@ let
         type = if arg ? optional then types.nullOr (fieldType arg) else fieldType arg;
         description = "Argument `${arg.name}` of `${form.id}`." + contents arg;
       } // (if arg ? optional then { default = null; } else program.defaults.${arg.kind} or { }));
-      children = if inline == null then { } else scopes.${inline.scope}.options;
+      children = if inline == null then _: { } else scopes.${inline.scope}.options;
     in
     if inline != null && args == [ ] then fieldType inline
-    else types.submodule { options = byName option args // children; };
+    else submodule (evaluated: byName option args // children evaluated);
 
   # each decision belongs to a known form and cannot override its semantics
   definitions = lib.mapAttrs
@@ -449,6 +451,7 @@ let
         supported f && validPath f.path && (f.delegated == null || validPath f.delegated)
         && (f.identity == null || lib.any (arg: arg.name == f.identity && builtins.elem arg.kind [ "identifier" "word" "escaped" ]) f.args)
         && (!(f ? notice) || builtins.isString f.notice)
+        && (!(f ? assigns) || f.identity == null)
         && (!(f ? sequence) || (validPath [ f.sequence ] && f.cardinality == "many" && f ? assigns && f.identity == null))
         && (f.inline == null || (inline != null && !(inline ? optional) && (
           headers == [ ] || (inline.kind == "block" && !(builtins.elem (plan.${inline.scope}.order or null) headers) && lib.all distinct definitions.${inline.scope})
@@ -465,29 +468,37 @@ let
     && lib.all (xs: lib.all (f: f.sequence == (builtins.head xs).sequence) xs) (builtins.attrValues groups)
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
-  # zip each selector's occurrence list with its requested positions
-  arrange = id: items: requested:
+  # listed items exchange places. The last mention of a selector covers its remaining occurrences
+  arrange = id: requested: items:
     let
       selectorFor = item:
         if item ? sequence then item.sequence
         else if item.name == null then lib.concatStringsSep "." item.form.path
         else lib.setAttrByPath item.form.path item.name;
-      available = lib.groupBy (item: builtins.toJSON (selectorFor item)) items;
-      needed = lib.groupBy (slot: builtins.toJSON slot.selector)
-        (lib.imap0 (index: selector: { inherit index selector; }) requested);
-      place = key: slots:
+      rows = lib.imap0 (index: item: { inherit index item; }) items;
+      available = lib.groupBy (row: builtins.toJSON (selectorFor row.item)) rows;
+      mentions = lib.groupBy (mention: mention.key)
+        (lib.imap0 (index: selector: { inherit index selector; key = builtins.toJSON selector; }) requested);
+      place = key: group:
         let
-          occurrences = available.${key} or [ ];
-          pair = slot: item:
-            assert selectorFor item == slot.selector || throw "Unknown order selector ${key} in ${id}";
-            lib.nameValuePair (toString slot.index) item;
+          found = available.${key} or [ ];
+          last = builtins.length group - 1;
         in
-        assert builtins.length slots <= builtins.length occurrences
+        # an attribute set with outPath has the key of a string
+        assert last < builtins.length found
+          && lib.all (mention: mention.selector == selectorFor (builtins.head found).item) group
           || throw "Unknown or exhausted order selector ${key} in ${id}";
-        lib.zipListsWith pair slots occurrences;
-      positions = builtins.listToAttrs (lib.concatLists (lib.mapAttrsToList place needed));
+        lib.imap0
+          (n: { index, ... }: { inherit index; rows = if n == last then lib.drop n found else [ (builtins.elemAt found n) ]; })
+          group;
+      listed = lib.concatMap (pick: pick.rows)
+        (lib.sortOn (pick: pick.index) (lib.concatLists (lib.mapAttrsToList place mentions)));
+      slots = builtins.sort builtins.lessThan (map (row: row.index) listed);
+      moved = builtins.listToAttrs (lib.zipListsWith (slot: row: lib.nameValuePair (toString slot) row.item) slots listed);
     in
-    lib.imap0 (index: _: positions.${toString index}) requested;
+    # check every selector, even in an empty scope
+    builtins.seq (builtins.length listed)
+      (map (row: let place = toString row.index; in (moved.${place} or row.item) // { listed = moved ? ${place}; }) rows);
 
   # lower once after module merging
   makeScope = id: configured:
@@ -498,13 +509,32 @@ let
           type = types.nullOr (types.listOf (types.either types.str (types.attrsOf types.raw)));
           default = null;
           description = ''
-            Optional complete declaration order. List each option path once per occurrence. Use the sequence name for each ordered write. Use a nested attribute set mapping the option path to its name for a named declaration. Repeated names keep their list order.
+            Optional declaration order. The listed declarations exchange places in the given order and the others keep their default places. List option paths, or a nested attribute set mapping the option path to its name for a named declaration. Use the sequence name for ordered writes. The last mention of a path covers its remaining occurrences, which keep their list order.
           '';
         };
       };
       forms = builtins.filter (form: !(service && form.delegated != null)) configured;
       groups = lib.groupBy (f: f.sequence) (builtins.filter (f: f ? sequence) forms);
-      sequence = _: group: mkOption {
+      tags = lib.mapAttrs (_: indexBy writeTag lib.id) groups;
+      ordered = name: entry:
+        let tag = builtins.head (builtins.attrNames entry); in
+        { form = tags.${name}.${tag}; value = entry.${tag}; };
+      writes = builtins.filter (f: f ? assigns) forms;
+      named = lib.groupBy (f: f.assigns) writes;
+      # a definition with higher priority also replaces other spellings of its destination
+      outranked = evaluated: path: dest:
+        let
+          at = path: lib.getAttrFromPath path evaluated;
+          higher = rival: (at rival).highestPrio < (at path).highestPrio;
+        in
+        lib.any (form: higher form.path && (at form.path).value != null) named.${dest}
+        || lib.any
+          (name: higher [ name ] && lib.any (entry: (ordered name entry).form.assigns == dest) (lib.defaultTo [ ] (at [ name ]).value))
+          (builtins.attrNames groups);
+      setting = evaluated: form: formOption form // lib.optionalAttrs (form ? assigns) {
+        apply = value: if value != null && outranked evaluated form.path form.assigns then null else value;
+      };
+      sequence = evaluated: name: group: mkOption {
         type = types.nullOr (types.listOf (types.attrTag (indexBy writeTag
           (f: mkOption {
             type = payloadType [ ] f;
@@ -512,11 +542,13 @@ let
           })
           group)));
         default = null;
-        description = "Explicitly ordered writes. Use the complete order when mixing these writes with named settings for the same destination.";
+        description = "Explicitly ordered writes. List them in the order when mixing them with named settings for the same destination.";
+        apply = lib.mapNullable
+          (builtins.filter (entry: !(outranked evaluated [ name ] (ordered name entry).form.assigns)));
       };
-      options = lib.foldl' lib.recursiveUpdate (ordering // lib.mapAttrs sequence groups)
-        (map (form: lib.setAttrByPath form.path (formOption form)) forms);
-      writes = builtins.filter (f: f ? assigns) forms;
+      # the option names do not depend on the evaluated options
+      options = evaluated: lib.foldl' lib.recursiveUpdate (ordering // lib.mapAttrs (sequence evaluated) groups)
+        (map (form: lib.setAttrByPath form.path (setting evaluated form)) forms);
       # remove absent options while retaining named empty bodies and explicit empty lists
       declared = merged:
         let
@@ -539,21 +571,9 @@ let
           values = byName (form: lib.getAttrFromPath form.path merged) forms;
           # place ordered writes with their field group before later declarations
           sequences = lib.listToAttrs (lib.mapAttrsToList
-            (name: group:
-              let
-                tags = indexBy writeTag lib.id group;
-                update = entry:
-                  let tag = builtins.head (builtins.attrNames entry); in
-                  { form = tags.${tag}; name = null; sequence = name; value = entry.${tag}; };
-              in
-              lib.nameValuePair (builtins.head group).name (map update (lib.defaultTo [ ] merged.${name})))
+            (name: group: lib.nameValuePair (builtins.head group).name
+              (map (entry: ordered name entry // { name = null; sequence = name; }) (lib.defaultTo [ ] merged.${name})))
             groups);
-          explicit = lib.concatLists (builtins.attrValues sequences);
-          # avoid inventing an order between a named write and another spelling
-          active = builtins.filter (f: values.${f.name} != null) writes;
-          destinations = map (f: f.assigns) active ++ lib.unique (map (item: item.form.assigns) explicit);
-          conflicts = builtins.attrNames (lib.filterAttrs (_: xs: builtins.length xs > 1)
-            (lib.groupBy lib.id destinations));
           occurrences = form:
             let
               value = values.${form.name};
@@ -564,26 +584,31 @@ let
             else if repeated form then lib.imap0 (position: v: item null v // { inherit position; }) value
             else [ (item null value) ];
           original = lib.concatMap (form: occurrences form ++ (sequences.${form.name} or [ ])) forms;
-          requested = if key == null then null else merged.${key};
-          placed = if requested == null then original else arrange id original requested;
+          spelling = item: item.sequence or item.form.name;
+          placed = arrange id (if key == null then [ ] else lib.defaultTo [ ] merged.${key}) original;
+          # avoid inventing an order between different spellings of one destination
+          conflicts = builtins.attrNames (lib.filterAttrs
+            (_: xs: !lib.all (item: item.listed) xs && builtins.length (lib.unique (map spelling xs)) > 1)
+            (lib.groupBy (item: item.form.assigns) (builtins.filter (item: item.form ? assigns) placed)));
           items = lib.imap0
             (index: item: item // { inherit index; entry = lower item.form item.name item.value; })
             placed;
           indices = map (item: item.index) items;
           order =
             if id == scope && presentation ? order
-            then presentation.order { inherit lib byId items syntax; spec = schema.program or null; explicit = requested != null; }
+            then presentation.order { inherit lib byId items syntax; spec = schema.program or null; }
             else indices;
-          anonymous = builtins.filter (i: (builtins.elemAt items i).name == null);
+          keeps = select:
+            let chosen = builtins.filter (i: select (builtins.elemAt items i)) order; in
+            chosen == builtins.sort builtins.lessThan chosen;
         in
-        assert requested != null || conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
-        assert builtins.length placed == builtins.length original || throw "Incomplete order for ${id}";
+        assert conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
-          && (if requested != null then order == indices else anonymous order == anonymous indices)
+          && keeps (item: item.listed) && keeps (item: item.name == null)
           || throw "Invalid declaration order for ${id}";
         map (i: (builtins.elemAt items i).entry) order;
     in
-    { type = types.submodule { inherit options; }; inherit options forms declared; lower = occurrencesIn; tags = byName lib.id forms; };
+    { type = submodule options; inherit options forms declared; lower = occurrencesIn; tags = byName lib.id forms; };
   scopes = lib.mapAttrs makeScope definitions;
 
   byId = builtins.listToAttrs (map (f: lib.nameValuePair f.id f)

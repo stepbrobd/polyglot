@@ -178,6 +178,13 @@ let
     };
   };
   openFile = query [ upstream transit6 { settings.include = [ "peers.conf" ]; } ];
+  borrowed = run {
+    include = [ "peers.conf" ];
+    anonymous.template.bgp = [{ hold-time = 20; }];
+    protocol.bgp.transit4 = { from = "core"; inherit (session) neighbor; hold-time.symbol = "INTERVAL"; };
+    protocol.bgp.transit5 = session // { from = "bgp1"; };
+  };
+  outside = borrowed.resolved.protocol.bgp.transit4;
   invalid = { protocol.bgp.transit4 = { }; };
   rejected = s: !(builtins.tryEval (builtins.deepSeq (root.resolve s) true)).success;
 in
@@ -194,7 +201,14 @@ assert rejected (invalid // { include = [ "peers.conf" ]; });
 assert !(builtins.tryEval (root.resolve invalid).membership.state).success;
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { peer-type = "internal"; }; }; };
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { as = 64512; peer-type = "external"; }; }; };
-assert openFile.resolved.membership.state == "unknown" && !(openFile.resolved ? protocol);
+assert openFile.resolved.membership.state == "unknown";
+assert openFile.resolved.protocol == inherited.resolved.protocol && openFile.resolved.template == inherited.resolved.template;
+# an included file can declare the parent and the constant, or take a generated name first
+assert outside.neighbor.as.value == 64513 && outside.parsed.local.as.state == "unknown" && outside.hold-time.state == "unknown";
+assert builtins.attrNames borrowed.resolved.protocol.bgp == [ "transit4" "transit5" ];
+assert borrowed.resolved.template.bgp == { };
+assert borrowed.resolved.protocol.bgp.transit5.parsed.hold-time.state == "unknown";
+assert borrowed.resolved.protocol.bgp.transit5.parsed.local.as.value == 64512;
 assert inherited.resolved == withRoutes.resolved;
 assert directives.resolved.protocol.bgp.transit4.local.as.value == 64512;
 assert directives.resolved.protocol.bgp.transit4.neighbor.address.value == "192.0.2.11";
@@ -233,4 +247,4 @@ assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
 assert chain.template.bgp.bgp15000.parsed.hold-time.origin.declaration == "bgp10001";
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit tables directives forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile; }
+{ inherit tables directives forwarding withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile borrowed; }

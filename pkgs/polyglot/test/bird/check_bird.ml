@@ -234,6 +234,23 @@ let includes schema renders =
        if placed <> lines [ header; links; templates; peers ]
        then failwith ("unexpected explicit include order: " ^ placed);
        check true placed;
+       write
+         "names.conf"
+         (lines
+            [ "define INTERVAL = 30; define AS_INTERNAL = 64512; ipv4 table edge_routes;"
+            ; "function transit_cost(int m; int n) -> int { return m + n; }"
+            ; "filter discard { reject; }"
+            ; "template bgp core { local as 64512; }"
+            ]);
+       let borrowed =
+         Yojson.Safe.Util.(
+           renders
+           |> member "documents"
+           |> member "borrowed"
+           |> member "text"
+           |> to_string)
+       in
+       check true borrowed;
        check true (lines [ header; links; parent; peers ]);
        check false (lines [ peers; header; links; parent ]))
 ;;

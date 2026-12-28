@@ -197,17 +197,22 @@ type peer =
   ; anonymous : bool
   }
 
-let empty =
-  let endpoint = { address = Absent; port = Absent; asn = Absent } in
+type constant = { value : 'a. 'a fact }
+
+let every { value } =
+  let endpoint = { address = value; port = value; asn = value } in
   { local = endpoint
   ; neighbor = endpoint
-  ; peer_type = Absent
-  ; disabled = Absent
-  ; hold_time = Absent
-  ; multihop = Absent
-  ; connect_delay = Absent
+  ; peer_type = value
+  ; disabled = value
+  ; hold_time = value
+  ; multihop = value
+  ; connect_delay = value
   }
 ;;
+
+let empty = every { value = Absent }
+let unknown = every { value = Unknown }
 
 let initial name =
   let set v = Known (v, Initial name) in
@@ -219,12 +224,6 @@ let initial name =
   ; hold_time = set 240L
   ; connect_delay = set 5L
   }
-;;
-
-let lookup at table key =
-  match Hashtbl.find_opt table key with
-  | Some x -> x
-  | None -> Source.fail "%s cannot resolve %s" at key
 ;;
 
 let write constants name state (index, item) =
@@ -248,7 +247,11 @@ let write constants name state (index, item) =
     match argument key with
     | Omitted -> field
     | Integer n -> set field key n
-    | Identifier name -> set field key (lookup at constants name)
+    | Identifier name ->
+      (* only an opaque form can declare a missing constant *)
+      (match Hashtbl.find_opt constants name with
+       | Some n -> set field key n
+       | None -> apply field [ Opaque ])
     | _ -> invalid key
   in
   let address ~neighbor key field =
@@ -265,18 +268,7 @@ let write constants name state (index, item) =
   match form.name, form.assigns with
   | "statements", None ->
     (* A grammar tree can write any field. Later typed writes refine it again. *)
-    let unknown field = apply field [ Opaque ] in
-    let endpoint e =
-      { address = unknown e.address; asn = unknown e.asn; port = unknown e.port }
-    in
-    { local = endpoint local
-    ; neighbor = endpoint neighbor
-    ; peer_type = unknown state.peer_type
-    ; disabled = unknown state.disabled
-    ; hold_time = unknown state.hold_time
-    ; multihop = unknown state.multihop
-    ; connect_delay = unknown state.connect_delay
-    }
+    unknown
   | "neighbor", None ->
     let peer_type =
       match argument "peer-type" with
@@ -429,27 +421,28 @@ let fields ~parsed state =
 let resolve declarations =
   let constants = Hashtbl.create 16
   and peers = Hashtbl.create 16 in
-  let group = ref []
-  and gaps = ref [] in
+  let group = ref [] in
   let declaration (name, item) =
     let arg key = List.assoc_opt key item.args in
-    match item.form.name, name with
-    | "define", Some name ->
-      (match arg "value" with
-       | Some (Integer n) -> Hashtbl.add constants name n
+    match item.form.name with
+    | "define" ->
+      (match name, arg "value" with
+       | Some name, Some (Integer n) -> Hashtbl.add constants name n
        | _ -> Source.fail "expected an integer at %s" item.at);
       None
-    | ( ( "template-bgp"
-        | "protocol-bgp"
-        | "anonymous-template-bgp"
-        | "anonymous-protocol-bgp" )
-      , Some name ) ->
+    | "template-bgp"
+    | "protocol-bgp"
+    | "anonymous-template-bgp"
+    | "anonymous-protocol-bgp" ->
       let template = String.ends_with ~suffix:"template-bgp" item.form.name in
       let anonymous = Option.is_none item.form.identity in
+      let label = Option.value ~default:item.at name in
       let parent =
         match arg "from" with
-        | Some (Identifier parent) -> lookup item.at peers parent
-        | Some Omitted -> { explicit = empty; parsed = initial name; anonymous }
+        | Some (Identifier parent) ->
+          let undeclared = { explicit = unknown; parsed = unknown; anonymous } in
+          Option.value ~default:undeclared (Hashtbl.find_opt peers parent)
+        | Some Omitted -> { explicit = empty; parsed = initial label; anonymous }
         | _ -> Source.fail "invalid BGP parent at %s" item.at
       in
       let body =
@@ -457,75 +450,49 @@ let resolve declarations =
         | Some (Block block) -> List.mapi (fun n v -> n, v) block.items
         | _ -> Source.fail "invalid BGP body at %s" item.at
       in
-      let apply previous = List.fold_left (write constants name) previous body in
+      let apply previous = List.fold_left (write constants label) previous body in
       let explicit = apply parent.explicit
       and parsed = apply parent.parsed in
-      let parsed = if template then parsed else postconfig name parsed in
-      Hashtbl.add peers name { explicit; parsed; anonymous };
-      group := (template, name) :: !group;
-      if template then None else Some (Some name)
-    | ( ( "router-id"
-        | "function"
-        | "filter"
-        | "syntax-define"
-        | "syntax-function"
-        | "syntax-filter"
-        | "anonymous-template-device"
-        | "anonymous-protocol-device" )
-      , _ ) -> None
-    | kind, _ when String.starts_with ~prefix:"table-" kind -> None
-    | kind, _ when String.starts_with ~prefix:Globals.prefix kind -> None
-    | kind, Some _
-      when (String.starts_with ~prefix:"protocol-" kind
-            || String.starts_with ~prefix:"template-" kind)
-           &&
-           match arg "body" with
-           | Some (Block block) -> block.scope.id <> "bgp"
-           | _ -> false -> None
-    | kind, _ ->
-      gaps := ("root." ^ kind) :: !gaps;
-      Some None
+      let parsed = if template then parsed else postconfig label parsed in
+      let publish name =
+        Hashtbl.add peers name { explicit; parsed; anonymous };
+        group := (template, name) :: !group
+      in
+      Option.iter publish name;
+      if template then None else Option.map Option.some name
+    | _ -> if References.opaque item then Some None else None
   in
   let entries = List.filter_map declaration declarations in
-  match members entries with
-  | Known names ->
-    let render name =
-      let peer = Hashtbl.find peers name in
-      ( name
-      , `Assoc
-          ([ "anonymous", `Bool peer.anonymous
-           ; "parsed", `Assoc (fields ~parsed:true peer.parsed)
-           ]
-           @ fields ~parsed:false peer.explicit) )
-    in
-    let protocols template =
-      `Assoc
-        [ ( "bgp"
-          , `Assoc
-              (List.filter_map
-                 (fun (t, n) -> if template = t then Some (render n) else None)
-                 !group) )
-        ]
-    in
-    `Assoc
-      [ ( "membership"
-        , `Assoc
-            [ "state", `String "known"
-            ; "value", `List (List.map (fun n -> `String n) names)
-            ] )
-      ; "protocol", protocols false
-      ; "template", protocols true
+  let membership =
+    match members entries with
+    | Known names ->
+      [ "state", `String "known"; "value", `List (List.map (fun n -> `String n) names) ]
+    | Unknown ->
+      let form (_, item) =
+        if References.opaque item then Some (`String ("root." ^ item.form.name)) else None
+      in
+      [ "state", `String "unknown"
+      ; "reason", `String "unmodeled root effects"
+      ; "forms", `List (List.filter_map form declarations)
       ]
-  | Unknown ->
-    `Assoc
-      [ ( "membership"
-        , `Assoc
-            [ "state", `String "unknown"
-            ; "reason", `String "unmodeled root effects"
-            ; "forms", `List (List.rev_map (fun s -> `String s) !gaps)
-            ] )
-      ]
-  | Absent -> Source.fail "missing membership result"
+    | Absent -> Source.fail "missing membership result"
+  in
+  let render (_, name) =
+    let peer = Hashtbl.find peers name in
+    ( name
+    , `Assoc
+        ([ "anonymous", `Bool peer.anonymous
+         ; "parsed", `Assoc (fields ~parsed:true peer.parsed)
+         ]
+         @ fields ~parsed:false peer.explicit) )
+  in
+  let templates, protocols = List.partition fst !group in
+  let bgp peers = `Assoc [ "bgp", `Assoc (List.map render peers) ] in
+  `Assoc
+    [ "membership", `Assoc membership
+    ; "protocol", bgp protocols
+    ; "template", bgp templates
+    ]
 ;;
 
 let run doc =

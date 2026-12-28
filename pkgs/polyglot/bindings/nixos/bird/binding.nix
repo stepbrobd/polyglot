@@ -32,6 +32,8 @@ assert schema.host.name == "bird" && schema.root == "root" && builtins.elem majo
       description = ''
         Inherited BGP fields and expected parser defaults for the structured settings.
         Membership is unknown for hand-written configurations and files with includes.
+        Named peers keep their fields beside an include. A field is unknown when its value
+        comes from the included file.
         These observations describe declarations before protocol startup.
       '';
     };

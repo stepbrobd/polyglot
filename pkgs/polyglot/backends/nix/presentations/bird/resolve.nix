@@ -25,7 +25,7 @@ let
     else hex (lib.take longest.start words) + "::" + hex (lib.drop (longest.start + longest.size) words);
   normalized = fact:
     if fact.state == "known" then fact // { value = canonical fact.value; } else fact;
-  empty = lib.genAttrs [
+  every = lib.genAttrs [
     "local_ip"
     "local_as"
     "local_port"
@@ -37,8 +37,9 @@ let
     "multihop"
     "connect_delay_time"
     "disabled"
-  ]
-    (_: absent);
+  ];
+  empty = every (_: absent);
+  hidden = every (_: unknown);
 
   initial = declaration:
     let set = value: known value { inherit declaration; phase = "initial"; }; in
@@ -56,12 +57,16 @@ let
       spec = byId.${form};
       key = spec.assigns or null;
       at = argument: value: known value { inherit declaration index form argument; };
-      value = key: if builtins.isAttrs args.${key} then constants.${args.${key}.symbol} else args.${key};
-      read = key: at key (value key);
+      # only an opaque form can declare a missing constant
+      read = key:
+        let value = args.${key}; in
+        if !builtins.isAttrs value then at key value
+        else if constants ? ${value.symbol} then at key constants.${value.symbol}
+        else unknown;
       address = key: if zero args.${key} then absent else read key;
       put = key: dest: lib.optionalAttrs (args ? ${key}) { ${dest} = read key; };
     in
-    if form == "bgp.statements" then lib.mapAttrs (_: _: unknown) empty
+    if form == "bgp.statements" then hidden
     else if form == "bgp.neighbor" then
       lib.optionalAttrs (args ? address) { remote_ip = address "address"; }
       // put "port" "remote_port" // put "as" "remote_as" // put "peer-type" "peer_type"
@@ -112,57 +117,44 @@ let
     "root.anonymous-protocol-bgp"
     "root.anonymous-template-bgp"
   ];
-  closed = form: bgp form
-    || lib.hasPrefix "root.global-" form
-    || lib.hasPrefix "root.table-" form
-    || lib.hasPrefix "root.protocol-" form
-    || lib.hasPrefix "root.template-" form
-    || builtins.elem form [
-    "root.define"
-    "root.syntax-define"
-    "root.syntax-function"
-    "root.syntax-filter"
-    "root.router-id"
-    "root.function"
-    "root.filter"
-    "root.anonymous-protocol-device"
-    "root.anonymous-template-device"
-  ];
-  gaps = builtins.filter (f: !(closed f)) (map (i: i.form) document.items);
-  allocated = import ./names.nix { inherit lib; entries = document.items; };
-  names = builtins.listToAttrs (map (a: lib.nameValuePair (toString a.index) a.name) allocated);
+  names = import ./names.nix { inherit lib; };
+  opaque = names.opaque document.items;
+  generated = builtins.listToAttrs
+    (map (a: lib.nameValuePair (toString a.index) a.name) (names.generated document.items));
   peers = lib.concatLists (lib.imap0
-    (i: item: lib.optional (bgp item.form) {
-      inherit (item) args;
-      name = item.args.name or names.${toString i};
-      template = lib.hasSuffix "template-bgp" item.form;
-    })
+    (i: item:
+      let
+        name = item.args.name or generated.${toString i} or null;
+        template = lib.hasSuffix "template-bgp" item.form;
+        label = if name == null then "${item.form}[${toString i}]" else name;
+      in
+      lib.optional (bgp item.form) { inherit name template; state = evaluate label template item.args; })
     document.items);
 
   # share parsed and explicit fields across all descendants
-  evaluate = { name, template, args }:
+  evaluate = label: template: args:
     let
       parent =
-        if args ? from then states.${args.from}
-        else { explicit = empty; parsed = initial name; };
-      writes = lib.foldl' (acc: v: acc // v) { } (lib.imap0 (field name) args.body);
+        if args ? from then states.${args.from} or { explicit = hidden; parsed = hidden; }
+        else { explicit = empty; parsed = initial label; };
+      writes = lib.foldl' (acc: v: acc // v) { } (lib.imap0 (field label) args.body);
       explicit = parent.explicit // writes;
       values = parent.parsed // writes;
-      parsed = if template then values else postconfig name values;
+      parsed = if template then values else postconfig label values;
       result = project lib.id explicit // { anonymous = !(args ? name); parsed = project normalized parsed; };
     in
     builtins.seq explicit (builtins.seq parsed { inherit explicit parsed result; });
-  states = builtins.listToAttrs (map (peer: lib.nameValuePair peer.name (evaluate peer)) peers);
-  group = template: builtins.listToAttrs (lib.concatMap
-    (peer: lib.optional (peer.template == template) (lib.nameValuePair peer.name states.${peer.name}.result))
-    peers);
+  named = builtins.filter (peer: peer.name != null) peers;
+  states = builtins.listToAttrs (map (peer: lib.nameValuePair peer.name peer.state) named);
+  group = template: builtins.listToAttrs (map (peer: lib.nameValuePair peer.name peer.state.result)
+    (builtins.filter (peer: peer.template == template) named));
 in
 # check every structured declaration in parser order even when membership is unknown
-assert lib.all (peer: builtins.seq states.${peer.name} true) peers;
-if gaps != [ ] then {
-  membership = { state = "unknown"; reason = "unmodeled root effects"; forms = gaps; };
-} else {
-  membership = { state = "known"; value = map (p: p.name) (builtins.filter (p: !p.template) peers); };
+assert lib.all (peer: builtins.seq peer.state true) peers;
+{
+  membership =
+    if opaque != [ ] then { state = "unknown"; reason = "unmodeled root effects"; forms = opaque; }
+    else { state = "known"; value = map (p: p.name) (builtins.filter (p: !p.template) named); };
   protocol.bgp = group false;
   template.bgp = group true;
 }
