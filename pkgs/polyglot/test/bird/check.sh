@@ -121,18 +121,23 @@ invalidPlan '(.scopes.pipe[] | select(.name == "peer-table") | .args[0].targets)
 invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
   {kind:"symbol",targets:["root.define"]}' 'unsupported BIRD symbol reference'
 
-# a saved schema can still render when it loses an assignment used by the query
-jq '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"' "$out/schema.json" > changed.json
-polyglot generate --schema changed.json --target nix --out "$TMPDIR/changed"
-test ! -e "$TMPDIR/changed/resolve.nix"
+# a saved schema can still render after losing a premise of the query
 jq -e '.root.resolve == "bgp"' "$out/nix.json"
-jq -e '.root | has("resolve") | not' "$TMPDIR/changed/nix.json"
-jq '(.scopes.bgp[] | select(.name == "statements")).assigns = "other"' "$out/schema.json" > stale.json
-polyglot generate --schema stale.json --target nix --out "$TMPDIR/stale"
-test ! -e "$TMPDIR/stale/resolve.nix"
-jq -e '.root | has("resolve") | not' "$TMPDIR/stale/nix.json"
 echo '{"scope":"root","items":[]}' > empty.json
-expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema changed.json --values empty.json
+withoutQuery() {
+  local generated="$TMPDIR/$1"
+  jq "$2" "$out/schema.json" > changed.json
+  polyglot generate --schema changed.json --target nix --out "$generated"
+  test ! -e "$generated/resolve.nix"
+  jq -e '.root | has("resolve") | not' "$generated/nix.json"
+  expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema changed.json --values empty.json
+}
+withoutQuery assignment '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"'
+withoutQuery statements '(.scopes.bgp[] | select(.name == "statements")).assigns = "other"'
+withoutQuery switch '(.scopes.bgp[] | select(.name == "disabled")).args[0] += {yes:"off",no:"on"}'
+withoutQuery spelling '(.scopes.bgp[] | select(.name == "disabled")).emit[0] = "passive "'
+withoutQuery neighbor '(.scopes.bgp[] | select(.name == "neighbor")).args[1].optional.prefix = " as "'
+withoutQuery unexpected '(.scopes.bgp[] | select(.name == "passive")).assigns = "disabled"'
 
 jq '.scopes.channel[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
 expectFailure 'filter reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"

@@ -2,7 +2,7 @@ open Polyglot
 open Document
 open Polyglot_extracted.Resolution
 
-(* Syntax stays usable when a saved schema lacks the slots read by this query. *)
+(* the query relies on the spelling and destination of each modeled write *)
 let supported schema =
   let open Schema in
   let data = data schema in
@@ -21,36 +21,61 @@ let supported schema =
     match form.args with
     | [] -> `Flag
     | [ ("value", Ip { family = Both; zone = false; prefix = false }) ] -> `Address
-    | [ ("value", Boolean _) ] -> `Switch
+    | [ ("value", Boolean { yes = "on"; no = "off" }) ] -> `Switch
     | [ ("value", Integer_expr _) ] -> `Number
     | _ -> `Other
+  in
+  let spelling name kind =
+    let words =
+      match name with
+      | "local-address" -> "local"
+      | "multihop-default" -> "multihop"
+      | _ -> String.concat " " (String.split_on_char '-' name)
+    in
+    match kind with
+    | `Flag -> [ Literal (words ^ ";") ]
+    | _ -> [ Literal (words ^ " "); Argument "value"; Literal ";" ]
+  in
+  let neighbor (f : form) =
+    let number prefix = function
+      | Optional_arg { prefix = p; suffix = ""; item = Integer_expr _ } -> p = prefix
+      | _ -> false
+    in
+    match f.args with
+    | [ ("address", addr); ("port", port); ("as", asn); ("peer-type", mode) ] ->
+      addr = optional ~prefix:" " (address ())
+      && number " port " port
+      && number " as " asn
+      && mode = optional ~prefix:" " (Enum [ "internal"; "external" ])
+      && f.assigns = None
+      && f.emit
+         = (Literal "neighbor" :: List.map (fun (k, _) -> Argument k) f.args)
+           @ [ Literal ";" ]
+    | _ -> false
   in
   let accepts (scope : scope) =
     let find name = List.find_opt (fun (f : form) -> f.name = name) scope.forms in
     let matches (name, (dest, kind)) =
       match find name with
-      | Some f -> f.assigns = Some dest && input f = kind
+      | Some f -> f.assigns = Some dest && input f = kind && f.emit = spelling name kind
       | None -> false
+    in
+    let other (f : form) =
+      match f.assigns with
+      | Some key when List.exists (fun (_, (dest, _)) -> key = dest) writes ->
+        List.mem_assoc f.name writes
+      | _ -> true
     in
     scope.id = "bgp"
     && List.for_all matches writes
-    && (match find "statements" with
-        | None | Some { assigns = None; args = [ ("value", Syntax _) ]; _ } -> true
-        | _ -> false)
+    && List.for_all other scope.forms
+    && Option.fold ~none:false ~some:neighbor (find "neighbor")
     &&
-    match find "neighbor" with
+    match find "statements" with
+    | None
     | Some
-        { assigns = None
-        ; args =
-            [ ( "address"
-              , Optional_arg
-                  { item = Ip { family = Both; zone = false; prefix = false }; _ } )
-            ; ("port", Optional_arg { item = Integer_expr _; _ })
-            ; ("as", Optional_arg { item = Integer_expr _; _ })
-            ; ("peer-type", Optional_arg { item = Enum [ "internal"; "external" ]; _ })
-            ]
-        ; _
-        } -> true
+        { assigns = None; args = [ ("value", Syntax _) ]; emit = [ Argument "value" ]; _ }
+      -> true
     | _ -> false
   in
   data.language = "bird" && data.root = "root" && List.exists accepts data.scopes
