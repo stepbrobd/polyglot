@@ -43,11 +43,11 @@ let
       tables = "all";
       commands = 1;
       latency = if current then "all" else true;
-      latency-limit = expr_us.ms (expr.num "500");
+      latency-limit.ms = 500;
     } // lib.optionalAttrs current { show-route = "off"; };
     watchdog = {
-      warning = expr_us.ms (expr.num "900");
-      timeout = expr_us.s (expr.num "5");
+      warning.ms = 900;
+      timeout.expression = expr_us.s (expr.num "5");
     };
     eval = [ (term.constant (constant.num "1")) ];
     cli = [{
@@ -65,6 +65,13 @@ let
       { target = "route"; format = timeformat_spec.iso-short; }
     ];
   } // lib.optionalAttrs current { filter-stacks = { values = 256; execution = 64; }; };
+  timers = debug {
+    define.WARNING = 4294967;
+    watchdog.warning.ms.symbol = "WARNING";
+    watchdog.timeout.ms = 1001;
+    debug.latency-limit.us = 4294967295;
+    table.ipv4.cache.gc-period.s = 3600;
+  };
   additional = query [{ inherit settings; }];
   bad = v: rejects (root.render v);
   socket = n: {
@@ -76,6 +83,14 @@ assert lib.all (f: !(lib.hasPrefix "global-" f.name) || builtins.elem ("root." +
 assert (debug { updates = [{ debug-protocols = "all"; }]; }).text == (debug { debug.protocols = "all"; }).text;
 assert global.resolved.membership.value == [ "monitored" "normal" ];
 assert additional.resolved.membership.value == [ ];
+assert bad { watchdog.warning.ms = 4294968; };
+assert bad { define.WARNING = 4294968; watchdog.warning.ms.symbol = "WARNING"; };
+assert bad { debug.latency-limit.s = 4295; };
+assert bad { watchdog.timeout = { ms = 1000; s = 1; }; };
+assert bad { table.ipv4.cache.gc-period.s = 3601; };
+assert bad { table.ipv4.cache.gc-period.us = 0; };
+assert bad { define.PERIOD = 0; table.ipv4.cache.gc-period.ms.symbol = "PERIOD"; };
+assert !(bad { watchdog.timeout.s = 0; table.ipv4.cache.gc-period.us = 1; });
 assert bad { debug.commands = 2147483648; };
 assert bad (socket 0) && bad (socket 108) && !(bad (socket 107));
 assert bad { log = [{ destination = "stderr"; mask = "off"; }]; };
@@ -83,4 +98,4 @@ assert bad { graceful-restart-wait.symbol = "MISSING"; };
 assert bad { debug.protocols = "all"; updates = [{ debug-protocols = "off"; }]; };
 assert !current || (bad { threads = 0; } && bad { filter-stacks = { values = 15; execution = 64; }; }
   && bad { filter-stacks = { values = 256; execution = 65536; }; });
-{ inherit global additional; }
+{ inherit global additional timers; }

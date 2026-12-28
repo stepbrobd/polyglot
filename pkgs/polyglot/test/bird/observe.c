@@ -136,6 +136,10 @@ int main(int argc, char **argv)
   }
 
   if (argc == 4) {
+    if (!strcmp(argv[3], "--timers")) {
+      printf("%u %u %u\n", cfg->watchdog_warning, cfg->watchdog_timeout, cfg->latency_limit);
+      return 0;
+    }
     if (!strcmp(argv[3], "--defaults")) {
       printf("%s %u %d\n", cfg->hostname ? cfg->hostname : "-", (uint) cfg->gr_wait,
              sym->proto->debug != 0);

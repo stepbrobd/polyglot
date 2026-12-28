@@ -358,6 +358,30 @@
     },
     "order": "order"
   },
+  "duration": {
+    "fields": {
+      "s": { "inline": "value" },
+      "ms": { "inline": "value" },
+      "us": { "inline": "value" },
+      "expression": { "inline": "value" }
+    }
+  },
+  "duration.gc": {
+    "fields": {
+      "s": { "inline": "value" },
+      "ms": { "inline": "value" },
+      "us": { "inline": "value" },
+      "expression": { "inline": "value" }
+    }
+  },
+  "duration.microseconds": {
+    "fields": {
+      "s": { "inline": "value" },
+      "ms": { "inline": "value" },
+      "us": { "inline": "value" },
+      "expression": { "inline": "value" }
+    }
+  },
   "evpn": {
     "fields": {
       "disabled": { "inline": "value" },

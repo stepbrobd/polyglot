@@ -77,6 +77,8 @@ let read ?major dir =
         ; "lib/strtoul.c"
         ; "lib/ip.c"
         ; "lib/net.h"
+        ; "lib/birdlib.h"
+        ; "nest/route.h"
         ; "sysdep/cf/linux.h"
         ; "sysdep/unix/io.c"
         ; "sysdep/unix/main.c"

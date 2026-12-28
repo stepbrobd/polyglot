@@ -87,17 +87,6 @@ let originals ~required dir source rules =
   |> List.filter_map read
 ;;
 
-let read dir source =
-  let _, grammar, rules, table = discover dir source in
-  let sources = originals ~required:true dir source rules in
-  { rules
-  ; sources
-  ; keywords = table.keywords
-  ; constants = table.constants
-  ; initial_actions = Grammar.initial_actions grammar.prelude
-  }
-;;
-
 let unique label = function
   | [ x ] -> x
   | [] -> Source.fail "missing BIRD evidence for %s" label
@@ -107,6 +96,63 @@ let unique label = function
 let lookup entries key =
   List.filter_map (fun (name, value) -> if name = key then Some value else None) entries
   |> unique key
+;;
+
+(* the lexer, grammar and generated parser must agree on the numeric payloads *)
+let check_values source (report : Report.t) prelude =
+  let types =
+    [ "%token", report.terminals, "NUM", "i"
+    ; "%type", report.nonterminals, "expr", "i"
+    ; "%type", report.nonterminals, "expr_us", "time"
+    ]
+  in
+  let check path text =
+    let member = Polyglot_c.select_member ~path text "%union" in
+    let field declaration =
+      member declaration (fun s ->
+        if String.starts_with ~prefix:"#" s
+        then Source.fail "conditional BIRD union in %s" path;
+        if s = declaration then Some () else None)
+      |> ignore
+    in
+    field "uint i;";
+    field "btime time;";
+    let declared = Grammar.declarations text in
+    let check (directive, _, name, tag) =
+      let kind = lookup (declared directive) name in
+      if kind <> Some tag then Source.fail "unexpected BIRD type for %s in %s" name path
+    in
+    List.iter check types
+  in
+  let path = "conf/confbase.Y" in
+  let header =
+    match String.split_first ~sep:"\nCF_GRAMMAR" (Source.read source path) with
+    | Some (text, _) -> text
+    | None -> Source.fail "missing BIRD declarations in %s" path
+  in
+  check path header;
+  check grammar_path prelude;
+  let require (_, symbols, name, tag) =
+    if
+      not
+        (List.exists
+           (fun (t : Report.symbol) -> t.name = name && t.tag = Some tag)
+           symbols)
+    then Source.fail "unexpected BIRD report type for %s" name
+  in
+  List.iter require types
+;;
+
+let read dir source =
+  let report, grammar, rules, table = discover dir source in
+  check_values source report grammar.prelude;
+  let sources = originals ~required:true dir source rules in
+  { rules
+  ; sources
+  ; keywords = table.keywords
+  ; constants = table.constants
+  ; initial_actions = Grammar.initial_actions grammar.prelude
+  }
 ;;
 
 let is_keyword build token = List.exists (fun (t, _, _) -> token = t) build.keywords

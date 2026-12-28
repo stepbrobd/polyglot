@@ -114,8 +114,9 @@ let operand build read spellings branches =
   in
   let combine (item, extra) at =
     match item with
-    | (Integer_expr _ | Ip _ | Syntax _) when tokens <> [] && not (List.mem "bool" words)
-      -> Some (Or_token { item; tokens }, at @ origins @ extra)
+    | (Integer_expr _ | Ip _ | Syntax _ | Variant _)
+      when tokens <> [] && not (List.mem "bool" words) ->
+      Some (Or_token { item; tokens }, at @ origins @ extra)
     | _ -> Some (item, at @ spellings @ extra)
   in
   match operands with
@@ -416,6 +417,12 @@ let tables source build evidence read manual grammar auxiliary =
   let review (f : form) =
     match f.name with
     | "cork-threshold" -> thresholds source f
+    | "gc-period" ->
+      note
+        f
+        []
+        "Use a positive interval. BIRD uses the period as a divisor when scheduling \
+         collection."
     | "trie" when auxiliary <> [] ->
       note
         f

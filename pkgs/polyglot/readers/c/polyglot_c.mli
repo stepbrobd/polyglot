@@ -11,7 +11,7 @@ val comment : Lexing.lexbuf -> unit
 val advance : Lexing.lexbuf -> unit
 val fail : Lexing.lexbuf -> string -> 'a
 
-(** Select a unique top-level line in a struct and retain its location. *)
+(** Select a unique top-level field under a C aggregate heading and retain its location. *)
 val select_member
   :  path:string
   -> string

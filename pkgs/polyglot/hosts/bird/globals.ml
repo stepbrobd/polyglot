@@ -131,7 +131,7 @@ let surface grammar symbols =
 
 (* a peer query needs evidence of the directive itself, including its operands.
    A matching name alone could hide an include or a protocol declaration *)
-let compatible (grammar : grammar) forms =
+let compatible schema (grammar : grammar) forms =
   let rec expand seen lhs =
     if lhs = "proto" || List.mem lhs seen
     then []
@@ -143,6 +143,19 @@ let compatible (grammar : grammar) forms =
         | symbols -> Option.to_list (surface grammar symbols))
   in
   let directives = expand [] "conf" in
+  let duration (f : form) =
+    match f.args with
+    | [ (name, Syntax "expr_us") ] -> f.emit = [ Argument name ]
+    | [ (name, Integer_expr _) ] ->
+      f.emit = [ Argument name; Literal (" " ^ f.name) ]
+      && List.exists
+           (fun (r : production) ->
+              match r.symbols with
+              | [ "expr"; unit ] -> literal grammar unit = Some f.name
+              | _ -> false)
+           (branches grammar "expr_us")
+    | _ -> false
+  in
   let rec accepts key = function
     | Syntax start -> start = key
     | Or_token { item; _ } -> accepts key item
@@ -150,6 +163,7 @@ let compatible (grammar : grammar) forms =
     | Boolean _ -> key = "bool"
     | Integer_expr _ -> key = "expr"
     | Ip _ -> key = "ipa"
+    | Variant id -> key = "expr_us" && List.for_all duration (scope schema id).forms
     | Enum tokens ->
       let single (r : production) =
         match r.symbols with

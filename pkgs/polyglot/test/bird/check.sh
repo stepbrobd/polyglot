@@ -140,6 +140,9 @@ jq -e '
 # require the definition only when the schema offers symbolic numbers
 jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json
 expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema missing.json
+jq '.scopes |= with_entries(if .key | startswith("duration") then . else
+  (.value[].args[] | select(.kind == "integer_expr") | .kind) = "integer" end)' missing.json > durations.json
+expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema durations.json
 jq '(.scopes[][].args[] | select(.kind == "integer_expr") | .kind) = "integer"' missing.json > literal.json
 polyglot diff literal.json "$out/schema.json" > additions.json
 jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
@@ -212,6 +215,8 @@ withoutQuery constant '(.scopes.root[] | select(.name == "define")).emit[4] = " 
 withoutQuery term '(.scopes.root[] | select(.name == "syntax-define")).emit[4] = " + 1;"'
 withoutQuery command '.scopes.instruction[0].emit += [" reject;"]'
 withoutQuery global '(.scopes.root[] | select(.name == "global-log")).emit[0] = "protocol"'
+withoutQuery times '(.scopes["duration.microseconds"][] | select(.name == "ms")) |=
+  (.name = "fortnights" | .emit[1] = " fortnights")'
 withoutQuery envelope '(.scopes.root[] | select(.name == "global-log")).args[0].start = "conf"'
 withoutQuery hidden '(.scopes.root[] | select(.name == "global-log")) |=
   (.name = "global-protocol-bgp-from" |
@@ -308,6 +313,16 @@ if [[ $profile == bird3 ]]; then
   rejectAction sysdep/unix/config.Y 'if ($2 < 1) cf_error("Number of threads' \
     'unexpected global action for conf' 'if (!$2) cf_error("Number of threads'
 fi
+# an unrecognized timer action keeps its grammar tree and claims no bound
+untypedTimer() {
+  local files=("$1" obj/conf/cf-parse.y)
+  substituteInPlace "${files[@]}" --replace-fail "$2" "$3"
+  polyglot inspect --host "$profile" --source . | jq -e --arg form "$4" '.trace[$form].args[0].start == "expr_us"'
+  substituteInPlace "${files[@]}" --replace-fail "$3" "$2"
+}
+untypedTimer sysdep/unix/config.Y '($3 + 999999) TO_S' '($3 + 1) TO_S' root.global-watchdog-timeout
+untypedTimer nest/config.Y '$3 > 3600 S_' '$3 > 5000 S_' table.gc-period
+rejectReplacement lib/birdlib.h '(btime) 1000' '(btime) 100' 'unexpected BIRD time conversion'
 rejectAction nest/config.Y 'new_config->cli_debug = $3;' 'unrecognized global bound' 'new_config->cli_debug = $3; changed();'
 rejectReplacement conf/conf.h 'int cli_debug;' $'#if 0\nint cli_debug;\n#else\nunsigned char cli_debug;\n#endif' \
   'conditional integer declaration'

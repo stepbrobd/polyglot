@@ -107,6 +107,7 @@ let check_scheduler schema =
     | _ -> false
   in
   let filter_types = Symbol [ "root.filter"; "root.syntax-filter" ] in
+  let durations = [ "duration"; "duration.microseconds"; "duration.gc" ] in
   let uses_constant (f : form) = List.exists (fun (_, k) -> symbolic k) f.args in
   List.iter
     (fun scope ->
@@ -130,7 +131,7 @@ let check_scheduler schema =
               f.args;
             if
               uses_constant f
-              && (not (List.mem scope.id blocks))
+              && (not (List.mem scope.id blocks || List.mem scope.id durations))
               && not (scope.id = "root" && String.starts_with ~prefix:"global-" f.name)
             then Source.fail "unsupported BIRD integer reference in %s" (form_id scope f))
          scope.forms)
@@ -154,7 +155,7 @@ let check_scheduler schema =
        0
        root);
   if
-    List.exists (fun id -> List.exists uses_constant (scope schema id).forms) blocks
+    List.exists (fun s -> List.exists uses_constant s.forms) (data schema).scopes
     || List.exists (fun (f : form) -> f.name = "define") root
   then (
     let define = declaration "define" in

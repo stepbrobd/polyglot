@@ -349,6 +349,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
+  let durations, read = Duration.derive source build ~integer read in
   let globals =
     Globals.derive source build evidence ~read ~manual:docs ~root ~integer ~grammar
   in
@@ -445,6 +446,7 @@ let project source build docs (evidence : Evidence.t) grammar =
     ; policy
     ]
     @ helpers
+    @ durations
     @ tables_body
     @ common
     @ specific

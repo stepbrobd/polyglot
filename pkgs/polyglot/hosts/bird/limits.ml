@@ -141,7 +141,9 @@ let storage source (rule : Grammar.rule) family declaration =
 
 (* only unqualified integer fields, including comma-separated declarations *)
 let capacity source ~path ~structure field =
-  let declaration = Re.Perl.compile_pat {|^(int|uint|u8|u16|u32) (\w+(?:, *\w+)*);$|} in
+  let declaration =
+    Re.Perl.compile_pat {|^(int|uint|u8|u16|u32|btime) (\w+(?:, *\w+)*);$|}
+  in
   let select line =
     if String.starts_with ~prefix:"#" line
     then Source.fail "conditional integer declaration in %s struct %s" path structure;
@@ -150,15 +152,23 @@ let capacity source ~path ~structure field =
       if List.mem field names then Some (Re.Group.get m 1) else None)
   in
   let kind, at =
-    Polyglot_c.select_member ~path (Source.read source path) structure field select
+    Polyglot_c.select_member
+      ~path
+      (Source.read source path)
+      ("struct " ^ structure)
+      field
+      select
   in
-  let unsigned n typedef = n, [ at; Evidence.excerpt source "sysdep/config.h" typedef ] in
+  let unsigned n typedef =
+    n, [ at; Registration.typedef source "sysdep/config.h" typedef ]
+  in
   match kind with
   | "int" -> 2147483647L, [ at ]
   | "uint" -> unsigned 4294967295L "typedef unsigned int uint;"
   | "u8" -> unsigned 255L "typedef uint8_t u8;"
   | "u16" -> unsigned 65535L "typedef uint16_t u16;"
   | "u32" -> unsigned 4294967295L "typedef uint32_t u32;"
+  | "btime" -> Int64.max_int, at :: Registration.btime source
   | _ -> Source.fail "unknown BIRD integer storage %s" kind
 ;;
 
@@ -170,7 +180,7 @@ let integer source (rule : Grammar.rule) slot =
   in
   let byte origins =
     ( [ 0L, 255L ]
-    , Evidence.excerpt source "sysdep/config.h" "typedef uint8_t u8;" :: origins )
+    , Registration.typedef source "sysdep/config.h" "typedef uint8_t u8;" :: origins )
   in
   let bounded target ~fits storage =
     let rest =
@@ -189,7 +199,7 @@ let integer source (rule : Grammar.rule) slot =
         source
         rule.origin.path
         "#define BGP_CC ((struct bgp_channel_config *) this_channel)"
-    ; Evidence.excerpt source "sysdep/config.h" typename
+    ; Registration.typedef source "sysdep/config.h" typename
     ]
   in
   match rule.lhs, rule.rhs with
@@ -201,7 +211,7 @@ let integer source (rule : Grammar.rule) slot =
       ~fits:(fun (_, hi) -> hi <= 65535L)
       [ member "channel_config"
       ; member "channel"
-      ; Evidence.excerpt source "sysdep/config.h" "typedef uint16_t u16;"
+      ; Registration.typedef source "sysdep/config.h" "typedef uint16_t u16;"
       ; copy
           "c->preference = cf->preference;\n\
            c->debug = cf->debug;\n\
@@ -253,7 +263,7 @@ let integer source (rule : Grammar.rule) slot =
         "if ((u64_popcount(page_size) == 1) && (page_size >= (1 << 10)) && (page_size <= \
          (1 << 18)))"
       :: page "page_size = 4096;"
-      :: Evidence.excerpt source "sysdep/config.h" "typedef unsigned int uint;"
+      :: Registration.typedef source "sysdep/config.h" "typedef unsigned int uint;"
       :: storage source rule "bmp" "uint tx_pending_limit;" )
   | _ -> restrict source (string_of_int slot) (straight_line code)
 ;;
@@ -263,6 +273,8 @@ let description = function
     Some
       "Use a dedicated socket path. BIRD removes the previous path before opening the \
        listener. Linux allows 107 bytes plus the terminator."
+  | "debug_unix", "watchdog-timeout" ->
+    Some "BIRD rounds this timeout up to whole seconds. Zero disables it."
   | "bmp_proto", "tx-buffer-limit" ->
     Some
       "MiB. Limit the page count to 32 bits for all supported page sizes, including 1 \

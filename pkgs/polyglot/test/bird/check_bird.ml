@@ -508,6 +508,30 @@ let () =
   observe ~args:[ "--defaults" ] "monitored" "edge-paris 90 1" global;
   observe ~args:[ "--defaults" ] "normal" "edge-paris 90 0" global;
   native (rendered "additional");
+  let timing = rendered "timers" in
+  native timing;
+  observe ~args:[ "--timers" ] "monitored" "4294967000 2 4294967295" timing;
+  let warning arg =
+    value "root.global-watchdog-warning" (value "duration.microseconds.ms" arg)
+  in
+  invalid (doc "root" [ warning (`Int 4294968) ]);
+  invalid
+    (doc
+       "root"
+       [ item "root.define" [ "name", `String "WARNING"; "value", `Int 4294968 ]
+       ; warning (`Assoc [ "symbol", `String "WARNING" ])
+       ]);
+  let period arg = value "table.prefix.gc-period" (value "duration.gc.ms" arg) in
+  let table_period arg =
+    item "root.table-ipv4" [ "name", `String "cache"; "value", `List [ period arg ] ]
+  in
+  invalid (doc "root" [ table_period (`Int 0) ]);
+  invalid
+    (doc
+       "root"
+       [ item "root.define" [ "name", `String "PERIOD"; "value", `Int 0 ]
+       ; table_period (`Assoc [ "symbol", `String "PERIOD" ])
+       ]);
   let limit = rendered "limit" in
   native limit;
   observe

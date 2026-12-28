@@ -33,7 +33,7 @@ let supported schema =
     scope.id = "root"
     && Option.fold
          ~none:false
-         ~some:(fun grammar -> Globals.compatible grammar scope.forms)
+         ~some:(fun grammar -> Globals.compatible schema grammar scope.forms)
          data.grammar
     && List.for_all
          (fun kind -> header true kind && header false kind)

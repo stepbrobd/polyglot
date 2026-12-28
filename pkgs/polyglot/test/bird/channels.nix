@@ -37,7 +37,7 @@ let
       ${name} = {
         sorted = true;
         debug.OFF = [ ];
-        gc-period."expr S" = [{ NUM = [ "60" ]; }];
+        gc-period.s = 60;
         statements = [{ "GC THRESHOLD expr" = [{ NUM = [ "5000" ]; }]; }];
       } // lib.optionalAttrs ((builtins.elemAt f.args 1).scope == "table.prefix") {
         trie = true;
@@ -47,8 +47,8 @@ let
         route-refresh-export-settle-time = settle;
         digest-settle-time = settle;
       } else {
-        min-settle-time = ms "10";
-        max-settle-time = ms "100";
+        min-settle-time.ms = 10;
+        max-settle-time.ms = 100;
       });
     };
   # each template exercises a single field without conflicts between settings

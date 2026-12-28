@@ -15,6 +15,7 @@
       "doc/bird.sgml": "29209861869443dbe0ea297f635796e341caeacf6b80990a8eb532f108a5daf2",
       "filter/config.Y": "87d1198ff6fc8faa4c13f4b1d5768b44768a36d4345104c50d90175d5f47b072",
       "filter/f-inst.c": "05fef54c8dd740b9c2fbd998ace1d4bd2012861affbe0eba0231be8ed2ae625b",
+      "lib/birdlib.h": "5a570fb63d38ddfe3a3f0aa645a74c90308bc2f72c8afe63b79051d89426914b",
       "lib/evpn.h": "70a1e4fc1e4f97fdd85d220e83af3bd6d329fe13c3759758f97876cb54f90247",
       "lib/ip.c": "ec4c701cc656ed2956c7b70fbb05d99c22a280ce7fcf766974ff690798bed5d7",
       "lib/ip.h": "1e8e47793655a76dd2fa7674e8144d29e15f250d2a3886b6b62d9b219e3f44f2",
@@ -26,6 +27,7 @@
       "nest/mpls.Y": "732f1adabac611d50f38203e80efef803e51f09af8a1edf7ddfe270c81554ab1",
       "nest/proto.c": "b3f1c3dfe40ca07a64c5971cd31e610fcd929659cbd5f46888d7ef6a221f859c",
       "nest/protocol.h": "a4d399a77769e5909efe950620162a95499d7e37fed0b5b5edf3c9f38e1506e8",
+      "nest/route.h": "fd6961598adf4ed9958ddb338ed88901a21828a1cc1d21efcc4c1857067d49c8",
       "nest/rt-dev.c": "3ff491d27f25f4f9db33c696f3f2b7053eb3589fb60c8cba26fdffbbc4e15e17",
       "nest/rt-table.c": "bd9ba21d52e99271e93e741859e596b127dfab3ef95c707c06fcd02599e44a4a",
       "obj/conf/cf-parse.y": "f5fade91ed37b24e5029cfae823ba2d40b105d67c7fbbbb9e6dead5896c1cb36",
@@ -7786,6 +7788,351 @@
         "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
+    "duration": [
+      {
+        "name": "s",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " s" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 254, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 167 },
+          { "path": "lib/birdlib.h", "line": 112 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "ms",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " ms" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 169 },
+          { "path": "lib/birdlib.h", "line": 113 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "us",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " us" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 171 },
+          { "path": "lib/birdlib.h", "line": 114 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "expression",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 254, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 }
+        ],
+        "review": "BIRD evaluates this expression. Keep the result between 0 and 4294967295000000 microseconds."
+      }
+    ],
+    "duration.gc": [
+      {
+        "name": "s",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 1, 3600 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " s" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 254, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 167 },
+          { "path": "lib/birdlib.h", "line": 112 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "nest/config.Y", "line": 235, "column": 4 },
+          { "path": "nest/rt-table.c", "line": 2039, "last": 2040 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "ms",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 1, 3600000 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " ms" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 169 },
+          { "path": "lib/birdlib.h", "line": 113 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "nest/config.Y", "line": 235, "column": 4 },
+          { "path": "nest/rt-table.c", "line": 2039, "last": 2040 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "us",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 1, 3600000000 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " us" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 171 },
+          { "path": "lib/birdlib.h", "line": 114 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "nest/config.Y", "line": 235, "column": 4 },
+          { "path": "nest/rt-table.c", "line": 2039, "last": 2040 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "expression",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 254, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 }
+        ],
+        "review": "BIRD evaluates this expression. Keep the result between 1 and 3600000000 microseconds."
+      }
+    ],
+    "duration.microseconds": [
+      {
+        "name": "s",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " s" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 254, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 167 },
+          { "path": "lib/birdlib.h", "line": 112 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "ms",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " ms" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 169 },
+          { "path": "lib/birdlib.h", "line": 113 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "us",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ { "arg": "value" }, " us" ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 171 },
+          { "path": "lib/birdlib.h", "line": 114 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
+        ]
+      },
+      {
+        "name": "expression",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "conf/confbase.Y", "line": 254, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 }
+        ],
+        "review": "BIRD evaluates this expression. Keep the result between 0 and 4294967295 microseconds."
+      }
+    ],
     "evpn": [
       {
         "name": "disabled",
@@ -12498,7 +12845,13 @@
       {
         "name": "global-debug-latency-limit",
         "cardinality": "many",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "variant",
+            "scope": "duration.microseconds"
+          }
+        ],
         "emit": [
           "debug", " ", "latency", " ", "limit", " ", { "arg": "value" }, ";"
         ],
@@ -12512,6 +12865,8 @@
           { "path": "obj/conf/keywords.h", "line": 405 },
           { "path": "obj/conf/keywords.h", "line": 1481 },
           { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/conf.h", "line": 20, "last": 50 },
+          { "path": "sysdep/config.h", "line": 41 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -12527,7 +12882,13 @@
       {
         "name": "global-watchdog-warning",
         "cardinality": "many",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "variant",
+            "scope": "duration.microseconds"
+          }
+        ],
         "emit": [ "watchdog", " ", "warning", " ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "sysdep/unix/config.Y", "line": 160, "column": 4 },
@@ -12538,6 +12899,8 @@
           { "path": "conf/confbase.Y", "line": 216, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1483 },
           { "path": "obj/conf/keywords.h", "line": 1473 },
+          { "path": "conf/conf.h", "line": 20, "last": 51 },
+          { "path": "sysdep/config.h", "line": 41 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -12553,7 +12916,9 @@
       {
         "name": "global-watchdog-timeout",
         "cardinality": "many",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "duration" }
+        ],
         "emit": [ "watchdog", " ", "timeout", " ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "sysdep/unix/config.Y", "line": 161, "column": 4 },
@@ -12564,6 +12929,9 @@
           { "path": "conf/confbase.Y", "line": 216, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1483 },
           { "path": "obj/conf/keywords.h", "line": 1333 },
+          { "path": "lib/birdlib.h", "line": 115 },
+          { "path": "conf/conf.h", "line": 20, "last": 52 },
+          { "path": "sysdep/config.h", "line": 41 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -12574,7 +12942,8 @@
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#opt-watchdog-timeout",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 721, "last": 724 }
-        }
+        },
+        "review": "BIRD rounds this timeout up to whole seconds. Zero disables it."
       },
       {
         "name": "declarations",
@@ -17542,13 +17911,18 @@
       {
         "name": "min-settle-time",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "duration" }
+        ],
         "emit": [ "min settle time ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 232, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 579 },
           { "path": "obj/conf/keywords.h", "line": 581 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "nest/route.h", "line": 146, "last": 158 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -17563,13 +17937,18 @@
       {
         "name": "max-settle-time",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "duration" }
+        ],
         "emit": [ "max settle time ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 233, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 185 },
           { "path": "obj/conf/keywords.h", "line": 581 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "nest/route.h", "line": 146, "last": 159 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -17624,12 +18003,16 @@
       {
         "name": "gc-period",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "duration.gc" }
+        ],
         "emit": [ "gc period ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 235, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 585 },
           { "path": "obj/conf/keywords.h", "line": 589 },
+          { "path": "nest/route.h", "line": 146, "last": 153 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -17639,7 +18022,8 @@
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#rtable-gc-period",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 898, "last": 907 }
-        }
+        },
+        "review": "Use a positive interval. BIRD uses the period as a divisor when scheduling collection."
       },
       {
         "name": "statements",
@@ -17727,13 +18111,18 @@
       {
         "name": "min-settle-time",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "duration" }
+        ],
         "emit": [ "min settle time ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 232, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 579 },
           { "path": "obj/conf/keywords.h", "line": 581 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "nest/route.h", "line": 146, "last": 158 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -17748,13 +18137,18 @@
       {
         "name": "max-settle-time",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "duration" }
+        ],
         "emit": [ "max settle time ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 233, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 185 },
           { "path": "obj/conf/keywords.h", "line": 581 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "nest/route.h", "line": 146, "last": 159 },
+          { "path": "lib/birdlib.h", "line": 109 },
+          { "path": "sysdep/config.h", "line": 42 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -17809,12 +18203,16 @@
       {
         "name": "gc-period",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "args": [
+          { "name": "value", "kind": "variant", "scope": "duration.gc" }
+        ],
         "emit": [ "gc period ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 235, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 585 },
           { "path": "obj/conf/keywords.h", "line": 589 },
+          { "path": "nest/route.h", "line": 146, "last": 153 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -17824,7 +18222,8 @@
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#rtable-gc-period",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 898, "last": 907 }
-        }
+        },
+        "review": "Use a positive interval. BIRD uses the period as a divisor when scheduling collection."
       },
       {
         "name": "statements",

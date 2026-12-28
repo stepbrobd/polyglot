@@ -86,7 +86,7 @@ let normalize s =
     String.map (function '\t' -> ' ' | c -> c) s
     |> String.split_on_char ' ' |> List.filter (( <> ) "") |> String.concat " "
 
-(* a simple declaration belongs to one named struct, never to its neighbor *)
+(* a simple declaration belongs to one aggregate, never to its neighbor *)
 let select_member ~path text =
   let lines = active ~path text |> String.split_on_char '\n' |> List.map normalize in
   let unique label = function
@@ -94,8 +94,7 @@ let select_member ~path text =
     | [] -> Polyglot.Source.fail "missing declaration in %s %s" path label
     | _ -> Polyglot.Source.fail "ambiguous declaration in %s %s" path label
   in
-  fun structure label select ->
-    let name = "struct " ^ structure in
+  fun name label select ->
     let start =
       List.filter_mapi
         (fun i s -> if s = name || s = name ^ " {" then Some i else None)
@@ -123,5 +122,5 @@ let member ~path text =
   let select = select_member ~path text in
   fun structure declaration ->
     let declaration = normalize declaration in
-    snd (select structure declaration (fun s -> if s = declaration then Some () else None))
+    snd (select ("struct " ^ structure) declaration (fun s -> if s = declaration then Some () else None))
 }
