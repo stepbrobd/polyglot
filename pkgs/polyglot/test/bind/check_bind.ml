@@ -139,6 +139,12 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
     let text = Yojson.Safe.Util.(member "text" sample |> to_string) in
     with_file text (fun path ->
       match run "named-checkconf" [ "-c"; "-p"; "-x"; path ] with
+      | Ok _ when name = "unix" -> failwith "named-checkconf accepted a Unix control"
+      | Error (out, err)
+        when name = "unix"
+             && String.includes
+                  ~affix:"unix control 'test.example': not supported"
+                  (out ^ err) -> ()
       | Ok output ->
         let expect =
           List.iter (fun affix ->
@@ -186,7 +192,7 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
             ; "port 53 source 192.0.2.1 port 53 source-v6 2001:db8::1 port 853"
             ; "192.0.2.1 port 5353;"
             ]
-      | Error (_, err) -> failwith (name ^ " was rejected\n" ^ err))
+      | Error (out, err) -> failwith (name ^ " was rejected\n" ^ out ^ err))
   in
   List.iter check_document (Yojson.Safe.Util.to_assoc documents);
   let reference =

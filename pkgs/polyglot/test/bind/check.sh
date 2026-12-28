@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-: "${out:?}"
+: "${out:?}" "${renders:?}"
 
 digest=$(jq -er '.source.files["descriptors.json"]' "$out/schema.json")
 echo "$digest  $out/descriptors.json" | sha256sum --check
@@ -41,6 +41,14 @@ jq -e '
   (.trace["zone.in-view.forwarders"].nixos.status == "generated") and
   forms("named";"zone") == zones("named") and forms("view";"zone") == zones("view") and
   forms("view";"zone-statistics") == ["view.zone-statistics"]
+' "$out/inventory.json"
+
+# every generated form must occur in a config parsed by the native checker
+jq -e --slurpfile cases "$renders" '
+  $cases[0].documents as $docs |
+  [$docs | del(.unix) | .[].document | .. | objects | .form // empty] as $seen |
+  ((.trace | keys) - $seen) == ["named.controls.unix"] and
+  any($docs.unix.document | .. | objects; .form == "named.controls.unix")
 ' "$out/inventory.json"
 
 # an unquoted terminal backslash is legal in an ACL name but invalid in a domain name

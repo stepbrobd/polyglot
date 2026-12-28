@@ -102,7 +102,8 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     ' "$out/inventory.json"
 
     check_families "$out/schema.json" ${name} ${pkgsFinal.writeText "${name}-families.json" (builtins.toJSON families)} > "$out/families.tsv"
-    check_${host} "$out/schema.json" ${pkgsFinal.writeText "${host}-renders.json" (builtins.toJSON renders)}
+    renders=${pkgsFinal.writeText "${host}-renders.json" (builtins.toJSON renders)}
+    check_${host} "$out/schema.json" "$renders"
     ${lib.optionalString platform.isLinux ''
       ${lib.concatMapStringsSep "\n" (file: "test -s ${file}") (lib.toList files.${name})}
     ''}

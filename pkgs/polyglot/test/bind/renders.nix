@@ -5,6 +5,7 @@ let
     let sample = (runtime { inherit lib schema; }).eval [{ inherit settings; }]; in
     assert sample.declared == settings;
     { inherit (sample) document text; };
+  sweep = import ./sweep.nix { inherit lib schema; inherit (runtime { inherit lib schema; }) plan; };
   secondary = import ../../../../examples/bind/secondary.nix;
   named = settings: evaluate "named" [{ inherit settings; }];
   includeFile = scope: settings: builtins.toFile "bind-${scope}.conf" (evaluate scope [{ inherit settings; }]);
@@ -69,7 +70,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       except-from = [ "example.test" ];
     };
   };
-  documents = {
+  documents = lib.mapAttrs (_: inspect) sweep // {
     ordered = inspect ordered;
     products = inspect {
       remote-servers."192.0.2.1".addresses = [{ server.address = "192.0.2.2"; }];
@@ -117,6 +118,8 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       dyndb = [{ name = "db"; library = "db.so"; parameters = " data; "; }];
       options = {
         fetch-quota-params = { frequency = 30; low = "0.10"; high = "0.30"; discount = "0.75"; };
+        hostname.keyword = "none";
+        server-id.keyword = "hostname";
         max-cache-size = "60%";
         max-journal-size = "1m";
         max-ixfr-ratio = "75%";
@@ -127,6 +130,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       options.allow-query = [{ acl = "edge\\"; }];
     };
     public = inspect {
+      acl.signed = [{ key = "test.example"; }];
       key."test.example" = { algorithm = "hmac-sha256"; secret = ""; };
       server = [{ prefix = "192.0.2.1"; keys = "test.example"; }];
     };
@@ -164,6 +168,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     };
     included = inspect {
       zone.included."edge.test" = {
+        continue = [{ file = builtins.toFile "next.inc" "include"; tail = [{ text = "/dev/null"; }]; }];
         primaries.addresses = [{ server.address = "192.0.2.1"; }];
         include = [ (builtins.toFile "type.inc" "type secondary;") ];
       };
