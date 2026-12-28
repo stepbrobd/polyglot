@@ -45,4 +45,7 @@ type alternative =
     their ordinal among occurrences of that shape, even if lines move. *)
 val alternatives : (rule * bool) list -> alternative list
 
+(** Normalize midrule action names and assign occurrence tags in report order. *)
+val report_tags : Report.t -> (Report.production * string) list
+
 val signature : alternative -> string

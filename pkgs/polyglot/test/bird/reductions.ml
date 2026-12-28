@@ -3,15 +3,15 @@ module Report = Polyglot_bison.Report
 let read path =
   match Report.read path with
   | Error message -> failwith message
-  | Ok report -> Array.of_list report.productions
+  | Ok report -> Array.of_list (Polyglot_bison.Grammar.report_tags report)
 ;;
 
-let document (rules : Report.production array) trace =
+let document (rules : (Report.production * string) array) trace =
   (* one stack entry per parser symbol, including punctuation and midrule actions *)
   let stack = Stack.create () in
   let entries = ref [] in
   let reduce i =
-    let p = rules.(i) in
+    let p, tag = rules.(i) in
     let args =
       List.fold_left
         (fun acc _ ->
@@ -24,13 +24,6 @@ let document (rules : Report.production array) trace =
     if Report.is_action p.lhs
     then `Null
     else (
-      let symbol name = if Report.is_action name then "$@" else name in
-      let prec =
-        match p.precedence with
-        | None -> []
-        | Some token -> [ "%prec"; token ]
-      in
-      let tag = String.concat " " (List.map symbol p.rhs @ prec) in
       let tree = `Assoc [ tag, `List args ] in
       if p.lhs = "conf" then entries := tree :: !entries;
       tree)

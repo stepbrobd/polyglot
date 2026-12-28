@@ -97,6 +97,14 @@ let check_grammar productions terminals nonterminals =
   and variables = names nonterminals in
   if not (Names.disjoint tokens variables)
   then invalid "ambiguous terminal and nonterminal";
+  (* a midrule action expands to a private empty rule at one RHS position *)
+  let actions = Names.elements (Names.filter is_action variables) in
+  let check what names =
+    let occurrences = List.sort String.compare (List.filter is_action names) in
+    if occurrences <> actions then invalid "inconsistent midrule action %s" what
+  in
+  check "definitions" (List.map (fun p -> p.lhs) productions);
+  check "uses" (List.concat_map (fun p -> p.rhs) productions);
   let all = Names.union tokens variables in
   List.iteri
     (fun index p ->

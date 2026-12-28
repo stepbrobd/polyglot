@@ -101,6 +101,17 @@ let () =
   let duplicate_first = List.mapi (fun i r -> if i = 1 then first else r) source.rules in
   rejects (fun () -> Grammar.join report duplicate_first);
   let duplicate = { command with number = List.length report.productions } in
+  let tagged =
+    Grammar.report_tags
+      { report with productions = [ entries; entries; command; duplicate ] }
+  in
+  assert (
+    List.map snd tagged
+    = [ "entries ';' $@ NUM $@ sum"
+      ; "entries ';' $@ NUM $@ sum #2"
+      ; {|"show  & <time>"|}
+      ; {|"show  & <time>" #2|}
+      ]);
   rejects (fun () ->
     Grammar.join
       ~keep:(fun p -> p.number <> duplicate.number)
@@ -120,6 +131,8 @@ let () =
     assert (Result.is_error (read_xml changed))
   in
   reject "<symbol>NUM</symbol>" "<symbol>MISSING</symbol>";
+  reject "<lhs>@2</lhs>" "<lhs>$@1</lhs>";
+  reject "<symbol>$@1</symbol>" "<symbol>@2</symbol>";
   reject {|percent_prec="NEG"|} {|percent_prec="sum"|};
   reject {|name="CLI"|} {|name="&quot;show &amp; &lt;time&gt;&quot;"|};
   reject "<empty/>" "<empty/><symbol>NUM</symbol>";

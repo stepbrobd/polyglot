@@ -275,17 +275,32 @@ type alternative =
   ; tag : string
   }
 
-let alternatives rules =
+let tagger () =
   let counts = Hashtbl.create 32 in
-  let name (rule, active) =
-    let shape = rule.lhs, rule.rhs, rule.precedence in
+  fun ((_, rhs, precedence) as shape) ->
     let n = 1 + Option.value ~default:0 (Hashtbl.find_opt counts shape) in
     Hashtbl.replace counts shape n;
     let suffix = if n = 1 then [] else [ "#" ^ string_of_int n ] in
-    let prec = match rule.precedence with None -> [] | Some p -> ["%prec"; p] in
-    { rule; active; tag = String.concat " " (rule.rhs @ prec @ suffix) }
+    let prec = match precedence with None -> [] | Some p -> ["%prec"; p] in
+    String.concat " " (rhs @ prec @ suffix)
+;;
+
+let alternatives rules =
+  let tag = tagger () in
+  let name (rule, active) =
+    { rule; active; tag = tag (rule.lhs, rule.rhs, rule.precedence) }
   in
   List.map name rules
+;;
+
+let shape (p : Report.production) =
+  let normalize s = if Report.is_action s then "$@" else s in
+  p.lhs, List.map normalize p.rhs, p.precedence
+;;
+
+let report_tags (report : Report.t) =
+  let tag = tagger () in
+  List.map (fun p -> p, tag (shape p)) report.productions
 ;;
 
 let signature alt = String.trim (alt.rule.lhs ^ " -> " ^ alt.tag)
@@ -307,8 +322,7 @@ let join ?keep (report : Report.t) rules =
   (* Bison moves unused productions to the end of the report. Consume one
      matching occurrence per source rule, including midrule action positions *)
   let add index (p : Report.production) =
-    let normalize s = if Report.is_action s then "$@" else s in
-    let key = p.lhs, List.map normalize p.rhs, p.precedence in
+    let key = shape p in
     let active = Int_set.mem p.number reachable in
     Shapes.update key (function
       | None -> Some (1, active)
