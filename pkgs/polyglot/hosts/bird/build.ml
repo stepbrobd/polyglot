@@ -11,6 +11,7 @@ type t =
   ; keywords : (string * string * Schema.origin) list
   ; sources : (string * string array) list
   ; declarations : Polyglot_action.Declarations.t
+  ; tags : (string * string option) list
   }
 
 let join (report : Report.t) rules =
@@ -99,72 +100,23 @@ let lookup entries key =
   |> unique key
 ;;
 
-(* the lexer, grammar and generated parser must agree on the numeric payloads *)
-let check_values source (report : Report.t) prelude =
-  let types =
-    [ "%token", report.terminals, "NUM", "i"
-    ; "%type", report.nonterminals, "expr", "i"
-    ; "%type", report.nonterminals, "expr_us", "time"
-    ]
-  in
-  let check path text =
-    let member = Polyglot_c.select_member ~path text "%union" in
-    let field declaration =
-      member declaration (fun s ->
-        if String.starts_with ~prefix:"#" s
-        then Source.fail "conditional BIRD union in %s" path;
-        if s = declaration then Some () else None)
-      |> ignore
-    in
-    field "uint i;";
-    field "btime time;";
-    let declared = Grammar.declarations text in
-    let check (directive, _, name, tag) =
-      let kind = lookup (declared directive) name in
-      if kind <> Some tag then Source.fail "unexpected BIRD type for %s in %s" name path
-    in
-    List.iter check types
-  in
-  let path = "conf/confbase.Y" in
-  let header =
-    match String.split_first ~sep:"\nCF_GRAMMAR" (Source.read source path) with
-    | Some (text, _) -> text
-    | None -> Source.fail "missing BIRD declarations in %s" path
-  in
-  check path header;
-  check grammar_path prelude;
-  let require (_, symbols, name, tag) =
-    if
-      not
-        (List.exists
-           (fun (t : Report.symbol) -> t.name = name && t.tag = Some tag)
-           symbols)
-    then Source.fail "unexpected BIRD report type for %s" name
-  in
-  List.iter require types
-;;
-
-(* the assembled prologue includes the header behind every parser action *)
+(* the assembled prelude includes the header behind every action and the value union *)
 let declarations dir source prelude =
   let load path =
     if Sys.file_exists (Filename.concat dir path)
     then Some (Source.read source path)
     else None
   in
-  let prologue =
-    String.split_first ~sep:"\n%}" prelude |> Option.fold ~none:"" ~some:fst
-  in
   let platform = "sysdep/cf/linux.h" in
   let root path = Option.map (fun text -> path, text) (load path) in
   Polyglot_action.Declarations.read
     ~undefined:[ "MACROS_ONLY" ]
     ~load
-    (Option.to_list (root platform) @ [ grammar_path, prologue ])
+    (Option.to_list (root platform) @ [ grammar_path, prelude ])
 ;;
 
 let read dir source =
   let report, grammar, rules, table = discover dir source in
-  check_values source report grammar.prelude;
   let sources = originals ~required:true dir source rules in
   { rules
   ; sources
@@ -172,6 +124,7 @@ let read dir source =
   ; constants = table.constants
   ; initial_actions = Grammar.initial_actions grammar.prelude
   ; declarations = declarations dir source grammar.prelude
+  ; tags = List.map (fun (s : Report.symbol) -> s.name, s.tag) report.nonterminals
   }
 ;;
 

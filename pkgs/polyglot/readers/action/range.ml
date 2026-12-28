@@ -8,9 +8,10 @@ type integer =
 
 type context =
   { typedef : string -> integer option
-  ; storage : expr -> integer option
-  ; accepts : string -> int64 option
+  ; storage : expr -> integer list
+  ; accepts : string -> (integer * (int64 * int64) list) option
   ; error : string
+  ; silent : string list
   }
 
 exception Unmodeled
@@ -61,28 +62,58 @@ let rec constant context e =
   | _ -> None
 ;;
 
-let rec mentions slot = function
-  | Slot n -> n = slot
-  | Int _ | Result | Name _ -> false
-  | Member (e, _) | Cast (_, e) | Not e -> mentions slot e
-  | Binary (_, a, b) | Assign (a, b) -> mentions slot a || mentions slot b
-  | Choice (a, b, c) -> List.exists (mentions slot) [ a; b; c ]
-  | Call (f, args) -> List.exists (mentions slot) (f :: args)
-  | Other args -> List.exists (mentions slot) args
+let rec exists found e =
+  let within = exists found in
+  found e
+  ||
+  match e with
+  | Int _ | Slot _ | Result | Name _ -> false
+  | Member (e, _) | Cast (_, e) | Not e -> within e
+  | Binary (_, a, b) | Assign (a, b) -> within a || within b
+  | Choice (a, b, c) -> List.exists within [ a; b; c ]
+  | Call (f, args) -> List.exists within (f :: args)
+  | Other args -> List.exists within args
 ;;
 
+let calls =
+  exists (function
+    | Call _ -> true
+    | _ -> false)
+;;
+
+let effects =
+  exists (function
+    | Call _ | Assign _ -> true
+    | _ -> false)
+;;
+
+(* held maps each field that received the operand to its value and type. A store on
+   only one path leaves the value unknown *)
+type state =
+  { context : context
+  ; slot : int
+  ; operand : integer
+  ; held : (expr * (B.expr * integer) option) list
+  }
+
+let mentions state = exists (fun e -> e = Slot state.slot || List.mem_assoc e state.held)
+
 (* lower a C expression and mark every conversion with the range of its type *)
-let rec lower context slot operand e =
-  let lower = lower context slot operand in
+let rec lower ({ context; slot; operand; held } as state) e =
+  let lower = lower state in
   let convert t e = B.Within (range t, e) in
   match constant context e, e with
   | Some (n, t), _ -> B.Const n, t
   | None, Slot n when n = slot -> B.Slot, operand
+  | None, e when List.mem_assoc e held ->
+    (match List.assoc e held with
+     | Some value -> value
+     | None -> raise Unmodeled)
   | None, Cast (name, e) ->
     (match context.typedef name with
      | Some t -> convert t (fst (lower e)), t
      | None -> raise Unmodeled)
-  | None, Choice (test, a, b) when not (mentions slot test) ->
+  | None, Choice (test, a, b) when not (mentions state test || effects test) ->
     let a, s = lower a
     and b, t = lower b in
     let t = common s t in
@@ -107,15 +138,15 @@ let rec lower context slot operand e =
   | _ -> raise Unmodeled
 ;;
 
-let other slot = function
-  | Slot n -> n <> slot
-  | _ -> false
-;;
-
-let rec test context slot operand e =
-  let test = test context slot operand in
+let rec test state e =
+  let context = state.context in
+  let test = test state in
+  let other = function
+    | Slot n -> n <> state.slot
+    | _ -> false
+  in
   let against op e (n, t) =
-    let e, s = lower context slot operand e in
+    let e, s = lower state e in
     let ((least, most) as r) = range (common s t) in
     if not (within r n) then raise Unmodeled;
     let is lo hi = B.Test (e, r, [ lo, hi ]) in
@@ -135,7 +166,7 @@ let rec test context slot operand e =
     | op -> op
   in
   match e with
-  | e when not (mentions slot e) -> B.Open
+  | e when not (mentions state e) -> B.Open
   | Not e -> B.Not (test e)
   | Binary (And, a, b) -> B.And (test a, test b)
   | Binary (Or, a, b) -> B.Or (test a, test b)
@@ -144,78 +175,82 @@ let rec test context slot operand e =
      | None, Some n -> against op a n
      | Some n, None -> against (mirror op) b n
      (* the host checks a relation between two operands *)
-     | None, None when other slot a || other slot b -> B.Open
+     | None, None when (other a || other b) && not (effects a || effects b) -> B.Open
      | _ -> raise Unmodeled)
   | e -> against Ne e (Z.zero, int)
 ;;
 
-let rec writes statements =
-  let rec expression = function
-    | Assign (target, e) -> target :: expression e
-    | Int _ | Slot _ | Result | Name _ -> []
-    | Member (e, _) | Cast (_, e) | Not e -> expression e
-    | Binary (_, a, b) -> expression a @ expression b
-    | Choice (a, b, c) -> List.concat_map expression [ a; b; c ]
-    | Call (f, args) -> List.concat_map expression (f :: args)
-    | Other args -> List.concat_map expression args
-  in
-  List.concat_map
-    (function
-      | Do e -> expression e
-      | If (e, a, b) -> expression e @ writes a @ writes b
-      | Block body -> writes body)
-    statements
+let always = B.Test (B.Const Z.zero, range int, [ Z.zero, Z.zero ])
+
+let rec error context = function
+  | Do (Call (Name name, _)) :: _ -> name = context.error
+  | [ Block body ] -> error context body
+  | _ -> false
 ;;
 
-let steps context slot operand statements =
-  let targets = writes statements in
-  (* a chained assignment passes the converted value to the next target *)
-  let rec store target e =
-    if mentions slot target || List.length (List.filter (( = ) target) targets) <> 1
-    then raise Unmodeled;
-    match context.storage target, e with
-    | None, _ -> raise Unmodeled
-    | Some t, Assign (inner, e) ->
-      let steps, value = store inner e in
-      let value = B.Within (range t, value) in
-      B.Store (range t, value) :: steps, value
-    | Some t, e ->
-      let value = B.Within (range t, fst (lower context slot operand e)) in
-      [ B.Store (range t, value) ], value
+(* a guard adds the unknown condition of each enclosing branch *)
+let rec step guard state statement =
+  let { context; held; _ } = state in
+  let steps guard state body =
+    let state, found = List.fold_left_map (step guard) state body in
+    state, List.concat found
   in
-  let rec error = function
-    | [ Do (Call (Name name, _)) ] -> name = context.error
-    | [ Block body ] -> error body
-    | _ -> false
-  in
-  (* a check in a branch rejects a value only when the branch is taken *)
-  let rec statement guard = function
-    | Block body -> List.concat_map (statement guard) body
-    | If (e, body, []) when error body ->
-      if mentions slot e then [ B.Reject (guard (test context slot operand e)) ] else []
-    | If (e, a, b) ->
-      if mentions slot e then raise Unmodeled;
-      let guard c = guard (B.And (B.Open, c)) in
-      List.concat_map (statement guard) (a @ b)
-    (* a bare name can be a macro that leaves the parser *)
-    | Do (Name _) -> raise Unmodeled
-    | Do e when not (mentions slot e) -> []
-    | Do (Assign (target, e)) -> fst (store target e)
-    | Do (Call (Name name, [ e ])) ->
-      (match context.accepts name with
-       | Some most ->
-         [ B.Reject (guard (test context slot operand (Binary (Gt, e, Int most)))) ]
-       | None -> raise Unmodeled)
-    | Do _ -> raise Unmodeled
-  in
-  List.concat_map (statement Fun.id) statements
+  match statement with
+  | Block body -> steps guard state body
+  (* a call can change or reject a field that already holds the operand *)
+  | If (e, _, _) when effects e && (held <> [] || mentions state e) -> raise Unmodeled
+  | If (e, body, []) when error context body ->
+    state, if mentions state e then [ B.Reject (guard (test state e)) ] else []
+  | If (e, _, _) when mentions state e -> raise Unmodeled
+  | If (_, a, b) ->
+    let guard c = guard (B.And (B.Open, c)) in
+    let left, xs = steps guard state a in
+    let right, ys = steps guard state b in
+    let merge (target, value) =
+      let known = List.assoc_opt target left.held = List.assoc_opt target right.held in
+      target, if known then value else None
+    in
+    { state with held = List.map merge (left.held @ right.held) }, xs @ ys
+  | Do (Call (Name name, _)) when name = context.error ->
+    state, [ B.Reject (guard always) ]
+  (* another bare name can be a macro that leaves the parser *)
+  | Do (Name _) -> raise Unmodeled
+  | Do (Assign (target, e)) when mentions state e ->
+    if mentions state target then raise Unmodeled;
+    let value, _ = lower state e in
+    (match context.storage target with
+     | [] -> raise Unmodeled
+     | t :: _ as types ->
+       let kept = Some (B.Within (range t, value), t) in
+       ( { state with held = (target, kept) :: held }
+       , List.map (fun t -> B.Store (range t, value)) types ))
+  | Do (Call (Name name, [ e ])) when mentions state e && not (effects e) ->
+    (match context.accepts name with
+     | Some (parameter, accepted) ->
+       let set = List.map (fun (lo, hi) -> Z.of_int64 lo, Z.of_int64 hi) accepted in
+       let test = B.Test (fst (lower state e), range parameter, set) in
+       state, [ B.Reject (guard (B.Not test)) ]
+     | None -> raise Unmodeled)
+  | Do e when mentions state e -> raise Unmodeled
+  | Do (Call (Name name, args)) when List.mem name context.silent ->
+    if List.exists effects args then raise Unmodeled;
+    state, []
+  | Do e ->
+    let replaced = function
+      | Assign (target, _) ->
+        List.exists (fun (field, _) -> exists (( = ) target) field) held
+      | _ -> false
+    in
+    if held <> [] && (calls e || exists replaced e) then raise Unmodeled;
+    state, []
 ;;
 
-let derive context ~slot ~operand ~universe:(lo, hi) statements =
-  match steps context slot operand statements with
+let derive context ~slot ~operand statements =
+  let state = { context; slot; operand; held = [] } in
+  match List.fold_left_map (step Fun.id) state statements with
   | exception Unmodeled -> None
-  | steps ->
-    B.bounds [ Z.of_int64 lo, Z.of_int64 hi ] (B.Store (range operand, B.Slot) :: steps)
+  | _, steps ->
+    B.bounds [ range operand ] (List.concat steps)
     |> List.map (fun (lo, hi) -> Z.to_int64 lo, Z.to_int64 hi)
     |> Option.some
 ;;

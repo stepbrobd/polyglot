@@ -7,9 +7,11 @@ type integer =
 
 type context =
   { typedef : string -> integer option
-  ; storage : Ast.expr -> integer option (** type of an assigned field *)
-  ; accepts : string -> int64 option (** upper limit enforced by a checking function *)
+  ; storage : Ast.expr -> integer list (** types that receive an assigned value *)
+  ; accepts : string -> (integer * (int64 * int64) list) option
+    (** parameter of a checking function and the values it accepts *)
   ; error : string (** function that rejects the configuration *)
+  ; silent : string list (** functions without an effect on the configuration *)
   }
 
 val constant : context -> Ast.expr -> (Z.t * integer) option
@@ -20,6 +22,5 @@ val derive
   :  context
   -> slot:int
   -> operand:integer
-  -> universe:int64 * int64
   -> Ast.statement list
   -> (int64 * int64) list option

@@ -4,10 +4,24 @@ open Parser
 (* an action outside this subset has no model *)
 exception Unsupported
 
-let integer digits =
-  let octal = String.length digits > 1 && digits.[0] = '0' && digits.[1] <> 'x' && digits.[1] <> 'X' in
-  match Int64.of_string_opt (if octal then "0o" ^ digits else digits) with
-  | Some n when n >= 0L -> INT n
+(* a literal takes the first type of its C list that can represent it. The width of
+   long differs between platforms *)
+let integer digits suffix =
+  let decimal = digits.[0] <> '0' in
+  let octal = String.length digits > 1 && not decimal && Char.lowercase_ascii digits.[1] <> 'x' in
+  let n =
+    match Int64.of_string_opt (if octal then "0o" ^ digits else digits) with
+    | Some n when n >= 0L -> n
+    | _ -> raise Unsupported
+  in
+  let typed name = [ LPAREN; LPAREN; TYPE name; RPAREN; INT n; RPAREN ] in
+  let narrow = n <= 0xffffffffL in
+  match String.lowercase_ascii suffix with
+  | "" when n <= 0x7fffffffL || decimal || not narrow -> [ INT n ]
+  | "" -> typed "unsigned int"
+  | "u" -> typed (if narrow then "unsigned int" else "uint64_t")
+  | "ll" -> typed "int64_t"
+  | "ull" | "llu" -> typed "uint64_t"
   | _ -> raise Unsupported
 }
 
@@ -16,12 +30,13 @@ let word = ['a'-'z' 'A'-'Z' '_'] ['a'-'z' 'A'-'Z' '0'-'9' '_']*
 let literal = '"' ([^ '\\' '"' '\n'] | '\\' _)* '"' | '\'' ([^ '\\' '\'' '\n'] | '\\' _)+ '\''
 
 rule token identifier = parse
-  | space | "//" [^ '\n']* { token identifier lexbuf }
+  | space | "//" ([^ '\n'] | '\\' '\r'? '\n')* { token identifier lexbuf }
   | "/*" { comment lexbuf; token identifier lexbuf }
   | literal { [ TEXT ] }
   | "$$" { [ RESULT ] }
   | '$' (['1'-'9'] ['0'-'9']* as n) { [ SLOT (int_of_string n) ] }
-  | (['0'-'9']+ | '0' ['x' 'X'] ['0'-'9' 'a'-'f' 'A'-'F']+ as n) ['u' 'U' 'l' 'L']* { [ integer n ] }
+  | (['0'-'9']+ | '0' ['x' 'X'] ['0'-'9' 'a'-'f' 'A'-'F']+ as n) (['u' 'U' 'l' 'L']* as suffix)
+    { integer n suffix }
   | "if" { [ IF ] }
   | "else" { [ ELSE ] }
   | "sizeof" { [ SIZEOF ] }

@@ -109,7 +109,7 @@ let common = "proto_item"
 
 (* a setting without a codec for its operand keeps the grammar tree *)
 let setting source build evidence ~read ~manual (rule : Grammar.rule) origins tokens =
-  let tree = lazy (Limits.setting source build rule) in
+  let tree = lazy (Limits.setting build rule) in
   let operand name =
     match read name with
     | None when Build.branches build name <> [] && Lazy.force tree ->

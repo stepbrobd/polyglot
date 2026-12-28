@@ -36,7 +36,8 @@ let fixture ?original ?(keywords = "") lines =
       Polyglot_action.Declarations.read
         ~undefined:[]
         ~load:(fun _ -> None)
-        [ "types.h", "typedef unsigned int uint;" ]
+        [ "types.h", "typedef unsigned int uint;\n%union { uint i; }" ]
+  ; tags = [ "expr", Some "i" ]
   }
 ;;
 

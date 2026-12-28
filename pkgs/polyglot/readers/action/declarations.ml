@@ -32,6 +32,17 @@ let directive =
 
 let definition = Re.Perl.compile_pat {|^(\w+)([\s(]?.*)$|}
 
+(* blank every braced body and keep its lines. %{ and %} only delimit a prologue *)
+let outer =
+  let delimiter = Re.Perl.compile_pat {|%[{}]|} in
+  let body = Re.Perl.compile_pat {|\{[^{}]*\}|} in
+  let blank m = String.map (fun c -> if c = '\n' then c else ' ') (Re.Group.get m 0) in
+  let rec outer text =
+    if Re.execp body text then outer (Re.replace body ~f:blank text) else text
+  in
+  fun text -> outer (Re.replace_string delimiter ~by:"  " text)
+;;
+
 let read ~undefined ~load roots =
   let macros = Hashtbl.create 1024 in
   let visited = Hashtbl.create 128 in
@@ -45,6 +56,7 @@ let read ~undefined ~load roots =
     let scan (nesting, continued) (n, line) =
       let certain = List.for_all Fun.id nesting in
       let continues = String.ends_with ~suffix:"\\" line in
+      if !first = None && String.trim line <> "" then first := Some n;
       match Re.exec_opt directive line with
       | None ->
         (nesting, continued && continues), if certain && not continued then line else ""
@@ -53,7 +65,7 @@ let read ~undefined ~load roots =
         let nesting =
           match Re.Group.get m 1, nesting with
           | "ifndef", _ ->
-            let guard = n = Option.value ~default:n !first && nesting = [] in
+            let guard = !first = Some n in
             (guard || List.mem rest undefined) :: nesting
           | ("if" | "ifdef"), _ -> false :: nesting
           | ("else" | "elif"), _ :: outer -> false :: outer
@@ -84,7 +96,6 @@ let read ~undefined ~load roots =
             Option.iter follow target;
             nesting
         in
-        if !first = None then first := Some n;
         (nesting, continues), ""
     in
     let _, kept =
@@ -99,6 +110,7 @@ let read ~undefined ~load roots =
   in
   List.iter visit roots;
   let sections = List.rev !sections in
+  let globals = List.map (fun (path, text) -> path, outer text) sections in
   let table pattern add =
     let pattern = Re.Perl.compile_pat pattern in
     let rows = Hashtbl.create 256 in
@@ -109,7 +121,7 @@ let read ~undefined ~load roots =
            Option.iter
              (fun m -> add rows (Re.Group.get m) (Schema.origin path (i + 1)))
              (Re.exec_opt pattern (String.trim line))))
-      sections;
+      globals;
     rows
   in
   let typedefs =
@@ -162,6 +174,8 @@ let builtin name =
 
 let rec integer t name =
   match builtin name with
+  (* a macro can give the name another meaning *)
+  | _ when Hashtbl.mem t.macros name -> None
   | Some kind -> Some (kind, [])
   | None ->
     Option.bind (single t.typedefs name) (fun (next, origin) ->
@@ -178,64 +192,44 @@ let is_type t name =
 
 (* nested bodies leave their outer declaration, which still names the type *)
 let fields t name =
-  let heading = Re.Perl.compile_pat ({|\b|} ^ name ^ {|\s*\{|}) in
+  let tag = Re.execp (Re.Perl.compile_pat {|^(struct |union |%union$)|}) in
+  let heading = Re.Perl.compile_pat ({|(?:^|\s)|} ^ name ^ {|\s*\{|}) in
   let declaration =
     Re.Perl.compile_pat
       {|^(?:(?:const|volatile|_Atomic) )*((?:struct |union |enum )\w+|unsigned(?: (?:int|short|char))?|\w+) ([^()\[\]:=]+)$|}
   in
+  let lines s = List.length (String.split_on_char '\n' s) - 1 in
+  let entry kind origin name =
+    let name = String.trim name in
+    match String.split_first ~sep:"*" name with
+    | Some ("", name) -> String.trim name, { kind = kind ^ " *"; origin }
+    | _ -> name, { kind; origin }
+  in
   let read (path, text) m =
     let start = Re.Group.stop m 0 in
-    let line n =
-      1
-      + String.fold_left
-          (fun k c -> if c = '\n' then k + 1 else k)
-          0
-          (String.sub text 0 n)
+    let first = 1 + lines (String.sub text 0 start) in
+    let rest = String.sub text start (String.length text - start) in
+    let stop = Polyglot_c.(code (Braces 0)) (Lexing.from_string rest) in
+    let member line text =
+      let last = line + lines text in
+      let text = words (Re.replace_string (Re.compile (Re.char '*')) ~by:" * " text) in
+      ( last
+      , Option.fold
+          ~none:[]
+          ~some:(fun m ->
+            String.split_on_char ',' (Re.Group.get m 2)
+            |> List.map (entry (Re.Group.get m 1) (Schema.origin path first ~last)))
+          (Re.exec_opt declaration text) )
     in
-    let first = line (Re.Group.start m 0) in
-    let rec scan n depth from found buffer =
-      if n >= String.length text
-      then Source.fail "unterminated %s in %s" name path
-      else (
-        let next = scan (n + 1) in
-        match text.[n], depth with
-        | '}', 0 -> List.rev found
-        | '{', _ -> next (depth + 1) from found buffer
-        | '}', _ ->
-          Buffer.add_char buffer ' ';
-          next (depth - 1) from found buffer
-        | _, depth when depth > 0 -> next depth from found buffer
-        | ';', _ ->
-          let text =
-            Buffer.contents buffer
-            |> Re.replace_string (Re.compile (Re.char '*')) ~by:" * "
-            |> words
-          in
-          let origin = Schema.origin path first ~last:(line n) in
-          let entries =
-            match Re.exec_opt declaration text with
-            | None -> []
-            | Some m ->
-              let kind = Re.Group.get m 1 in
-              String.split_on_char ',' (Re.Group.get m 2)
-              |> List.map (fun name ->
-                let name = String.trim name in
-                match String.split_first ~sep:"*" name with
-                | Some ("", name) -> String.trim name, { kind = kind ^ " *"; origin }
-                | _ -> name, { kind; origin })
-          in
-          next 0 (n + 1) (List.rev_append entries found) (Buffer.create 64)
-        | ('\n' | '\t' | '\r'), _ ->
-          Buffer.add_char buffer ' ';
-          next 0 from found buffer
-        | c, _ ->
-          Buffer.add_char buffer c;
-          next 0 from found buffer)
-    in
-    scan start 0 start [] (Buffer.create 64)
+    outer (String.sub rest 0 stop)
+    |> String.split_on_char ';'
+    |> List.fold_left_map member first
+    |> snd
+    |> List.concat
   in
   match Hashtbl.find_opt t.structures name with
   | Some rows -> rows
+  | None when not (tag name) -> []
   | None ->
     let rows =
       match
@@ -261,9 +255,28 @@ let rec declared t : Ast.expr -> (string * Schema.origin list) option = function
         | Some (kind, "") -> kind
         | _ -> kind
       in
+      let structure =
+        Option.fold ~none:structure ~some:fst (single t.typedefs structure)
+      in
       match List.filter (fun (key, _) -> key = name) (fields t structure) with
       | [ (_, { kind; origin }) ] -> Some (kind, origin :: at)
       | _ -> None)
+  | _ -> None
+;;
+
+(* a function of one parameter defined beside the grammar *)
+let checker t name =
+  let heading =
+    Re.Perl.compile_pat ({|\b|} ^ name ^ {|\((\w[\w ]*) (\w+)\)\s*(\{[^{}]*\})|})
+  in
+  let found (path, text) =
+    Re.all heading text
+    |> List.map (fun m ->
+      let line = String.split_on_char '\n' (String.sub text 0 (Re.Group.start m 0)) in
+      Re.Group.(get m 1, get m 2, get m 3), [ Schema.origin path (List.length line) ])
+  in
+  match List.concat_map found t.sections with
+  | [ definition ] -> Some definition
   | _ -> None
 ;;
 

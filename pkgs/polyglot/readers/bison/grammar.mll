@@ -164,7 +164,9 @@ let read ?(require_epilogue = false) ~filename text =
         List.map (function
           | `Symbol name -> canonical name
           | `Action _ -> "$@"
-          | `Empty -> fail lexbuf "unexpected %empty in a nonempty rule") parts
+          | `Empty ->
+            Source.fail "%s:%d: unexpected %%empty in a nonempty rule" first.pos_fname first.pos_lnum)
+          parts
     in
     let midrules = List.filter_map (function `Action body -> Some body | _ -> None) parts in
     let heading = Schema.origin head.pos_fname head.pos_lnum, span head head in

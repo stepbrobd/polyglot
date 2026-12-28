@@ -50,8 +50,8 @@ let switch build =
 ;;
 
 (* an operand without a complete model keeps its grammar tree *)
-let number source build ~integer rule slot =
-  match Limits.integer source build rule slot with
+let number build ~integer rule slot =
+  match Limits.stored build rule slot with
   | Some ((_ :: _ as ranges), at) ->
     let kind, origins = integer ranges in
     kind, at @ origins
@@ -66,7 +66,7 @@ let operands source build evidence ~integer ~table =
   | "ipa" -> Some (fun _ _ -> address (), Lazy.force ip)
   | "rtable" -> Some (fun _ _ -> table)
   | "text" -> Some (fun rule _ -> Limits.text source build evidence rule)
-  | "expr" -> Some (number source build ~integer)
+  | "expr" -> Some (number build ~integer)
   | "idval" ->
     let origins = [ Build.rule build "idval" "IP4"; evidence.Evidence.address ] in
     Some (fun _ _ -> address ~family:V4 (), origins)
@@ -186,7 +186,7 @@ let derive source build (evidence : Evidence.t) manual ~integer directives =
             "Use a decimal literal or a named integer constant. BIRD checks the peer \
              context."
         in
-        let kind, children = number source build ~integer rule slot in
+        let kind, children = number build ~integer rule slot in
         kind, children, review
       | Address ->
         direct build rule slot;

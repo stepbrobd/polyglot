@@ -9,9 +9,9 @@ let second = 1000000L
 let limit = Int64.mul uint second
 
 (* another conversion remains available through the expression tree *)
-let units source build =
+let units build =
   let unit (r : Grammar.rule) =
-    match r.rhs, Limits.scale source build r with
+    match r.rhs, Limits.scale build r with
     | [ "expr"; token ], Some (scale, origins)
       when Build.is_keyword build token && scale > 0L && scale <= uint ->
       let name, at = Build.keyword build token in
@@ -21,9 +21,13 @@ let units source build =
   List.filter_map unit (Build.branches build "expr_us")
 ;;
 
-let derive source build ~integer read =
-  let units = units source build in
-  let stored = Limits.stored ~payload:"btime" ~most:limit source build in
+let derive build ~integer read =
+  let units = units build in
+  let stored rule slot =
+    match Limits.stored build rule slot with
+    | Some ([ (lo, hi) ], at) -> Some (max 0L lo, min limit hi, at)
+    | _ -> None
+  in
   let gc = Build.find build "table_opt" "GC PERIOD expr_us" in
   let scope ?(origins = []) id minimum maximum =
     let branch (name, scale, at) =
@@ -50,27 +54,19 @@ let derive source build ~integer read =
     in
     { id; forms = List.map branch units @ [ expression ] }
   in
-  (* the scheduler takes a remainder modulo the period *)
   let period =
     match stored gc 3 with
-    | Some ([ (lower, bound) ], _) when bound < uint ->
-      let scheduling =
-        Evidence.excerpt
-          source
-          "nest/rt-table.c"
-          {|btime gc_period = tab->config->gc_period;
-        gc_period = (gc_period / 2) + (random_u32() % (uint) gc_period);|}
-      in
-      [ scope ~origins:[ gc.origin; scheduling ] "duration.gc" (max 1L lower) bound ]
+    | Some (lower, bound, _) when bound < uint ->
+      [ scope ~origins:[ gc.origin ] "duration.gc" lower bound ]
     | _ -> []
   in
   (* an unrecognized action keeps the operand tree and claims no bound *)
   let timer rule slot =
     match stored rule slot with
-    | Some (_, at) when rule = gc && period <> [] -> Variant "duration.gc", at
+    | Some (_, _, at) when rule = gc && period <> [] -> Variant "duration.gc", at
     | _ when rule = gc -> Syntax "expr_us", [ rule.origin ]
-    | Some ([ (0L, bound) ], at) when bound = limit -> Variant "duration", at
-    | Some ([ (0L, bound) ], at) when bound = uint -> Variant "duration.microseconds", at
+    | Some (0L, bound, at) when bound = limit -> Variant "duration", at
+    | Some (0L, bound, at) when bound = uint -> Variant "duration.microseconds", at
     | _ -> Syntax "expr_us", [ rule.origin ]
   in
   ( [ scope "duration" 0L limit; scope "duration.microseconds" 0L uint ] @ period

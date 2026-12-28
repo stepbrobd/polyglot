@@ -34,16 +34,17 @@ Inductive expr :=
 | Within (r : interval) (e : expr)
 | Choice (a b : expr).
 
-(* conv is the conversion that the C compiler applies for a type *)
-Fixpoint results (conv : interval → Z → Z) (e : expr) (x : Z) : list Z :=
+(* every intermediate result is representable in its type and every final result
+   satisfies P. The C compiler then computes the same value as integer arithmetic *)
+Fixpoint keeps (e : expr) (x : Z) (P : Z → Prop) : Prop :=
   match e with
-  | Slot => [x]
-  | Const n => [n]
-  | Shift n e => (λ v, v + n) <$> results conv e x
-  | Scale n e => (λ v, v * Zpos n) <$> results conv e x
-  | Quot n e => (λ v, Z.quot v (Zpos n)) <$> results conv e x
-  | Within r e => conv r <$> results conv e x
-  | Choice a b => results conv a x ++ results conv b x
+  | Slot => P x
+  | Const n => P n
+  | Shift n e => keeps e x (λ v, P (v + n))
+  | Scale n e => keeps e x (λ v, P (v * Zpos n))
+  | Quot n e => keeps e x (λ v, P (Z.quot v (Zpos n)))
+  | Within r e => keeps e x (λ v, within r v ∧ P v)
+  | Choice a b => keeps a x P ∧ keeps b x P
   end.
 
 (* operands for which each marked result is representable and the last lies in t *)
@@ -69,28 +70,40 @@ Inductive cond :=
 | Not (c : cond)
 | Open.
 
-(* outcomes that some value of the unmodeled terms can produce *)
-Fixpoint outcome conv (c : cond) (x : Z) (b : bool) : Prop :=
+(* the condition has the truth value b for every value of the open terms *)
+Fixpoint decided (c : cond) (x : Z) (b : bool) : Prop :=
   match c with
-  | Test e r s => ∃ v, v ∈ results conv (Within r e) x ∧ (b = true ↔ v ∈ s)
-  | And p q => ∃ y z, outcome conv p x y ∧ outcome conv q x z ∧ b = y && z
-  | Or p q => ∃ y z, outcome conv p x y ∧ outcome conv q x z ∧ b = y || z
-  | Not p => outcome conv p x (negb b)
+  | Test e r s => keeps (Within r e) x (λ v, if b then v ∈ s else v ∉ s)
+  | And p q => if b then decided p x b ∧ decided q x b else decided p x b ∨ decided q x b
+  | Or p q => if b then decided p x b ∨ decided q x b else decided p x b ∧ decided q x b
+  | Not p => decided p x (negb b)
+  | Open => False
+  end.
+
+(* every tested result is representable, so the check compares the values that C computes *)
+Fixpoint faithful (c : cond) (x : Z) : Prop :=
+  match c with
+  | Test e r _ => keeps (Within r e) x (λ _, True)
+  | And p q | Or p q => faithful p x ∧ faithful q x
+  | Not p => faithful p x
   | Open => True
   end.
 
-(* operands that surely satisfy the condition and that surely violate it *)
-Fixpoint settle (u : set) (c : cond) : set * set :=
+Fixpoint tested (u : set) (c : cond) : set :=
   match c with
-  | Test e r s => (exact u (Within r e) s, exact u (Within r e) (minus [r] s))
-  | And p q =>
-      let (t, f) := settle u p in let (t', f') := settle u q in
-      (inter t t', f ++ minus f' f)
-  | Or p q =>
-      let (t, f) := settle u p in let (t', f') := settle u q in
-      (t ++ minus t' t, inter f f')
-  | Not p => let (t, f) := settle u p in (f, t)
-  | Open => ([], [])
+  | Test e r _ => exact u (Within r e) [r]
+  | And p q | Or p q => inter (tested u p) (tested u q)
+  | Not p => tested u p
+  | Open => u
+  end.
+
+Fixpoint decide_set (u : set) (c : cond) (b : bool) : set :=
+  match c with
+  | Test e r s => exact u (Within r e) (if b then s else minus [r] s)
+  | And p q => (if b then inter else app) (decide_set u p b) (decide_set u q b)
+  | Or p q => (if b then app else inter) (decide_set u p b) (decide_set u q b)
+  | Not p => decide_set u p (negb b)
+  | Open => []
   end.
 
 (* r is the type of the destination *)
@@ -101,7 +114,7 @@ Inductive step :=
 Definition admit (u : set) (s : step) : set :=
   match s with
   | Store r e => exact u (Within r e) [r]
-  | Reject c => minus u (settle u c).1
+  | Reject c => minus (tested u c) (decide_set u c true)
   end.
 
 Definition bounds (u : set) (steps : list step) : set := fold_left admit steps u.
@@ -157,18 +170,6 @@ Proof.
   - rewrite elem_without, IH, (elem_app x [r] s), elem_one. tauto.
 Qed.
 
-(* evaluation that requires each marked result to be representable *)
-Fixpoint keeps (e : expr) (x : Z) (P : Z → Prop) : Prop :=
-  match e with
-  | Slot => P x
-  | Const n => P n
-  | Shift n e => keeps e x (λ v, P (v + n))
-  | Scale n e => keeps e x (λ v, P (v * Zpos n))
-  | Quot n e => keeps e x (λ v, P (Z.quot v (Zpos n)))
-  | Within r e => keeps e x (λ v, within r v ∧ P v)
-  | Choice a b => keeps a x P ∧ keeps b x P
-  end.
-
 Lemma keeps_ext e : ∀ x P Q, (∀ v, P v ↔ Q v) → keeps e x P ↔ keeps e x Q.
 Proof. induction e; intros x P Q E; simpl; try naive_solver. all: apply IHe; naive_solver. Qed.
 
@@ -207,76 +208,42 @@ Proof.
   - rewrite elem_inter, IHa, IHb. tauto.
 Qed.
 
-Definition faithful (conv : interval → Z → Z) := ∀ r v, within r v → conv r v = v.
-
-Lemma faithful_map conv r vs : faithful conv → Forall (within r) vs → conv r <$> vs = vs.
-Proof. intros F. induction 1; simpl; [done|]. by f_equal; [apply F|]. Qed.
-
-(* no conversion changes a value that is kept *)
-Lemma keeps_results conv e : faithful conv → ∀ x P,
-  keeps e x P → results conv e x = results (λ _ v, v) e x ∧ Forall P (results conv e x).
+Lemma decide_spec u c x : ∀ b, x ∈ decide_set u c b ↔ x ∈ u ∧ decided c x b.
 Proof.
-  intros F. induction e as [|n|n e IH|n e IH|n e IH|r e IH|a IHa b IHb]; intros x P H; simpl in *.
-  1-2: by rewrite Forall_singleton.
-  1-3: apply IH in H as [<- H]; by rewrite Forall_fmap.
-  - apply IH in H as [<- [R ?]%Forall_and]. rewrite list_fmap_id, faithful_map; auto.
-  - destruct H as [[<- ?]%IHa [<- ?]%IHb]. rewrite Forall_app. tauto.
+  induction c as [e r s|p IHp q IHq|p IHp q IHq|p IHp|]; intros b; cbn [decide_set decided].
+  - rewrite exact_spec. apply and_iff_compat_l. cbn [keeps]. apply keeps_ext. intros v.
+    destruct b; [done|]. rewrite elem_minus, elem_one. tauto.
+  - destruct b; rewrite ?elem_inter, ?elem_app, IHp, IHq; tauto.
+  - destruct b; rewrite ?elem_inter, ?elem_app, IHp, IHq; tauto.
+  - apply IHp.
+  - split; [by inversion 1 | tauto].
 Qed.
 
-Lemma settle_spec conv u c x b : faithful conv → outcome conv c x b →
-  (x ∈ (settle u c).1 → b = true) ∧ (x ∈ (settle u c).2 → b = false).
+Lemma tested_spec u c x : x ∈ tested u c ↔ x ∈ u ∧ faithful c x.
 Proof.
-  intros F. revert b.
-  induction c as [e r s|p IHp q IHq|p IHp q IHq|p IHp|]; intros b H; cbn [settle outcome] in *.
-  - destruct H as (v & V & E).
-    assert (T : ∀ t, x ∈ exact u (Within r e) t → v ∈ t).
-    { intros t [_ K]%exact_spec. apply (keeps_results conv) in K as [_ K]; [|done].
-      rewrite Forall_forall in K. auto. }
-    split; intros M%T; [tauto|]. apply elem_minus in M as [_ M]. destruct b; tauto.
-  - destruct H as (y & z & Y%IHp & Z%IHq & ->). destruct (settle u p), (settle u q). simpl in *.
-    rewrite elem_inter, elem_app, elem_minus. destruct y, z; naive_solver.
-  - destruct H as (y & z & Y%IHp & Z%IHq & ->). destruct (settle u p), (settle u q). simpl in *.
-    rewrite elem_inter, elem_app, elem_minus. destruct y, z; naive_solver.
-  - apply IHp in H. destruct (settle u p). simpl in *. destruct b; naive_solver.
-  - split; by inversion 1.
+  induction c as [e r s|p IHp q IHq|p IHp q IHq|p IHp|]; cbn [tested faithful].
+  - rewrite exact_spec. apply and_iff_compat_l. cbn [keeps]. apply keeps_ext. intros v.
+    rewrite elem_one. tauto.
+  - rewrite elem_inter, IHp, IHq. tauto.
+  - rewrite elem_inter, IHp, IHq. tauto.
+  - done.
+  - tauto.
 Qed.
 
-(* the stored results fit the destination and equal those of integer arithmetic *)
-Definition preserves conv s x :=
+Definition passes x s :=
   match s with
-  | Store r e =>
-      results conv (Within r e) x = results (λ _ v, v) e x
-      ∧ Forall (within r) (results (λ _ v, v) e x)
-  | Reject c => True
+  | Store r e => keeps e x (within r)
+  | Reject c => faithful c x ∧ ¬ decided c x true
   end.
 
-Definition loses s x :=
-  match s with
-  | Store r e => ¬ keeps e x (within r)
-  | Reject c => ∀ conv b, faithful conv → outcome conv c x b → b = true
-  end.
-
-(* every store writes an admitted operand without changing it *)
-Theorem bounds_preserve conv u steps x :
-  faithful conv → x ∈ bounds u steps → x ∈ u ∧ Forall (λ s, preserves conv s x) steps.
+(* an operand is admitted exactly when every store keeps it, and every check compares
+   representable values and does not surely reject it *)
+Theorem bounds_spec u steps x : x ∈ bounds u steps ↔ x ∈ u ∧ Forall (passes x) steps.
 Proof.
-  intros F. revert u. induction steps as [|s steps IH]; intros u; [done|].
-  simpl. intros [M ?]%IH. rewrite Forall_cons. destruct s as [r e|c]; cbn [admit preserves] in *.
-  - apply exact_spec in M as [? K]. cbn [keeps] in K.
-    apply (keeps_results conv) in K as [<- [R _]%Forall_and]; [|done].
-    cbn [results]. rewrite faithful_map; auto.
-  - apply elem_minus in M. tauto.
-Qed.
-
-(* an operand is dropped only when a store changes it or a check surely rejects it *)
-Theorem bounds_complete u steps x : x ∈ u → x ∉ bounds u steps → Exists (λ s, loses s x) steps.
-Proof.
-  revert u. induction steps as [|s steps IH]; intros u U N; [done|].
-  rewrite Exists_cons. simpl in N.
-  destruct (decide (x ∈ admit u s)) as [M|M]; [right; by apply (IH (admit u s))|].
-  left. destruct s as [r e|c]; cbn [admit loses] in *.
-  - intros K. apply M, exact_spec. split; [done|]. simpl. eapply keeps_ext, K.
-    intros v. rewrite elem_one. tauto.
-  - intros conv b F O. apply (settle_spec conv u) in O as [O _]; [|done]. apply O.
-    destruct (decide (x ∈ (settle u c).1)); [done|]. destruct M. by apply elem_minus.
+  revert u. induction steps as [|s steps IH]; intros u; simpl.
+  - rewrite Forall_nil. tauto.
+  - rewrite IH, Forall_cons. destruct s as [r e|c]; cbn [admit passes].
+    + rewrite exact_spec. cbn [keeps].
+      rewrite (keeps_ext e x _ (within r)); [tauto|]. intros v. rewrite elem_one. tauto.
+    + rewrite elem_minus, tested_spec, decide_spec. tauto.
 Qed.

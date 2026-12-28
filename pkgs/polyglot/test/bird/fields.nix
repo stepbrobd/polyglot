@@ -14,6 +14,22 @@ let
     ];
     symbol.CF_SYM_KNOWN = [ "worker" ];
   };
+  # the implicit group express would hide the keyword
+  groups = {
+    declarations = [{
+      thread_group = [{
+        "thread_group_start thread_group_opt_list thread_group_end" = [
+          { "THREAD GROUP symbol" = [{ CF_SYM_UNDEFINED = [ "worker" ]; }]; }
+          {
+            "'{' thread_group_opts '}'" = [{
+              "thread_group_opts thread_group_opt ';'" = [ empty { "DEFAULT bool" = [ empty ]; } ];
+            }];
+          }
+          empty
+        ];
+      }];
+    }];
+  };
   # use one template per field so mutually exclusive alternatives are exercised
   headers = builtins.filter (h: lib.hasPrefix "template-" h.name && h.name != "template-bgp") schema.scopes.root;
   samples = header:
@@ -57,9 +73,12 @@ let
         {
           template.${id}."sample_${toString i}" = base // lib.setAttrByPath (plan.${body}.fields.${key}.path or [ key ]) value;
         } // lib.optionalAttrs channel { table.${family}.${target} = { }; };
-      cases = lib.imap0 sample fields;
-      # device permits a single declaration per file
-      batches = if id == "device" then map lib.singleton cases else [ cases ];
+      grouped = lib.partition (f: f.name == "express-thread-group") fields;
+      batches =
+        # device permits a single declaration per file
+        if id == "device" then map lib.singleton (lib.imap0 sample fields)
+        else [ (lib.imap0 sample grouped.wrong) ]
+          ++ lib.optional (grouped.right != [ ]) ([ groups ] ++ lib.imap0 sample grouped.right);
       render = i: batch: lib.nameValuePair "fields-${id}-${toString i}"
         (evaluate (lib.foldl' lib.recursiveUpdate network batch));
     in

@@ -16,7 +16,7 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
       let rule =
         Build.find build lhs (lhs ^ " " ^ token ^ " expr") ~action:(prefix ^ action)
       in
-      let kind, origins = Scalars.number source build ~integer rule 3 in
+      let kind, origins = Scalars.number build ~integer rule 3 in
       kind, rule.origin :: origins
     in
     let port, a =

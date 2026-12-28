@@ -96,7 +96,7 @@ let project source build docs (evidence : Evidence.t) grammar =
       let bounds, origins =
         List.map
           (fun (slot, name) ->
-             let kind, at = Scalars.number source build ~integer d.branch.rule slot in
+             let kind, at = Scalars.number build ~integer d.branch.rule slot in
              (name, kind), at)
           slots
         |> List.split
@@ -217,7 +217,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let reference = Symbol targets in
   let lookup = lookup @ evidence.bounds in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
-  let durations, read = Duration.derive source build ~integer read in
+  let durations, read = Duration.derive build ~integer read in
   let define =
     make
       "define"

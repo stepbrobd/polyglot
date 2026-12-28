@@ -3,157 +3,127 @@ open Polyglot_bison
 module D = Polyglot_action.Declarations
 module R = Polyglot_action.Range
 
-let uint = 4294967295L
+(* BIRD reports its own later checks when it reads the file. These values would instead
+   be changed silently or crash it, so each condition rejects them in the parser *)
+let missing (rule : Grammar.rule) =
+  match rule.lhs, List.filter (( <> ) "';'") rule.rhs with
+  | "evpn_proto_item", [ "VNI"; "expr" ] -> "if ($2 > EVPN_VNI_MAX) cf_error();"
+  (* the AS path check adds one to the signed field *)
+  | "bgp_proto", [ _; "ALLOW"; "LOCAL"; "AS"; "expr" ] ->
+    "if ($5 >= 0x7fffffff) cf_error();"
+  (* the scheduler takes a remainder modulo the period *)
+  | "table_opt", [ "GC"; "PERIOD"; "expr_us" ] -> "if ($3 == 0) cf_error();"
+  (* the netlink functions take both as a signed int *)
+  | "kern_sys_item", [ "KERNEL"; "TABLE"; "expr" ] -> "if ($3 > 0x7fffffff) cf_error();"
+  | "kern_sys_item", [ "NETLINK"; "RX"; "BUFFER"; "expr" ] ->
+    "if ($4 > 0x7fffffff) cf_error();"
+  (* the benchmark shifts a 32-bit one by the exponent *)
+  | "perf_proto_item", [ "EXP"; ("FROM" | "TO"); "expr" ] -> "if ($3 > 31) cf_error();"
+  | _ -> ""
+;;
 
-let check_u16 source =
-  Evidence.prelude
-    source
-    ~path:"conf/confbase.Y"
-    ~name:"check_u16"
-    {|check_u16(uint val)
-{
-  if (val > 0xFFFF)
-    cf_error( , val);
-}|}
-  |> fst
+let field structure name : Polyglot_action.Ast.expr =
+  Member (Cast (structure, Other []), name)
 ;;
 
 (* parse an action and record the declarations that give it meaning *)
-let action source build (rule : Grammar.rule) =
-  let declarations = build.Build.declarations in
+let action build (rule : Grammar.rule) apply =
+  let t = build.Build.declarations in
   let evidence = ref [] in
-  let note = function
-    | None -> None
-    | Some (value, origins) ->
-      evidence := origins @ !evidence;
-      Some value
+  let note found =
+    Option.map
+      (fun (value, origins) ->
+         evidence := origins @ !evidence;
+         value)
+      found
   in
-  let typedef name = note (D.integer declarations name) in
-  let macro name =
-    D.macro declarations name |> Option.map (fun (body, at) -> body, [ at ]) |> note
+  let macro = function
+    (* the smallest page that BIRD supports gives the smallest limit in MiB *)
+    | "page_size" -> Some "1024"
+    | name -> D.macro t name |> Option.map (fun (body, at) -> body, [ at ]) |> note
   in
-  (* THEAD(kind, list) yields the first element of a typed list *)
-  let storage : Polyglot_action.Ast.expr -> R.integer option = function
-    | Member (Call (Name "THEAD", Name kind :: _), field) ->
-      D.storage declarations (Member (Cast ("struct " ^ kind, Other []), field)) |> note
-    | target -> D.storage declarations target |> note
+  let typedef name = note (D.integer t name) in
+  (* a protocol copies a setting to the field of the same name in its runtime state *)
+  let runtime structure name =
+    match String.split_first ~sep:"_config" structure with
+    | Some (stem, _) ->
+      List.filter_map
+        (fun s -> note (D.storage t (field s name)))
+        [ stem; stem ^ "_proto" ]
+    | None -> []
   in
-  let accepts = function
-    | "check_u16" -> note (Some (Some 65535L, [ check_u16 source ])) |> Option.join
-    | _ -> None
+  let storage : Polyglot_action.Ast.expr -> R.integer list = function
+    (* THEAD(kind, list) yields the first element of a typed list *)
+    | Member (Call (Name "THEAD", Name kind :: _), name) ->
+      Option.to_list (note (D.storage t (field ("struct " ^ kind) name)))
+    | Member (base, name) as target ->
+      let structure = Option.fold ~none:"" ~some:fst (D.declared t base) in
+      Option.fold
+        ~none:[]
+        ~some:(fun kind -> kind :: runtime structure name)
+        (note (D.storage t target))
+    | _ -> []
   in
-  let read apply =
-    Option.value ~default:"" rule.action
-    |> Polyglot_action.Lexer.parse ~macro ~is_type:(D.is_type declarations)
-    |> Fun.flip Option.bind (apply R.{ typedef; storage; accepts; error = "cf_error" })
-    |> Option.map (fun value ->
-      let origins =
-        List.filter (fun (o : Schema.origin) -> o.path <> Build.grammar_path) !evidence
-      in
-      value, List.sort_uniq compare origins)
+  let parse macro = Polyglot_action.Lexer.parse ~macro ~is_type:(D.is_type t) in
+  let context =
+    R.
+      { typedef
+      ; storage
+      ; accepts = Fun.const None
+      ; error = "cf_error"
+      ; silent = [ "cf_warn" ]
+      }
   in
-  read
+  let accepts name =
+    let ( let* ) = Option.bind in
+    let* kind, parameter, body = note (D.checker t name) in
+    let* operand = typedef kind in
+    let* statements =
+      parse (fun name -> if name = parameter then Some "$1" else macro name) body
+    in
+    Option.map (fun set -> operand, set) (R.derive context ~slot:1 ~operand statements)
+  in
+  Option.value ~default:"" rule.action ^ missing rule
+  |> parse macro
+  |> Fun.flip Option.bind (apply { context with accepts })
+  |> Option.map (fun value ->
+    let origins =
+      List.filter (fun (o : Schema.origin) -> o.path <> Build.grammar_path) !evidence
+    in
+    value, List.sort_uniq compare origins)
 ;;
 
 (* Values that the action accepts and stores unchanged. None leaves the operand as a
    grammar tree because some effect on it is outside the model. *)
-let stored ?(payload = "uint") ?(most = uint) source build rule slot =
-  let derive (context : R.context) statements =
-    Option.bind (context.typedef payload) (fun operand ->
-      R.derive context ~slot ~operand ~universe:(0L, most) statements)
-  in
-  action source build rule derive
+let stored build (rule : Grammar.rule) slot =
+  action build rule (fun context statements ->
+    let ( let* ) = Option.bind in
+    let* tag = Option.join (List.assoc_opt (List.nth rule.rhs (slot - 1)) build.tags) in
+    let* operand = List.nth_opt (context.storage (field "%union" tag)) 0 in
+    R.derive context ~slot ~operand statements)
 ;;
 
 (* whether an action only checks its operands and then sets one field *)
-let setting source build rule =
+let setting build rule =
   let open Polyglot_action.Ast in
-  let single (_ : R.context) statements =
-    let check = function
-      | If (_, [ Do (Call (Name "cf_error", _)) ], []) -> true
-      | _ -> false
-    in
-    match List.filter (Fun.negate check) statements with
-    | [ Do (Assign (Member _, value)) ] ->
-      (match value with
-       | Assign _ -> None
-       | _ -> Some ())
-    | _ -> None
+  let check = function
+    | If (_, [ Do (Call (Name "cf_error", _)) ], []) -> true
+    | _ -> false
   in
-  Option.is_some (action source build rule single)
+  action build rule (fun (_ : R.context) statements ->
+    match List.filter (Fun.negate check) statements with
+    | [ Do (Assign (Member _, Assign _)) ] -> None
+    | [ Do (Assign (Member _, _)) ] -> Some ()
+    | _ -> None)
+  |> Option.is_some
 ;;
 
 (* the constant factor of an action that only multiplies its operand *)
-let scale source build rule =
-  let factor context : Polyglot_action.Ast.statement list -> int64 option = function
+let scale build rule =
+  action build rule (fun context -> function
     | [ Do (Assign (Result, Binary (Mul, Slot 1, e))) ] ->
       Option.map (fun (n, _) -> Z.to_int64 n) (R.constant context e)
-    | _ -> None
-  in
-  action source build rule factor
-;;
-
-(* a later copy or computation can accept less than the field written by the parser *)
-let effective source (rule : Grammar.rule) =
-  let copy = Evidence.excerpt source in
-  match rule.lhs, List.filter (( <> ) "';'") rule.rhs with
-  | "channel_item_", [ "PREFERENCE"; "expr" ] ->
-    Some
-      ( 65535L
-      , [ Evidence.member source "nest/protocol.h" "channel" "u16 preference;"
-        ; copy
-            "nest/proto.c"
-            "c->preference = cf->preference;\n\
-             c->debug = cf->debug;\n\
-             c->merge_limit = cf->merge_limit;"
-        ; copy
-            "nest/proto.c"
-            "c->merge_limit = cf->merge_limit;\nc->preference = cf->preference;"
-        ] )
-  | "evpn_proto_item", [ "VNI"; "expr" ] ->
-    let limit, origin = Evidence.bound source "lib/evpn.h" "EVPN_VNI_MAX" in
-    Some (Int64.of_int limit, [ origin ])
-  | "ospf_proto_item", [ "ECMP"; "bool"; "LIMIT"; "expr" ] ->
-    let path = "proto/ospf/ospf.c" in
-    Some
-      ( 255L
-      , [ Evidence.member source "proto/ospf/ospf.h" "ospf_proto" "u8 ecmp;"
-        ; copy path "p->ecmp = c->ecmp;"
-        ; copy path "p->ecmp = new->ecmp;"
-        ] )
-  | "bgp_proto", [ "bgp_proto"; "ALLOW"; "LOCAL"; "AS"; "expr" ] ->
-    Some (2147483646L, [ copy "proto/bgp/attrs.c" "int num = p->cf->allow_local_as + 1;" ])
-  | _ -> None
-;;
-
-let integer source build (rule : Grammar.rule) slot =
-  match rule.lhs, rule.rhs with
-  | "bmp_proto", [ "bmp_proto"; "TX"; "BUFFER"; "LIMIT"; "expr"; "';'" ] ->
-    if
-      Build.code rule
-      <> "BMP_CFG->tx_pending_limit=$5*(u64)(1<<20)/page_size;if($5<1)cf_error();"
-    then None
-    else (
-      (* A MiB needs at most 1024 pages on any supported allocator. *)
-      let page = Evidence.excerpt source "sysdep/unix/alloc.c" in
-      Some
-        ( [ 1L, Int64.shift_right_logical uint 10 ]
-        , [ page
-              "if ((u64_popcount(page_size) == 1) && (page_size >= (1 << 10)) && \
-               (page_size <= (1 << 18)))"
-          ; page "page_size = 4096;"
-          ; Evidence.member source "proto/bmp/bmp.h" "bmp_config" "uint tx_pending_limit;"
-          ] ))
-  | _ ->
-    stored source build rule slot
-    |> Option.map (fun (ranges, origins) ->
-      match effective source rule with
-      | None -> ranges, origins
-      | Some (most, extra) ->
-        ( List.filter_map
-            (fun (lo, hi) -> if lo > most then None else Some (lo, min hi most))
-            ranges
-        , extra @ origins ))
+    | _ -> None)
 ;;
 
 let description (rule : Grammar.rule) name =
@@ -176,6 +146,10 @@ let description (rule : Grammar.rule) name =
     Some
       "BIRD stores the limit in an unsigned byte. Zero disables ECMP. With ECMP off the \
        limit is ignored."
+  | "bfd_proto_item", "express-thread-group" ->
+    Some
+      "BIRD accepts this keyword only when the file declares its thread groups and none \
+       is named express."
   | "rip_proto_item", "infinity" ->
     Some "BIRD stores the metric in an unsigned byte. RIPng reserves 255 for next hops."
   | _ -> None

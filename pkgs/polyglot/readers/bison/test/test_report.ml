@@ -65,7 +65,10 @@ second"); };|}
     | _ -> false);
   rejects (fun () -> read_source ~require_epilogue:true text);
   rejects (fun () -> read_source "%%\ncommand: 'x'; NO_SUCH_TOKEN { bogus(); }\n");
-  rejects (fun () -> read_source "%%\ninput: %empty NUM;\n")
+  assert (
+    Polyglot.Source.protect (fun () -> read_source "%%\ninput: %empty NUM;\nnext: NUM;\n")
+    |> Result.map ignore
+    = Error (filename ^ ":2: unexpected %empty in a nonempty rule"))
 ;;
 
 let () =

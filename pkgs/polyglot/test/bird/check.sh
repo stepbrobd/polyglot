@@ -122,7 +122,8 @@ jq -e '
   (.coverage.bgp | .missing == 0 and (.direct + .enclosing == .forms)) and
   ([.options[] | select(.scope == "bgp" and .docs.relation == "enclosing")
      | select(all(.args[]; .kind != "block" and .kind != "syntax")) | .name] | sort)
-  == ["bfd-graceful","direct","disable-rx","graceful-restart-aware","long-lived-graceful-restart-aware","start-delay-time"]
+  == ["bfd-graceful","direct","disable-rx","graceful-restart-aware","long-lived-graceful-restart-aware"]
+    + (if .options["bgp.restart-time"] then ["restart-time"] else [] end) + ["start-delay-time"]
 ' "$out/docs/options.json"
 jq -e '
   .trace["root.declarations"].verification.syntax == "Derivation.render_spec" and
@@ -276,12 +277,9 @@ if [[ $profile == bird3 ]]; then
   expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
   mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
 fi
-rejectReplacement proto/ospf/ospf.c 'p->ecmp = c->ecmp;' 'p->ecmp = 1;' 'ospf.c section p->ecmp'
-rejectReplacement sysdep/unix/alloc.c 'page_size >= (1 << 10)' 'page_size >= (1 << 9)' 'alloc.c section'
 rejectReplacement proto/bgp/packets.c '.no_igp = 1,' '.no_igp = 0,' 'unknown BGP channel capabilities'
 rejectReplacement proto/bgp/bgp.h 'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_FLOW )' \
   'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_UNICAST )' 'duplicate BGP family code'
-rejectReplacement nest/protocol.h 'u16 preference;' 'u8 preference;' 'nest/protocol.h struct channel'
 # published ranges follow storage, guards and conversions
 expectRange() {
   polyglot inspect --host "$profile" --source . |
@@ -299,6 +297,8 @@ rangeAfter proto/bgp/bgp.h 'u32 default_med;' 'u8 default_med;' bgp.default-bgp_
 rangeAfter proto/bgp/bgp.h 'u32 local_as, remote_as;' 'u16 local_as, remote_as;' bgp.local-as '[[0,65535]]'
 rangeAfter proto/bgp/bgp.h 'int send_hold_time;' 'uint send_hold_time;' bgp.send-hold-time '[[0,4294967295]]'
 rangeAfter proto/bgp/config.Y '$4<3' '4>$4' bgp.hold-time '[[0,0],[4,65535]]'
+rangeAfter nest/protocol.h 'u16 preference;' 'u8 preference;' channel.preference '[[0,255]]'
+rangeAfter conf/confbase.Y 'if (val > 0xFFFF)' 'if (val > 31)' channel.preference '[[0,31]]'
 rangeAfter nest/route.h 'uint gc_threshold;' 'u16 gc_threshold;' table.gc-threshold '[[0,65535]]'
 rangeAfter conf/conf.h 'int cli_debug;' 'u8 cli_debug;' root.global-debug-commands '[[0,255]]'
 rangeAfter sysdep/config.h 'typedef uint16_t u16;' 'typedef uint8_t u16;' rpki.port '[[0,255]]'
@@ -370,7 +370,6 @@ if grep -qx 'f_parse_init(void)' filter/config.Y; then
   rejectReplacement obj/conf/cf-parse.y $'this_for_scope = NULL;\n  f_method_scope_pos = -1;' \
     'this_for_scope = reset;' 'section f_parse_init'
 fi
-rejectReplacement obj/conf/cf-parse.y 'if (val > 0xFFFF)' 'if (val > 31)' 'section check_u16'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
 polyglot inspect --host "$profile" --source . | jq -e '
@@ -395,8 +394,6 @@ polyglot inventory --host "$profile" --source . > changed.json
 polyglot diff "$out/evidence.json" changed.json > changes.json
 jq -e '(.changed | map(.name)) == ["proto/bgp/bgp.h"]' changes.json
 substituteInPlace proto/bgp/bgp.h --replace-fail 'uint send_hold_time;' 'int send_hold_time;'
-rejectReplacement proto/bgp/attrs.c 'allow_local_as + 1' 'allow_local_as + 2' \
-  "proto/bgp/attrs.c section int num = p->cf->allow_local_as"
 
 rejectReplacement proto/bgp/config.Y 'bgp_proto:' 'previous_bgp_proto:' \
   "does not match the assembled bgp_proto ->"

@@ -13,10 +13,16 @@ typedef unsigned short u16;
 #define MODE 2
 typedef unsigned char narrow;
 #endif
+typedef unsigned char level;
+#define level unsigned int
+struct small { unsigned char hold; };
+typedef struct small peer;
 struct peer {
   unsigned hold, retry;
   u16 port; /* listening */
   struct queue { int length; } queue;
+  struct peer *next;
+  level level;
   char *name;
 #ifdef DEBUG
   int trace;
@@ -25,15 +31,27 @@ struct peer {
 #endif|}
 ;;
 
+(* the conditional is not an include guard *)
+let platform =
+  {|#pragma once
+#ifndef FAST
+typedef unsigned char speed;
+#endif|}
+;;
+
 let declarations =
   let load = function
     | "peer.h" -> Some header
+    | "platform.h" -> Some platform
     | _ -> None
   in
   let prologue =
-    {|#include "peer.h"
+    {|%{
+#include "peer.h"
+#include "platform.h"
 #define PEER ((struct peer *) this)
-static struct peer *current;|}
+static struct peer *current;
+%}|}
   in
   Declarations.read ~undefined:[] ~load [ "parse.y", prologue ]
 ;;
@@ -41,15 +59,21 @@ static struct peer *current;|}
 let context =
   Range.
     { typedef = (fun name -> Option.map fst (Declarations.integer declarations name))
-    ; storage = (fun e -> Option.map fst (Declarations.storage declarations e))
-    ; accepts = (fun name -> if name = "check_u16" then Some 65535L else None)
+    ; storage =
+        (fun e -> Declarations.storage declarations e |> Option.map fst |> Option.to_list)
+    ; accepts =
+        (fun name ->
+          if name = "check_u16"
+          then Some ({ bits = 32; signed = false }, [ 0L, 65535L ])
+          else None)
     ; error = "error"
+    ; silent = [ "warn" ]
     }
 ;;
 
 let uint = Range.{ bits = 32; signed = false }
 let most = 4294967295L
-let derive = Range.derive context ~slot:1 ~operand:uint ~universe:(0L, most)
+let derive = Range.derive context ~slot:1 ~operand:uint
 
 let ranges text =
   let macro name = Option.map fst (Declarations.macro declarations name) in
@@ -71,11 +95,24 @@ let modeled =
   ; [ 0L, 0L; 3L, 65535L ], "PEER->port = $1; if ($1 && $1 < 3) error();"
   ; [ 0L, 65535L ], "check_u16($1); PEER->hold = $1;"
   ; [ 0L, 71582788L ], "PEER->hold = $1 * 60;"
-  ; [ 0L, 32767L ], "PEER->port = PEER->hold = $1 << 1;"
   ; [ 0L, 65535L ], "PEER->port = $2 ? $1 : 0;"
   ; [ 0L, 65535L ], "if ($2) PEER->port = $1;"
   ; ( [ 0L, 9L ]
     , {|/* if ($1 > 3) error(); */ log("if ($1 > 4) error();"); if ($1 > 9) error();|} )
+    (* a value whose check wraps is not admitted *)
+  ; [ 0L, 0L ], "PEER->hold = $1; if ($1 * 65536 > 9) error();"
+  ; [ 0L, 0L; 2L, 65535L ], "PEER->hold = $1; if ($1 * 65536 == 65536) error();"
+    (* later statements can read the stored field *)
+  ; [ 0L, 9L ], "PEER->port = $1; if (PEER->port > 9) error();"
+  ; [ 0L, 127L ], "PEER->port = $1; ((peer *) this)->hold = PEER->port * 2;"
+  ; [ 0L, most ], {|PEER->hold = $1; warn("deprecated"); current->port = 1;|}
+  ; [], "PEER->hold = $1; error();"
+    (* the type of a literal depends on its base and suffix *)
+  ; [ 2147483648L, most ], "PEER->queue.length = $1 - 0x80000000;"
+  ; [ 0L, most ], "PEER->queue.length = $1 - 2147483648;"
+  ; [ 0L, 8L ], "PEER->hold = $1; if ($1 > 010ULL) error();"
+  ; [ 0L, 255L ], "((peer *) this)->hold = $1;"
+  ; [ 0L, most ], "// ignored \\\nerror();\nPEER->hold = $1;"
     (* the parser cannot decide conditions on other values *)
   ; [ 0L, most ], "PEER->hold = $1; if ($1 > $2) error();"
   ; [ 0L, most ], "PEER->hold = $1; if ($1 > 9 && current->port) error();"
@@ -85,10 +122,20 @@ let modeled =
 
 let unmodeled =
   [ "PEER->hold = $1 & 0xff;"
+  ; "PEER->port = PEER->hold = $1 << 1;"
   ; "PEER->hold = $1; PEER->hold = 0;"
   ; "$1 = 0; PEER->hold = $1;"
   ; "PEER->hold = $1; adjust($1);"
+  ; "PEER->hold = $1; adjust(this);"
+  ; "PEER->hold = $1; if (adjust(this)) error();"
+  ; "PEER->hold = $1; PEER->retry = adjust(this);"
+  ; "PEER->hold = $1; if ($1 > ($2 = 3)) error();"
+  ; "if ($2) PEER->port = $1; PEER->hold = PEER->port;"
   ; "PEER->hold = $1; if ($1 > maximum) error();"
+  ; "PEER->hold = $1 * 2L;"
+  ; "PEER->level = $1;"
+  ; "PEER->hold = (speed) $1;"
+  ; "next->hold = $1;"
   ; "PEER->hold = $1 * MODE;"
   ; "PEER->hold = sizeof(u16) * $1;"
   ; "PEER->trace = $1;"
@@ -104,7 +151,19 @@ let unmodeled =
 ;;
 
 (* evaluate with C conversions and record whether any of them changed a value *)
-let rec evaluate x = function
+let rec evaluate ?(first = true) x =
+  let evaluate = evaluate ~first in
+  let common (s : Range.integer) (t : Range.integer) =
+    if s.bits > t.bits
+    then s
+    else if t.bits > s.bits
+    then t
+    else { s with signed = s.signed && t.signed }
+  in
+  let promote (t : Range.integer) =
+    if t.bits < 32 then Range.{ bits = 32; signed = true } else t
+  in
+  function
   | Slot _ -> x, uint, true
   | Int n ->
     let n = Z.of_int64 n in
@@ -115,18 +174,9 @@ let rec evaluate x = function
   | Binary (op, a, b) ->
     let a, s, p = evaluate x a
     and b, t, q = evaluate x b in
-    let promote (t : Range.integer) =
-      if t.bits < 32 then Range.{ bits = 32; signed = true } else t
-    in
     let s = promote s
     and t = promote t in
-    let kind =
-      if op = Shl || s.bits > t.bits
-      then s
-      else if t.bits > s.bits
-      then t
-      else { s with signed = s.signed && t.signed }
-    in
+    let kind = if op = Shl then s else common s t in
     let a, _, p = convert kind (a, p) in
     let b, _, q = if op = Shl then b, t, q else convert kind (b, q) in
     let result =
@@ -139,6 +189,11 @@ let rec evaluate x = function
       | _ -> if compare_with op a b then Z.one else Z.zero
     in
     convert kind (result, p && q)
+  | Choice (_, a, b) ->
+    let a, s, p = evaluate x a
+    and b, t, q = evaluate x b in
+    let n, exact = if first then a, p else b, q in
+    convert (common (promote s) (promote t)) (n, exact)
   | _ -> assert false
 
 and compare_with op a b =
@@ -222,12 +277,20 @@ let generate =
     |> map (fun n -> Int64.max 0L (Int64.min most n))
   in
   triple
-    (pair (oneof_list [ "hold"; "port" ]) (value 2))
+    (pair
+       (oneof_list [ "hold"; "port" ])
+       (let e = value 3 in
+        oneof
+          [ e
+          ; map2 (fun a b -> Choice (Slot 2, a, b)) e e
+          ; map2 (fun a b -> Choice (Slot 2, a, b)) e literal
+          ]))
     (guard 2)
     (list_size (return 24) operand)
 ;;
 
-(* an admitted operand is stored exactly. any other operand is changed or rejected *)
+(* an admitted operand is stored exactly and passes a check of exact values. any other
+   operand fails one of these *)
 let agrees =
   QCheck2.Test.make
     ~name:"derived ranges agree with C evaluation"
@@ -245,17 +308,13 @@ let agrees =
            (fun n ->
               let x = Z.of_int64 n in
               let admitted = List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges in
-              let stored =
-                let n, _, exact = evaluate x value in
-                let _, _, exact =
-                  convert (Option.get (context.storage target)) (n, exact)
-                in
+              let stored first =
+                let n, _, exact = evaluate ~first x value in
+                let _, _, exact = convert (List.hd (context.storage target)) (n, exact) in
                 exact
               in
-              let rejected, certain = holds x guard in
-              if admitted
-              then stored && not (rejected && certain)
-              else (not stored) || rejected)
+              let rejected, exact = holds x guard in
+              admitted = (stored true && stored false && exact && not rejected))
            operands)
 ;;
 
