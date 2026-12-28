@@ -6,7 +6,7 @@ let
   api = runtime {
     inherit lib;
     schema = {
-      format = 6;
+      format = 7;
       host.name = "test";
       identifier.pattern = "[a-z]+";
       root = "file";

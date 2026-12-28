@@ -192,49 +192,16 @@ invalidPlan '(.scopes.pipe[] | select(.name == "peer-table") | .args[0].targets)
 invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
   {kind:"symbol",targets:["root.define"]}' 'unsupported BIRD symbol reference'
 
-# a saved schema can still render after losing a premise of the query
-jq -e '.root.resolve == "bgp"' "$out/nix.json"
+# a schema without the premise of the query still renders
+jq -e '.resolve == "bgp"' "$out/schema.json"
 echo '{"scope":"root","items":[]}' > empty.json
-withoutQuery() {
-  local generated="$TMPDIR/$1"
-  jq "$2" "$out/schema.json" > changed.json
-  polyglot generate --schema changed.json --target nix --out "$generated"
-  test ! -e "$generated/resolve.nix"
-  jq -e '.root | has("resolve") | not' "$generated/nix.json"
-  expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema changed.json --values empty.json
-}
-withoutQuery assignment '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"'
+jq 'del(.resolve)' "$out/schema.json" > plain.json
+polyglot generate --schema plain.json --target nix --out "$TMPDIR/plain"
+test ! -e "$TMPDIR/plain/resolve.nix"
+expectFailure 'does not model every BGP setting' polyglot resolve --schema plain.json --values empty.json
 polyglot inspect --schema "$out/schema.json" > before.json
-polyglot inspect --schema changed.json > after.json
-polyglot diff before.json after.json | jq -e '
-  any(.changed[]; .kind == "inspection" and .before.facts.nix.root.resolve == "bgp"
-    and (.after.facts.nix.root | has("resolve") | not))
-'
-withoutQuery statements '(.scopes.bgp[] | select(.name == "statements")).assigns = "other"'
-withoutQuery switch '(.scopes.bgp[] | select(.name == "disabled")).args[0] += {yes:"off",no:"on"}'
-withoutQuery spelling '(.scopes.bgp[] | select(.name == "disabled")).emit[0] = "passive "'
-withoutQuery neighbor '(.scopes.bgp[] | select(.name == "neighbor")).args[1].optional.prefix = " as "'
-withoutQuery unexpected '(.scopes.bgp[] | select(.name == "passive")).assigns = "disabled"'
-withoutQuery channel '(.scopes.bgp[] | select(.name == "ipv4")).emit[0] = "disabled on; ipv4 "'
-withoutQuery neutral '(.scopes.bgp[] | select(.name == "passive")).emit[0] = "disabled "'
-withoutQuery timer '(.scopes.bgp[] | select(.name == "error-wait-time")).emit[0] = "hold time "'
-withoutQuery remote '(.scopes.bgp[] | select(.name == "passive")).assigns = "remote_as"'
-withoutQuery template '(.scopes.root[] | select(.name == "protocol-bgp")).emit[0] = "template bgp"'
-withoutQuery parent '(.scopes.root[] | select(.name == "anonymous-template-bgp")).args[0].optional.prefix = " "'
-withoutQuery constant '(.scopes.root[] | select(.name == "define")).emit[4] = " + 1;"'
-withoutQuery term '(.scopes.root[] | select(.name == "syntax-define")).emit[4] = " + 1;"'
-withoutQuery command '.scopes.instruction[0].emit += [" reject;"]'
-withoutQuery global '(.scopes.root[] | select(.name == "global-log")).emit[0] = "protocol"'
-withoutQuery times '(.scopes["duration.microseconds"][] | select(.name == "ms")) |=
-  (.name = "fortnights" | .emit[1] = " fortnights")'
-withoutQuery envelope '(.scopes.root[] | select(.name == "global-log")).args[0].start = "conf"'
-withoutQuery hidden '(.scopes.root[] | select(.name == "global-log")) |=
-  (.name = "global-protocol-bgp-from" |
-   .args = [{name:"parent",kind:"syntax",start:"symbol_known"}, {name:"options",kind:"syntax",start:"bgp_channel_opt_list"}] |
-   .emit = ["protocol"," ","bgp"," ","from"," ",{arg:"parent"}," ",{arg:"options"}])'
-invalidPlan '(.scopes.bgp[] | select(.name == "neighbor")).cardinality = "many"' \
-  'expected a single BIRD setting at bgp.neighbor'
-expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema invalid.json --values empty.json
+polyglot inspect --schema plain.json > after.json
+polyglot diff before.json after.json | jq -e 'any(.changed[]; .kind == "inspection" and .before.facts.resolve == "bgp")'
 
 jq '(.scopes.policy[] | select(.name == "filter")).args[0].targets = ["root.function"]' "$out/schema.json" > wrong-reference.json
 expectFailure 'unsupported BIRD symbol reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
@@ -362,21 +329,28 @@ rangeAfter nest/config.Y "$preference" 'this_channel->preference = $2;' channel.
 treeAfter proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'BMP_CFG->sys_name = trim($4);' bmp.system-name
 treeAfter nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'this_proto->vrf = if_find($2);' bgp.vrf
 treeAfter proto/bgp/config.Y 'BGP_CFG->dynamic_name = $4;' 'BGP_CFG->dynamic_name = trim($4);' bgp.dynamic-name
-# an action that writes a queried field in another way leaves no peer fact
+# the peer query needs every write to its fields, including one behind another name
 hiddenAfter() {
-  local files=("$1" obj/conf/cf-parse.y)
+  local files=("$1")
+  if [[ $1 == *.Y ]]; then files+=(obj/conf/cf-parse.y); fi
   substituteInPlace "${files[@]}" --replace-fail "$2" "$3"
-  polyglot inspect --host "$profile" --source . |
-    jq -e --arg form "$4" '.trace[$form] | has("args") and (has("assigns") | not)'
+  polyglot generate --host "$profile" --source . --target schema --out "$TMPDIR/hidden"
+  jq -e 'has("resolve") | not' "$TMPDIR/hidden/schema.json"
+  rm -r "$TMPDIR/hidden"
   substituteInPlace "${files[@]}" --replace-fail "$3" "$2"
 }
-hiddenAfter nest/config.Y 'this_proto->disabled = $2;' 'this_proto->disabled = !$2;' bgp.disabled
-hiddenAfter proto/bgp/config.Y 'BGP_CFG->connect_delay_time = $5;' 'BGP_CFG->connect_delay_time = $5 * 60;' bgp.connect-delay-time
-hiddenAfter proto/bgp/config.Y 'BGP_CFG->passive = $3;' \
-  'BGP_CFG->passive = $3; if ($3) BGP_CFG->connect_delay_time = 0;' bgp.passive
-rejectAction proto/bgp/config.Y 'BGP_CFG->remote_port = $3;' 'stale BIRD action for bgp_nbr_opts' 'BGP_CFG->remote_port = $3 + 1;'
+passive='BGP_CFG->passive = $3;'
+hiddenAfter nest/config.Y 'this_proto->disabled = $2;' 'this_proto->disabled = !$2;'
+hiddenAfter proto/bgp/config.Y 'BGP_CFG->connect_delay_time = $5;' 'BGP_CFG->connect_delay_time = 7;'
+hiddenAfter proto/bgp/config.Y 'BGP_CFG->remote_port = $3;' 'BGP_CFG->remote_port = $3 + 1;'
+hiddenAfter proto/bgp/config.Y "$passive" "$passive BGP_CFG->hold_time *= 2;"
+hiddenAfter proto/bgp/config.Y "$passive" "$passive if (\$3) BGP_CFG->c.disabled = 1;"
+hiddenAfter proto/bgp/config.Y "$passive" "$passive struct bgp_config *cf = BGP_CFG; cf->multihop = 0;"
+hiddenAfter proto/bgp/config.Y '$$ = BGP_AUTH_MD5;' '$$ = BGP_AUTH_MD5; BGP_CFG->hold_time = 3;'
+hiddenAfter proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'this_proto->disabled = !!$2;'
+hiddenAfter proto/bgp/bgp.c 'if (cf->min_hold_time > cf->hold_time)' \
+  'cf->connect_delay_time = 0; if (cf->min_hold_time > cf->hold_time)'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
-rejectAction proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'unexpected peer access' 'this_proto->disabled = !!$2;'
 rejectAction filter/config.Y 'tmp->next = dummy->arg_list;' 'unexpected BIRD actions for function_def'
 rejectAction filter/config.Y '$2->filter = f;' 'unexpected BIRD actions for filter_def'
 rejectAction filter/config.Y 'cmd_var: var | cmd ;' 'unexpected BIRD action for cmd_var' 'cmd_var: var | cmd { $$ = NULL; } ;'

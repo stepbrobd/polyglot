@@ -58,7 +58,6 @@ let literal (grammar : grammar) key =
   | _ -> None
 ;;
 
-(* use the same production shape for source projection and saved schema checks *)
 let surface grammar symbols =
   let ends (r : production) =
     match List.rev r.symbols with
@@ -85,71 +84,6 @@ let surface grammar symbols =
     in
     let silent, children = List.partition empty args in
     Some { words; tokens; silent; children; terminated })
-;;
-
-(* a peer query needs evidence of the directive itself, including its operands.
-   A matching name alone could hide an include or a protocol declaration *)
-let compatible schema (grammar : grammar) start =
-  let rec expand seen lhs =
-    if lhs = "proto" || List.mem lhs seen
-    then []
-    else
-      branches grammar lhs
-      |> List.concat_map (fun (r : production) ->
-        match r.symbols with
-        | [ child ] -> expand (lhs :: seen) child
-        | symbols -> Option.to_list (surface grammar symbols))
-  in
-  let directives = expand [] start in
-  let duration (f : form) =
-    match f.args with
-    | [ (name, Syntax "expr_us") ] -> f.emit = [ Argument name ]
-    | [ (name, Integer_expr _) ] ->
-      f.emit = [ Argument name; Literal (" " ^ f.name) ]
-      && List.exists
-           (fun (r : production) ->
-              match r.symbols with
-              | [ "expr"; unit ] -> literal grammar unit = Some f.name
-              | _ -> false)
-           (branches grammar "expr_us")
-    | _ -> false
-  in
-  let rec accepts key = function
-    | Syntax start -> start = key
-    | Or_token { item; _ } -> accepts key item
-    | Quoted _ -> key = "text"
-    | Boolean _ -> key = "bool"
-    | Integer_expr _ -> key = "expr"
-    | Ip { family = V4; _ } when key = "idval" -> true
-    | Ip _ -> key = "ipa"
-    | Variant id -> key = "expr_us" && List.for_all duration (scope schema id).forms
-    | Enum tokens ->
-      let single (r : production) =
-        match r.symbols with
-        | [ symbol ] ->
-          Option.fold
-            ~none:false
-            ~some:(fun w -> List.mem w tokens)
-            (literal grammar symbol)
-        | _ -> false
-      in
-      List.for_all single (branches grammar key)
-    | _ -> false
-  in
-  let matches (f : form) s =
-    let words = List.filter_map (literal grammar) s.words in
-    let pieces =
-      List.map (fun w -> Literal w) words @ List.map (fun (k, _) -> Argument k) f.args
-      |> List.concat_map (fun part -> [ Literal " "; part ])
-      |> List.drop 1
-    in
-    f.name = String.concat "-" words
-    && f.identity = None
-    && f.emit = Schema.join (if s.terminated then pieces else pieces @ [ Literal ";" ])
-    && List.compare_lengths s.children f.args = 0
-    && List.for_all2 (fun key (_, kind) -> accepts key kind) s.children f.args
-  in
-  fun form -> List.exists (matches form) directives
 ;;
 
 (* retain the syntax of structured arguments and exclude declarations with binders *)

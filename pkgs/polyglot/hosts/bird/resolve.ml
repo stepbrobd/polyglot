@@ -2,167 +2,6 @@ open Polyglot
 open Document
 open Polyglot_extracted.Resolution
 
-(* a saved schema must still spell each write as declared, including writes
-   thought to leave the observed fields unchanged *)
-let supported schema =
-  let open Schema in
-  let data = data schema in
-  let find (scope : scope) name =
-    List.find_opt (fun (f : form) -> f.name = name) scope.forms
-  in
-  let declarations (scope : scope) =
-    let matches name (identity, args, emit) =
-      match find scope name with
-      | None -> false
-      | Some f ->
-        f.cardinality = Many
-        && f.assigns = None
-        && (f.identity, f.args, f.emit) = (identity, args, emit)
-    in
-    let header named kind =
-      let name = (if named then "" else "anonymous-") ^ kind ^ "-bgp" in
-      matches
-        name
-        (Headers.layout
-           ~named
-           ~from:(Some "from")
-           ~id:"bgp"
-           ~prefix:(kind ^ " bgp")
-           ~scope:"bgp")
-    in
-    scope.id = "root"
-    && Option.fold
-         ~none:false
-         ~some:(fun grammar ->
-           let directive = Globals.compatible schema grammar "conf" in
-           List.for_all
-             (fun (f : form) ->
-                match String.split_first ~sep:Globals.prefix f.name with
-                | Some ("", name) -> directive { f with name }
-                | _ -> true)
-             scope.forms)
-         data.grammar
-    && List.for_all
-         (fun kind -> header true kind && header false kind)
-         [ "template"; "protocol" ]
-    && List.for_all
-         (fun decl -> matches (Declarations.id decl) (Declarations.layout decl))
-         Declarations.[ Define; Function; Filter ]
-    && matches
-         "define"
-         ( Some "name"
-         , [ "name", Schema.identifier (); "value", Integer Scalars.uint32 ]
-         , [ Literal "define "
-           ; Argument "name"
-           ; Literal " = "
-           ; Argument "value"
-           ; Literal ";"
-           ] )
-  in
-  let slot kind field names = List.map (fun name -> name, (field, kind)) names in
-  let writes =
-    slot `Address "local_ip" [ "source-address"; "local-address" ]
-    @ slot `Switch "disabled" [ "disabled" ]
-    @ slot `Flag "multihop" [ "direct"; "multihop-default" ]
-    @ slot `Number "local_port" [ "local-port" ]
-    @ slot `Number "local_as" [ "local-as" ]
-    @ slot `Number "hold_time" [ "hold-time" ]
-    @ slot `Number "multihop" [ "multihop" ]
-    @ slot `Number "connect_delay_time" [ "connect-delay-time"; "start-delay-time" ]
-  in
-  let input (form : form) =
-    match form.args with
-    | [] -> `Flag
-    | [ ("value", Ip { family = Both; zone = false; prefix = None }) ] -> `Address
-    | [ ("value", Boolean { yes = "on"; no = "off" }) ] -> `Switch
-    | [ ("value", Integer_expr _) ] -> `Number
-    | [ ("value", Quoted _) ] -> `Text
-    | _ -> `Other
-  in
-  let spelling name kind =
-    let words =
-      match name with
-      | "local-address" -> "local"
-      | "multihop-default" -> "multihop"
-      | "allow-local-as-default" -> "allow local as"
-      | _ -> String.concat " " (String.split_on_char '-' name)
-    in
-    match kind with
-    | `Flag -> [ Literal (words ^ ";") ]
-    | _ -> [ Literal (words ^ " "); Argument "value"; Literal ";" ]
-  in
-  let neighbor (f : form) =
-    let number prefix = function
-      | Optional_arg { prefix = p; suffix = ""; item = Integer_expr _ } -> p = prefix
-      | _ -> false
-    in
-    match f.args with
-    | [ ("address", addr); ("port", port); ("as", asn); ("peer-type", mode) ] ->
-      f.cardinality = Optional
-      && f.identity = None
-      && addr = optional ~prefix:" " (address ())
-      && number " port " port
-      && number " as " asn
-      && mode = optional ~prefix:" " (Enum [ "internal"; "external" ])
-      && f.assigns = None
-      && f.emit
-         = (Literal "neighbor" :: List.map (fun (k, _) -> Argument k) f.args)
-           @ [ Literal ";" ]
-    | _ -> false
-  in
-  let derived start =
-    match data.grammar with
-    | None -> Fun.const false
-    | Some grammar -> Globals.compatible schema grammar start
-  in
-  let shared = derived Protocols.common
-  and own = derived "bgp_proto.item" in
-  let accepts (scope : scope) =
-    let find = find scope in
-    let matches (name, (dest, kind)) =
-      match find name with
-      | Some f -> f.assigns = Some dest && input f = kind && f.emit = spelling name kind
-      | None -> false
-    in
-    let compatible (f : form) =
-      match f.assigns with
-      | Some ("remote_as" | "remote_ip" | "remote_port" | "peer_type") -> false
-      | Some key when List.exists (fun (_, (dest, _)) -> key = dest) writes ->
-        List.mem_assoc f.name writes
-      | Some _ ->
-        (match input f with
-         | `Other -> shared f || own f
-         | kind -> f.emit = spelling f.name kind)
-      | None ->
-        (match f.name, f.args with
-         | "neighbor", _ -> true
-         | "statements", [ ("value", Syntax _) ] -> f.emit = [ Argument "value" ]
-         | "error-wait-time", [ ("lower", Integer_expr _); ("upper", Integer_expr _) ] ->
-           f.emit
-           = [ Literal "error wait time "
-             ; Argument "lower"
-             ; Literal ", "
-             ; Argument "upper"
-             ; Literal ";"
-             ]
-         | _, [ ("value", Block (("bgp.channel" | "bgp.flow") as id)) ] ->
-           let _, emit = Families.bgp_body id in
-           let header = String.concat " " (String.split_on_char '-' f.name) ^ " " in
-           f.emit = join (Literal header :: emit)
-         | _ -> false)
-    in
-    scope.id = "bgp"
-    && List.for_all matches writes
-    && Option.fold ~none:false ~some:neighbor (find "neighbor")
-    && List.for_all compatible scope.forms
-  in
-  data.language = "bird"
-  && data.root = "root"
-  && Declarations.supports data.scopes
-  && List.exists declarations data.scopes
-  && List.exists accepts data.scopes
-;;
-
 type origin =
   | Initial of string
   | Postconfig of string
@@ -305,13 +144,7 @@ let write constants name state (index, item) =
       | _ -> scalar state.multihop
     in
     { state with multihop }
-  | _, Some ("remote_as" | "remote_ip" | "remote_port" | "peer_type") ->
-    Source.fail "unsupported peer assignment at %s" at
-  | _, Some _ | "error-wait-time", None -> state
-  | _, None ->
-    (match form.args with
-     | [ ("value", Schema.Block _) ] -> state
-     | _ -> Source.fail "unsupported BGP effect at %s" at)
+  | _ -> state
 ;;
 
 (* BIRD finalizes a protocol before subsequent declarations can copy it.
@@ -496,8 +329,8 @@ let resolve declarations =
 ;;
 
 let run doc =
-  if not (supported doc.schema)
-  then Error "unsupported BIRD peer query schema"
+  if (Schema.data doc.schema).resolve = None
+  then Error "the schema does not model every BGP setting that this query reports"
   else
     Result.bind (References.declarations doc) (fun declarations ->
       Source.protect (fun () -> resolve declarations))

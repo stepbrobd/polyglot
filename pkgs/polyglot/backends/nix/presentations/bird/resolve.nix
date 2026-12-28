@@ -73,12 +73,7 @@ let
     else if key == "local_ip" then { local_ip = address "value"; }
     else if form == "bgp.direct" then { multihop = at "direct" 0; }
     else if form == "bgp.multihop-default" then { multihop = at "multihop" 64; }
-    else if builtins.elem key [ "remote_ip" "remote_as" "remote_port" "peer_type" ] then
-      throw "Unsupported peer assignment in ${form}"
-    else if key != null then lib.optionalAttrs (empty ? ${key}) { ${key} = read "value"; }
-    else if form == "bgp.error-wait-time" || lib.any (arg: arg.kind == "block") spec.args
-    then { }
-    else throw "Unsupported BGP effect in ${form}";
+    else lib.optionalAttrs (key != null && empty ? ${key}) { ${key} = read "value"; };
 
   postconfig = declaration: v:
     let

@@ -175,6 +175,9 @@ type candidate =
   ; identifier : identifier option
   ; grammar : grammar option
   ; program : program option
+  ; resolve : string option
+    (** a scope whose effective settings follow from its forms, because they include every
+        write to the fields that [assigns] names *)
   ; scopes : scope list
   ; excluded : exclusion list
   }

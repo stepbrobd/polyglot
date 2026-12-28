@@ -1,5 +1,5 @@
 {
-  "format": 6,
+  "format": 7,
   "compiler": "2026.1227.0",
   "host": { "name": "bird", "version": "2.20.1" },
   "source": {
@@ -41554,5 +41554,6 @@
       "call": [ { "arg": "name" }, "(", { "arg": "args" }, ")" ]
     },
     "separator": { "parameter": "; ", "call": ", ", "statement": "\n" }
-  }
+  },
+  "resolve": "bgp"
 }

@@ -1,6 +1,6 @@
 open Schema
 
-let format = 6
+let format = 7
 
 module Encode = struct
   let string s = `String s
@@ -147,7 +147,9 @@ module Encode = struct
     let identifier spec =
       `Assoc (("pattern", string spec.pattern) :: optional "quote" string spec.quote)
     in
-    optional "identifier" identifier t.identifier @ optional "program" program t.program
+    optional "identifier" identifier t.identifier
+    @ optional "program" program t.program
+    @ optional "resolve" string t.resolve
   ;;
 
   let doc d =
@@ -512,7 +514,8 @@ module Decode = struct
     if revision <> format then Source.fail "unsupported schema format %d" revision;
     let r =
       record
-        ~defaults:[ "program", `Null; "grammar", `Null; "identifier", `Null ]
+        ~defaults:
+          [ "program", `Null; "resolve", `Null; "grammar", `Null; "identifier", `Null ]
         "schema"
         [ "format"
         ; "compiler"
@@ -521,6 +524,7 @@ module Decode = struct
         ; "root"
         ; "identifier"
         ; "program"
+        ; "resolve"
         ; "grammar"
         ; "scopes"
         ; "excluded"
@@ -538,6 +542,7 @@ module Decode = struct
     ; identifier = optional identifier (r "identifier")
     ; grammar = optional grammar (r "grammar")
     ; program = optional program (r "program")
+    ; resolve = optional (string "resolve") (r "resolve")
     ; scopes = List.map scope (fields "scopes" (r "scopes"))
     ; excluded = items "excluded" exclusion (r "excluded")
     }

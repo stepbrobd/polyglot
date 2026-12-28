@@ -17,7 +17,9 @@ let
     builtins.isList parts && lib.all piece parts && lib.allUnique names
     && builtins.sort builtins.lessThan names == builtins.sort builtins.lessThan slots;
 
-  resolver = if plan.${scope} ? resolve then resolvers.${plan.${scope}.resolve} else null;
+  resolver =
+    if (schema.resolve or null) == null || scope != schema.root then null
+    else resolvers.${schema.resolve} or (throw "Missing resolver for ${schema.resolve}");
   program =
     if (schema.program or null) == null then null
     else import ./program.nix { inherit lib identifier spell template validTemplate; spec = schema.program; };
@@ -239,8 +241,7 @@ let
           } // form // field // { id = "${scope}.${form.name}"; };
       in
       assert layout ? fields && builtins.isAttrs decisions
-        && lib.all (k: builtins.elem k [ "fields" "order" "resolve" ]) (builtins.attrNames layout)
-        && (!(layout ? resolve) || (scope == schema.root && builtins.isString layout.resolve && resolvers ? ${layout.resolve}))
+        && lib.all (k: builtins.elem k [ "fields" "order" ]) (builtins.attrNames layout)
         && builtins.sort builtins.lessThan (map (f: f.name) forms) == builtins.attrNames decisions
         || throw "Nix plan disagrees with scope ${scope}";
       map bind forms)
@@ -633,7 +634,7 @@ let
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
-assert builtins.isInt schema.format && schema.format == 6 || throw "Polyglot requires schema format 6";
+assert builtins.isInt schema.format && schema.format == 7 || throw "Polyglot requires schema format 7";
 assert (if names == null then program == null else
 builtins.match names.pattern "" == null &&
   (!(names ? quote) || builtins.match "[!-~]" names.quote != null))

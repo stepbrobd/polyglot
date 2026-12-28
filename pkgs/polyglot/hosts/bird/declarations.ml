@@ -59,19 +59,6 @@ let variable =
     , emit @ [ Argument "value"; Literal ";" ] ) )
 ;;
 
-let supports scopes =
-  let helper id expected =
-    let matches (f : form) = List.assoc_opt f.name expected = Some (f.args, f.emit) in
-    List.exists
-      (fun s ->
-         s.id = id
-         && List.compare_lengths s.forms expected = 0
-         && List.for_all matches s.forms)
-      scopes
-  in
-  helper "parameter" [ parameter ] && helper "instruction" [ command; variable ]
-;;
-
 let derive build (evidence : Evidence.t) (syntax : Functions.syntax) ~manual ~root =
   let rule = Build.rule build in
   let named kind origins =

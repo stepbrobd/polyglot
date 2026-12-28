@@ -44,23 +44,25 @@ let name_rule build named =
 
 let initial_state source build =
   let start = Build.find build "bgp_proto_start" "proto_start BGP" in
-  let observed =
-    Re.Perl.compile_pat
-      {|(?:this_proto->disabled|BGP_CFG->c\.disabled|BGP_CFG->(?:local_as|local_ip|local_port|remote_as|remote_ip|remote_port|peer_type|multihop|hold_time|connect_delay_time))\b[^;]*;|}
+  let fail () = Source.fail "unexpected BGP initial state" in
+  let remove code statement =
+    match String.split_first ~sep:statement code with
+    | Some (before, after) -> before ^ after
+    | None -> fail ()
   in
-  let writes =
-    Re.all observed (Option.value ~default:"" start.action)
-    |> List.map (fun m -> Re.Group.get m 0)
+  let rest =
+    List.fold_left
+      remove
+      (Build.code start)
+      [ "this_proto=proto_config_new(&proto_bgp,$1);"
+      ; "BGP_CFG->local_port=BGP_PORT;"
+      ; "BGP_CFG->remote_port=BGP_PORT;"
+      ; "BGP_CFG->multihop=-1;"
+      ; "BGP_CFG->hold_time=240;"
+      ; "BGP_CFG->connect_delay_time=5;"
+      ]
   in
-  if
-    writes
-    <> [ "BGP_CFG->local_port = BGP_PORT;"
-       ; "BGP_CFG->remote_port = BGP_PORT;"
-       ; "BGP_CFG->multihop = -1;"
-       ; "BGP_CFG->hold_time = 240;"
-       ; "BGP_CFG->connect_delay_time = 5;"
-       ]
-  then Source.fail "unexpected BGP initial state";
+  if not (Writes.neutral (Writes.aliases source) rest) then fail ();
   let config = Evidence.excerpt source "proto/bgp/config.Y" in
   let bgp = Evidence.excerpt source "proto/bgp/bgp.c" in
   [ config "this_proto = proto_config_new(&proto_bgp, $1);"

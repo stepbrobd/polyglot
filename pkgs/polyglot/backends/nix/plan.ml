@@ -12,15 +12,9 @@ type field =
   ; service_paths : string list list
   }
 
-type resolver = Bgp
+type t = field Fields.t
 
-type t =
-  { fields : field Fields.t
-  ; resolver : resolver option
-  }
-
-let resolver plan = plan.resolver
-let find plan id = Fields.find id plan.fields
+let find plan id = Fields.find id plan
 
 module Binding = Polyglot_nixos.Binding
 
@@ -101,7 +95,7 @@ let token_choices scopes =
     scopes
 ;;
 
-let make ?resolver schema =
+let make schema =
   let t = data schema in
   let service =
     match Binding.select schema with
@@ -249,23 +243,14 @@ let make ?resolver schema =
            g.rules)
       t.grammar;
     let fields = List.fold_left add_scope Fields.empty t.scopes in
-    if Option.is_some resolver && (t.language <> "bird" || t.root <> "root")
-    then Source.fail "unexpected BGP resolver";
     (presentation t.language).check schema;
-    let fields = walk [] fields [] true (scope schema t.root) in
-    { fields; resolver })
+    walk [] fields [] true (scope schema t.root))
 ;;
 
-let controls schema plan s =
-  let t = data schema in
-  let order =
-    match Presentation.order (presentation t.language) s with
-    | None -> []
-    | Some key -> [ "order", `String key ]
-  in
-  match plan.resolver with
-  | Some Bgp when s.id = t.root -> order @ [ "resolve", `String "bgp" ]
-  | _ -> order
+let controls schema s =
+  match Presentation.order (presentation (data schema).language) s with
+  | None -> []
+  | Some key -> [ "order", `String key ]
 ;;
 
 let encode schema plan : Json.t =
@@ -283,7 +268,7 @@ let encode schema plan : Json.t =
            @ optional "delegated" path f.delegated
            @ optional "notice" text f.notice) )
     in
-    s.id, `Assoc (("fields", `Assoc (List.map field s.forms)) :: controls schema plan s)
+    s.id, `Assoc (("fields", `Assoc (List.map field s.forms)) :: controls schema s)
   in
   `Assoc (List.map scope (data schema).scopes)
 ;;

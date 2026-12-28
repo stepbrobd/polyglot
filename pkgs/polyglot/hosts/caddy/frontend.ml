@@ -342,6 +342,7 @@ let read dir =
       ; identifier = Some { pattern = "[][a-zA-Z0-9._/:*@+-]+"; quote = None }
       ; grammar = Some grammar
       ; program = None
+      ; resolve = None
       ; scopes
       ; excluded = gaps @ missing
       }

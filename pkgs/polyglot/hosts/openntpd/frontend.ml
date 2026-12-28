@@ -25,6 +25,7 @@ let read dir =
         ; identifier = None
         ; grammar = Some grammar
         ; program = None
+        ; resolve = None
         ; scopes
         ; excluded
         }

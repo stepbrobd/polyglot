@@ -438,6 +438,7 @@ let check t =
       | false, None -> Fun.const None
     in
     Option.iter (check_program spell) t.program;
+    Option.iter (fun id -> ignore (find_scope t id)) t.resolve;
     List.iter
       (fun e ->
          let s = find_scope t e.scope in

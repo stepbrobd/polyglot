@@ -23,6 +23,7 @@ let schema language root scopes =
     ; identifier = None
     ; grammar = None
     ; program = None
+    ; resolve = None
     ; scopes
     ; excluded = []
     }

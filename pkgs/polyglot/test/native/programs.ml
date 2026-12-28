@@ -50,6 +50,7 @@ let candidate ?(args = args) program =
   ; identifier = Some { pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}"; quote = None }
   ; grammar = None
   ; program
+  ; resolve = None
   ; scopes = [ { id = "config"; forms = [ fn ] } ]
   ; excluded = []
   }

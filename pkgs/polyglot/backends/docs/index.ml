@@ -4,7 +4,7 @@ open Schema
 let header plan schema =
   let t = data schema in
   let controls s =
-    match Polyglot_nix.Plan.controls schema plan s with
+    match Polyglot_nix.Plan.controls schema s with
     | [] -> None
     | fields -> Some (s.id, `Assoc fields)
   in

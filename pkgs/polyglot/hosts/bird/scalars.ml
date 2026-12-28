@@ -85,7 +85,6 @@ let destination =
   fun build rule ->
     let code = Build.code rule in
     match Re.exec_opt store code with
-    | _ when not (Limits.faithful build rule) -> None
     | Some m -> if Re.execp operand (Re.Group.get m 3) then None else Some (target m)
     | None ->
       (match Re.all named code |> List.map target |> List.sort_uniq compare with

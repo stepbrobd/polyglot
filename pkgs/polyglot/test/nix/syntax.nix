@@ -21,7 +21,7 @@ let
     inherit grammar;
     host.name = "test";
     root = "file";
-    format = 6;
+    format = 7;
     scopes.file = [ declaration ];
   };
   names = extra:

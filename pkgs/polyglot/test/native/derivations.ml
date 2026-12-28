@@ -34,6 +34,7 @@ let candidate =
   ; identifier = None
   ; grammar = Some grammar
   ; program = None
+  ; resolve = None
   ; root = "file"
   ; excluded = []
   ; scopes =

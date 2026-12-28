@@ -83,6 +83,7 @@ let schema =
     ; identifier = Some { pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}"; quote = None }
     ; grammar = None
     ; program = None
+    ; resolve = None
     ; scopes =
         [ variants
         ; { id = "policy"

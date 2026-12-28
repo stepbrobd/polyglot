@@ -61,20 +61,14 @@ let project input =
 
 let load input = Result.map fst (project input)
 
-let nix_plan schema =
-  let open Polyglot_nix.Plan in
-  let resolver = if Polyglot_bird.Resolve.supported schema then Some Bgp else None in
-  make ?resolver schema
-;;
-
 let files schema target =
   match target with
   | Schema -> Ok [ "schema.json", Json.encode (Schema_json.encode schema) ]
   | Docs ->
-    let* plan = nix_plan schema in
+    let* plan = Polyglot_nix.Plan.make schema in
     Ok [ "options.json", Json.encode (Polyglot_docs.Index.options plan schema) ]
   | Nix | Nixos ->
-    let* plan = nix_plan schema in
+    let* plan = Polyglot_nix.Plan.make schema in
     let* binding =
       if target = Nixos
       then
@@ -189,7 +183,7 @@ let inspect input path =
   let* report =
     match path with
     | None ->
-      let* plan = nix_plan schema in
+      let* plan = Polyglot_nix.Plan.make schema in
       Source.protect (fun () -> Polyglot_docs.Index.inventory ?cases plan schema)
     | Some path ->
       let* values = Json.read path in

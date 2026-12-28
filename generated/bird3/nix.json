@@ -907,8 +907,7 @@
         "inline": "body"
       }
     },
-    "order": "order",
-    "resolve": "bgp"
+    "order": "order"
   },
   "rpki": {
     "fields": {

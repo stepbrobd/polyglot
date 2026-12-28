@@ -28,6 +28,7 @@ let candidate =
   ; identifier = None
   ; grammar = None
   ; program = None
+  ; resolve = None
   ; scopes = [ root ]
   ; excluded =
       [ { scope = root.id

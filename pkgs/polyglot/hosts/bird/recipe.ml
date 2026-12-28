@@ -276,6 +276,10 @@ let project source build docs (evidence : Evidence.t) grammar =
     { id; forms = fields @ [ statements ] }, extra
   in
   let bodies, extra = List.split (List.map protocol bodies) in
+  let resolve =
+    List.find_opt (fun s -> s.id = "bgp" && Writes.modeled source build s.forms) bodies
+    |> Option.map (fun s -> s.id)
+  in
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
@@ -309,7 +313,6 @@ let project source build docs (evidence : Evidence.t) grammar =
   let specific, bgp_rules =
     if bgp then channel "bgp_" [ "bgp.channel"; "bgp.flow" ] else [], []
   in
-  if bgp then Channels.check_peer_access build;
   let grammar =
     { grammar with
       rules = grammar.rules @ table_rules @ common_rules @ bgp_rules @ List.concat extra
@@ -356,6 +359,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   in
   ( grammar
   , program
+  , resolve
   , [ { id = "root"
       ; forms =
           [ include_file; router; define; constant ]

@@ -119,22 +119,6 @@ let setting build rule =
   |> Option.map fst
 ;;
 
-(* the peer query reports these fields, so an action that writes one may only store its
-   unchanged operand or a constant, which Headers compares with the query *)
-let faithful =
-  let observed =
-    Re.Perl.compile_pat
-      ("(?:BGP_CFG|this_proto)->(?:local_ip|local_port|local_as|remote_ip|remote_port"
-       ^ "|remote_as|peer_type|disabled|hold_time|multihop|connect_delay_time)=[^=]")
-  in
-  fun build (rule : Grammar.rule) ->
-    (not (Re.execp observed (Build.code rule)))
-    ||
-    match setting build rule with
-    | Some (Slot _ | Int _) -> true
-    | _ -> false
-;;
-
 (* the constant factor of an action that only multiplies its operand *)
 let scale build rule =
   action build rule (fun context -> function

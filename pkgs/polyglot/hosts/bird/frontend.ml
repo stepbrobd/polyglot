@@ -9,7 +9,7 @@ let read ?major dir =
     let evidence = Evidence.read source in
     let spell = Terminals.read source prepared evidence in
     let grammar, excluded = Language.project prepared spell in
-    let grammar, program, scopes =
+    let grammar, program, resolve, scopes =
       Recipe.project source prepared manual evidence grammar
     in
     ( Schema.
@@ -27,6 +27,7 @@ let read ?major dir =
               }
         ; grammar = Some grammar
         ; program = Some program
+        ; resolve
         ; scopes
         ; excluded
         }

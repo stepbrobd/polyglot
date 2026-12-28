@@ -39,8 +39,8 @@ let files ?binding plan schema =
          ./calls.nix; "
       in
       let files = [ "bird.nix", bird; "names.nix", names; "calls.nix", calls ] in
-      (match Plan.resolver plan with
-       | Some Bgp ->
+      (match data.resolve with
+       | Some _ ->
          ( scheduler ^ "resolvers.bgp = import ./resolve.nix; "
          , ("resolve.nix", resolve) :: files )
        | None -> scheduler, files)
