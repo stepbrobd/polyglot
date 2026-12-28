@@ -52,15 +52,48 @@ let candidate =
 
 let schema = check candidate |> ok |> Schema_json.encode |> Schema_json.decode |> ok
 
-let render value =
+let render ?(using = schema) value =
   let item = `Assoc [ "form", `String "file.wait"; "args", `Assoc [ "value", value ] ] in
-  Document.decode schema (`Assoc [ "scope", `String "file"; "items", `List [ item ] ])
+  Document.decode using (`Assoc [ "scope", `String "file"; "items", `List [ item ] ])
   |> Result.map Polyglot_native.Render.document
 ;;
 
 let branch tag xs = `Assoc [ tag, `List xs ]
 let empty = branch "" []
 let delay before value unit = branch "delay" [ before; `String value; `String unit ]
+
+let alternatives () =
+  let mixed item =
+    let kind = Or_token { item; tokens = [ "default" ] } in
+    let field = form ~origins:[ origin ] "wait" [ "value", kind ] [ Argument "value" ] in
+    let identifier, grammar =
+      match item with
+      | Integer_expr _ -> Some { pattern = "[a-z]+"; quote = None }, None
+      | _ -> None, candidate.grammar
+    in
+    let using =
+      check
+        { candidate with
+          identifier
+        ; grammar
+        ; scopes = [ { id = "file"; forms = [ field ] } ]
+        }
+      |> ok
+      |> Schema_json.encode
+      |> Schema_json.decode
+      |> ok
+    in
+    let output = render ~using in
+    assert (output (`String "default") = Ok "default");
+    assert (Result.is_error (output (`String "unknown")));
+    output
+  in
+  let tree = mixed (Syntax "stmts") in
+  assert (tree (delay empty "5" "ms") = Ok "wait 5 ms ;");
+  let number = mixed (Integer_expr [ 1L, 4L ]) in
+  assert (number (`Assoc [ "symbol", `String "maximum" ]) = Ok "maximum");
+  assert (number (`Int 3) = Ok "3" && Result.is_error (number (`Int 5)))
+;;
 
 let identifiers () =
   let names grammar except =
@@ -220,6 +253,7 @@ let () =
     "derivations"
     [ ( "grammar"
       , [ Alcotest.test_case "bad trees and unreachable grammars" `Quick invalid
+        ; Alcotest.test_case "tree and integer alternatives" `Quick alternatives
         ; Alcotest.test_case "reserved words and length limits" `Quick identifiers
         ; Alcotest.test_case "rooted occurrences in 4096 grammars" `Quick pruning
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) yields

@@ -38,6 +38,21 @@ let
       };
     };
   api = runtime { inherit lib schema; };
+  mixed = runtime {
+    inherit lib;
+    schema = schema // {
+      identifier.pattern = "[a-z]+";
+      scopes.file = [
+        (declaration // { args = [ (arg // { alternatives = [ "default" ]; }) ]; })
+        (form "limit" "optional" [{
+          name = "value";
+          kind = "integer_expr";
+          ranges = [ [ 1 4 ] ];
+          alternatives = [ "off" ];
+        }] [ (slot "value") ])
+      ];
+    };
+  };
   docs = lib.optionAttrSetToDocList (lib.evalModules {
     modules = [{ options.settings = api.settings; }];
   }).options;
@@ -69,6 +84,11 @@ assert merged.text == "let x ; let y on ;\nlet y on ;";
 assert api.render { declarations = [ deep ]; } == "let y on ;" + lib.concatStrings (lib.replicate 2048 " let x ;");
 assert api.render { inherit declarations; } == merged.text;
 assert api.render { declarations = [ ]; } == "";
+assert mixed.render { declarations = [ first "default" ]; limit = "off"; } == "let x ;\ndefault\noff";
+assert mixed.render { limit = 3; } == "3";
+assert mixed.render { limit.symbol = "maximum"; } == "maximum";
+assert rejects (mixed.render { limit = 5; });
+assert rejects (mixed.render { declarations = [ "unknown" ]; });
 assert (names { }).render { name = "city"; } == "city";
 assert rejects ((names { }).render { name = "let"; });
 assert rejects ((names { }).render { name = "state"; });
@@ -88,7 +108,12 @@ assert lib.all (rules: invalid { grammar = grammar // { rules = grammar.rules //
 ];
 assert lib.all (extra: invalid { scopes.file = [ (declaration // { args = [ (arg // extra) ]; }) ]; }) [
   { start = "unknown"; }
-  { alternatives = [ "literal" ]; }
+  { alternatives = [ ]; }
+  { alternatives = [ "off" "off" ]; }
+  { alternatives = [ "invalid;" ]; }
+  { kind = "ip"; prefix = "compact"; alternatives = [ "192.0.2.1" ]; }
+  { kind = "integer"; ranges = [ [ 1 4 ] ]; alternatives = [ "2" ]; }
+  { kind = "lexeme"; pattern = "[a-z]+"; alternatives = [ "off" ]; }
 ];
 assert lib.all (token: invalid { grammar = grammar // { tokens = grammar.tokens // { NAME = token; }; }; }) [
   { }

@@ -118,6 +118,8 @@ let test_candidate () =
   kind "invalid alternatives" (alternative (Schema.address ()) [ "*;" ]);
   kind "overlapping" (alternative (Schema.address ()) [ "192.0.2.1" ]);
   kind "overlapping" (alternative (Integer [ 0L, 3L ]) [ "1" ]);
+  kind "overlapping" (alternative (Integer_expr [ 0L, 3L ]) [ "1" ]);
+  kind "missing identifier syntax" (alternative (Integer_expr [ 0L, 3L ]) [ "off" ]);
   kind "overlapping" (alternative (Lexeme "[a-z]+") [ "default" ]);
   kind "duplicate" (alternative (Boolean { yes = "yes"; no = "no" }) [ "yes" ]);
   kind "token alternatives" (alternative Word [ "different" ]);

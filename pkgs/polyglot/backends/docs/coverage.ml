@@ -36,7 +36,8 @@ let claims : Json.t =
 let access f =
   let rec restriction = function
     | name, Optional_arg { item; _ } -> restriction (name, item)
-    | _, Or_token { item = Variant _; _ } -> None
+    | _, Or_token { item = Variant _ | Syntax _; _ } -> None
+    | name, Or_token { item = Integer_expr _ as item; _ } -> restriction (name, item)
     | _, Or_token _ ->
       Some "Only the listed tokens and the declared scalar domain are represented."
     | _, Integer_expr _ ->
@@ -71,7 +72,7 @@ let structure f =
   let rec single = function
     | Optional_arg { item; _ } -> single item
     | Block _ -> "block"
-    | Syntax _ -> "tree"
+    | Syntax _ | Or_token { item = Syntax _; _ } -> "tree"
     | Series _ -> "series"
     | Variant _ | Or_token { item = Variant _; _ } -> "variant"
     | Parameters | Locals | Commands _ -> "program"
@@ -86,6 +87,8 @@ let structure f =
 let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
   | Or_token { item = Variant _; _ } -> "variant_or_token"
+  | Or_token { item = Syntax _; _ } -> "syntax_or_token"
+  | Or_token { item = Integer_expr _; _ } -> "range_or_reference_or_token"
   | Or_token _ -> "scalar_or_token"
   | Boolean _ | Enum _ | Ip { prefix = None; _ } -> "semantic"
   | Ip { prefix = Some _; _ } -> "address_or_prefix"
@@ -103,7 +106,7 @@ let rec typedness = function
 
 let rec uses_syntax = function
   | Syntax _ -> true
-  | Optional_arg { item; _ } -> uses_syntax item
+  | Optional_arg { item; _ } | Or_token { item; _ } -> uses_syntax item
   | _ -> false
 ;;
 

@@ -237,6 +237,23 @@ let
   validVariant = form:
     form.path == [ form.name ] && form.delegated == null && form.identity == null
     && form.cardinality == "optional" && !(form ? sequence) && !(form ? assigns);
+  validAlternatives = arg:
+    let
+      tokens = arg.alternatives;
+      allowed = t: builtins.isString t && (t == "*" || builtins.match "[a-zA-Z0-9_.-]+" t != null);
+      overlaps = t:
+        if arg.kind == "boolean" then t == arg.yes || t == arg.no
+        else if arg.kind == "lexeme" then builtins.match arg.pattern t != null
+        else if arg.kind == "ip" then ip arg t
+        else if builtins.elem arg.kind [ "integer" "integer_expr" ] then
+          builtins.match "0|-?[1-9][0-9]{0,18}" t != null && (integer arg).check (builtins.fromJSON t)
+        else false;
+    in
+    !(arg ? alternatives) || (
+      builtins.elem arg.kind [ "boolean" "ip" "integer" "integer_expr" "lexeme" "syntax" "variant" ]
+      && builtins.isList tokens && tokens != [ ] && lib.allUnique tokens
+      && lib.all (t: allowed t && !overlaps t) tokens
+    );
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
     && lib.all (arg: documentKey arg.name) form.args
@@ -249,7 +266,7 @@ let
       ))
       form.args
     && lib.all (arg: (kinds [ ]) ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
-    && lib.all (arg: !(arg ? alternatives) || builtins.elem arg.kind [ "boolean" "ip" "integer" "lexeme" "variant" ]) form.args
+    && lib.all validAlternatives form.args
     && (names != null || lib.all (arg: !builtins.elem arg.kind [ "identifier" "symbol" "integer_expr" ]) form.args)
     && lib.all
       (arg: arg.kind != "identifier" || (

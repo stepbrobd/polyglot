@@ -97,12 +97,12 @@ let check_scheduler schema =
   (if bgp then [ "bgp" ] else []) @ List.filter_map protocol root
   |> List.sort_uniq String.compare
   |> List.iter validate;
-  let symbolic (_, kind) =
-    match kind with
-    | Integer_expr _ | Optional_arg { item = Integer_expr _; _ } -> true
+  let rec symbolic = function
+    | Integer_expr _ -> true
+    | Optional_arg { item; _ } | Or_token { item; _ } -> symbolic item
     | _ -> false
   in
-  let uses_constant (f : form) = List.exists symbolic f.args in
+  let uses_constant (f : form) = List.exists (fun (_, k) -> symbolic k) f.args in
   List.iter
     (fun scope ->
        List.iter

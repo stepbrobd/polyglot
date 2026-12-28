@@ -146,21 +146,17 @@ let rec check_kind at = function
     in
     let disjoint =
       match item with
-      | Variant _ -> tokens
+      | Variant _ | Syntax _ -> tokens
       | Boolean { yes; no } -> yes :: no :: tokens
       | Ip { family; prefix; zone } -> exclude (Lexical.address ~family ~zone ~prefix)
-      | Integer ranges ->
+      | Integer ranges | Integer_expr ranges ->
         exclude (fun s ->
           match Int64.of_string_opt s with
           | Some n when Int64.to_string n = s ->
             List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges
           | _ -> false)
       | Lexeme pattern -> exclude (Lexical.compile pattern)
-      | _ ->
-        fail
-          "%s requires a Boolean, address, integer, lexeme or variant with token \
-           alternatives"
-          at
+      | _ -> fail "%s has an unsupported value type for token alternatives" at
     in
     distinct (at ^ " alternative") disjoint;
     check_kind at item
@@ -414,7 +410,7 @@ let check t =
     check_sources t.url t.files;
     check_scopes t;
     let rec uses_identifier = function
-      | Optional_arg { item; _ } -> uses_identifier item
+      | Optional_arg { item; _ } | Or_token { item; _ } -> uses_identifier item
       | Identifier _ | Symbol _ | Integer_expr _ -> true
       | _ -> false
     in
@@ -448,7 +444,7 @@ let check t =
     let rec start = function
       | Syntax id -> Some (Either.Left id)
       | Identifier { except = Some id; _ } -> Some (Either.Right id)
-      | Optional_arg { item; _ } -> start item
+      | Optional_arg { item; _ } | Or_token { item; _ } -> start item
       | _ -> None
     in
     let starts, reserved =

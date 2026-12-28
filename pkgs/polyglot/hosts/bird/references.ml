@@ -105,6 +105,7 @@ let declarations doc =
           words
       | Token name, Enum _ -> literal at name
       | Token name, Or_token { tokens; _ } when List.mem name tokens -> literal at name
+      | _, Or_token { item; _ } -> check item
       | Identifier name, Symbol targets ->
         let kind = symbol at name in
         if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
