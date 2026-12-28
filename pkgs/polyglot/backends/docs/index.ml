@@ -63,7 +63,7 @@ let inventory ?cases plan schema =
   let traces = entries plan t inspect in
   `Assoc
     (header t
-     @ [ "inspection", `Int 2
+     @ [ "inspection", `Int 3
        ; coverage t
        ; "selected", `List (List.map (fun (id, _) -> `String id) traces)
        ; "trace", `Assoc traces
@@ -93,7 +93,7 @@ let snapshot value =
   Source.protect (fun () ->
     let fields = Json.fields "inspection" value in
     let get = Json.get "inspection" fields in
-    if Json.int "inspection" (get "inspection") <> 2
+    if Json.int "inspection" (get "inspection") <> 3
     then Source.fail "unknown inspection format";
     let host = Json.record "host" [ "name"; "version" ] (get "host") in
     let url, files = Schema_json.Decode.source (get "source") in

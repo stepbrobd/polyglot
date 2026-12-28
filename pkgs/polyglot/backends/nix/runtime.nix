@@ -540,7 +540,7 @@ let
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
-assert builtins.isInt schema.format && schema.format == 2 || throw "Polyglot requires schema format 2";
+assert builtins.isInt schema.format && schema.format == 3 || throw "Polyglot requires schema format 3";
 assert (if names == null then program == null else
 builtins.match names.pattern "" == null &&
   (!(names ? quote) || builtins.match "[!-~]" names.quote != null))

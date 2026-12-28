@@ -52,7 +52,7 @@ let
     host.name = "test";
     identifier.pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}";
     root = "file";
-    format = 2;
+    format = 3;
     scopes.file = [ function rule choice ];
   };
   file = runtime { inherit lib schema; };

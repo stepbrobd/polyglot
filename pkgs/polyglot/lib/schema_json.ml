@@ -1,6 +1,6 @@
 open Schema
 
-let format = 2
+let format = 3
 
 module Encode = struct
   let string s = `String s
