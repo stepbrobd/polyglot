@@ -57,21 +57,24 @@ let
 
   directory = "/var/lib/named";
   # the check runs on a copy, so its edits do not reach the published file
-  listeners = {
-    preCheckConfig = ''
-      grep -Fxq 'directory "work";' "$target"
-      grep -Fxq 'pid-file none;' "$target"
-      printf '\n// only for the check\n' >> "$target"
-    '';
-    settings.options = {
+  listeners = { config, ... }: {
+    services.bind = {
       inherit directory;
-      order = [ "recursion" "directory" "listen-on" "listen-on" "rate-limit" "allow-query-cache" "pid-file" ];
-      pid-file.keyword = "none";
-      listen-on = [
-        { port = 5300; acl = [{ network = "127.0.0.1"; }]; }
-        { port = 5400; acl = [{ network = "127.0.0.2"; }]; }
-      ];
-      allow-query-cache = [{ acl = "none"; }];
+      preCheckConfig = ''
+        grep -Fxq 'directory "work";' "$target"
+        grep -Fxq 'pid-file none;' "$target"
+        printf '\n// only for the check\n' >> "$target"
+      '';
+      settings.options = {
+        inherit (config.services.bind) directory;
+        order = [ "recursion" "directory" "listen-on" "listen-on" "rate-limit" "allow-query-cache" "pid-file" ];
+        pid-file.keyword = "none";
+        listen-on = [
+          { port = 5300; acl = [{ network = "127.0.0.1"; }]; }
+          { port = 5400; acl = [{ network = "127.0.0.2"; }]; }
+        ];
+        allow-query-cache = [{ acl = "none"; }];
+      };
     };
   };
   custom = eval [
@@ -91,10 +94,6 @@ let
           }];
         }];
       };
-      preCheckConfig = ''
-        ${lib.getExe' sys.config.services.bind.package "rndc-confgen"} -a -c fixture.key -A hmac-sha256
-        substituteInPlace "$target" --replace-fail /etc/bind/rndc.key "$TMPDIR/fixture.key"
-      '';
     }
   ];
   boundary = {
@@ -149,7 +148,7 @@ assert text [ common local ] == lib.concatStringsSep "\n" [
   "inet 127.0.0.1 allow { \"localhost\"; } keys { \"rndc-key\"; };"
   "};"
   "options {"
-  "allow-query-cache { 127.0.0.0/24; ::1/128; };"
+  "allow-query-cache { \"localhost\"; };"
   "check-mx warn;"
   "directory \"/run/named\";"
   "disable-empty-zone \"b.example\";"
@@ -163,10 +162,18 @@ assert custom.config.services.bind.configFile.text == (bind.eval [{ inherit (cus
 assert lib.hasInfix "port 9954" custom.config.services.bind.configFile.text;
 assert !lib.hasInfix "rndc.key" (text [{ settings.controls = [{ }]; }]);
 assert lib.hasInfix "rndc.key" (text [{ settings.controls = [ ]; }]);
+# BIND would apply an added cache list to the clients that the settings admit
+assert lib.all (settings: !lib.hasInfix "localhost" (lib.last (lib.splitString "options {" (text [{ inherit settings; }])))) [
+  { options.allow-recursion = [{ network = "192.0.2.0/24"; }]; }
+  { options.allow-query-cache = [{ network = "192.0.2.0/24"; }]; }
+  { options.recursion = true; view = [{ name = "staff"; allow-recursion = [{ network = "192.0.2.0/24"; }]; }]; }
+];
+# an order can mention a clause that only the service adds
+assert lib.hasInfix "options {" (text [{ settings = { order = [ "include" "options" ]; include = [ "/etc/named.d/local.conf" ]; }; }]);
 # one directory for the file and the service
 assert (get [ listeners ]).directory == directory;
 assert (unit custom).serviceConfig.ReadWritePaths == [ [ ] directory ];
-assert rejects (text [ listeners { directory = "/srv/named"; } ]);
+assert rejects (text [{ settings.options.directory = "/srv/named"; }]);
 assert rejects (text [ staff { directory = ''/var/lib/"broken"''; } ]);
 assert lib.hasInfix "directory \"/srv/named\";" (text [ staff { directory = "/srv/named"; } ]);
 # the service still creates the key that the file includes

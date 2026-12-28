@@ -275,7 +275,7 @@ let () =
         ; Alcotest.test_case "singleton with keywords" `Quick mixed
         ; Alcotest.test_case "syntax trees" `Quick syntax
         ; Alcotest.test_case "Nix document keys" `Quick keys
-        ; Alcotest.test_case "BIND scopes and ownership" `Quick bind
+        ; Alcotest.test_case "BIND scopes" `Quick bind
         ; Alcotest.test_case "projection change" `Quick alternatives
         ; Alcotest.test_case "ordered payload paths" `Quick ordered_payload
         ; Alcotest.test_case "prefix collision" `Quick collision
