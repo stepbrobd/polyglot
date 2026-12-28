@@ -1,0 +1,3 @@
+(library
+ (name polyglot_caddy)
+ (libraries polyglot re yojson))

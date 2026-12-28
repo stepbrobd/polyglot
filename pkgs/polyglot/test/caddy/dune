@@ -1,0 +1,3 @@
+(executable
+ (name check_caddy)
+ (libraries probe yojson))

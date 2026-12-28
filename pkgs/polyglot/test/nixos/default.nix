@@ -1,4 +1,4 @@
-{ nixpkgs, system, name, host, module }:
+{ nixpkgs, system, name, host, module, option ? "settings" }:
 let
   lib = import (nixpkgs + "/lib");
   eval = definitions: import (nixpkgs + "/nixos/lib/eval-config.nix") {
@@ -15,9 +15,9 @@ let
   documents = sys: path: id: origin:
     let
       docs = lib.optionAttrSetToDocList {
-        services.${host}.settings = sys.options.services.${host}.settings;
+        services.${host}.${option} = sys.options.services.${host}.${option};
       };
-      field = lib.findFirst (o: o.name == "services.${host}.settings.${path}") null docs;
+      field = lib.findFirst (o: o.name == "services.${host}.${option}.${path}") null docs;
     in
     field != null && lib.hasInfix id field.description && lib.hasInfix origin field.description;
 in

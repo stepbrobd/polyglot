@@ -105,7 +105,7 @@ let make ?resolver schema =
   let t = data schema in
   let service =
     match Binding.select schema with
-    | Ok _ -> Some [ "services"; t.language; "settings" ]
+    | Ok binding -> Some binding.path
     | Error _ -> None
   in
   let public_fields plan s =

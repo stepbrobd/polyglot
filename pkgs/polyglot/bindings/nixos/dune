@@ -6,4 +6,5 @@
  (preprocessor_deps
   (file bind/binding.nix)
   (file bird/binding.nix)
+  (file caddy/binding.nix)
   (file openntpd/binding.nix)))

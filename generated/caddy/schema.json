@@ -1,0 +1,3286 @@
+{
+  "format": 6,
+  "compiler": "2026.1227.0",
+  "host": { "name": "caddy", "version": "2.11.9" },
+  "source": {
+    "url": "https://github.com/caddyserver/caddy/blob/v2.11.9",
+    "files": {
+      "VERSION": "e0887f5c95246f9fe39e85536eb64f394347e2bc53cc42d62d312a4abfc54d3a",
+      "caddyconfig/caddyfile/dispenser.go": "004e6af124db992e195387e9421a76e2884a22fbe71ee19763abf41c690ae448",
+      "caddyconfig/caddyfile/lexer.go": "077fd7e2ce8d95d5c7cc75aa0f7fe87a389b3bcf7a16239bda3f1c9bca3df46c",
+      "caddyconfig/caddyfile/parse.go": "878646a0d64cb6ba73d375b2efe86a008d2d9f635c655240b28a32f150b6b48c",
+      "caddyconfig/httpcaddyfile/builtins.go": "cac668cbedc3f6be5c8a6a3e0545539912bd4a70a67e8f365cdbed3ad0375fdb",
+      "caddyconfig/httpcaddyfile/directives.go": "6ed676ed971a3b9526c9e0fe3374d2162e3fd4fbacc3391903ba5afe3e1f26f4",
+      "caddyconfig/httpcaddyfile/httptype.go": "3935304dff111faf341166d1b3348b7e1c6ab6068da963a2c6f6f75969316c46",
+      "caddyconfig/httpcaddyfile/options.go": "04ea4c42d71f2e23a83ef5d2d27e813e9997b1b721df0a72d2cde8c88c4fb996",
+      "caddyconfig/httpcaddyfile/pkiapp.go": "1f66f7c73cbc9382b99bf10044cec6475c48021a88e4cfc5be2fff45b1e649de",
+      "modules/caddyevents/eventsconfig/caddyfile.go": "c81dd56ea898bf21ac670840983b3c412508326fdfc8e141dc50cdd4eedf3538",
+      "modules/caddyfs/filesystem.go": "59aef15c5f91cd6eae394f99714265d5382ff097a2fabebe5a6ff4dfe1b23e57",
+      "modules/caddyhttp/caddyauth/caddyfile.go": "ea6df77834f76aefed0e461595175e3f348b647f9dbbe532e30ca15d4c987f3d",
+      "modules/caddyhttp/encode/caddyfile.go": "9d3da6ad83d5b68f2dd0c92f916d423da1f750d4572e15d79db4eb0916e0efd0",
+      "modules/caddyhttp/fileserver/caddyfile.go": "0ffce6ad2ae6ea38c8e2d575941744eb1596b33884697ccc1c472af0db083483",
+      "modules/caddyhttp/headers/caddyfile.go": "f8adfa1a0fa591718258ed671e6864115dae7fff28157a471c474c26944b293a",
+      "modules/caddyhttp/intercept/intercept.go": "f16f55583c7eacd2dad401bb18fb2dea6df431cc9edc4090142522b27f1462aa",
+      "modules/caddyhttp/logging/caddyfile.go": "63d2a2eedbca0f2177654d8b490ee3b74fff8585ba9ef128cdb6f7fc61cceb00",
+      "modules/caddyhttp/map/caddyfile.go": "715da1a5160ddaa6adeaa925b60d691178751220e37e601608eb292558ada168",
+      "modules/caddyhttp/push/caddyfile.go": "e9690801d834d345b90c988cdba5c4d124173edd4652c7c7d98f32bc1a4bf2d8",
+      "modules/caddyhttp/requestbody/caddyfile.go": "a15bedc583656f36045f7dc609b6aaca04ab8810223c235b47fe2504cb51d853",
+      "modules/caddyhttp/reverseproxy/caddyfile.go": "b51ae0fc271c6409a286c15782e756d023629e9b8e406719891c7a6ce70c359c",
+      "modules/caddyhttp/reverseproxy/fastcgi/caddyfile.go": "49900d2b23162e020a09c4b47b5be57ca0e1ea0e47173662500718f015422544",
+      "modules/caddyhttp/reverseproxy/forwardauth/caddyfile.go": "cebccce1b07dd8d2b87159c64b1a07415c78c3db963519f00906083c57fd284f",
+      "modules/caddyhttp/rewrite/caddyfile.go": "9f483075f753875057075912b85a1a52a59a623adf4e2dfb894795fb450dc00b",
+      "modules/caddyhttp/templates/caddyfile.go": "2928581ce719142c5781a22a77a2bdb69a737d85c4a822082d5f4aa769b985b8",
+      "modules/caddyhttp/timeouts/caddyfile.go": "a188d54b52b4a2113451d0a0513f619eae11e348f5805e7a548ed95acb18121f",
+      "modules/caddyhttp/tracing/module.go": "7fb280b3c9911d9e18e2a8bbfa343ac48e9412dfb61875dc4dbf2ea8db65abfb",
+      "modules/caddypki/acmeserver/caddyfile.go": "4b1b992231b82759453593f8d436d9be3cb427734e972ea4874cc3f371a42610",
+      "modules/metrics/metrics.go": "9cbf8068a797fd8a56c167a655c8263725227f52cb5842c36b92982484c4a1ee",
+      "registry.json": "ccbac6a85cfa2ae4c5aff025ab06a0e44d814f0ef6ea156528e7cf1ff438c595"
+    }
+  },
+  "root": "root",
+  "scopes": {
+    "directive": [
+      {
+        "name": "abort",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "abort", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 792,
+            "last": 798
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "acme_server",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "acme_server", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddypki/acmeserver/caddyfile.go",
+            "line": 45,
+            "last": 150
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "basic_auth",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "basic_auth", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/caddyauth/caddyfile.go",
+            "line": 37,
+            "last": 99
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "basicauth",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "basicauth", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/caddyauth/caddyfile.go",
+            "line": 37,
+            "last": 99
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "bind",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "bind", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 64,
+            "last": 85
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "copy_response",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "copy_response", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/reverseproxy/caddyfile.go",
+            "line": 1379,
+            "last": 1386
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "copy_response_headers",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "copy_response_headers", { "arg": "args" }, { "arg": "block" }
+        ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/reverseproxy/caddyfile.go",
+            "line": 1418,
+            "last": 1425
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "encode",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "encode", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/encode/caddyfile.go",
+            "line": 31,
+            "last": 38
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "error",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "error", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 801,
+            "last": 805
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "file_server",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "file_server", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/fileserver/caddyfile.go",
+            "line": 38,
+            "last": 49
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "forward_auth",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "forward_auth", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/reverseproxy/forwardauth/caddyfile.go",
+            "line": 64,
+            "last": 297
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "fs",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "[a-zA-Z0-9._/@*+-]+"
+          }
+        ],
+        "emit": [ "fs * ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 684,
+            "last": 693
+          }
+        ],
+        "review": "One literal argument after the wildcard matcher."
+      },
+      {
+        "name": "handle",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "handle", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 825,
+            "last": 827
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "handle_errors",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "handle_errors", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 829,
+            "last": 902
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "handle_path",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "handle_path", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/rewrite/caddyfile.go",
+            "line": 234,
+            "last": 294
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "header",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "header", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/headers/caddyfile.go",
+            "line": 49,
+            "last": 171
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "intercept",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "intercept", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/intercept/intercept.go",
+            "line": 366,
+            "last": 377
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "invoke",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "symbol", "targets": [ "root.route" ] }
+        ],
+        "emit": [ "invoke * ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 905,
+            "last": 923
+          }
+        ],
+        "review": "Call a named route. Caddy resolves the route name."
+      },
+      {
+        "name": "log",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "log", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 934,
+            "last": 936
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "log_append",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "log_append", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/logging/caddyfile.go",
+            "line": 32,
+            "last": 36
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "log_level",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "log_level", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 1264,
+            "last": 1278
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "log_name",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "log_name", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 1251,
+            "last": 1256
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "log_skip",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "log_skip", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 1229,
+            "last": 1246
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "map",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "map", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/map/caddyfile.go",
+            "line": 44,
+            "last": 114
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "method",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "[a-zA-Z0-9._/@*+-]+"
+          }
+        ],
+        "emit": [ "method * ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/rewrite/caddyfile.go",
+            "line": 75,
+            "last": 84
+          }
+        ],
+        "review": "One literal argument after the wildcard matcher."
+      },
+      {
+        "name": "metrics",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "metrics", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          { "path": "modules/metrics/metrics.go", "line": 74, "last": 78 }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "php_fastcgi",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "php_fastcgi", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/reverseproxy/fastcgi/caddyfile.go",
+            "line": 172,
+            "last": 450
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "push",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "push", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/push/caddyfile.go",
+            "line": 46,
+            "last": 107
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "redir",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "redir", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 711,
+            "last": 782
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "request_body",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "request_body", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/requestbody/caddyfile.go",
+            "line": 28,
+            "last": 59
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "request_header",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "request_header", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/headers/caddyfile.go",
+            "line": 177,
+            "last": 225
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "respond",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "respond", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 785,
+            "last": 789
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "reverse_proxy",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "reverse_proxy", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/reverseproxy/caddyfile.go",
+            "line": 45,
+            "last": 56
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "rewrite",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "rewrite", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/rewrite/caddyfile.go",
+            "line": 41,
+            "last": 70
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "root",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "root", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 640,
+            "last": 679
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "route",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "directive",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "route", " {\n", { "arg": "value" }, "\n}" ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 808,
+            "last": 823
+          }
+        ],
+        "review": "Ordered HTTP directives without a matcher. Caddy checks route eligibility."
+      },
+      {
+        "name": "skip_log",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "skip_log", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 1229,
+            "last": 1246
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "templates",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "templates", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/templates/caddyfile.go",
+            "line": 36,
+            "last": 81
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "timeouts",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "timeouts", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/timeouts/caddyfile.go",
+            "line": 31,
+            "last": 92
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "tls",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "tls", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 119,
+            "last": 635
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "tracing",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "tracing", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/tracing/module.go",
+            "line": 133,
+            "last": 137
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "try_files",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "try_files", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/fileserver/caddyfile.go",
+            "line": 282,
+            "last": 354
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "uri",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "uri", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyhttp/rewrite/caddyfile.go",
+            "line": 97,
+            "last": 189
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "vars",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "vars", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 696,
+            "last": 700
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "directive",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "name",
+            "kind": "enum",
+            "tokens": [ "fs", "invoke", "method", "route" ]
+          },
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ { "arg": "name" }, { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 686 },
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 684,
+            "last": 693
+          },
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 905,
+            "last": 923
+          },
+          {
+            "path": "modules/caddyhttp/rewrite/caddyfile.go",
+            "line": 75,
+            "last": 84
+          },
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 808,
+            "last": 823
+          }
+        ],
+        "review": "Use explicit tokens to supply a matcher to a shorthand directive."
+      },
+      {
+        "name": "matcher",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "name",
+            "kind": "lexeme",
+            "pattern": "[][a-zA-Z0-9._/:*+-]+"
+          },
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "@", { "arg": "name" }, { "arg": "args" }, { "arg": "block" }
+        ],
+        "origins": [
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 1700 }
+        ],
+        "review": "Define a named matcher without its leading at sign."
+      }
+    ],
+    "global": [
+      {
+        "name": "acme_ca",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "acme_ca ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        ],
+        "review": "One Caddyfile token."
+      },
+      {
+        "name": "acme_ca_root",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "acme_ca_root ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        ],
+        "review": "One Caddyfile token."
+      },
+      {
+        "name": "acme_dns",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "acme_dns", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 591,
+            "last": 617
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "acme_eab",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "acme_eab", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 251,
+            "last": 276
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "admin",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "admin", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 368,
+            "last": 402
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "auto_https",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "auto_https", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 480,
+            "last": 497
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "cert_issuer",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "cert_issuer", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 278,
+            "last": 301
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "cert_lifetime",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "cert_lifetime ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        ],
+        "review": "One duration token. Caddy parses the units."
+      },
+      {
+        "name": "debug",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "debug" ],
+        "origins": [
+          { "path": "caddyconfig/httpcaddyfile/options.go", "line": 73 }
+        ],
+        "review": "Presence enables this option."
+      },
+      {
+        "name": "default_bind",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "default_bind", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 340,
+            "last": 366
+          },
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 437 }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "default_sni",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "default_sni ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        ],
+        "review": "One Caddyfile token."
+      },
+      {
+        "name": "dns",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "dns", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 591,
+            "last": 617
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "ech",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "ech", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 619,
+            "last": 660
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "email",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "email ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        ],
+        "review": "One Caddyfile token."
+      },
+      {
+        "name": "events",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "events", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "modules/caddyevents/eventsconfig/caddyfile.go",
+            "line": 42,
+            "last": 82
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "fallback_sni",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "fallback_sni ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        ],
+        "review": "One Caddyfile token."
+      },
+      {
+        "name": "filesystem",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "filesystem", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          { "path": "modules/caddyfs/filesystem.go", "line": 34, "last": 47 }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "grace_period",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "grace_period ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        ],
+        "review": "One duration token. Caddy parses the units."
+      },
+      {
+        "name": "http_port",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
+        ],
+        "emit": [ "http_port ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 75,
+            "last": 88
+          }
+        ],
+        "review": "An integer in the TCP port range."
+      },
+      {
+        "name": "https_port",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
+        ],
+        "emit": [ "https_port ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 90,
+            "last": 103
+          }
+        ],
+        "review": "An integer in the TCP port range."
+      },
+      {
+        "name": "key_type",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "key_type ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        ],
+        "review": "One Caddyfile token."
+      },
+      {
+        "name": "local_certs",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "local_certs" ],
+        "origins": [
+          { "path": "caddyconfig/httpcaddyfile/options.go", "line": 73 }
+        ],
+        "review": "Presence enables this option."
+      },
+      {
+        "name": "log",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "log", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 551,
+            "last": 584
+          },
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 423 }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "metrics",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "metrics", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 517,
+            "last": 519
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "ocsp_interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "ocsp_interval ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        ],
+        "review": "One duration token. Caddy parses the units."
+      },
+      {
+        "name": "ocsp_stapling",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "ocsp_stapling", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 525,
+            "last": 537
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "on_demand_tls",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "on_demand_tls", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 404,
+            "last": 463
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "order",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "order", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 105,
+            "last": 182
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "persist_config",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "persist_config", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 465,
+            "last": 478
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "pki",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "pki", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/pkiapp.go",
+            "line": 56,
+            "last": 196
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "preferred_chains",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "preferred_chains", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 586,
+            "last": 589
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "renew_interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "renew_interval ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        ],
+        "review": "One duration token. Caddy parses the units."
+      },
+      {
+        "name": "renewal_window_ratio",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "renewal_window_ratio", { "arg": "args" }, { "arg": "block" }
+        ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 662,
+            "last": 679
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "servers",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "servers", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 521,
+            "last": 523
+          },
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 409 }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "shutdown_delay",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ "shutdown_delay ", { "arg": "value" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        ],
+        "review": "One duration token. Caddy parses the units."
+      },
+      {
+        "name": "skip_install_trust",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "skip_install_trust" ],
+        "origins": [
+          { "path": "caddyconfig/httpcaddyfile/options.go", "line": 73 }
+        ],
+        "review": "Presence enables this option."
+      },
+      {
+        "name": "storage",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "storage", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 184,
+            "last": 201
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "storage_check",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "storage_check", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 203,
+            "last": 216
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "storage_clean_interval",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "storage_clean_interval", { "arg": "args" }, { "arg": "block" }
+        ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 218,
+            "last": 235
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "tls_automate_names",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "tls_automate_names", { "arg": "args" }, { "arg": "block" }
+        ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 328,
+            "last": 338
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      },
+      {
+        "name": "tls_resolvers",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "tls_resolvers", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 315,
+            "last": 322
+          }
+        ],
+        "review": "Caddy checks the ordered argument tokens and optional block."
+      }
+    ],
+    "line": [
+      {
+        "name": "line",
+        "cardinality": "optional",
+        "args": [
+          { "name": "name", "kind": "identifier", "except": "reserved" },
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ { "arg": "name" }, { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 686 }
+        ],
+        "review": "The enclosing directive determines valid names and arguments."
+      }
+    ],
+    "root": [
+      {
+        "name": "global",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "block", "scope": "global" } ],
+        "emit": [ "{\n", { "arg": "value" }, "\n}" ],
+        "origins": [
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 385 }
+        ]
+      },
+      {
+        "name": "route",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "directive",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "&(",
+          { "arg": "name" },
+          ") {\nroute {\n",
+          { "arg": "value" },
+          "\n}\n}"
+        ],
+        "origins": [
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 775 },
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 475 },
+          {
+            "path": "caddyconfig/httpcaddyfile/builtins.go",
+            "line": 808,
+            "last": 823
+          }
+        ],
+        "identity": "name",
+        "review": "An ordered route block. Use invoke to call this named route."
+      },
+      {
+        "name": "site",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "identifier", "except": "reserved" },
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "directive",
+            "separator": "\n",
+            "terminator": ""
+          }
+        ],
+        "emit": [ { "arg": "name" }, " {\n", { "arg": "value" }, "\n}" ],
+        "origins": [
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 59 }
+        ],
+        "identity": "name",
+        "review": "One site address. Caddy may reorder handlers outside a route."
+      }
+    ],
+    "token": [
+      {
+        "name": "token",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+          }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "caddyconfig/caddyfile/lexer.go", "line": 106 }
+        ],
+        "review": "One token with simple placeholders. Double-quote text with spaces."
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "scope": "directive",
+      "name": "abort arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 792,
+        "last": 798
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "acme_server arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddypki/acmeserver/caddyfile.go",
+        "line": 45,
+        "last": 150
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "basic_auth arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/caddyauth/caddyfile.go",
+        "line": 37,
+        "last": 99
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "basicauth arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/caddyauth/caddyfile.go",
+        "line": 37,
+        "last": 99
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "bind arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 64,
+        "last": 85
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "copy_response arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/reverseproxy/caddyfile.go",
+        "line": 1379,
+        "last": 1386
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "copy_response_headers arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/reverseproxy/caddyfile.go",
+        "line": 1418,
+        "last": 1425
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "encode arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/encode/caddyfile.go",
+        "line": 31,
+        "last": 38
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "error arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 801,
+        "last": 805
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "file_server arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/fileserver/caddyfile.go",
+        "line": 38,
+        "last": 49
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "forward_auth arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddyhttp/reverseproxy/forwardauth/caddyfile.go",
+        "line": 64,
+        "last": 297
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "handle arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 825,
+        "last": 827
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "handle_errors arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 829,
+        "last": 902
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "handle_path arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddyhttp/rewrite/caddyfile.go",
+        "line": 234,
+        "last": 294
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "header arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddyhttp/headers/caddyfile.go",
+        "line": 49,
+        "last": 171
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "intercept arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/intercept/intercept.go",
+        "line": 366,
+        "last": 377
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "log arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 934,
+        "last": 936
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "log_append arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/logging/caddyfile.go",
+        "line": 32,
+        "last": 36
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "log_level arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 1264,
+        "last": 1278
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "log_name arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 1251,
+        "last": 1256
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "log_skip arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 1229,
+        "last": 1246
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "map arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/map/caddyfile.go",
+        "line": 44,
+        "last": 114
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "metrics arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/metrics/metrics.go",
+        "line": 74,
+        "last": 78
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "php_fastcgi arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddyhttp/reverseproxy/fastcgi/caddyfile.go",
+        "line": 172,
+        "last": 450
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "push arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/push/caddyfile.go",
+        "line": 46,
+        "last": 107
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "redir arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 711,
+        "last": 782
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "request_body arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/requestbody/caddyfile.go",
+        "line": 28,
+        "last": 59
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "request_header arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddyhttp/headers/caddyfile.go",
+        "line": 177,
+        "last": 225
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "respond arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 785,
+        "last": 789
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "reverse_proxy arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/reverseproxy/caddyfile.go",
+        "line": 45,
+        "last": 56
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "rewrite arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddyhttp/rewrite/caddyfile.go",
+        "line": 41,
+        "last": 70
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "root arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 640,
+        "last": 679
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "skip_log arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 1229,
+        "last": 1246
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "templates arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/templates/caddyfile.go",
+        "line": 36,
+        "last": 81
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "timeouts arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/timeouts/caddyfile.go",
+        "line": 31,
+        "last": 92
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "tls arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 119,
+        "last": 635
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "tracing arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/tracing/module.go",
+        "line": 133,
+        "last": 137
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "try_files arguments",
+      "reason": "Custom directive parser",
+      "origin": {
+        "path": "modules/caddyhttp/fileserver/caddyfile.go",
+        "line": 282,
+        "last": 354
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "uri arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "modules/caddyhttp/rewrite/caddyfile.go",
+        "line": 97,
+        "last": 189
+      }
+    },
+    {
+      "scope": "directive",
+      "name": "vars arguments",
+      "reason": "Unrecognized handler callback",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/builtins.go",
+        "line": 696,
+        "last": 700
+      }
+    },
+    {
+      "scope": "global",
+      "name": "acme_dns arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 591,
+        "last": 617
+      }
+    },
+    {
+      "scope": "global",
+      "name": "acme_eab arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 251,
+        "last": 276
+      }
+    },
+    {
+      "scope": "global",
+      "name": "admin arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 368,
+        "last": 402
+      }
+    },
+    {
+      "scope": "global",
+      "name": "auto_https arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 480,
+        "last": 497
+      }
+    },
+    {
+      "scope": "global",
+      "name": "cert_issuer arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 278,
+        "last": 301
+      }
+    },
+    {
+      "scope": "global",
+      "name": "default_bind arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 340,
+        "last": 366
+      }
+    },
+    {
+      "scope": "global",
+      "name": "dns arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 591,
+        "last": 617
+      }
+    },
+    {
+      "scope": "global",
+      "name": "ech arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 619,
+        "last": 660
+      }
+    },
+    {
+      "scope": "global",
+      "name": "events arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "modules/caddyevents/eventsconfig/caddyfile.go",
+        "line": 42,
+        "last": 82
+      }
+    },
+    {
+      "scope": "global",
+      "name": "filesystem arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "modules/caddyfs/filesystem.go",
+        "line": 34,
+        "last": 47
+      }
+    },
+    {
+      "scope": "global",
+      "name": "log arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 551,
+        "last": 584
+      }
+    },
+    {
+      "scope": "global",
+      "name": "metrics arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 517,
+        "last": 519
+      }
+    },
+    {
+      "scope": "global",
+      "name": "ocsp_stapling arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 525,
+        "last": 537
+      }
+    },
+    {
+      "scope": "global",
+      "name": "on_demand_tls arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 404,
+        "last": 463
+      }
+    },
+    {
+      "scope": "global",
+      "name": "order arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 105,
+        "last": 182
+      }
+    },
+    {
+      "scope": "global",
+      "name": "persist_config arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 465,
+        "last": 478
+      }
+    },
+    {
+      "scope": "global",
+      "name": "pki arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/pkiapp.go",
+        "line": 56,
+        "last": 196
+      }
+    },
+    {
+      "scope": "global",
+      "name": "preferred_chains arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 586,
+        "last": 589
+      }
+    },
+    {
+      "scope": "global",
+      "name": "renewal_window_ratio arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 662,
+        "last": 679
+      }
+    },
+    {
+      "scope": "global",
+      "name": "servers arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 521,
+        "last": 523
+      }
+    },
+    {
+      "scope": "global",
+      "name": "storage arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 184,
+        "last": 201
+      }
+    },
+    {
+      "scope": "global",
+      "name": "storage_check arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 203,
+        "last": 216
+      }
+    },
+    {
+      "scope": "global",
+      "name": "storage_clean_interval arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 218,
+        "last": 235
+      }
+    },
+    {
+      "scope": "global",
+      "name": "tls_automate_names arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 328,
+        "last": 338
+      }
+    },
+    {
+      "scope": "global",
+      "name": "tls_resolvers arguments",
+      "reason": "Custom global parser",
+      "origin": {
+        "path": "caddyconfig/httpcaddyfile/options.go",
+        "line": 315,
+        "last": 322
+      }
+    }
+  ],
+  "grammar": {
+    "tokens": { "IMPORT": "import" },
+    "rules": {
+      "reserved": [
+        {
+          "symbols": [ "IMPORT" ],
+          "origin": { "path": "caddyconfig/caddyfile/parse.go", "line": 230 }
+        }
+      ]
+    }
+  },
+  "identifier": { "pattern": "[][a-zA-Z0-9._/:*@+-]+" }
+}

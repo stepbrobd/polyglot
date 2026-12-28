@@ -7,11 +7,12 @@ caddy.overrideAttrs (old: {
     install -Dm644 ${./probe.go} cmd/probe/main.go
     file=caddyconfig/httpcaddyfile/directives.go
     entry='func RegisterHandlerDirective(dir string, setupFunc UnmarshalHandlerFunc) {'
-    substituteInPlace "$file" --replace-fail "$entry" "$entry
-      ProbeHandlers[dir] = setupFunc"
+    substituteInPlace "$file" --replace-fail "$entry" "$entry ProbeHandlers[dir] = setupFunc;"
     cat >> "$file" <<'EOF'
     var ProbeHandlers = make(map[string]UnmarshalHandlerFunc)
     var ProbeDirectives = registeredDirectives
+    var ProbeOptions = registeredGlobalOptions
+    func ProbeOrder() []string { return directiveOrder }
     EOF
   '';
   doCheck = false;

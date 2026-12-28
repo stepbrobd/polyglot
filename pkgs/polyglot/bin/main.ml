@@ -14,6 +14,7 @@ let adapters =
     ; "bird", Prepared (Bird None)
     ; "bird2", Prepared (Bird (Some 2))
     ; "bird3", Prepared (Bird (Some 3))
+    ; "caddy", Prepared Caddy
     ; "openntpd", Prepared Openntpd
     ]
 ;;

@@ -6,8 +6,9 @@
   polyglot
   polyglot_bind
   polyglot_bird
-  polyglot_openntpd
+  polyglot_caddy
   polyglot_docs
   polyglot_native
   polyglot_nix
-  polyglot_nixos))
+  polyglot_nixos
+  polyglot_openntpd))

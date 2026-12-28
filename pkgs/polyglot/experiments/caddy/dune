@@ -1,3 +1,0 @@
-(executable
- (name check_caddy)
- (libraries polyglot polyglot_nix yojson re))

@@ -2,10 +2,12 @@ open Polyglot
 
 type prepared =
   | Bird of int option
+  | Caddy
   | Openntpd
 
 let readers = function
   | Bird major -> Polyglot_bird.Discovery.read ?major, Polyglot_bird.Frontend.read ?major
+  | Caddy -> Polyglot_caddy.Discovery.read, Polyglot_caddy.Frontend.read
   | Openntpd -> Polyglot_openntpd.Discovery.read, Polyglot_openntpd.Frontend.read
 ;;
 
@@ -75,7 +77,10 @@ let files schema target =
     let* plan = nix_plan schema in
     let* binding =
       if target = Nixos
-      then Result.map Option.some (Polyglot_nixos.Binding.select schema)
+      then
+        Result.map
+          (fun (b : Polyglot_nixos.Binding.t) -> Some b.source)
+          (Polyglot_nixos.Binding.select schema)
       else Ok None
     in
     Ok (Polyglot_nix.Emit.files ?binding plan schema)
