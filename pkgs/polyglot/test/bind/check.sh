@@ -33,6 +33,9 @@ jq -e '
     [.trace | to_entries[] | select(.value.scope == $scope and .value.identity == "name" and (.value.name | startswith("zone-"))) | .key] | sort;
   (.alternatives | length) == 918 and
   (all(.alternatives[].facts.projection; (.status == "constructor" and (.forms | length) > 0) or .status == "outside")) and
+  (.trace["fields.default-masters.entry"].nixos.paths |
+    any(. == ["services","bind","settings","options","catalog-zones","zones","*","default-masters"])) and
+  (.trace["remote.server"].nixos.paths | any(.[-1] == "server")) and
   forms("named";"zone") == zones("named") and forms("view";"zone") == zones("view") and
   forms("view";"zone-statistics") == ["view.zone-statistics"]
 ' "$out/inventory.json"

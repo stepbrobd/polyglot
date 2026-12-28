@@ -15,6 +15,8 @@ let
 in
 assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
 assert rejects { logging.channel.example.file = { path = "service"; size = "1x"; }; };
+assert rejects { options.dnstap = [{ entry.type = "all"; }]; };
+assert rejects { zone.secondary."branch.test".primaries.addresses = [{ address = "192.0.2.1"; }]; };
 assert rejects { options.dnstap-output = { mode = "file"; path = "tap"; size = "default"; }; };
 assert rejects { options.max-cache-size = "1; recursion no"; };
 assert rejects { options.server-id = "hostname"; };
@@ -30,7 +32,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     statistics-channels = [{ inet = [{ address = "::1"; port = 8054; allow = [{ network = "::1/128"; }]; }]; }];
     options.deny-answer-addresses = {
       acl = [{ network = "192.0.2.0/24"; }];
-      except-from = [{ text = "example.test"; }];
+      except-from = [ "example.test" ];
     };
   };
   documents = {
@@ -43,39 +45,35 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       zone.primary."policy.test" = {
         file = "db";
         update-policy.rules = [
-          { grant = { identity = "client."; match = "zonesub"; types = [{ type = "A(2)"; } { type = "AAAA"; }]; }; }
+          { grant = { identity = "client."; match = "zonesub"; types = [ "A(2)" "AAAA" ]; }; }
           { deny = { identity = "client."; match = "self"; name = "."; }; }
         ];
       };
       options = {
         catalog-zones.zones = [{
-          zone = {
-            name = "catalog.test";
-            default-masters.entry.addresses = [{ server.address = "192.0.2.3"; }];
-            in-memory = true;
-          };
+          name = "catalog.test";
+          default-masters.addresses = [{ server.address = "192.0.2.3"; }];
+          in-memory = true;
         }];
         response-policy = {
-          zones = [{ zone = { name = "policy.test"; policy.cname = "alias.test."; nsip-enable = true; }; }];
+          zones = [{ name = "policy.test"; policy.cname = "alias.test."; nsip-enable = true; }];
           nsip-enable = false;
         };
-        dnstap = [{ entry = { type = "client"; mode = "response"; }; }];
+        dnstap = [{ type = "client"; mode = "response"; }];
         dnstap-output = { mode = "file"; path = "tap"; size = "1m"; versions = 2; };
-        rrset-order = [{ entry = { type = "AAAA"; order = "order"; ordering = "cyclic"; }; }];
+        rrset-order = [{ type = "AAAA"; order = "order"; ordering = "cyclic"; }];
       };
       logging.channel.example = {
         file = { path = "test.log"; suffix = "increment"; size = "default"; versions = 2; };
         severity = { mode = "debug"; level = 3; };
       };
       dnssec-policy.example.keys = [{
-        entry = {
-          role = "csk";
-          storage.directory = { };
-          lifetime = "P365D";
-          algorithm = "RSASHA256";
-          tags.range = { lower = 100; upper = 65000; };
-          length = 2048;
-        };
+        role = "csk";
+        storage.directory = { };
+        lifetime = "P365D";
+        algorithm = "RSASHA256";
+        tags = { lower = 100; upper = 65000; };
+        length = 2048;
       }];
     };
     metadata = inspect {
@@ -113,10 +111,10 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       ];
     };
     logging.channel.console.stderr = { };
-    logging.category = [{ name = "default"; destinations = [{ text = "console"; }]; }];
+    logging.category = [{ name = "default"; destinations = [ "console" ]; }];
     zone = secondary.zone // {
       stub."branch.test".primaries.addresses = [{ server.address = "192.0.2.2"; }];
-      static-stub."static.test".server-addresses = [{ address = "192.0.2.4"; }];
+      static-stub."static.test".server-addresses = [ "192.0.2.4" ];
     };
   });
   roots = named {

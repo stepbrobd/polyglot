@@ -15,6 +15,6 @@
 
   zone.forward."recursive.test" = {
     forward = "only";
-    forwarders.addresses = [{ server = { address = "2001:db8::2"; port = 5353; }; }];
+    forwarders.addresses = [{ address = "2001:db8::2"; port = 5353; }];
   };
 }

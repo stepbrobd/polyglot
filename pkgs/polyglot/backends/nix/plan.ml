@@ -283,12 +283,12 @@ let make schema =
   in
   (* Follow actual occurrences of blocks. A reusable scope can have several
      public paths or no path from the selected root. *)
-  let rec walk ancestors plan parent exposed s =
+  let rec walk ?owner ancestors plan parent exposed s =
     let ancestors = s.id :: ancestors in
     let visit plan (f : form) =
       let id = form_id s f in
       let field = find plan id in
-      let path = parent @ field.path in
+      let path = Option.value owner ~default:(parent @ field.path) in
       let exposed = exposed && Option.is_none field.delegated in
       let public =
         match field.sequence with
@@ -305,10 +305,11 @@ let make schema =
         Fields.add id { field with paths = public @ field.paths; service_paths } plan
       in
       let payload =
-        match f.identity, f.cardinality with
-        | Some _, _ -> path @ [ "<name>" ]
-        | None, Many -> path @ [ "*" ]
-        | None, Optional -> path
+        match owner, f.identity, f.cardinality with
+        | Some _, _, _ -> parent
+        | None, Some _, _ -> path @ [ "<name>" ]
+        | None, None, Many -> path @ [ "*" ]
+        | None, None, Optional -> path
       in
       let rec child plan = function
         | arg, Optional_arg { item; _ } -> child plan (arg, item)
@@ -335,12 +336,18 @@ let make schema =
           then plan
           else (
             let prefix = if Some arg = field.inline then payload else payload @ [ arg ] in
+            let nested = scope schema id in
+            (* an untagged item is documented on the option that contains it *)
+            let owner =
+              match nested.forms with
+              | [ _ ] -> Some (if Some arg = field.inline then path else prefix)
+              | _ -> None
+            in
             let prefix =
               match kind with
               | Series _ -> prefix @ [ "*" ]
               | _ -> prefix
             in
-            let nested = scope schema id in
             List.iter
               (fun (variant : form) ->
                  let field = find plan (form_id nested variant) in
@@ -348,7 +355,7 @@ let make schema =
                  then
                    Source.fail "invalid Nix variant path for %s" (form_id nested variant))
               nested.forms;
-            walk ancestors plan prefix exposed nested)
+            walk ?owner ancestors plan prefix exposed nested)
         | _ -> plan
       in
       List.fold_left child plan f.args

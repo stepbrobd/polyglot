@@ -125,6 +125,11 @@ let
   argType = arg:
     let base = kinds.${arg.kind} arg; in
     if arg ? alternatives then types.either base (types.enum arg.alternatives) else base;
+  # a single possible constructor needs no tag in the public value
+  only = id:
+    let forms = scopes.${id}.forms; in
+    if builtins.length forms == 1 then builtins.head forms else null;
+
   # cut documentation at a recursive edge while checking each finite value
   variantType = visited: id:
     if builtins.elem id visited then
@@ -142,7 +147,8 @@ let
           inherit (formOption form) description;
         };
       in
-      types.attrTag (byName tag scopes.${id}.forms);
+      if only id == null then types.attrTag (byName tag scopes.${id}.forms)
+      else payloadType (visited ++ [ id ]) (only id);
 
   payloadFields = form: {
     inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
@@ -157,7 +163,7 @@ let
       inherit (payloadFields form) inline args;
       option = arg: mkOption ({
         type = if arg ? optional then types.nullOr (fieldType arg) else fieldType arg;
-        description = "Argument `${arg.name}` of `${form.id}`.";
+        description = "Argument `${arg.name}` of `${form.id}`." + contents arg;
       } // (if arg ? optional then { default = null; } else program.defaults.${arg.kind} or { }));
       children = if inline == null then { } else scopes.${inline.scope}.options;
     in
@@ -227,26 +233,33 @@ let
     + lib.optionalString ((o.column or null) != null) ":${toString o.column}"
     + lib.optionalString (o.line != (o.last or o.line)) "-${toString o.last}";
   repeated = form: form.cardinality == "many" && !(form ? sequence);
-  formOption = form:
+  describe = form:
     let
-      item = payloadType [ ] form;
-      field = if repeated form then types.listOf item else item;
-      keyed = form.identity != null;
-      key = lib.findFirst (arg: arg.name == form.identity) null form.args;
       grammar = builtins.head form.origins;
       base = schema.source.url or null;
       sources = lib.concatMapStringsSep ", " (o: "`${source o}`") form.origins;
       links = lib.optional (form ? docs && form.docs ? anchor) "[Manual](${form.docs.anchor})"
         ++ lib.optional (base != null) "[Declaration](${base}/${grammar.path}#L${toString grammar.line})";
     in
+    lib.optionalString (form ? notice) "**${form.notice}**\n\n"
+    + lib.optionalString (form ? docs && (form.docs.relation or "direct") == "direct") "${form.docs.text}\n\n"
+    + lib.optionalString (form ? review) "${form.review}\n\n"
+    + "`${form.id}` from ${sources}."
+    + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
+  contents = arg:
+    lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
+      ("\n\n" + describe (only arg.scope));
+  formOption = form:
+    let
+      item = payloadType [ ] form;
+      field = if repeated form then types.listOf item else item;
+      keyed = form.identity != null;
+      key = lib.findFirst (arg: arg.name == form.identity) null form.args;
+    in
     mkOption ({
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
-      description = lib.optionalString (form ? notice) "**${form.notice}**\n\n"
-        + lib.optionalString (form ? docs && (form.docs.relation or "direct") == "direct") "${form.docs.text}\n\n"
-        + lib.optionalString (form ? review) "${form.review}\n\n"
-        + "`${form.id}` from ${sources}."
-        + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
+      description = describe form + contents (payloadFields form).inline;
     } // lib.optionalAttrs keyed {
       apply = instances:
         let
@@ -260,8 +273,10 @@ let
     });
 
   lowerChoice = id: entry:
-    let name = builtins.head (builtins.attrNames entry); in
-    lower scopes.${id}.tags.${name} null entry.${name};
+    if only id != null then lower (only id) null entry
+    else
+      let name = builtins.head (builtins.attrNames entry); in
+      lower scopes.${id}.tags.${name} null entry.${name};
   projectArg = block: choice: arg: value:
     if arg.kind == "block" then block scopes.${arg.scope} value
     else if arg.kind == "variant" then choice arg.scope value
@@ -269,7 +284,9 @@ let
     else value;
   lowerArg = projectArg (scope: scope.lower) lowerChoice;
   declaredArg = projectArg (scope: scope.declared)
-    (id: lib.mapAttrs (name: declaredPayload scopes.${id}.tags.${name}));
+    (id:
+      if only id != null then declaredPayload (only id)
+      else lib.mapAttrs (name: declaredPayload scopes.${id}.tags.${name}));
   declaredPayload = form: value:
     let
       inherit (payloadFields form) inline args;
