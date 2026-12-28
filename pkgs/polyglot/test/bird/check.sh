@@ -32,6 +32,17 @@ if [[ $profile == bird3 ]]; then
   jq -e '(.scopes.table[] | select(.name == "cork-threshold") | .review | contains("32768 and 98304")) and
          (.scopes["bgp.channel"][] | select(.name == "import-table") | .review | contains("inherited"))' "$out/schema.json"
   expectFailure "Import keep filtered is implied" bird -p -c "$PWD/inherited.conf"
+  cat > retained.conf <<'EOF'
+router id 192.0.2.10;
+protocol device links {}
+template bgp base_peer { ipv4 { import table on; export in 192.0.2.0/24 none; }; }
+protocol bgp transit4 from base_peer {
+  local as 64512;
+  neighbor 192.0.2.11 as 64513;
+  ipv4 { import all; import table off; export all; };
+}
+EOF
+  test "$(bird-observe retained.conf transit4 --policy)" = "all 192.0.2.0/24 0 3"
   echo 'protocol device links {} define LOW = 100; ipv4 table backup { cork threshold LOW 100; };' > equal.conf
   bird -p -c "$PWD/equal.conf"
   sed 's/LOW 100/LOW 99/' equal.conf > reversed.conf

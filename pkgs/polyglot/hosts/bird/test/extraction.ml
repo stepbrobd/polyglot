@@ -465,11 +465,13 @@ let channel () =
       {|bool: ON { $$ = 1; } | OFF { $$ = 0; };
 common: FIRST SECOND mode | shared;
 mode: bool | AUTO | OTHER;
-shared: RETRY expr { if ($2 > 10) cf_error("retry too large"); }
- | MODE AUTO | MODE OTHER | MODE extended | MODE body | POLICY body
+shared: RETRY NATIVE | RETRY expr { if ($2 > 10) cf_error("retry too large"); }
+ | MODE AUTO | MODE OTHER | MODE extended | MODE body | POLICY body | SECOND loop
  | RETRY expr OTHER expr { if ($2 > 10) cf_error("first"); if ($4 > 20) cf_error("last"); }
  | common;
-extended: AUTO | NATIVE;
+extended: AUTO | deeper;
+deeper: NATIVE;
+loop: FIRST | loop;
 body: FIRST expr;|}
   in
   let integer ranges = Schema.Integer_expr ranges, [] in
@@ -494,12 +496,34 @@ body: FIRST expr;|}
                 ; tokens = [ "auto"; "other" ]
                 } )
           ] )
-      ; "retry", [ "value", Integer_expr [ 0L, 10L ] ]
-      ; "mode", [ "value", Enum [ "auto"; "other"; "native" ] ]
+      ; ( "retry"
+        , [ "value", Or_token { item = Integer_expr [ 0L, 10L ]; tokens = [ "native" ] } ]
+        )
+      ; ( "mode"
+        , [ ( "value"
+            , Or_token { item = Syntax "body"; tokens = [ "auto"; "other"; "native" ] } )
+          ] )
       ; "policy", [ "value", Syntax "body" ]
+      ; "setting", [ "value", Syntax "loop" ]
       ; ( "retry-other"
         , [ "value", Integer_expr [ 0L, 10L ]; "other", Integer_expr [ 0L, 20L ] ] )
       ]);
+  let protected =
+    fixture
+      ~keywords:
+        ({|{ "import", IMPORT },
+{ "table", TABLE },
+{ "cork", CORK },
+{ "threshold", THRESHOLD },
+|}
+         ^ keywords)
+      {|bool: ON { $$ = 1; } | OFF { $$ = 0; };
+stale: IMPORT TABLE NATIVE | IMPORT TABLE bool { BGP_CC->export_table = $3; };
+changed: CORK THRESHOLD expr bool;|}
+  in
+  let derive = Channels.fields protected test_lexer ~read ~manual ~flow:false in
+  rejects [ "unexpected channel action"; "IMPORT TABLE bool" ] (fun () -> derive "stale");
+  rejects [ "unexpected channel operands"; "CORK THRESHOLD" ] (fun () -> derive "changed");
   let changed = { build with sources = [] } in
   rejects [ "does not match"; "common" ] (fun () ->
     Channels.fields changed test_lexer ~read ~manual ~flow:false "common")

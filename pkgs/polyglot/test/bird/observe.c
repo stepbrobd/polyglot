@@ -88,7 +88,7 @@ int trace;
 
 int main(int argc, char **argv)
 {
-  if (argc < 2 || argc > 4 || (argc == 4 && strcmp(argv[3], "--channel")))
+  if (argc < 2 || argc > 4)
     return 2;
 
   bt_init(1, argv);
@@ -136,6 +136,18 @@ int main(int argc, char **argv)
     struct bgp_channel_config *ch = (struct bgp_channel_config *) proto_cf_find_channel(sym->proto, NET_IP4);
     if (!ch)
       return 1;
+#ifdef RIK_PREFILTER
+    if (!strcmp(argv[3], "--policy")) {
+      char net[128];
+      if (ch->c.out_subprefix)
+        bsprintf(net, "%N", ch->c.out_subprefix);
+      printf("%s %s %d %u\n", policy(ch->c.out_filter), ch->c.out_subprefix ? net : "-",
+             ch->import_table, ch->c.in_keep);
+      return 0;
+    }
+#endif
+    if (strcmp(argv[3], "--channel"))
+      return 2;
     printf("%u %d %d %u %d %s %s\n", (uint) ch->c.preference,
            ch->next_hop_self == NH_IBGP, ch->add_path == BGP_ADD_PATH_RX,
            ch->c.rx_limit.limit, ch->c.rx_limit.action == PLA_DISABLE,

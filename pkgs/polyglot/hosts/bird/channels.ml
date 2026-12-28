@@ -68,55 +68,71 @@ let directives build start =
   groups singles, products
 ;;
 
-(* expand finite aliases before combining alternatives. Leave other branches
-   to statements and cite only the alternatives the field actually uses *)
+(* an alias contributes a finite set only when every path ends in a
+   keyword or switch. Other operands keep their own codec and bounds *)
 let operand build read spellings branches =
   let keyword = Build.is_keyword build in
-  let finite key = keyword key || key = "bool" in
-  let expand (_, key, at) =
-    if finite key
-    then Some ([ key ], at, [])
-    else if Option.is_some (read key)
+  let rec expand seen key =
+    if keyword key || key = "bool"
+    then Some ([ key ], [])
+    else if List.mem key seen || Option.is_some (read key)
     then None
     else (
       let alternatives = Build.branches build key in
       let one (r : Grammar.rule) =
         match r.rhs with
-        | [ symbol ] when finite symbol -> Some symbol
+        | [ symbol ] -> expand (key :: seen) symbol
         | _ -> None
       in
-      let keys = List.filter_map one alternatives in
-      if keys = [] || List.compare_lengths alternatives keys <> 0
+      let children = List.filter_map one alternatives in
+      if children = [] || List.compare_lengths alternatives children <> 0
       then None
-      else Some (keys, at, List.map (Build.checked build) alternatives))
+      else Some (List.concat_map fst children, alternatives @ List.concat_map snd children))
   in
-  match List.filter_map expand branches, branches with
-  | [], [ ((r : Grammar.rule), key, at) ] ->
+  let classify ((_, key, at) as entry) =
+    match expand [] key with
+    | Some (keys, extra) -> Either.Left (keys, at, List.map (Build.checked build) extra)
+    | None -> Either.Right entry
+  in
+  let choices, operands = List.partition_map classify branches in
+  let words =
+    List.fold_left
+      (fun words (keys, _, _) ->
+         List.fold_left
+           (fun acc key -> if List.mem key acc then acc else key :: acc)
+           words
+           keys)
+      []
+      choices
+    |> List.rev
+  in
+  let tokens, locations =
+    List.split (List.map (Build.keyword build) (List.filter keyword words))
+  in
+  let origins =
+    List.concat_map (fun (_, at, _) -> at) choices
+    @ spellings
+    @ List.concat_map (fun (_, _, at) -> at) choices
+    @ locations
+  in
+  let combine (item, extra) at =
+    match item with
+    | (Integer_expr _ | Ip _ | Syntax _) when tokens <> [] && not (List.mem "bool" words)
+      -> Some (Or_token { item; tokens }, at @ origins @ extra)
+    | _ -> Some (item, at @ spellings @ extra)
+  in
+  match operands with
+  | [] when List.mem "bool" words ->
+    let item, at = Scalars.switch build in
+    let kind = if tokens = [] then item else Or_token { item; tokens } in
+    Some (kind, origins @ at)
+  | [ (r, key, at) ] ->
     (match read key with
-     | Some decode ->
-       let kind, origins = decode r (List.length r.rhs) in
-       Some (kind, at @ spellings @ origins)
-     | None when Build.branches build key <> [] -> Some (Syntax key, at @ spellings)
+     | Some decode -> combine (decode r (List.length r.Grammar.rhs)) at
+     | None when Build.branches build key <> [] -> combine (Syntax key, []) at
      | None -> None)
-  | [], _ -> None
-  | choices, _ ->
-    let add words key = if List.mem key words then words else key :: words in
-    let words =
-      List.fold_left (fun words (keys, _, _) -> List.fold_left add words keys) [] choices
-    in
-    let at =
-      List.concat_map (fun (_, at, _) -> at) choices
-      @ spellings
-      @ List.concat_map (fun (_, _, at) -> at) choices
-    in
-    let keys = List.rev (List.filter keyword words) in
-    let tokens, spellings = List.split (List.map (Build.keyword build) keys) in
-    if not (List.mem "bool" words)
-    then Some (Enum tokens, at @ spellings)
-    else (
-      let item, origins = Scalars.switch build in
-      let kind = if tokens = [] then item else Or_token { item; tokens } in
-      Some (kind, at @ spellings @ origins))
+  | _ when tokens <> [] && not (List.mem "bool" words) -> Some (Enum tokens, origins)
+  | _ -> None
 ;;
 
 let require rule expected =
@@ -143,6 +159,8 @@ let product build evidence read manual =
           this_table->cork_threshold.low = $3;
           this_table->cork_threshold.high = $4;|};
         [ "low"; "high" ], None, None
+      | "CORK" :: "THRESHOLD" :: _ | "EXPORT" :: "IN" :: _ ->
+        Source.fail "unexpected channel operands for %s" (Grammar.describe rule)
       | _ -> [], None, None
     in
     field ~labels rule origins rule.rhs
@@ -164,78 +182,95 @@ let fields build (evidence : Evidence.t) ~read ~manual ~flow start =
   let project (tokens, branches) =
     let words, spellings = List.split (List.map (Build.keyword build) tokens) in
     let name = String.concat "-" words in
-    Option.bind (operand build read spellings branches) (fun (kind, at) ->
-      let (rule : Grammar.rule), _, _ = List.hd branches in
-      let text = String.concat " " words in
-      let docs = Manual.option manual rule.lhs text in
-      let origins = at @ evidence.word in
-      let make ?assigns ?review kind =
-        Some
-          (form
+    let text = String.concat " " words in
+    let make ?assigns ?review ?kind entries =
+      Option.map
+        (fun (item, at) ->
+           let (rule : Grammar.rule), _, _ = List.hd entries in
+           let docs = Manual.option manual rule.lhs text in
+           form
              ?docs
              ?assigns
              ?review
-             ~cardinality:Optional
-             ~origins
+             ~origins:(at @ evidence.word)
              name
-             [ "value", kind ]
+             [ "value", Option.value ~default:item kind ]
              [ Literal (text ^ " "); Argument "value"; Literal ";" ])
+        (operand build read spellings entries)
+    in
+    (* a reviewed action applies only to its own production, even when
+       the same keyword prefix introduces other configuration forms *)
+    let checked ?assigns ?review ?kind ?(enabled = true) key action =
+      let ((rule, _, _) as entry) =
+        List.filter (fun (_, child, _) -> key = child) branches
+        |> Build.unique ("channel operand for " ^ name)
       in
-      let require = require rule in
-      let ip = Symbol [ "root.table-ipv4"; "root.table-ipv6" ] in
-      let only_flow = "if (BGP_SAFI(BGP_CC->afi) != BGP_SAFI_FLOW) cf_error();" in
-      let canonical () =
-        if name <> String.lowercase_ascii (String.concat "-" tokens)
-        then Source.fail "unexpected channel keyword for %s" (Grammar.describe rule)
+      require rule action;
+      if enabled then make ?assigns ?review ?kind [ entry ] else None
+    in
+    let canonical () =
+      if name <> String.lowercase_ascii (String.concat "-" tokens)
+      then Source.fail "unexpected channel keyword for %s" text
+    in
+    let only_flow = "if (BGP_SAFI(BGP_CC->afi) != BGP_SAFI_FLOW) cf_error();" in
+    match tokens with
+    | [ "TRIE" ] when start = "table_opt" ->
+      canonical ();
+      make (List.filter (fun (_, key, _) -> key = "bool") branches)
+    | [ "SORTED" ] when start = "table_opt" -> checked "bool" "this_table->sorted = $2;"
+    | [ "TABLE" ] ->
+      checked
+        ~review:"BIRD checks the table type against the channel."
+        "rtable"
+        {|if (this_channel->net_type && ($2->addr_type != this_channel->net_type))
+             cf_error();
+          this_channel->table = $2;|}
+    | [ "IMPORT" ] -> checked "imexport" "this_channel->in_filter = $2;"
+    | [ "EXPORT" ] ->
+      let export ?assigns ?review () =
+        checked ?assigns ?review "imexport" "this_channel->out_filter = $2;"
       in
-      if rule.lhs = "table_opt" && tokens = [ "TRIE" ] then canonical ();
-      if rule.lhs = "table_opt" && tokens = [ "SORTED" ]
-      then require "this_table->sorted = $2;";
-      match tokens, kind with
-      | [ "TABLE" ], Symbol _ when rule.lhs = "channel_item_" ->
-        require
-          {|if (this_channel->net_type && ($2->addr_type != this_channel->net_type))
-              cf_error();
-            this_channel->table = $2;|};
-        make ~review:"BIRD checks the table type against the channel." kind
-      | [ "IMPORT" ], Or_token _ when rule.lhs = "channel_item_" ->
-        require "this_channel->in_filter = $2;";
-        make kind
-      | [ "EXPORT" ], Or_token _ when rule.lhs = "channel_item_" ->
-        require "this_channel->out_filter = $2;";
-        if List.exists (fun (f : form) -> f.assigns = Some "out_filter") products
-        then make ~assigns:"out_filter" kind
-        else make kind
-      | [ "IMPORT"; "TABLE" ], Boolean _ ->
-        require "BGP_CC->import_table = $3;";
-        make kind
-      | [ "IGP"; "TABLE" ], Symbol _ ->
-        canonical ();
-        require
-          {|if (BGP_CC->desc->no_igp) cf_error();
-                 if ($3->addr_type == NET_IP4) BGP_CC->igp_table_ip4 = $3;
-                 else if ($3->addr_type == NET_IP6) BGP_CC->igp_table_ip6 = $3;
-                 else cf_error();|};
-        if flow then None else make ip
-      | [ "BASE"; "TABLE" ], Symbol _ ->
-        canonical ();
-        require
-          (only_flow
-           ^ {|if (((BGP_CC->afi == BGP_AF_FLOW4) && ($3->addr_type == NET_IP4)) ||
+      if List.exists (fun (f : form) -> f.assigns = Some "out_filter") products
+      then
+        export
+          ~assigns:"out_filter"
+          ~review:
+            "This sets the export filter. An earlier or inherited export prefix remains \
+             in force. Use export in to replace that prefix."
+          ()
+      else export ()
+    | [ "IMPORT"; "TABLE" ] ->
+      canonical ();
+      checked "bool" "BGP_CC->import_table = $3;"
+    | [ "IGP"; "TABLE" ] ->
+      checked
+        ~enabled:(not flow)
+        "rtable"
+        {|if (BGP_CC->desc->no_igp) cf_error();
+          if ($3->addr_type == NET_IP4) BGP_CC->igp_table_ip4 = $3;
+          else if ($3->addr_type == NET_IP6) BGP_CC->igp_table_ip6 = $3;
+          else cf_error();|}
+    | [ "BASE"; "TABLE" ] ->
+      canonical ();
+      checked
+        ~kind:(Symbol [ "root.table-ipv4"; "root.table-ipv6" ])
+        ~enabled:flow
+        "rtable"
+        (only_flow
+         ^ {|if (((BGP_CC->afi == BGP_AF_FLOW4) && ($3->addr_type == NET_IP4)) ||
                      ((BGP_CC->afi == BGP_AF_FLOW6) && ($3->addr_type == NET_IP6)))
                    BGP_CC->base_table = $3;
                  else cf_error();|}
-          );
-        if flow then make ip else None
-      | [ "VALIDATE" ], Boolean _ ->
-        require ("BGP_CC->validate = $2;" ^ only_flow);
-        if flow then make kind else None
-      | [ "MISSING"; "LLADDR" ], _ ->
-        require "cf_warn(, this_proto->name, this_channel->name);";
-        make ~review:"BIRD deprecates and ignores this option." kind
-      | ([ "IGP"; "TABLE" ] | [ "BASE"; "TABLE" ] | [ "VALIDATE" ]), _ ->
-        Source.fail "unknown channel operand for %s" (Grammar.describe rule)
-      | _ -> make kind)
+        )
+    | [ "VALIDATE" ] -> checked ~enabled:flow "bool" ("BGP_CC->validate = $2;" ^ only_flow)
+    | [ "MISSING"; "LLADDR" ] ->
+      checked
+        ~review:"BIRD deprecates and ignores this option."
+        "bgp_lladdr"
+        "cf_warn(, this_proto->name, this_channel->name);"
+    | [ "CORK"; "THRESHOLD" ] | [ "EXPORT"; "IN" ] ->
+      Source.fail "unexpected channel operands for %s" text
+    | _ -> make branches
   in
   let field ((tokens, _) as entry) =
     match project entry with

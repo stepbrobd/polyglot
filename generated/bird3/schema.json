@@ -4375,7 +4375,8 @@
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
-        }
+        },
+        "review": "This sets the export filter. An earlier or inherited export prefix remains in force. Use export in to replace that prefix."
       },
       {
         "name": "receive-limit",
@@ -5575,7 +5576,8 @@
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
-        }
+        },
+        "review": "This sets the export filter. An earlier or inherited export prefix remains in force. Use export in to replace that prefix."
       },
       {
         "name": "receive-limit",
@@ -7343,7 +7345,8 @@
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#proto-export",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1247 }
-        }
+        },
+        "review": "This sets the export filter. An earlier or inherited export prefix remains in force. Use export in to replace that prefix."
       },
       {
         "name": "receive-limit",
