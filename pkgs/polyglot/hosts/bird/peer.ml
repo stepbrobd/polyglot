@@ -10,26 +10,27 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
   let addresses =
     rule "ipa_scope" "" ~action:"$$ = NULL;" :: Evidence.addresses build evidence
   in
-  let port, numbers = integer [ 1L, 65535L ] in
-  let asn, _ = integer Scalars.uint32 in
   let options lhs side =
     let prefix = "BGP_CFG->" ^ side ^ "_" in
     let field token action =
-      rule lhs (lhs ^ " " ^ token ^ " expr") ~action:(prefix ^ action)
+      let rule =
+        Build.find build lhs (lhs ^ " " ^ token ^ " expr") ~action:(prefix ^ action)
+      in
+      let kind, origins = Scalars.number source build ~integer rule 3 in
+      kind, rule.origin :: origins
     in
-    [ Build.plain build lhs ""
-    ; field
+    let port, a =
+      field
         "PORT"
         {|port = $3; if (($3<1) || ($3>65535)) cf_error("Invalid port number");|}
-    ; field "AS" "as = $3;"
-    ]
+    in
+    let asn, b = field "AS" "as = $3;" in
+    port, asn, Build.plain build lhs "" :: (a @ b)
   in
   let local =
     let local, spelling = keyword "LOCAL" in
-    let trailing = options "bgp_loc_opts" "local" in
-    let fields =
-      Build.plain build "bgp_proto" (statement "LOCAL bgp_loc_opts") :: numbers
-    in
+    let port, asn, trailing = options "bgp_loc_opts" "local" in
+    let fields = [ Build.plain build "bgp_proto" (statement "LOCAL bgp_loc_opts") ] in
     let field name assigns kind body origins =
       form
         ~assigns
@@ -60,7 +61,7 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
   in
   let neighbor =
     let spelling, origin = keyword "NEIGHBOR" in
-    let trailing = options "bgp_nbr_opts" "remote" in
+    let port, asn, trailing = options "bgp_nbr_opts" "remote" in
     let make token kind =
       let word, spelling = keyword token in
       ( (String.lowercase_ascii token, Schema.optional ~prefix:(" " ^ word ^ " ") kind)
@@ -100,7 +101,6 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
       ]
       @ trailing
       @ addresses
-      @ numbers
       @ evidence.word
       @ Evidence.nonzero source
       @ List.concat origins

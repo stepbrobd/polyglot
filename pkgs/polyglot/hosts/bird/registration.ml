@@ -58,25 +58,6 @@ let lines source path =
   |> snd
 ;;
 
-(* sysdep/config.h also encloses its types in #ifndef MACROS_ONLY *)
-let typedef source path expected =
-  let depth = if path = "sysdep/config.h" then 2 else 1 in
-  lines source path
-  |> List.filter_map (fun (n, level, line) ->
-    if Build.compact line <> Build.compact expected
-    then None
-    else if level <> depth
-    then Source.fail "conditional BIRD typedef in %s at %d" path n
-    else Some (Schema.origin path n))
-  |> Build.unique expected
-;;
-
-let btime source =
-  [ typedef source "lib/birdlib.h" "typedef s64 btime;"
-  ; typedef source "sysdep/config.h" "typedef int64_t s64;"
-  ]
-;;
-
 (* macros have a single enclosing include guard *)
 let macros source path names =
   let pattern = Re.Perl.compile_pat ("^#\\s*(define|undef)\\s+(" ^ names ^ ")\\b(.*)$") in

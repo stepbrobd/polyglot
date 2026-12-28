@@ -1,7 +1,9 @@
 From Corelib Require Import Extraction ExtrOcamlBasic.
-From Polyglot Require Import Derivation Flow Grouping Observer Pruning Resolution Schedule Template.
+From Stdlib Require Import ExtrOcamlZBigInt.
+From Polyglot Require Import Bounds Derivation Flow Grouping Observer Pruning Resolution Schedule Template.
 
 Set Extraction Output Directory ".".
+Extraction "bounds.ml" Bounds.bounds.
 Extraction "derivation.ml" Derivation.render Pruning.trim.
 Extraction "flow.ml" Flow.check.
 Extraction "grouping.ml" Grouping.group.

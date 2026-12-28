@@ -10,6 +10,7 @@ type t =
   ; constants : (string * string * string * Schema.origin) list
   ; keywords : (string * string * Schema.origin) list
   ; sources : (string * string array) list
+  ; declarations : Polyglot_action.Declarations.t
   }
 
 let join (report : Report.t) rules =
@@ -143,6 +144,24 @@ let check_values source (report : Report.t) prelude =
   List.iter require types
 ;;
 
+(* the assembled prologue includes the header behind every parser action *)
+let declarations dir source prelude =
+  let load path =
+    if Sys.file_exists (Filename.concat dir path)
+    then Some (Source.read source path)
+    else None
+  in
+  let prologue =
+    String.split_first ~sep:"\n%}" prelude |> Option.fold ~none:"" ~some:fst
+  in
+  let platform = "sysdep/cf/linux.h" in
+  let root path = Option.map (fun text -> path, text) (load path) in
+  Polyglot_action.Declarations.read
+    ~undefined:[ "MACROS_ONLY" ]
+    ~load
+    (Option.to_list (root platform) @ [ grammar_path, prologue ])
+;;
+
 let read dir source =
   let report, grammar, rules, table = discover dir source in
   check_values source report grammar.prelude;
@@ -152,6 +171,7 @@ let read dir source =
   ; keywords = table.keywords
   ; constants = table.constants
   ; initial_actions = Grammar.initial_actions grammar.prelude
+  ; declarations = declarations dir source grammar.prelude
   }
 ;;
 

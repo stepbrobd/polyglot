@@ -2,9 +2,11 @@
  (name polyglot_bird)
  (libraries
   polyglot
+  polyglot_action
   polyglot_c
   polyglot_flex
   polyglot_bison
   polyglot_extracted
   re
+  zarith
   unix))

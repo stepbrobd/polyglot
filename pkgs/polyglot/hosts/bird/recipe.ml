@@ -92,8 +92,15 @@ let project source build docs (evidence : Evidence.t) grammar =
     let flags = Scalars.flags build evidence docs scalars directives in
     let wait =
       let d, lo, hi = error_wait_time build directives in
-      let bound, origins = integer Scalars.uint32 in
       let slots = [ lo, "lower"; hi, "upper" ] in
+      let bounds, origins =
+        List.map
+          (fun (slot, name) ->
+             let kind, at = Scalars.number source build ~integer d.branch.rule slot in
+             (name, kind), at)
+          slots
+        |> List.split
+      in
       let spellings = List.map (fun t -> snd (keyword t)) d.tokens in
       let review =
         Printf.sprintf
@@ -105,9 +112,10 @@ let project source build docs (evidence : Evidence.t) grammar =
       form
         ~review
         ~docs:(manual "bgp-error-wait-time")
-        ~origins:((d.branch.rule.origin :: origins) @ spellings @ evidence.word)
+        ~origins:
+          ((d.branch.rule.origin :: List.concat origins) @ spellings @ evidence.word)
         "error-wait-time"
-        (List.map (fun (_, name) -> name, bound) slots)
+        bounds
         (Directive.pieces build d ~name:(fun slot _ -> List.assoc slot slots))
     in
     let session = Peer.derive source build evidence ~manual ~integer in
@@ -350,9 +358,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let peers, peer_defaults = named peers in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
   let durations, read = Duration.derive source build ~integer read in
-  let globals =
-    Globals.derive source build evidence ~read ~manual:docs ~root ~integer ~grammar
-  in
+  let globals = Globals.derive source build evidence ~read ~manual:docs ~root ~grammar in
   let tables_body, table_rules =
     Channels.tables source build evidence read docs grammar auxiliary
   in

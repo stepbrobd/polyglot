@@ -49,6 +49,15 @@ let switch build =
     ] )
 ;;
 
+(* an operand without a complete model keeps its grammar tree *)
+let number source build ~integer rule slot =
+  match Limits.integer source build rule slot with
+  | Some ((_ :: _ as ranges), at) ->
+    let kind, origins = integer ranges in
+    kind, at @ origins
+  | _ -> Syntax "expr", []
+;;
+
 let operands source build evidence ~integer ~table =
   let boolean = lazy (switch build) in
   let ip = lazy (Evidence.addresses build evidence) in
@@ -57,12 +66,7 @@ let operands source build evidence ~integer ~table =
   | "ipa" -> Some (fun _ _ -> address (), Lazy.force ip)
   | "rtable" -> Some (fun _ _ -> table)
   | "text" -> Some (fun rule _ -> Limits.text source build evidence rule)
-  | "expr" ->
-    Some
-      (fun rule slot ->
-        let ranges, at = Limits.integer source rule slot in
-        let kind, origins = integer ranges in
-        kind, at @ origins)
+  | "expr" -> Some (number source build ~integer)
   | _ -> None
 ;;
 
@@ -114,91 +118,6 @@ let quoted source build (evidence : Evidence.t) rule tokens slot =
     kind, origins, review
 ;;
 
-(* guards and signed storage constrain literals and referenced constants alike *)
-let ranges source build rule tokens slot =
-  let check ?(origins = []) action ranges =
-    Build.check build rule ~action;
-    ranges, origins
-  in
-  let declaration line =
-    let path = "proto/bgp/bgp.h" in
-    Evidence.section path (Source.read source path) line 1 (Source.digest ("  " ^ line))
-  in
-  match tokens with
-  | [ "HOLD"; "TIME" ] ->
-    check
-      {|BGP_CFG->hold_time = $4; if (($4 && $4<3) || ($4>65535)) cf_error("Hold time must be in range 3-65535 or zero");|}
-      [ 0L, 0L; 3L, 65535L ]
-  | [ "MULTIHOP" ] ->
-    check
-      {|BGP_CFG->multihop = $3; if (($3<1) || ($3>255)) cf_error("Multihop must be in range 1-255");|}
-      [ 1L, 255L ]
-  | [ "KEEPALIVE"; "TIME" ] ->
-    check
-      {|BGP_CFG->keepalive_time = $4; if (($4<1) || ($4>65535)) cf_error("Keepalive time must be in range 1-65535");|}
-      [ 1L, 65535L ]
-  | [ "DYNAMIC"; "NAME"; "DIGITS" ] ->
-    check
-      {|BGP_CFG->dynamic_name_digits = $5; if ($5>10) cf_error("Dynamic name digits must be at most 10");|}
-      [ 0L, 10L ]
-  | [ "START"; "DELAY"; "TIME" ] ->
-    check
-      {|BGP_CFG->connect_delay_time = $5; cf_warn("%s: Start delay time option is deprecated, use connect delay time", this_proto->name);|}
-      uint32
-  | [ "SEND"; "HOLD"; "TIME" ] ->
-    check
-      ~origins:[ declaration "int send_hold_time;" ]
-      "BGP_CFG->send_hold_time = $5;"
-      [ 0L, 2147483647L ]
-  | [ "ALLOW"; "LOCAL"; "AS" ] ->
-    let path = "proto/bgp/attrs.c" in
-    let increment = "int num = p->cf->allow_local_as + 1;" in
-    check
-      ~origins:
-        [ declaration
-            "int allow_local_as;\t\t\t/* Allow that number of local ASNs in incoming \
-             AS_PATHs */"
-        ; Evidence.section
-            path
-            (Source.read source path)
-            increment
-            1
-            (Source.digest ("  " ^ increment))
-        ]
-      "BGP_CFG->allow_local_as = $5;"
-      [ 0L, 2147483646L ]
-  | _ ->
-    let prefix, timer =
-      match tokens with
-      | (("MIN" | "MAX") as bound) :: rest -> String.lowercase_ascii bound, rest
-      | _ -> "", tokens
-    in
-    let limit field label bits maximum =
-      let field, label =
-        if prefix = "" then field, label else prefix ^ "_" ^ field, prefix ^ " " ^ label
-      in
-      let action =
-        Printf.sprintf
-          {|BGP_CFG->%s = $%d; if ($%d >= (1 << %d)) cf_error("%s must be less than %s");|}
-          field
-          slot
-          slot
-          bits
-          (String.capitalize_ascii label)
-          maximum
-      in
-      check action [ 0L, Int64.pred (Int64.shift_left 1L bits) ]
-    in
-    (match timer with
-     | [ "GRACEFUL"; "RESTART"; "TIME" ] ->
-       limit "gr_time" "graceful restart time" 12 "4096"
-     | [ "LONG"; "LIVED"; "STALE"; "TIME" ] ->
-       limit "llgr_time" "long-lived stale time" 24 "2^24"
-     | _ ->
-       direct build rule slot;
-       uint32, [])
-;;
-
 type child =
   | Switch
   | Expr
@@ -248,7 +167,7 @@ let derive source build (evidence : Evidence.t) manual ~integer directives =
         let kind, children = Lazy.force boolean in
         kind, children, "Use an explicit switch. BIRD checks the peer context."
       | Expr ->
-        let ranges, origins = ranges source build rule tokens slot in
+        Build.check build rule;
         let review =
           match tokens with
           | [ "HOLD"; "TIME" ] ->
@@ -264,8 +183,8 @@ let derive source build (evidence : Evidence.t) manual ~integer directives =
             "Use a decimal literal or a named integer constant. BIRD checks the peer \
              context."
         in
-        let kind, children = integer ranges in
-        kind, origins @ children, review
+        let kind, children = number source build ~integer rule slot in
+        kind, children, review
       | Address ->
         direct build rule slot;
         ( Schema.address ()
@@ -367,7 +286,7 @@ let field build (evidence : Evidence.t) operand =
           Option.map (fun (base, field, _, _) -> base ^ "_" ^ field) (write rule)
         in
         let emit = List.rev (if terminated then emit else Literal ";" :: emit) in
-        let review = Limits.description (rule.lhs, name) in
+        let review = Limits.description rule name in
         Some
           (form
              ?assigns

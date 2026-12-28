@@ -273,7 +273,27 @@ rejectReplacement proto/bgp/packets.c '.no_igp = 1,' '.no_igp = 0,' 'unknown BGP
 rejectReplacement proto/bgp/bgp.h 'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_FLOW )' \
   'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_UNICAST )' 'duplicate BGP family code'
 rejectReplacement nest/protocol.h 'u16 preference;' 'u8 preference;' 'nest/protocol.h struct channel'
-rejectReplacement proto/bgp/bgp.h 'u32 cost;' 'u16 cost;' 'bgp_channel_config u32 cost;'
+# published ranges follow storage, guards and conversions
+expectRange() {
+  polyglot inspect --host "$profile" --source . |
+    jq -e --arg form "$1" --argjson range "$2" '.trace[$form].args[0].ranges == $range'
+}
+rangeAfter() {
+  local files=("$1")
+  if [[ $1 == *.Y ]]; then files+=(obj/conf/cf-parse.y); fi
+  substituteInPlace "${files[@]}" --replace-fail "$2" "$3"
+  expectRange "$4" "$5"
+  substituteInPlace "${files[@]}" --replace-fail "$3" "$2"
+}
+rangeAfter proto/bgp/bgp.h 'u32 cost;' 'u16 cost;' bgp.channel.cost '[[1,65535]]'
+rangeAfter proto/bgp/bgp.h 'u32 default_med;' 'u8 default_med;' bgp.default-bgp_med '[[0,255]]'
+rangeAfter proto/bgp/bgp.h 'u32 local_as, remote_as;' 'u16 local_as, remote_as;' bgp.local-as '[[0,65535]]'
+rangeAfter proto/bgp/bgp.h 'int send_hold_time;' 'uint send_hold_time;' bgp.send-hold-time '[[0,4294967295]]'
+rangeAfter proto/bgp/config.Y '$4<3' '4>$4' bgp.hold-time '[[0,0],[4,65535]]'
+rangeAfter nest/route.h 'uint gc_threshold;' 'u16 gc_threshold;' table.gc-threshold '[[0,65535]]'
+rangeAfter conf/conf.h 'int cli_debug;' 'u8 cli_debug;' root.global-debug-commands '[[0,255]]'
+rangeAfter sysdep/config.h 'typedef uint16_t u16;' 'typedef uint8_t u16;' rpki.port '[[0,255]]'
+rangeAfter lib/birdlib.h $'(btime) 1000\n' $'(btime) 100\n' duration.gc.ms '[[1,36000000]]'
 rejectReplacement proto/bgp/bgp.c '.copy_config =' '.no_copy_config =' \
   "missing BGP configuration copy callback"
 rejectReplacement proto/bgp/bgp.c 'bgp_copy_config,' 'other_copy_config,' \
@@ -310,25 +330,26 @@ rejectAction() {
 if [[ $profile == bird3 ]]; then
   rejectAction nest/config.Y 'this_table->cork_threshold.low = $3;' 'unexpected channel action' 'this_table->cork_threshold.low = $4;'
   rejectAction filter/config.Y 'new_config->filter_vstk = $3;' 'unexpected global action for conf' 'new_config->filter_vstk = $4;'
-  rejectAction sysdep/unix/config.Y 'if ($2 < 1) cf_error("Number of threads' \
-    'unexpected global action for conf' 'if (!$2) cf_error("Number of threads'
+  rangeAfter sysdep/unix/config.Y 'if ($2 < 1) cf_error("Number of threads' \
+    'if (!$2) cf_error("Number of threads' root.global-threads '[[1,2147483647]]'
 fi
-# an unrecognized timer action keeps its grammar tree and claims no bound
-untypedTimer() {
-  local files=("$1" obj/conf/cf-parse.y)
+# an effect outside the model leaves a grammar tree without a bound
+treeAfter() {
+  local files=("$1")
+  if [[ $1 == *.Y ]]; then files+=(obj/conf/cf-parse.y); fi
   substituteInPlace "${files[@]}" --replace-fail "$2" "$3"
-  polyglot inspect --host "$profile" --source . | jq -e --arg form "$4" '.trace[$form].args[0].start == "expr_us"'
+  polyglot inspect --host "$profile" --source . |
+    jq -e --arg form "$4" '.trace[$form].args[0] | (.start // "" | startswith("expr")) and (has("ranges") | not)'
   substituteInPlace "${files[@]}" --replace-fail "$3" "$2"
 }
-untypedTimer sysdep/unix/config.Y '($3 + 999999) TO_S' '($3 + 1) TO_S' root.global-watchdog-timeout
-untypedTimer nest/config.Y '$3 > 3600 S_' '$3 > 5000 S_' table.gc-period
-rejectReplacement lib/birdlib.h '(btime) 1000' '(btime) 100' 'unexpected BIRD time conversion'
-rejectAction nest/config.Y 'new_config->cli_debug = $3;' 'unrecognized global bound' 'new_config->cli_debug = $3; changed();'
-rejectReplacement conf/conf.h 'int cli_debug;' $'#if 0\nint cli_debug;\n#else\nunsigned char cli_debug;\n#endif' \
-  'conditional integer declaration'
-substituteInPlace conf/conf.h --replace-fail 'int cli_debug;' 'u8 cli_debug;'
-polyglot inspect --host "$profile" --source . | jq -e '.trace["root.global-debug-commands"].args[0].ranges == [[0,255]]'
-substituteInPlace conf/conf.h --replace-fail 'u8 cli_debug;' 'int cli_debug;'
+treeAfter sysdep/unix/config.Y '($3 + 999999) TO_S' '($3 & 255)' root.global-watchdog-timeout
+treeAfter nest/config.Y '$3 > 3600 S_' '$3 > 5000 S_' table.gc-period
+treeAfter nest/config.Y 'new_config->cli_debug = $3;' 'new_config->cli_debug = $3; changed($3);' root.global-debug-commands
+treeAfter conf/conf.h 'int cli_debug;' $'\n#if 0\nint cli_debug;\n#else\nunsigned char cli_debug;\n#endif\n' root.global-debug-commands
+preference='this_channel->preference = $2; check_u16($2);'
+treeAfter nest/config.Y "$preference" "\$2 = 0; $preference" channel.preference
+treeAfter nest/config.Y "$preference" "$preference this_channel->preference = 99;" channel.preference
+rangeAfter nest/config.Y "$preference" 'this_channel->preference = $2;' channel.preference '[[0,65535]]'
 rejectAction proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'unknown text assignment'
 rejectAction nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'unknown text assignment'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
@@ -341,9 +362,6 @@ if grep -qx 'f_parse_init(void)' filter/config.Y; then
     'this_for_scope = reset;' 'section f_parse_init'
 fi
 rejectReplacement obj/conf/cf-parse.y 'if (val > 0xFFFF)' 'if (val > 31)' 'section check_u16'
-rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound'
-rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound' '$2 = 0; check_u16($2);'
-rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound' 'check_u16($2); this_channel->preference = 99;'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
 polyglot inspect --host "$profile" --source . | jq -e '
@@ -364,7 +382,6 @@ rejectReplacement nest/proto.c 'dest->protocol != src->protocol' 'dest->protocol
   "nest/proto.c section proto_copy_config"
 
 substituteInPlace proto/bgp/bgp.h --replace-fail 'int send_hold_time;' 'uint send_hold_time;'
-expectRejection "proto/bgp/bgp.h section int send_hold_time;"
 polyglot inventory --host "$profile" --source . > changed.json
 polyglot diff "$out/evidence.json" changed.json > changes.json
 jq -e '(.changed | map(.name)) == ["proto/bgp/bgp.h"]' changes.json
@@ -401,7 +418,7 @@ jq -e 'any(.changed[]; .name == "rr-client" and .before.facts.assigns == "rr_cli
   and .after.facts.assigns == "rs_client")' changes.json
 sed -i '/RR CLIENT bool/s/rs_client = /rr_client = /' "${files[@]}"
 substituteInPlace "${files[@]}" --replace-fail '$4<3' '$4<4'
-expectRejection "stale BIRD action for bgp_proto -> bgp_proto HOLD TIME"
+expectRange bgp.hold-time '[[0,0],[4,65535]]'
 polyglot inventory --host "$profile" --source . > changed.json
 polyglot diff "$out/evidence.json" changed.json > changes.json
 jq -e '

@@ -3,12 +3,14 @@
 , buildDunePackage
 , rocq-core
 , rocqPackages
+, menhir
 , cmdliner
 , digestif
 , ppx_blob
 , re
 , xmlm
 , yojson
+, zarith
 , alcotest
 , qcheck-core
 , qcheck-alcotest
@@ -48,18 +50,21 @@ buildDunePackage {
   env.DUNE_CACHE = "disabled";
 
   nativeBuildInputs = [
+    menhir
     rocq-core
   ];
 
   buildInputs = [
     rocq-core
     rocqPackages.stdlib
+    rocqPackages.stdpp
     cmdliner
     digestif
     ppx_blob
     re
     xmlm
     yojson
+    zarith
   ];
 
   postInstall = ''

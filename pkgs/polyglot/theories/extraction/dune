@@ -1,7 +1,9 @@
 (rocq.extraction
  (prelude Extract)
- (theories Polyglot Stdlib)
+ (theories Polyglot Stdlib stdpp)
  (extracted_files
+  bounds.ml
+  bounds.mli
   derivation.ml
   derivation.mli
   flow.ml
@@ -18,4 +20,5 @@
   template.mli))
 
 (library
- (name polyglot_extracted))
+ (name polyglot_extracted)
+ (libraries zarith))

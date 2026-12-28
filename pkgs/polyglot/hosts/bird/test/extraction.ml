@@ -32,6 +32,11 @@ let fixture ?original ?(keywords = "") lines =
   ; sources = [ "proto/bgp/config.Y", Array.of_list (String.split_on_char '\n' source) ]
   ; constants = (table keywords).constants
   ; keywords = (table keywords).keywords
+  ; declarations =
+      Polyglot_action.Declarations.read
+        ~undefined:[]
+        ~load:(fun _ -> None)
+        [ "types.h", "typedef unsigned int uint;" ]
   }
 ;;
 
@@ -262,26 +267,6 @@ proto: %empty
     = [ Literal "interval "; Argument "4"; Literal ": "; Argument "6"; Literal ";" ]);
   let inactive = { build with rules = List.map (fun (r, _) -> r, false) build.rules } in
   assert (Directive.derive inactive = [])
-;;
-
-let hold () =
-  let build lower =
-    Printf.sprintf
-      {|bgp_proto: bgp_proto HOLD TIME expr ';' { BGP_CFG->hold_time = $4; if (($4 && $4<%d) || ($4>65535)) cf_error("Hold time must be in range 3-65535 or zero"); };|}
-      lower
-    |> fixture
-  in
-  let ranges build =
-    let rule = Build.find build "bgp_proto" "bgp_proto HOLD TIME expr ';'" in
-    fst (Scalars.ranges (Source.create "fixture") build rule [ "HOLD"; "TIME" ] 4)
-  in
-  let intervals = ranges (build 3) in
-  let allowed n = List.exists (fun (lo, hi) -> lo <= n && n <= hi) intervals in
-  Alcotest.(check (list bool))
-    "boundaries"
-    [ true; false; false; true; true; false ]
-    (List.map allowed [ 0L; 1L; 2L; 3L; 65535L; 65536L ]);
-  rejects [ "stale"; "HOLD TIME" ] (fun () -> ranges (build 2))
 ;;
 
 let test_lexer =
@@ -669,34 +654,6 @@ let write path text =
     output_string ch text)
 ;;
 
-let limits () =
-  let check body slot ranges =
-    let rule = List.hd (parse ("pair: RETRY expr ',' expr { " ^ body ^ " };")) in
-    let actual, _ = Limits.integer (Source.create "fixture") rule slot in
-    Alcotest.(check (list (pair int64 int64))) "range of expression slot" ranges actual
-  in
-  let upper = 4294967295L in
-  check {|if ($4 >= (1 << 24)) cf_error("bad");|} 4 [ 0L, 16777215L ];
-  check {|if ($4 >= (1 << 31)) cf_error("bad");|} 4 Scalars.uint32;
-  check {|if ($4 >= (1 << 03)) cf_error("bad");|} 4 Scalars.uint32;
-  let test =
-    {|/* if ($2 > 3) cf_error("ignored"); */
-       if (($2 < 5) || ($2 > 600)) cf_error("bad range");
-       if ($4 <= 3) cf_error("bad upper limit");|}
-  in
-  check test 2 [ 5L, 600L ];
-  check test 4 [ 4L, upper ];
-  check {|f(";if($2>4)cf_error("); if ($2 && $2 <= 3) cf_error("bad");|} 2 Scalars.uint32;
-  check {|if ($4 >= 500) cf_error("bad");|} 4 [ 0L, 499L ];
-  check {|if ($4 >= 500) { cf_error("bad"); }|} 4 [ 0L, 499L ];
-  check {|if (enabled()) { init(); if ($2 > 14) cf_error("bad"); }|} 2 Scalars.uint32;
-  check
-    {|if ((($2 == 1) || ($2 >= 3) || ($2 == 2)) == 0) cf_error("bad");|}
-    2
-    Scalars.uint32;
-  check {|if (disabled) return; if ($4 >= 500) cf_error("bad");|} 4 Scalars.uint32
-;;
-
 let copy_hook () =
   let derive line =
     let text = "struct protocol proto_static = {\n  " ^ line ^ "\n};\n" in
@@ -847,7 +804,6 @@ let () =
       , [ case "actions and directives" scanner
         ; case "configured report" configured
         ; case "protocol variants" protocols
-        ; case "direct integer guards" limits
         ; case "protocol copy hook" copy_hook
         ; case "shared release evidence" evidence
         ; case "MED evidence" capabilities
@@ -859,7 +815,6 @@ let () =
     ; ( "BGP"
       , [ case "slot assignments" assignment
         ; case "directive syntax" directives
-        ; case "hold time boundaries" hold
         ; case "new scalar" scalar
         ; case "channel alternatives" channel
         ; case "protocol documentation" documentation

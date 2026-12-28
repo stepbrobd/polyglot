@@ -32,47 +32,6 @@ let choices build name =
   kind, List.concat origins
 ;;
 
-let number source integer rule slot =
-  let at field maximum =
-    let bound, origins =
-      Limits.capacity source ~path:"conf/conf.h" ~structure:"config" field
-    in
-    let kind, extra = integer (maximum bound) in
-    kind, origins @ extra
-  in
-  let check expected =
-    if Build.code rule <> Build.compact expected
-    then Source.fail "unexpected global action for %s" (Grammar.describe rule)
-  in
-  match rule.Grammar.rhs with
-  | [ "THREADS"; "expr"; "';'" ] when rule.action = None -> integer Scalars.uint32
-  | [ "THREADS"; "expr" ] ->
-    check
-      {|if ($2 < 1) cf_error();
-            if (!new_config->thread_group_simple && !EMPTY_TLIST(thread_group_config, &new_config->thread_group)) cf_error();
-            if (new_config->thread_group_simple == -1)
-              THEAD(thread_group_config, &new_config->thread_group)->thread_count = $2;
-            new_config->thread_group_simple = $2;|};
-    at "thread_group_simple" (fun hi -> [ 1L, hi ])
-  | [ "FILTER"; "STACKS"; "expr"; "expr"; "';'" ] ->
-    check
-      {|if (($3 < 16) || ($4 < 16)) cf_error();
-            new_config->filter_vstk = $3;
-            new_config->filter_estk = $4;|};
-    at (if slot = 3 then "filter_vstk" else "filter_estk") (fun hi -> [ 16L, hi ])
-  | _ ->
-    let index = string_of_int slot in
-    (match Scalars.write rule with
-     | Some ("new_config", field, arg, rest)
-       when arg = "$" ^ index || arg = "($" ^ index ^ ")" ->
-       let ranges, guards = Limits.restrict ~complete:rule source index rest in
-       let kind, origins =
-         at field (fun cap -> List.map (fun (lo, hi) -> lo, min hi cap) ranges)
-       in
-       kind, guards @ origins
-     | _ -> Source.fail "unexpected global action for %s" (Grammar.describe rule))
-;;
-
 let tags = function
   | [ "log_file"; "log_mask" ] -> [ "destination"; "mask" ]
   | [ "timeformat_which"; "timeformat_spec" ] -> [ "target"; "format" ]
@@ -197,10 +156,9 @@ let compatible schema (grammar : grammar) forms =
 ;;
 
 (* retain the syntax of structured arguments and exclude declarations with binders *)
-let derive source build evidence ~read ~manual ~root ~integer ~grammar =
+let derive source build evidence ~read ~manual ~root ~grammar =
   let operand name =
     match read name with
-    | Some _ when name = "expr" -> Some (number source integer)
     | Some decode -> Some decode
     | None -> Some (fun _ _ -> choices build name)
   in
@@ -209,6 +167,14 @@ let derive source build evidence ~read ~manual ~root ~integer ~grammar =
     match surface grammar r.rhs with
     | None -> None
     | Some { words; tokens; children; silent; terminated } ->
+      (* the labels name the destinations *)
+      if
+        words = [ "FILTER"; "STACKS" ]
+        && not
+             (String.includes
+                ~affix:"new_config->filter_vstk=$3;new_config->filter_estk=$4;"
+                (Build.code r))
+      then Source.fail "unexpected global action for %s" (Grammar.describe r);
       let extra =
         if tokens <> r.rhs || terminated then [] else [ Build.plain build "conf" "';'" ]
       in

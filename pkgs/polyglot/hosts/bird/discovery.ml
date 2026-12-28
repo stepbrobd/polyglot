@@ -71,36 +71,29 @@ let read ?major dir =
       Inventory.entry ~kind:"source" ~scope name [ "sha256", hash ]
     in
     let dependencies =
+      ignore (Build.declarations dir source grammar.prelude);
+      let included =
+        List.map fst (Source.files source)
+        |> List.filter (fun path ->
+          List.mem (Filename.extension path) [ ".c"; ".h" ]
+          && not (String.starts_with ~prefix:"obj/" path))
+      in
       let files =
         [ Terminals.methods_path
         ; "filter/f-inst.c"
         ; "lib/strtoul.c"
         ; "lib/ip.c"
-        ; "lib/net.h"
-        ; "lib/birdlib.h"
-        ; "nest/route.h"
-        ; "sysdep/cf/linux.h"
         ; "sysdep/unix/io.c"
         ; "sysdep/unix/main.c"
         ; "nest/iface.c"
-        ; "nest/iface.h"
         ; "nest/proto.c"
-        ; "nest/protocol.h"
-        ; "sysdep/config.h"
         ; "nest/rt-table.c"
-        ; "conf/conf.h"
         ]
-        @ (if List.mem "rip" features then [ "proto/rip/rip.h" ] else [])
-        @ (if List.mem "ospf" features then [ "proto/ospf/ospf.h" ] else [])
-        @ (if List.mem "bmp" features
-           then [ "proto/bmp/bmp.h"; "sysdep/unix/alloc.c" ]
-           else [])
-        @ (if List.mem "evpn" features then [ "lib/evpn.h" ] else [])
-        @ (if List.mem "rpki" features then [ "proto/rpki/rpki.h" ] else [])
+        @ (if List.mem "bmp" features then [ "sysdep/unix/alloc.c" ] else [])
         @
         if bgp
         then
-          [ "lib/ip.h"; "proto/bgp/attrs.c"; "proto/bgp/bgp.h"; "proto/bgp/packets.c" ]
+          [ "proto/bgp/attrs.c"; "proto/bgp/packets.c" ]
           @
           if
             List.exists
@@ -115,7 +108,7 @@ let read ?major dir =
       let protocols =
         List.map (fun id -> fst (Registration.implementation id)) features
       in
-      List.sort_uniq String.compare (files @ protocols)
+      List.sort_uniq String.compare (included @ files @ protocols)
       |> List.map (fun path ->
         if Sys.file_exists (Filename.concat dir path)
         then section "host" path (string (Source.digest (Source.read source path)))
