@@ -324,6 +324,7 @@ let manual =
 let choices = "check-names ( response | primary ) ( ignore | warn );"
 let repeated = choices ^ " // may occur multiple times\n"
 let docs reference = Manual.find ~version:"9.20.32" (Manual.index reference)
+let network _ = fail "unexpected network operand"
 let ports = [ "port" ], [ Schema.origin "check.c" 10 ]
 let descriptor ?(flags = []) codec = Discovery.{ codec; flags }
 
@@ -338,6 +339,7 @@ let project ?(reference = manual) source =
   Recipe.select
     ~docs:(docs reference)
     ~ports
+    ~network
     Options
     ( row
     , descriptor
@@ -416,6 +418,7 @@ let zone () =
     Recipe.project
       ~docs:(docs manual)
       ~ports
+      ~network
       (Zone "primary")
       (List.combine rows descriptors)
   in
@@ -442,7 +445,7 @@ let zone () =
 let scalars () =
   let select ?(reference = "") source desc =
     let rows = Export.parse Options ("options {\n" ^ source ^ "\n};") in
-    Recipe.select ~docs:(docs reference) ~ports Options (List.hd rows, desc)
+    Recipe.select ~docs:(docs reference) ~ports ~network Options (List.hd rows, desc)
   in
   let reference = "   .. namedconf:statement:: future\n      :short: New option.\n" in
   let form =
@@ -521,7 +524,7 @@ let tuples () =
       Export.parse Options "options { future <integer> [ attempts <integer> ]; };"
       |> List.hd
     in
-    Recipe.select ~docs:(docs "") ~ports Options (row, descriptor (Tuple fields))
+    Recipe.select ~docs:(docs "") ~ports ~network Options (row, descriptor (Tuple fields))
   in
   let fields name =
     [ "limit", Discovery.Uint32

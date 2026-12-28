@@ -185,11 +185,17 @@ let variants () =
     [ "::/0"
     ; "fe80::%vlan.7/64"
     ; "fe80::1%1"
+    ; "febf::1%uplink"
+    ; "2001:db8::%4294967295"
     ; "2001:db8:8000::/33"
     ; "::ffff:192.0.2.0/120"
     ; "192.0.2.128/25"
     ; "0.0.0.0/0"
     ];
+  Alcotest.(check string)
+    "unambiguous link-local network"
+    "accept { fe80::1%uplink/128; };"
+    (ok (render [ network "fe80::1%uplink" ]));
   let group = tag "group" (`List [ network "::1/128" ]) in
   Alcotest.(check string)
     "recursive tags"
@@ -203,6 +209,12 @@ let variants () =
          (Result.is_error (render [ tag "negate" v ])))
     [ network "fe80::1%1/64"
     ; network "fe80::1%"
+    ; network "fe80::1%4294967296"
+    ; network "fe80::1%1.100"
+    ; network "fe80::1%-1"
+    ; network "2001:db8::%en0"
+    ; network "fec0::1%uplink"
+    ; network ("fe80::1%" ^ String.make 120 'v')
     ; network "fe80::1%vlan;deny"
     ; network "fe80::1%1%2"
     ; network "192.0.2.1%1"

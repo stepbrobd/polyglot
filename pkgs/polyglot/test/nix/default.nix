@@ -142,6 +142,7 @@ assert unsupported { args = [{ name = "value"; kind = "raw"; }]; };
 assert unsupported { args = [{ name = "value"; kind = "ip"; family = 4; zone = true; }]; };
 assert unsupported { args = [{ name = "value"; kind = "ip"; prefix = true; }]; };
 assert unsupported { args = [{ name = "value"; kind = "ip"; family = 6; prefix = "compact"; }]; };
+assert unsupported { args = [{ name = "value"; kind = "ip"; family = 4.0; }]; };
 assert unsupported { args = [{ name = "value"; kind = "ip"; family = 7; }]; };
 assert unsupported { emit = [{ expression = "value"; }]; };
 assert unsupported { emit = [ (slot "missing") ]; };
@@ -176,11 +177,13 @@ assert lib.all (network: file.render { accept = [{ inherit network; }]; } == "ac
   "::/0"
   "fe80::%vlan.7/64"
   "fe80::1%1"
+  "2001:db8::%4294967295"
   "2001:db8:8000::/33"
   "::ffff:192.0.2.0/120"
   "192.0.2.128/25"
   "0.0.0.0/0"
 ];
+assert file.render { accept = [{ network = "febf::1%uplink"; }]; } == "accept { febf::1%uplink/128; };";
 assert file.render { accept = [ ]; } == "accept {  };";
 assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { endpoint = { inherit address; port = 65536; }; }
@@ -190,6 +193,12 @@ assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { network = "192.0.2.1/24"; }
   { network = "fe80::1%1/64"; }
   { network = "fe80::1%"; }
+  { network = "fe80::1%4294967296"; }
+  { network = "fe80::1%1.100"; }
+  { network = "fe80::1%-1"; }
+  { network = "2001:db8::%en0"; }
+  { network = "fec0::1%uplink"; }
+  { network = "fe80::1%" + lib.concatStrings (lib.replicate 120 "v"); }
   { network = "fe80::1%vlan;deny"; }
   { network = "fe80::1%1%2"; }
   { network = "192.0.2.1%1"; }

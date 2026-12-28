@@ -131,12 +131,12 @@ let address ~family ~zone ~prefix text =
         host, Some (decimal n 128)
     in
     let v6 = String.contains host ':' in
-    let address =
+    let address, scope =
       match String.split_first ~sep:"%" host with
-      | None -> host
+      | None -> host, None
       | Some (s, id) ->
-        require (zone && v6 && word id);
-        s
+        require (zone && v6 && word id && String.length host <= 127);
+        s, Some id
     in
     require
       (family = Schema_types.Both
@@ -148,6 +148,15 @@ let address ~family ~zone ~prefix text =
         let compact = prefix = Some Schema_types.Compact && Option.is_some length in
         8, octets ~compact address)
     in
+    (* numeric scopes must consume the entire token. Only link-local addresses
+       can use an interface name, which the host resolves at parse time. *)
+    Option.iter
+      (fun id ->
+         match id.[0] with
+         | '0' .. '9' -> ignore (decimal id 4294967295)
+         | '-' -> raise Invalid
+         | _ -> require (List.hd values land 0xffc0 = 0xfe80))
+      scope;
     (* all host bits of a prefix must be zero *)
     let rec aligned bits = function
       | [] -> bits <= 0

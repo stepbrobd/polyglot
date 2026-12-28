@@ -22,8 +22,7 @@ let
     ./descriptors > clauses.tsv
     mapfile -t names < <(awk -F'"' '/tresult = check_port\(options, logctx, "/ {print $2}' ${src}/lib/isccfg/check.c)
     ./ports "''${names[@]}" > ports.tsv
-    (cd ${src} && sha256sum lib/isccfg/{check.c,parser.c,namedconf.c,include/isccfg/{check,grammar}.h} \
-      lib/isc/{lex.c,parseint.c,include/isc/lex.h} bin/named/{config,server}.c) > sources
+    (cd ${src} && xargs sha256sum < ${probe}/sources) > sources
     jq -Rn --arg version "$version" --rawfile sources sources --rawfile ports ports.tsv \
       -f ${probe}/descriptors.jq clauses.tsv > "$out"
   '';

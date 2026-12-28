@@ -128,8 +128,7 @@ let rec check_kind at = function
     let disjoint =
       match item with
       | Boolean { yes; no } -> yes :: no :: tokens
-      | Ip { family; prefix = None; zone } ->
-        exclude (Lexical.address ~family ~zone ~prefix:None)
+      | Ip { family; prefix; zone } -> exclude (Lexical.address ~family ~zone ~prefix)
       | Integer ranges ->
         exclude (fun s ->
           match Int64.of_string_opt s with

@@ -130,7 +130,14 @@ let rec argument schema program at (kind : Schema.kind) value =
       | V6, _ -> "an IPv6 address"
       | Both, _ -> "an IPv4 or IPv6 address"
     in
-    Token (token at expected (Lexical.address ~family ~prefix ~zone) value)
+    let address = token at expected (Lexical.address ~family ~prefix ~zone) value in
+    (* A failed interface lookup must not turn a network into an ACL name. *)
+    Token
+      (match prefix, String.split_first ~sep:"%" address with
+       | Some _, Some (_, id)
+         when (not (Char.Ascii.is_digit id.[0])) && not (String.contains id '/') ->
+         address ^ "/128"
+       | _ -> address)
   | Syntax start -> Token (Schema.render_syntax schema ~at ~start value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
   | Series { scope; separator; terminator } ->

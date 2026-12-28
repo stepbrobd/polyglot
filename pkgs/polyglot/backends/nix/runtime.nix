@@ -76,6 +76,8 @@ let
       pieces = lib.splitString "/" s;
       zones = lib.splitString "%" (builtins.head pieces);
       address = builtins.head zones;
+      zone = lib.last zones;
+      named = builtins.match "[a-zA-Z_.][a-zA-Z0-9._-]*" zone != null;
       length = lib.last pieces;
       v4 =
         if (arg.prefix or "") == "compact" && builtins.length pieces == 2
@@ -86,7 +88,9 @@ let
     (!(arg ? family) || arg.family == (if v6 then 6 else 4))
     && (if v6 then ipv6 address else builtins.match v4 address != null)
     && (builtins.length zones == 1 || (
-      arg.zone or false && v6 && builtins.length zones == 2 && builtins.match "[a-zA-Z0-9._-]+" (lib.last zones) != null
+      arg.zone or false && v6 && builtins.length zones == 2 && builtins.stringLength (builtins.head pieces) <= 127
+      && (if named then builtins.match "[fF][eE][89aAbB][0-9a-fA-F]:.*" address != null
+      else builtins.match "0|[1-9][0-9]{0,9}" zone != null && builtins.fromJSON zone <= 4294967295)
     ))
     && (builtins.length pieces == 1 || (
       (arg ? prefix) && builtins.length pieces == 2 && builtins.match "(0|[1-9][0-9]{0,2})" length != null
@@ -145,7 +149,7 @@ let
     });
     ip = arg: types.addCheck types.str (ip arg) // {
       description = (if arg ? family then "IPv${toString arg.family}" else "IPv4 or IPv6") + " address"
-        + lib.optionalString (arg.zone or false) " with optional IPv6 zone"
+        + lib.optionalString (arg.zone or false) " with optional numeric zone or link-local interface name"
         + lib.optionalString (arg ? prefix) " with optional prefix length"
         + lib.optionalString ((arg.prefix or "") == "compact") " (IPv4 allows omitted trailing zero octets before /)";
     };
@@ -243,7 +247,7 @@ let
     && lib.all (arg: documentKey arg.name && (arg.kind != "named_choice" || documentKey arg.tag)) form.args
     && lib.all
       (arg: arg.kind != "ip" || (
-        (!(arg ? family) || builtins.elem arg.family [ 4 6 ])
+        (!(arg ? family) || builtins.isInt arg.family && builtins.elem arg.family [ 4 6 ])
         && builtins.isBool (arg.zone or false)
         && (!(arg ? prefix) || builtins.elem arg.prefix [ "full" "compact" ] && (arg.prefix != "compact" || (arg.family or null) != 6))
         && (!(arg.zone or false) || (arg.family or null) != 4)
@@ -363,6 +367,8 @@ let
   emitScalar = arg: value:
     if arg ? alternatives && builtins.elem value arg.alternatives then value
     else if arg.kind == "boolean" then (if value then arg.yes else arg.no)
+      # force a network parse even if the interface name cannot be resolved
+    else if arg.kind == "ip" && arg ? prefix && builtins.match ".*%[a-zA-Z_.][^/]*" value != null then "${value}/128"
     else if arg.kind == "syntax" then syntax.render arg.start value
     else if arg.kind == "variant" then emit value
     else if arg.kind == "series" then

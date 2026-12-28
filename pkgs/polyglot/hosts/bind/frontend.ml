@@ -122,6 +122,7 @@ let read ~descriptors root =
     Recipe.check_version version;
     let parser = C_source.read source "lib/isccfg/parser.c" in
     let named = C_source.read source "lib/isccfg/namedconf.c" in
+    let network = Matches.networks source parser in
     let ports = Port.read source ~parser ~descriptors:configured in
     let docs = Manual.read ~version source in
     (* the name alone does not distinguish hint and redirect zones *)
@@ -144,7 +145,7 @@ let read ~descriptors root =
         let config =
           List.filter (fun (row, _) -> row.Export.name <> "zone") (rows scope)
         in
-        let s, excluded = Recipe.project ~docs ~ports scope config in
+        let s, excluded = Recipe.project ~docs ~ports ~network scope config in
         let available, blocked =
           List.partition
             (fun (f : Schema.form) -> scope = View || f.name <> "zone-in-view")
@@ -160,7 +161,7 @@ let read ~descriptors root =
             }
         in
         Schema.{ s with forms = s.forms @ available }, List.map omit blocked @ excluded
-      | _ -> Recipe.project ~docs ~ports scope (rows scope)
+      | _ -> Recipe.project ~docs ~ports ~network scope (rows scope)
     in
     let descriptors = List.concat_map rows scopes in
     let choices =
@@ -175,7 +176,7 @@ let read ~descriptors root =
     in
     let scopes =
       (zone_block discriminators scopes :: scopes)
-      @ Matches.scopes ~docs ~parser
+      @ Matches.scopes ~docs ~parser ~network
       @ Fields.scopes ~docs ~parser ~named
       @ choices
     in

@@ -431,18 +431,12 @@ let configured ~origin source json =
 ;;
 
 let dependencies file =
-  List.map
-    (file "isccfg")
-    [ "lib/isccfg/check.c"
-    ; "lib/isccfg/namedconf.c"
-    ; "lib/isccfg/parser.c"
-    ; "lib/isccfg/include/isccfg/check.h"
-    ; "lib/isccfg/include/isccfg/grammar.h"
-    ]
-  @ List.map (file "named") [ "bin/named/config.c"; "bin/named/server.c" ]
-  @ List.map
-      (file "isc")
-      [ "lib/isc/lex.c"; "lib/isc/parseint.c"; "lib/isc/include/isc/lex.h" ]
+  String.split_on_char '\n' [%blob "probe/sources"]
+  |> List.filter_map (fun path ->
+    match String.split_on_char '/' path with
+    | [ "" ] -> None
+    | ("lib" | "bin") :: scope :: _ -> Some (file scope path)
+    | _ -> Source.fail "invalid BIND probe input %s" path)
 ;;
 
 (* compare the probe and source snapshots only when deriving constructors *)

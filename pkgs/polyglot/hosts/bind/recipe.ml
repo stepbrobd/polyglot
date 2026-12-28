@@ -9,6 +9,7 @@ let check_version version =
 
 let select
       ~docs
+      ~network
       ~ports:(ports, evidence)
       scope
       ((row : Export.shape Export.row), (descriptor : Discovery.descriptor))
@@ -174,8 +175,9 @@ let select
         | Tuple [ ("name", String); ("options", Map) ], [ Atom "<string>"; Complex ]
         | Named_map, [ Atom "<string>"; Complex ] -> named (id ^ "." ^ name)
         | Prefix_map, [ Atom "<netprefix>"; Complex ] ->
-          let args, body = clauses (id ^ "." ^ name) [ "prefix", Matches.network ] in
-          make args ([ Argument "prefix"; Literal " " ] @ body)
+          let prefix, extra = network name in
+          let args, body = clauses (id ^ "." ^ name) [ "prefix", prefix ] in
+          make ~extra args ([ Argument "prefix"; Literal " " ] @ body)
         | Uint32, [ Atom "<integer>" ] -> scalar (Integer [ 0L, 4294967295L ])
         | Boolean, [ Atom "<boolean>" ] ->
           scalar
@@ -247,9 +249,9 @@ let select
         | _ -> stale "to match its configured scalar descriptor"))
 ;;
 
-let project ~docs ~ports scope rows =
+let project ~docs ~ports ~network scope rows =
   let id = Export.id scope in
-  let forms, excluded = List.partition_map (select ~docs ~ports scope) rows in
+  let forms, excluded = List.partition_map (select ~docs ~ports ~network scope) rows in
   if scope = Options
   then
     List.iter

@@ -65,6 +65,9 @@ assert lib.all
 assert rejects { options.query-source.endpoint = { address = "*"; port = 65536; }; };
 assert lib.all (network: rejects { acl.invalid = [{ inherit network; }]; })
   [ "10" "10/" "01/8" "10/33" "10.1/8" "256/8" "192.168.3/16" "::ffff:192.0/112" ];
+assert rejects { options.dns64 = [{ prefix = "10/8"; }]; };
+assert rejects { view = [{ name = "first"; dns64 = [{ prefix = "192.0.2.0/24"; }]; }]; };
+assert lib.hasInfix "fe80::1%uplink/128;" (named { acl.local = [{ network = "fe80::1%uplink"; }]; });
 assert rejects { options.query-source.endpoint.address = "10/8"; };
 assert rejects { server = [{ prefix = "192.0.2.1"; query-source.address = "none"; }]; };
 assert rejects { options.transfer-source.address = "::1"; };

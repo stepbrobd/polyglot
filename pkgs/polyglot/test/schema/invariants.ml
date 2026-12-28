@@ -109,6 +109,9 @@ let test_candidate () =
   kind "argument suffix" (Schema.optional ~suffix:"\000" Word);
   kind "no interval" (Integer []);
   let alternative item tokens = Or_token { item; tokens } in
+  kind
+    "overlapping token"
+    (Or_token { item = Schema.address ~prefix:Compact (); tokens = [ "192.0.2.1" ] });
   kind "only for IPv4" (Schema.address ~family:V6 ~prefix:Compact ());
   kind "does not allow zones" (Schema.address ~family:V4 ~zone:true ());
   kind "invalid alternatives" (alternative (Schema.address ()) []);

@@ -218,10 +218,14 @@ type master;|}
         if name = "roots"
         then (
           expect [ "type hint;"; "type redirect;" ];
-          match
-            String.split_on_char '\n' text |> List.filter (String.ends_with ~suffix:"{")
-          with
-          | [ {|zone "." {|}; "options {"; {|zone "." {|} ] -> ()
+          let visible line =
+            String.ends_with ~suffix:"{" line
+            || String.starts_with ~prefix:"include " line
+          in
+          match String.split_on_char '\n' text |> List.filter visible with
+          | [ {|zone "." {|}; hint; "options {"; {|zone "." {|}; redirect ]
+            when String.ends_with ~suffix:{|-root.inc";|} hint
+                 && String.ends_with ~suffix:{|-redirect.inc";|} redirect -> ()
           | _ -> failwith "repeated zone declarations merged or reordered");
         if name = "shared"
         then (

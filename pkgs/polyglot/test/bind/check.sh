@@ -182,6 +182,11 @@ rejectReplacement lib/isccfg/check.c \
   'if (cfg_obj_asuint32(portobj) >= UINT16_MAX)' 'if (cfg_obj_asuint32(portobj) > UINT16_MAX)' \
   'lib/isccfg/check.c: stale options.port'
 
+rejectReplacement lib/isc/netaddr.c '0xff >> nbits' '0xff >> (nbits + 1)' 'in isc_netaddr_prefixok'
+rejectReplacement lib/isc/netscope.c 'llz & 0xffffffffUL' 'llz & 255UL' 'in isc_netscope_pton'
+rejectReplacement lib/isccfg/check.c 'if (na.family != AF_INET6)' 'if (na.family == AF_INET6)' 'in check_dns64'
+rejectReplacement lib/isccfg/parser.c \
+  'return result == ISC_R_SUCCESS || result == ISC_R_IPV4PREFIX;' 'return result == ISC_R_SUCCESS;' 'in cfg_lookingat_netaddr'
 rejectProbeEdit() {
   rejectReplacement "$1" "$2" "$3" "$1: stale BIND probe"
 }
@@ -189,6 +194,8 @@ rejectProbeEdit lib/isccfg/namedconf.c '{ "types", &cfg_type_rrtypelist, 0 }' '{
 rejectProbeEdit lib/isccfg/parser.c \
   'pctx->line = isc_lex_getsourceline(pctx->lexer);' \
   'pctx->line = isc_lex_getsourceline(pctx->lexer); pctx->token.value.as_ulong &= 255;'
+rejectProbeEdit lib/isc/netaddr.c 'nbytes++;' 'nbytes += 1;'
+rejectProbeEdit lib/isc/netscope.c 'uint32_t zone = 0;' 'uint32_t zone = 1;'
 rejectProbeEdit lib/isc/lex.c 'tokenp->value.as_ulong =' 'tokenp->value.as_ulong = (uint8_t)'
 rejectProbeEdit lib/isc/parseint.c '*uip = r;' '*uip = (uint8_t)r;'
 rejectProbeEdit lib/isc/include/isc/lex.h 'unsigned long' 'unsigned char'

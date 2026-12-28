@@ -3,4 +3,10 @@
 (library
  (name polyglot_bind)
  (private_modules lexer)
- (libraries polyglot polyglot_c re yojson))
+ (libraries polyglot polyglot_c re yojson)
+ (preprocess
+  (per_module
+   ((pps ppx_blob)
+    discovery)))
+ (preprocessor_deps
+  (file probe/sources)))

@@ -1,0 +1,12 @@
+bin/named/config.c
+bin/named/server.c
+lib/isc/include/isc/lex.h
+lib/isc/lex.c
+lib/isc/netaddr.c
+lib/isc/netscope.c
+lib/isc/parseint.c
+lib/isccfg/check.c
+lib/isccfg/include/isccfg/check.h
+lib/isccfg/include/isccfg/grammar.h
+lib/isccfg/namedconf.c
+lib/isccfg/parser.c
