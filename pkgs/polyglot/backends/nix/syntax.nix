@@ -12,44 +12,89 @@ let
     assert isString value && value != "" && (
       if token ? pattern then builtins.match token.pattern value != null
       else token ? choices && builtins.elem value token.choices
-    ) || throw "Invalid spelling for token ${name}";
+      # a string after such a token would complete an include
+    ) && (opaque == null || builtins.match opaque.stop (value + "\"") == null)
+      || throw "Invalid spelling for token ${name}";
     value;
 
-  # native text stays inside its position when its strings and comments are complete and
-  # its braces balance. A separator outside braces could end the enclosing declaration
+  # Native text must not leave its position, so its strings, comments and brackets are
+  # complete. Outside brackets a comma, a separator or a block needs a rule that derives one.
+  # The latter two end the text, unless it is a whole statement in a list, where others can
+  # follow. A rule that always ends that way needs text that does.
   opaque = grammar.text or null;
-  pieces = text: builtins.filter isList (builtins.split "(${opaque.skip}|${opaque.stop}|[{};])" text);
-  enclosed = name: text:
+  nesting = {
+    "(" = 1;
+    "[" = 1;
+    "{" = 1;
+    "[=" = 1;
+    ")" = -1;
+    "]" = -1;
+    "}" = -1;
+    "=]" = -1;
+  };
+  enclosed = whole: name: text:
     let
-      step = depth: groups:
-        let piece = builtins.head groups; in
-        if depth < 0 then depth
-        else if piece == "{" then depth + 1
-        else if piece == "}" then depth - 1
-        else if piece == ";" then if depth > 0 || separated.${name} then depth else -1
-        else if builtins.match opaque.skip piece != null then depth
-        else -1;
+      # a string can follow, which would complete an open string or include
+      pieces = builtins.split "(${opaque.string}|${opaque.comment}|${opaque.stop}|[][(){},;])" (text + "\"");
+      last = length pieces - 2;
+      state = builtins.foldl' step { depth = 0; ending = null; } (lib.take last pieces);
+      refused = { depth = -1; ending = null; };
+      step = { depth, ending }@state: part:
+        let
+          token = if isList part then builtins.head part else lib.trim part;
+          ended = depth == 0 && !whole && (ending == ";" || ending == "}" && token != ";");
+          deeper = depth + nesting.${token};
+        in
+        if depth < 0 || token == "" || isList part && builtins.match opaque.comment token != null then state
+        else if ended then refused
+        else if isString part || builtins.match opaque.string token != null then { inherit depth; ending = ""; }
+        else if depth == 0 && derives ? ${token} && !derives.${token}.${name} then refused
+        else if token == "," || token == ";" then if depth > 0 then state else { inherit depth; ending = token; }
+        else if nesting ? ${token} && deeper >= 0 then { depth = deeper; ending = if deeper == 0 then token else ""; }
+        else refused;
     in
-    opaque != null && lib.trim text != "" && builtins.foldl' step 0 (pieces text) == 0;
-  outside = text: builtins.filter isString (builtins.split "(${opaque.skip})" text);
-  # each rule with the symbols outside braces
+    opaque != null && last > 0 && builtins.head (builtins.elemAt pieces last) == "\""
+    && state.depth == 0 && state.ending != null && (state.ending == ";" || state.ending == "}" || unfinished.${name});
+  outside = text: builtins.filter isString (builtins.split "(${opaque.string}|${opaque.comment})" text);
+  fixed = symbol: let token = tokens.${symbol} or null; in if isString token then token else "";
+  # each rule with the symbols outside brackets
   bare = lib.mapAttrs
     (_: lib.concatMap (rule: (builtins.foldl'
-      (state: symbol:
-        let token = tokens.${symbol} or null; in
-        if token == "{" then state // { depth = state.depth + 1; }
-        else if token == "}" then state // { depth = state.depth - 1; }
-        else if state.depth == 0 then state // { symbols = state.symbols ++ [ symbol ]; }
-        else state)
+      (state: symbol: {
+        depth = state.depth + nesting.${fixed symbol} or 0;
+        symbols = state.symbols ++ lib.optional (state.depth == 0) symbol;
+      })
       { depth = 0; symbols = [ ]; }
       rule.symbols).symbols))
     grammar.rules;
-  separated = lib.mapAttrs
-    (name: _: lib.any ({ key }: tokens.${key} or null == ";") (builtins.genericClosure {
+  # symbols that a rule reaches through the given ones of each rule
+  reaches = symbols: test: lib.mapAttrs
+    (name: _: lib.any ({ key }: test key) (builtins.genericClosure {
       startSet = [{ key = name; }];
-      operator = { key }: map (key: { inherit key; }) (bare.${key} or [ ]);
+      operator = { key }: map (key: { inherit key; }) (symbols.${key} or [ ]);
     }))
     grammar.rules;
+  derives = lib.genAttrs [ "{" "," ";" ] (token: reaches bare (key: tokens.${key} or null == token));
+  nullable =
+    let
+      grow = known:
+        let
+          empty = symbol: tokens.${symbol} or null == "" || known ? ${symbol};
+          next = lib.filterAttrs (_: lib.any (rule: lib.all empty rule.symbols)) grammar.rules;
+        in
+        if length (attrNames next) == length (attrNames known) then known else grow next;
+    in
+    grow { };
+  # the rules that can end without a separator or a block. A final symbol can be empty
+  final = lib.mapAttrs
+    (_: lib.concatMap (rule:
+      let
+        symbols = builtins.filter (symbol: tokens.${symbol} or null != "") (lib.reverseList rule.symbols);
+        empty = lib.lists.findFirstIndex (symbol: !(nullable ? ${symbol})) (length symbols) symbols;
+      in
+      lib.take (empty + 1) symbols))
+    grammar.rules;
+  unfinished = reaches final (key: tokens ? ${key} && !(builtins.elem tokens.${key} [ ";" "}" ]));
 
   # assign each child its position once, skipping fixed and silent tokens
   production = symbols:
@@ -60,7 +105,7 @@ let
           fixed = isString token;
           part = children: next:
             let value = builtins.elemAt children state.arity; in
-            if grammar.rules ? ${symbol} then { word = ""; next = expand symbol value next; }
+            if grammar.rules ? ${symbol} then { word = ""; next = expand false symbol value next; }
             else { word = if fixed then token else lexeme symbol token value; symbol = if fixed then null else symbol; inherit next; };
         in
         assert (tokens ? ${symbol}) != (grammar.rules ? ${symbol}) || throw "Invalid grammar symbol ${symbol}";
@@ -80,11 +125,11 @@ let
       assert length (attrNames tags) == length alternatives || throw "Duplicate production tag for ${name}";
       tags)
     grammar.rules;
-  expand = name: tree: next:
+  expand = whole: name: tree: next:
     if isString tree && opaque != null then
       assert rules ? ${name} || throw "Unknown grammar rule ${name}";
-      assert enclosed name tree
-        || throw "Native text for ${name} must complete its strings, comments and braces, without an include or a separator that ends the declaration";
+      assert enclosed whole name tree
+        || throw "Native text for ${name} must be complete, without an include or anything after its end";
       { word = tree; symbol = name; inherit next; }
     else
       let
@@ -102,21 +147,22 @@ let
       builtins.foldl' (rest: part: part children rest) next rule.parts;
 
   # a single pending suffix visits left-recursive lists without nesting Nix calls
-  steps = name: tree: builtins.genericClosure {
-    startSet = [{ key = 0; word = ""; next = expand name tree null; }];
+  steps = arg: tree: builtins.genericClosure {
+    startSet = [{ key = 0; word = ""; next = expand (arg.whole or false) arg.start tree null; }];
     operator = item: lib.optional (item.next != null) (item.next // { key = item.key + 1; });
   };
-  words = name: tree: builtins.filter (step: step.word != "") (steps name tree);
-  render = name: tree:
-    assert isString name || throw "Expected a grammar rule name";
-    lib.concatStringsSep " " (map (step: step.word) (words name tree));
+  words = arg: tree: builtins.filter (step: step.word != "") (steps arg tree);
+  render = arg: tree: lib.concatStringsSep " " (map (step: step.word) (words arg tree));
 in
 {
   inherit render;
   constructors = import ./constructors.nix {
-    inherit lib grammar render inputs;
+    inherit lib grammar inputs;
+    render = name:
+      assert isString name || throw "Expected a grammar rule name";
+      render { start = name; };
     check = symbol: value:
-      if grammar.rules ? ${symbol} then expand symbol value null
+      if grammar.rules ? ${symbol} then expand false symbol value null
       else lexeme symbol tokens.${symbol} value;
   };
   reserved = lib.mapAttrs
@@ -146,6 +192,6 @@ in
     check = value: isAttrs value || opaque != null && isString value;
     merge = loc: defs:
       let tree = lib.mergeEqualOption loc defs; in
-      builtins.seq (render arg.start tree) tree;
+      builtins.addErrorContext "while checking `${lib.showOption loc}':" (builtins.seq (render arg tree) tree);
   };
 }

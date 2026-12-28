@@ -1,7 +1,7 @@
 { lib, document, byId, ipv6Words }:
 let
   absent = { state = "absent"; };
-  unknown = { state = "unknown"; reason = "unmodeled BGP write"; };
+  unknown = { state = "unknown"; reason = "set outside the named options"; };
   known = value: origin: { state = "known"; inherit value origin; };
   zero = ip: lib.hasInfix ":" ip && builtins.match "[0:.]+" ip != null;
   # BIRD maps IPv4 to ::ffff: internally and prints it as dotted decimal

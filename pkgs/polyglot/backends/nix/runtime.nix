@@ -216,6 +216,13 @@ let
     else if inline != null && args == [ ] then fieldType inline
     else submodule (evaluated: byName option args // children evaluated);
 
+  # the argument is a complete statement in a list, which others can follow
+  lists = lib.concatMap (form: map (arg: arg.scope) (builtins.filter (arg: arg.kind == "series") form.args))
+    (lib.concatLists (builtins.attrValues schema.scopes));
+  statement = scope: form:
+    builtins.length form.args == 1 && !(builtins.isString (builtins.head form.emit))
+    && (form.cardinality == "many" || builtins.elem scope lists);
+
   # each decision belongs to a known form and cannot override its semantics
   definitions = lib.mapAttrs
     (scope: forms:
@@ -237,7 +244,10 @@ let
             identity = null;
             inline = null;
             path = [ form.name ];
-          } // form // field // { id = "${scope}.${form.name}"; };
+          } // form // field // {
+            id = "${scope}.${form.name}";
+            args = if statement scope form then map (arg: arg // { whole = true; }) form.args else form.args;
+          };
       in
       assert layout ? fields && builtins.isAttrs decisions
         && lib.all (k: builtins.elem k [ "fields" "order" ]) (builtins.attrNames layout)
@@ -330,7 +340,7 @@ let
     + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
   contents = arg:
     if arg != null && arg.kind == "syntax" then
-      "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace any nonterminal in a tree. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences. Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
+      "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace a nonterminal in a tree if its brackets balance. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences. Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
     else
       lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
         ("\n\n" + describe (only arg.scope));
@@ -411,7 +421,7 @@ let
     else if arg.kind == "boolean" then (if value then arg.yes else arg.no)
       # force a network parse even if the interface name cannot be resolved
     else if arg.kind == "ip" && arg ? prefix && builtins.match ".*%[a-zA-Z_.][^/]*" value != null then "${value}/128"
-    else if arg.kind == "syntax" then syntax.render arg.start value
+    else if arg.kind == "syntax" then syntax.render arg value
     else if arg.kind == "variant" then emit value
     else if arg.kind == "series" then
       lib.concatMapStringsSep arg.separator
@@ -484,7 +494,7 @@ let
       place = key: group:
         let
           found = available.${key} or [ ];
-          # an order can mention a spelling that another definition replaced
+          # an order can mention a spelling that another definition replaced or turned off
           picked = if builtins.elem key absent then lib.take (builtins.length found) group else group;
           last = builtins.length picked - 1;
         in
@@ -612,7 +622,8 @@ let
           original = lib.concatMap (form: occurrences form ++ (sequences.${form.name} or [ ])) forms;
           spelling = item: item.sequence or item.form.name;
           absent = map (path: builtins.toJSON (lib.concatStringsSep "." path))
-            (lib.concatLists (builtins.attrValues (merged._replaced or { })));
+            (lib.concatLists (builtins.attrValues (merged._replaced or { }))
+              ++ builtins.filter (path: lib.getAttrFromPath path merged == false) switches);
           placed = arrange id absent (if key == null then [ ] else lib.defaultTo [ ] merged.${key}) original;
           # avoid inventing an order between different spellings of one destination
           conflicts = lib.filterAttrs

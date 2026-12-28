@@ -232,7 +232,8 @@ let fields ~parsed state =
     | Known (v, site) ->
       `Assoc [ "state", `String "known"; "value", encode v; "origin", origin site ]
     | Unknown ->
-      `Assoc [ "state", `String "unknown"; "reason", `String "unmodeled BGP write" ]
+      `Assoc
+        [ "state", `String "unknown"; "reason", `String "set outside the named options" ]
   in
   let text = fact (fun s -> `String s) in
   let number = fact (fun n -> `Int (Int64.to_int n)) in

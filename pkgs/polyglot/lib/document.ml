@@ -51,7 +51,7 @@ let integer at ranges value =
   Integer n
 ;;
 
-let rec argument schema at (kind : Schema.kind) value =
+let rec argument ?(whole = false) schema at (kind : Schema.kind) value =
   match kind with
   | Optional_arg { item; _ } -> argument schema at item value
   | Or_token { item; tokens } ->
@@ -119,15 +119,21 @@ let rec argument schema at (kind : Schema.kind) value =
          when (not (Char.Ascii.is_digit id.[0])) && not (String.contains id '/') ->
          address ^ "/128"
        | _ -> address)
-  | Syntax start -> Phrase (Schema.render_syntax schema ~at ~start value)
+  | Syntax start -> Phrase (Schema.render_syntax schema ~whole ~at ~start value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
   | Series { scope; separator; terminator } ->
     let scope = Schema.scope schema scope in
-    let read i = select schema scope (Printf.sprintf "%s[%d]" at i) in
+    let read i = select ~listed:true schema scope (Printf.sprintf "%s[%d]" at i) in
     Series { entries = List.mapi read (Json.list at value); separator; terminator }
   | Block name -> Block (items schema (Schema.scope schema name) at value)
 
-and occurrence schema at (form : Schema.form) args =
+and occurrence ?(listed = false) schema at (form : Schema.form) args =
+  (* the argument is a complete statement, which others can follow *)
+  let whole =
+    match form.args, form.emit with
+    | [ _ ], Argument _ :: _ -> listed || form.cardinality = Many
+    | _ -> false
+  in
   let optional = function
     | key, Schema.Optional_arg _ -> Some (key, `Null)
     | _ -> None
@@ -137,16 +143,16 @@ and occurrence schema at (form : Schema.form) args =
   let slot (key, kind) =
     match args with
     | `Assoc fields when not (List.mem_assoc key fields) -> key, Omitted
-    | _ -> key, argument schema (at ^ "." ^ key) kind (read key)
+    | _ -> key, argument ~whole schema (at ^ "." ^ key) kind (read key)
   in
   { at; form; args = List.map slot form.args }
 
-and select schema (scope : Schema.scope) at value =
+and select ?listed schema (scope : Schema.scope) at value =
   let read = Json.record at [ "form"; "args" ] value in
   let id = Json.string at (read "form") in
   match List.find_opt (fun form -> Schema.form_id scope form = id) scope.forms with
   | None -> Source.fail "%s has unknown form %S in scope %s" at id scope.id
-  | Some form -> occurrence schema (at ^ "." ^ id) form (read "args")
+  | Some form -> occurrence ?listed schema (at ^ "." ^ id) form (read "args")
 
 and items schema (scope : Schema.scope) at values =
   let seen = Hashtbl.create (List.length scope.forms) in

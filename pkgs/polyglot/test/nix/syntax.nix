@@ -78,7 +78,7 @@ let
       grammar = grammar // {
         tokens = grammar.tokens // { "'{'" = "{"; "'}'" = "}"; };
         rules = grammar.rules // { block = [ (rule [ "'{'" "conf" "'}'" ]) ]; };
-        text = { skip = "\"[^\"\n]*\"|#[^\n]*\n"; stop = "[\"#]"; };
+        text = { string = "\"[^\"\n]*\""; comment = "#[^\n]*\n"; stop = "[\"#]"; };
       };
       scopes.file = [
         declaration
@@ -131,11 +131,14 @@ assert merged.document == {
   items = map (value: { form = "file.declarations"; args = { inherit value; }; }) declarations;
 };
 assert merged.text == "let x ; let y on ;\nlet y on ;";
-assert native.render { declarations = [ "let x;" { pair = [ "let y; # }\n" second ]; } ]; block = "{ let x; }"; }
-  == "let x;\nlet y; # }\n let y on ;\n{ let x; }";
+assert native.render { declarations = [ "let x;" { pair = [ "# }\nlet y;" second ]; } ]; block = "{ let x; }"; }
+  == "let x;\n# }\nlet y; let y on ;\n{ let x; }";
 assert native.syntax.build.conf.conf "let x;" second == { pair = [ "let x;" second ]; };
 assert lib.all (text: rejects (native.render { declarations = [ text ]; })) [ "" " " "}{" "{" "\"" "# open" "\"a\nb\"" ];
 assert rejects (native.render { block = "{ let x; }; let y"; });
+# a list takes several statements, a child takes one
+assert native.render { declarations = [ "let x; let y;" ]; } == "let x; let y;";
+assert rejects (native.syntax.build.conf.conf "let x; let y;" second);
 assert rejects (native.render { declarations = [ (entry "x; let y" empty) ]; });
 assert api.render { declarations = [ deep ]; } == "let y on ;" + lib.concatStrings (lib.replicate 2048 " let x ;");
 assert api.render { inherit declarations; } == merged.text;

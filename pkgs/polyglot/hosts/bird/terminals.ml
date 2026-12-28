@@ -181,7 +181,7 @@ let classify ~punctuation ~literals ~constants ~max_length ~quoted ~bare ~args
 ;;
 
 let read source (build : Build.t) (evidence : Evidence.t) =
-  let punctuation, _ = evidence.lexer.punctuation in
+  let punctuation = evidence.lexer.punctuation in
   let operators = List.map (fun (t, w, _) -> t, w) evidence.lexer.operators in
   let bare, args = methods source in
   let keywords = List.map (fun (t, w, _) -> t, w) build.keywords in

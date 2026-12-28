@@ -183,7 +183,8 @@ let invalid () =
 ;;
 
 let text =
-  { skip = "\"[^\"\n]*\"|#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
+  { string = "\"[^\"\n]*\""
+  ; comment = "#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
   ; stop = "[\"#]|/[*]|include[ \t]*\""
   }
 ;;
@@ -225,7 +226,7 @@ let native () =
   in
   List.iter
     (same statements)
-    [ "wait 5 ms;"; "wait # }\n 5 ms;"; "{ wait 5 ms; }"; "\"{\"" ];
+    [ "wait 5 ms;"; "wait # }\n 5 ms;"; "{ wait 5 ms; }"; "\"{\";" ];
   assert (
     render ~using:statements (delay (`String "wait 1 s;") "5" "ms")
     = Ok "wait 1 s; wait 5 ms ;");
@@ -240,58 +241,96 @@ let native () =
 ;;
 
 (* follow the scanner one character at a time *)
-let enclosed ~separated text =
+let enclosed ~derives ~closes ~whole text =
   let n = String.length text in
   let at i s = i + String.length s <= n && String.sub text i (String.length s) = s in
-  let find i s =
-    let rec go i = if i >= n then None else if at i s then Some i else go (i + 1) in
-    go i
+  let rec find i s = if i >= n then None else if at i s then Some i else find (i + 1) s in
+  let rec opens i =
+    i >= n || text.[i] = '"' || ((text.[i] = ' ' || text.[i] = '\t') && opens (i + 1))
   in
-  let rec included i =
-    if i < n && (text.[i] = ' ' || text.[i] = '\t') then included (i + 1) else at i "\""
-  in
-  let rec scan i depth =
+  let rec scan i depth ending =
+    let hidden close =
+      match find (i + String.length close) close with
+      | Some j -> scan (j + String.length close) depth ending
+      | None -> false
+    in
+    let word i = scan i depth `Word in
     if i >= n
-    then depth = 0
+    then
+      depth = 0
+      && (List.mem ending [ `Block; `Separator ] || (ending = `Word && not closes))
     else (
-      let after close =
-        match find (i + String.length close) close with
-        | Some j -> scan (j + String.length close) depth
-        | None -> false
-      in
       match text.[i] with
+      | ' ' | '\t' | '\n' -> scan (i + 1) depth ending
+      | '#' -> hidden "\n"
+      | '/' when at i "/*" -> hidden "*/"
+      | ';' when depth = 0 && ending = `Block && derives ';' -> scan (i + 1) 0 `Separator
+      | _ when depth = 0 && (not whole) && List.mem ending [ `Block; `Separator ] -> false
       | '"' ->
         (match find (i + 1) "\"", find (i + 1) "\n" with
          | Some j, Some k when k < j -> false
-         | Some j, _ -> scan (j + 1) depth
+         | Some j, _ -> word (j + 1)
          | None, _ -> false)
-      | '#' ->
-        (match find i "\n" with
-         | Some j -> scan (j + 1) depth
-         | None -> false)
-      | '/' when at i "/*" -> after "*/"
-      | 'i' when at i "include" && included (i + 7) -> false
-      | '{' -> scan (i + 1) (depth + 1)
-      | '}' -> depth > 0 && scan (i + 1) (depth - 1)
-      | ';' -> (depth > 0 || separated) && scan (i + 1) depth
-      | _ -> scan (i + 1) depth)
+      | 'i' when at i "include" && opens (i + 7) -> false
+      | '{' when depth = 0 && not (derives '{') -> false
+      | '(' | '[' | '{' -> scan (i + 1) (depth + 1) `Word
+      | (')' | ']' | '}') when depth = 0 -> false
+      | '}' when depth = 1 -> scan (i + 1) 0 `Block
+      | ')' | ']' | '}' -> scan (i + 1) (depth - 1) `Word
+      | (',' | ';') when depth > 0 -> word (i + 1)
+      | (',' | ';') as c ->
+        derives c && scan (i + 1) 0 (if c = ';' then `Separator else `Word)
+      | _ -> word (i + 1))
   in
-  String.trim text <> "" && scan 0 0
+  scan 0 0 `Blank
 ;;
 
 let isolation =
   let open QCheck2 in
-  let check = Lexical.enclosed ~skip:text.skip ~stop:text.stop in
+  let check =
+    Lexical.enclosed ~string:text.string ~comment:text.comment ~stop:text.stop
+  in
   let piece =
     Gen.oneof_list
-      [ "{"; "}"; ";"; "\""; "#"; "\n"; "/"; "*"; "/*"; "*/"; "include"; " "; "x" ]
+      [ "{"
+      ; "}"
+      ; "("
+      ; ")"
+      ; "["
+      ; "]"
+      ; ","
+      ; ";"
+      ; "\""
+      ; "#"
+      ; "\n"
+      ; "/"
+      ; "*"
+      ; "/*"
+      ; "*/"
+      ; "include"
+      ; " "
+      ; "x"
+      ; "{ x; }"
+      ; "[ x ]"
+      ]
   in
   Test.make
     ~count:20000
     ~name:"native text agrees with a scanner"
-    ~print:Print.(pair bool string)
-    Gen.(pair bool (map (String.concat "") (list_size (int_bound 12) piece)))
-    (fun (separated, text) -> check ~separated text = enclosed ~separated text)
+    ~print:Print.(pair (list string) string)
+    Gen.(
+      pair
+        (map
+           (List.filter_map Fun.id)
+           (flatten_list
+              (List.map (fun s -> option (pure s)) [ "{"; ","; ";"; "closes"; "whole" ])))
+        (map (String.concat "") (list_size (int_bound 12) piece)))
+    (fun (flags, text) ->
+       let has s = List.mem s flags in
+       let closes = has "closes"
+       and whole = has "whole" in
+       check ~derives:has ~closes ~whole text
+       = enclosed ~derives:(fun c -> has (String.make 1 c)) ~closes ~whole text)
 ;;
 
 let yields =

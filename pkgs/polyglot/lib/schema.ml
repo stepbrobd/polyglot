@@ -45,9 +45,9 @@ let form
 
 let data t = t.data
 
-let render_syntax t ~at ~start value =
+let render_syntax ?(whole = false) t ~at ~start value =
   match t.syntax with
-  | Some syntax -> syntax.render ~at ~start value
+  | Some syntax -> syntax.render ~whole ~at ~start value
   | None -> Source.fail "%s: missing grammar for %s" at start
 ;;
 

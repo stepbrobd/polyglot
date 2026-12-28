@@ -79,7 +79,8 @@ type production =
 (* patterns for the lexemes whose characters have no structure, and for what native text
    cannot contain outside them *)
 type text =
-  { skip : string
+  { string : string
+  ; comment : string
   ; stop : string
   }
 

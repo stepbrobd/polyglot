@@ -4,7 +4,7 @@ module Index = Map.Make (String)
 module Names = Set.Make (String)
 
 type renderer =
-  { render : at:string -> start:string -> Json.t -> lexeme list
+  { render : whole:bool -> at:string -> start:string -> Json.t -> lexeme list
   ; reserved : string -> string -> bool
   }
 
@@ -54,21 +54,11 @@ let check_graph starts tokens rules table matchers =
     Source.fail "unreachable or unproductive production %s -> %s" p.lhs p.tag)
 ;;
 
-(* the rules that derive a separator outside braces *)
-let separated table =
-  let within found parts =
-    let step (depth, seen) = function
-      | D.Fixed { spelling = "{"; _ } -> depth + 1, seen
-      | D.Fixed { spelling = "}"; _ } -> depth - 1, seen
-      | D.Fixed { spelling = ";"; _ } -> depth, seen || depth = 0
-      | D.Slot k -> depth, seen || (depth = 0 && Names.mem k found)
-      | _ -> depth, seen
-    in
-    snd (List.fold_left step (0, false) parts)
-  in
+(* the rules with a property that they pass on to the rules that use them *)
+let least table holds =
   let rec grow found =
     let add k branches found =
-      if Index.exists (fun _ parts -> within found parts) branches
+      if Index.exists (fun _ parts -> holds found parts) branches
       then Names.add k found
       else found
     in
@@ -76,6 +66,39 @@ let separated table =
     if Names.equal next found then found else grow next
   in
   grow Names.empty
+;;
+
+(* the rules that derive a token outside brackets *)
+let deriving table token =
+  least table (fun found parts ->
+    let step (depth, seen) = function
+      | D.Fixed { spelling; _ } ->
+        depth + Lexical.nesting spelling, seen || (depth = 0 && spelling = token)
+      | D.Slot k -> depth, seen || (depth = 0 && Names.mem k found)
+      | D.Silent -> depth, seen
+    in
+    snd (List.fold_left step (0, false) parts))
+;;
+
+(* the rules that can end without a separator or a block. A final symbol can be empty *)
+let unfinished table =
+  let nullable =
+    least table (fun found ->
+      List.for_all (function
+        | D.Silent -> true
+        | D.Slot k -> Names.mem k found
+        | D.Fixed _ -> false))
+  in
+  let rec ends found = function
+    | [] -> false
+    | D.Silent :: rest -> ends found rest
+    | D.Fixed { spelling; _ } :: _ -> not (List.mem spelling [ ";"; "}" ])
+    | D.Slot k :: rest ->
+      (not (Index.mem k table))
+      || Names.mem k found
+      || (Names.mem k nullable && ends found rest)
+  in
+  least table (fun found parts -> ends found (List.rev parts))
 ;;
 
 let compile ~check ~starts ~reserved grammar : renderer =
@@ -124,16 +147,31 @@ let compile ~check ~starts ~reserved grammar : renderer =
   let lookup k tag = Option.bind (Index.find_opt k table) (Index.find_opt tag) in
   let native =
     match grammar.text with
-    | None -> fun _ _ -> false
-    | Some { skip; stop } ->
-      let enclosed = Lexical.enclosed ~skip ~stop in
-      let separated = separated table in
-      fun k s -> valid s && enclosed ~separated:(Names.mem k separated) s
+    | None -> fun ~whole:_ _ _ -> false
+    | Some { string; comment; stop } ->
+      let enclosed = Lexical.enclosed ~string ~comment ~stop in
+      let sets = List.map (fun token -> token, deriving table token) [ "{"; ","; ";" ] in
+      let unfinished = unfinished table in
+      fun ~whole k s ->
+        let derives token = Names.mem k (List.assoc token sets) in
+        valid s && enclosed ~derives ~closes:(not (Names.mem k unfinished)) ~whole s
+  in
+  (* a string after such a token would complete an include *)
+  let reaches =
+    match grammar.text with
+    | None -> fun _ -> false
+    | Some { stop; _ } ->
+      let stop = Lexical.compile stop in
+      fun spelling -> stop (spelling ^ "\"")
   in
   (* native text takes the place of a tree and the host parses it *)
-  let scan k spelling =
-    let accepts = Option.value (Index.find_opt k matchers) ~default:(native k) in
-    if accepts spelling then Some { spelling; symbol = Some k } else None
+  let scan ~whole k spelling =
+    let accepts =
+      match Index.find_opt k matchers with
+      | Some matches -> matches spelling && not (reaches spelling)
+      | None -> native ~whole k spelling
+    in
+    if accepts then Some { spelling; symbol = Some k } else None
   in
   let literals id =
     let add _ parts set =
@@ -149,8 +187,14 @@ let compile ~check ~starts ~reserved grammar : renderer =
     | Some words -> Names.mem word words
     | None -> Source.fail "unknown reserved word group %s" id
   in
-  let render ~at ~start value =
-    match D.render lookup scan start (decode at value) with
+  let render ~whole ~at ~start value =
+    let tree = decode at value in
+    let whole =
+      match tree with
+      | D.Leaf _ -> whole
+      | D.Branch _ -> false
+    in
+    match D.render lookup (scan ~whole) start tree with
     | Some words -> words
     | None -> Source.fail "%s: invalid derivation for %s" at start
   in

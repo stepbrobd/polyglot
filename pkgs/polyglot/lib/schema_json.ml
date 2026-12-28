@@ -31,7 +31,10 @@ module Encode = struct
       in
       `Assoc (tag @ [ "symbols", list string p.symbols; "origin", origin p.origin ])
     in
-    let text { skip; stop } = `Assoc [ "skip", string skip; "stop", string stop ] in
+    let text t =
+      `Assoc
+        [ "string", string t.string; "comment", string t.comment; "stop", string t.stop ]
+    in
     `Assoc
       ([ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
        @ optional "text" text g.text)
@@ -231,8 +234,8 @@ module Decode = struct
     in
     let rule (name, choices) = name, items name (production name) choices in
     let text value =
-      let r = record "text" [ "skip"; "stop" ] value in
-      { skip = string "skip" (r "skip"); stop = string "stop" (r "stop") }
+      let r = record "text" [ "string"; "comment"; "stop" ] value in
+      { string = text r "string"; comment = text r "comment"; stop = text r "stop" }
     in
     { tokens = List.map token (fields "tokens" (r "tokens"))
     ; rules = List.map rule (fields "rules" (r "rules"))

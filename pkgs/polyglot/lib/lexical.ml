@@ -41,27 +41,62 @@ let compile ?(witness = false) pattern =
   matches
 ;;
 
-(* native text stays inside its position when its strings and comments are complete and
-   its braces balance. A separator outside braces could end the enclosing declaration *)
-let enclosed ~skip ~stop =
-  let skipped = compile skip in
+let nesting token =
+  let has = String.exists (String.contains token) in
+  if has "([{" then 1 else if has ")]}" then -1 else 0
+;;
+
+type ending =
+  | Blank
+  | Unfinished
+  | Block
+  | Separator
+
+(* Native text must not leave its position, so its strings, comments and brackets are
+   complete. Outside brackets a comma, a separator or a block needs a rule that derives one.
+   The latter two end the text, unless it is a [whole] statement in a list, where others can
+   follow. A rule that [closes] always ends that way, and so must its text. *)
+let enclosed ~string ~comment ~stop =
+  let quoted = compile string
+  and hidden = compile comment in
   let pieces =
-    Re.compile (Re.longest (Re.alt [ parse skip; parse stop; Re.set "{};" ]))
+    Re.compile
+      (Re.longest (Re.alt [ parse string; parse comment; parse stop; Re.set "()[]{},;" ]))
   in
-  fun ~separated text ->
-    let step depth piece =
-      match depth, piece with
-      | None, _ | _, `Text _ -> depth
-      | Some n, `Delim groups ->
-        (match Re.Group.get groups 0 with
-         | "{" -> Some (n + 1)
-         | "}" when n > 0 -> Some (n - 1)
-         | ";" when n > 0 || separated -> depth
-         | piece when skipped piece -> depth
-         | _ -> None)
+  fun ~derives ~closes ~whole text ->
+    let step state piece =
+      let token =
+        match piece with
+        | `Text s -> if String.trim s = "" then None else Some ""
+        | `Delim groups ->
+          let s = Re.Group.get groups 0 in
+          if hidden s then None else Some s
+      in
+      match state, token with
+      | None, _ | _, None -> state
+      | Some (0, Separator), _ when not whole -> None
+      | Some (0, Block), Some token when (not whole) && token <> ";" -> None
+      | Some (depth, _), Some token ->
+        (match token, nesting token with
+         | "{", _ when depth = 0 && not (derives "{") -> None
+         | ("," | ";"), _ when depth > 0 -> state
+         | ";", _ when derives ";" -> Some (0, Separator)
+         | ",", _ when derives "," -> Some (0, Unfinished)
+         | ("," | ";"), _ -> None
+         | "}", _ when depth = 1 -> Some (0, Block)
+         | _ when token = "" || quoted token -> Some (depth, Unfinished)
+         | _, 0 -> None
+         | _, change ->
+           if depth + change < 0 then None else Some (depth + change, Unfinished))
     in
-    String.trim text <> ""
-    && List.fold_left step (Some 0) (Re.split_full pieces text) = Some 0
+    (* a string can follow, which would complete an open string or include *)
+    match List.rev (Re.split_full pieces (text ^ "\"")) with
+    | `Delim quote :: rest when Re.Group.get quote 0 = "\"" ->
+      (match List.fold_left step (Some (0, Blank)) (List.rev rest) with
+       | Some (0, (Block | Separator)) -> true
+       | Some (0, Unfinished) -> not closes
+       | _ -> false)
+    | _ -> false
 ;;
 
 (* Backslashes are preserved except for the one immediately escaping a quote.

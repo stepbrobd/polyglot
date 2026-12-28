@@ -61,9 +61,9 @@ assert lib.all (place: rejects (text [ units logs { inherit place; } ])) [
 # a statement without arguments is absent when false, so it replaces no other spelling
 assert api.render { switch = false; } == "";
 assert (api.eval [{ settings.switch = false; }]).declared == { };
-assert text [ { plain = lib.mkForce false; first = "x"; } ] == "first x;";
-assert text [ { plain = lib.mkForce true; first = "x"; } ] == "plain;";
-assert text [ { plain = true; first = lib.mkForce "x"; } ] == "first x;";
+assert text [{ plain = lib.mkForce false; first = "x"; }] == "first x;";
+assert text [{ plain = lib.mkForce true; first = "x"; }] == "plain;";
+assert text [{ plain = true; first = lib.mkForce "x"; }] == "first x;";
 assert text [{ changes = [{ plain = true; } { first = "x"; } { plain = true; }]; }] == "plain; first x; plain;";
 assert lib.all (settings: rejects (text [ settings ])) [
   { switch = { }; }
@@ -93,6 +93,8 @@ assert text [{ log = [ "a" ]; first = lib.mkDefault "x"; place = [ "first" "log"
 assert text [{ log = [ "a" ]; first = lib.mkDefault "x"; place = [ "second" "first" "log" ]; } { second = "y"; }]
   == "second y; log a;";
 assert rejects (text [{ first = "x"; place = [ "second" ]; }]);
+# or a statement that another module turns off
+assert text [{ log = [ "a" ]; switch = lib.mkDefault true; place = [ "switch" "log" ]; } { switch = false; }] == "log a;";
 # a definition can depend on another spelling of its destination and never evaluates a replaced value
 assert text [{ first = "x"; } ({ config, ... }: { settings.changes = lib.mkIf (config.settings.first == null) [{ first = "y"; }]; })]
   == "first x;";

@@ -3,7 +3,7 @@ open Polyglot_flex
 
 type t =
   { source : Polyglot_flex.t
-  ; punctuation : Re.re * Schema.origin
+  ; punctuation : Re.re
   ; operators : (string * string * Schema.origin) list
   ; text : Schema.text option
   }
@@ -11,30 +11,43 @@ type t =
 (* only strings and comments hide a brace or separator. An included file could contain
    anything, and an unterminated string or comment would reach past the text *)
 let native (source : Polyglot_flex.t) =
-  let enter = Re.Perl.compile_pat {|\bBEGIN\(([A-Z]+)\)|} in
+  let enter = Re.Perl.compile_pat {|\b(?:BEGIN|yy_push_state)\(([A-Z]+)\)|} in
+  let hidden = Re.Perl.compile_pat "^<[A-Z,]*(?:QUOTED|COMMENT|CCOMM)" in
   let transition r =
-    Re.all enter (Polyglot_c.active r.action)
-    |> List.map (fun m -> r.pattern, Re.Group.get m 1)
+    match Re.all enter (Polyglot_c.active r.action) with
+    | [] when Re.execp hidden r.pattern -> [ r.pattern, "" ]
+    | states -> List.map (fun m -> r.pattern, Re.Group.get m 1) states
   in
   if
-    List.sort compare (List.concat_map transition source.rules)
-    = List.sort
-        compare
-        [ {|^{WHITE}*include{WHITE}*\"|}, "INCLUDE"
-        ; {|<INCLUDE>[^"\n]+["]{WHITE}*;|}, "INITIAL"
-        ; {|[']|}, "APOSTROPHED"
-        ; {|<APOSTROPHED>[']|}, "INITIAL"
-        ; {|["]|}, "QUOTED"
-        ; {|<QUOTED>["]|}, "INITIAL"
-        ; "#", "COMMENT"
-        ; {|<COMMENT>\n|}, "INITIAL"
-        ; {|\/\*|}, "CCOMM"
-        ; {|<CCOMM>\*\/|}, "INITIAL"
-        ; {|<CLI>(.|\n)|}, "INITIAL"
-        ]
+    String.includes ~affix:"\nWHITE [ \\t]\n" source.active
+    && List.sort compare (List.concat_map transition source.rules)
+       = List.sort
+           compare
+           [ {|^{WHITE}*include{WHITE}*\"|}, "INCLUDE"
+           ; {|<INCLUDE>[^"\n]+["]{WHITE}*;|}, "INITIAL"
+           ; {|[']|}, "APOSTROPHED"
+           ; {|<APOSTROPHED>[']|}, "INITIAL"
+           ; {|["]|}, "QUOTED"
+           ; {|<QUOTED>["]|}, "INITIAL"
+           ; {|<QUOTED>\n|}, ""
+           ; "<QUOTED><<EOF>>", ""
+           ; "<QUOTED>.", ""
+           ; "#", "COMMENT"
+           ; {|<COMMENT>\n|}, "INITIAL"
+           ; "<COMMENT>.", ""
+           ; "<INITIAL,COMMENT><<EOF>>", ""
+           ; {|\/\*|}, "CCOMM"
+           ; {|<CCOMM>\*\/|}, "INITIAL"
+           ; {|<CCOMM>\n|}, ""
+           ; {|<CCOMM>\/\*|}, ""
+           ; "<CCOMM><<EOF>>", ""
+           ; "<CCOMM>.", ""
+           ; {|<CLI>(.|\n)|}, "INITIAL"
+           ]
   then
     Some
-      { Schema.skip = "\"[^\"\n]*\"|#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
+      { Schema.string = "\"[^\"\n]*\""
+      ; comment = "#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
       ; stop = "[\"#]|/[*]|include[ \t]*\""
       }
   else None
@@ -87,7 +100,7 @@ let read text =
       else Source.fail "unsupported BIRD pattern %S returning %s" raw name
   in
   { source
-  ; punctuation = punctuation, chars.origin
+  ; punctuation
   ; operators = List.filter_map read source.rules
   ; text = native source
   }

@@ -33,13 +33,19 @@ let
   literal = scoped: path: text:
     if !scoped && declared == { } then [ ] else
     lib.concatMap (keyword scoped path) (builtins.split "[^a-zA-Z_0-9]+" text);
-  # BIRD parses native text, so its words only suggest an order
+  # BIRD parses native text, so its words only suggest an order. A function needs a call
   mention = path: text:
     if declared == { } then [ ] else
     lib.concatMap
-      (word: lib.optional (builtins.isList word && declared ? ${unquoted (builtins.head word)})
-        { mentioned = unquoted (builtins.head word); inherit path; })
-      (lib.concatMap (builtins.split "('[^'\n]*'|[a-zA-Z_0-9]+)") (syntax.outside text));
+      (groups:
+        let
+          name = unquoted (builtins.elemAt groups 1);
+          called = builtins.elemAt groups 3 != null;
+        in
+        lib.optional (builtins.head groups == null && declared ? ${name} && (called || declared.${name}.form.name != "function"))
+          { mentioned = name; inherit path; })
+      (builtins.filter builtins.isList
+        (lib.concatMap (builtins.split "([.][[:space:]]*)?('[^'\n]*'|[a-zA-Z_0-9]+)([[:space:]]*([(]))?") (syntax.outside text)));
   unquoted = word:
     let name = builtins.match "'(.*)'" word; in if name == null then word else builtins.head name;
   # the first word after a dot belongs to the method scope
@@ -87,7 +93,7 @@ let
           if arg.kind == "block" then lib.concatMap child value
           else if builtins.elem value (arg.alternatives or [ ]) then literal scoped at value
           else if arg.kind == "syntax" then
-            lib.optionals (declared != { }) (phrase scoped at (syntax.lexemes arg.start value))
+            lib.optionals (declared != { }) (phrase scoped at (syntax.lexemes arg value))
           else if arg.kind == "boolean" then literal scoped at (if value then arg.yes else arg.no)
           else if arg.kind == "enum" then literal scoped at value
           else if arg.kind == "symbol" then
@@ -150,8 +156,12 @@ let
     let a = builtins.elemAt items i; b = builtins.elemAt items j; in
     i < j && (a.listed && b.listed || a.name == null && b.name == null);
   required = ref: !(ref.preferred or false);
-  before = kept: i: j: tied i j
-    || lib.any (ref: ref.name == (builtins.elemAt items i).name && (required ref || builtins.elem ref kept)) (builtins.elemAt edges j);
+  # the declarations that each one needs or prefers first
+  targets = select: map (uses: map (ref: declared.${ref.name}.index) (builtins.filter (ref: select ref && declared ? ${ref.name}) uses)) edges;
+  needs = targets required;
+  wants = targets (ref: !required ref);
+  after = kept: i: builtins.elemAt needs i ++ kept.${toString i} or [ ];
+  before = kept: i: j: tied i j || builtins.elem i (after kept j);
   indices = map (item: item.index) items;
   ready = i: lib.all
     (ref:
@@ -162,13 +172,27 @@ let
   order =
     let
       sorted = kept: lib.toposort (before kept) indices;
-      preferences = builtins.filter (ref: !required ref) (lib.concatLists edges);
+      all = builtins.listToAttrs (lib.imap0 (i: lib.nameValuePair (toString i)) wants);
+      # the previous declaration with a given order
+      chain = select:
+        let rows = builtins.filter (i: select (builtins.elemAt items i)) indices; in
+        builtins.listToAttrs (lib.zipListsWith (i: j: lib.nameValuePair (toString j) [ i ]) rows (lib.drop 1 rows));
+      listed = chain (item: item.listed);
+      unnamed = chain (item: item.name == null);
+      earlier = kept: i: map (step: step.key) (builtins.genericClosure {
+        startSet = [{ key = i; }];
+        operator = { key }: map (key: { inherit key; })
+          (after kept key ++ listed.${toString key} or [ ] ++ unnamed.${toString key} or [ ]);
+      });
       # keep each preference that closes no cycle with the previous ones
-      extend = kept: ref: if sorted (kept ++ [ ref ]) ? result then kept ++ [ ref ] else kept;
+      extend = kept: { user, target }:
+        if builtins.elem user (earlier kept target) then kept
+        else kept // { ${toString user} = kept.${toString user} or [ ] ++ [ target ]; };
+      preferences = lib.concatLists (lib.imap0 (user: map (target: { inherit user target; })) wants);
     in
     if lib.all ready indices then { result = indices; }
-    else if sorted preferences ? result then sorted preferences
-    else sorted (lib.foldl' extend [ ] preferences);
+    else if sorted all ? result then sorted all
+    else sorted (lib.foldl' extend { } preferences);
   # a keyword can become a constant after dependency sorting
   rank = builtins.listToAttrs (lib.imap0 (position: i: lib.nameValuePair (toString i) position) order.result);
   unshadowed = i: lib.all

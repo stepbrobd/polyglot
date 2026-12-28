@@ -58,6 +58,32 @@ assert lib.all (value: lib.hasInfix value (text value)) [
   "/** } **/ accept; /* \" */"
   "bgp_med = 4 / 2; accept;"
 ];
+# a value ends with its separator or block, so no other statement can follow
+assert lib.all (settings: rejects (root.render settings)) [
+  { function.sample = result "1" // { return = "int { return 1; } function other() -> int"; }; }
+  { function.sample = result "1" // { args = [{ name = "x"; type = "int y) { } function other(int"; }]; }; }
+  { filter.sample.exec = [{ cmd = [{ "IF term THEN cmd" = [ "true" "accept; reject;" ]; }]; }]; }
+  # the printed neighbors form an include
+  { log = [{ destination = "syslog\ninclude"; mask = "\"other.conf\""; }]; }
+  { syntax.define.sample = { "term '+' term" = [ "1 +\n" { symbol = [{ CF_SYM_KNOWN = [ "include" ]; }]; } ]; }; }
+];
+# a command that is empty or unfinished would take the next one
+assert lib.all (value: rejects (text value)) [ [ "if false then" "reject;" ] [ "accept" ] [ "# accept;\n" ] ];
+assert lib.all (value: rejects (text [{ cmd = [{ "IF term THEN cmd" = [ "true" value ]; }]; }])) [ "/* none */" "if true then" ];
+assert rejects (root.render { syntax.define.sample = { constant = [{ "'(' term ')'" = [ "1) - (1" ]; }]; }; });
+assert rejects (root.render { protocol.static.pool.statements = [ "route 192.0.2.0/24 unreachable" "ipv4;" ]; });
+# the next setting would complete the last statement and mislead the peer query
+assert rejects (bgp.render { statements = [ "keepalive time 91; min" ]; hold-time = 90; order = [ "statements" "hold-time" ]; });
+assert lib.hasInfix "keepalive time 91; min hold time 5;" (bgp.render { statements = [ "keepalive time 91; min hold time 5;" ]; });
+# brackets hold blocks and separators
+assert lib.all (value: lib.hasInfix value (root.render { syntax.define.sample = value; })) [
+  "[ 10.0.0.0/8{8,32}, 192.168.0.0/16{16,32} ]"
+  "(1 + 2) * 3 # three\n"
+];
+assert lib.hasInfix "where net ~ [ 10.0.0.0/8{16,24} ];" (policy { where = "net ~ [ 10.0.0.0/8{16,24} ]"; });
+assert lib.hasInfix "{ restrict; };" (root.render { cli = [{ socket = "/run/bird.ctl"; options = "{ restrict; };"; }]; });
+assert rejects (policy { inline = "{ accept; }; import table on"; });
+assert lib.hasInfix "import filter { accept; };" (policy { inline = "{ accept; }"; });
 # a separator could end the statement that contains a value
 assert rejects (policy { where = "true; import table on"; });
 assert lib.hasInfix "import where true;" (policy { where = "true"; });
@@ -77,6 +103,10 @@ assert lib.hasInfix "password SECRET;"
 assert names { function = { first = result "second()"; second = result "1"; }; } == [ "second" "first" ];
 assert names { function = { first = result "'second'()"; second = result "1"; }; } == [ "second" "first" ];
 assert names { function = { first = result "1 /* second */"; second = result "first()"; }; } == [ "first" "second" ];
+# only a call names a function
+assert names { function = { first = { return = "int"; exec = [ "int second; second = 1; return second;" ]; }; second = result "first()"; }; }
+  == [ "first" "second" ];
+assert names { function = { first = result "net.len"; len = result "first()"; }; } == [ "first" "len" ];
 assert names { function.first = result "second" // { args = [{ name = "second"; type = "int"; }]; }; function.second = result "1"; }
   == [ "first" "second" ];
 inspect [{ settings = base // sample; }]
