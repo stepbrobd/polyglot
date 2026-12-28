@@ -1,4 +1,4 @@
-{ lib, name, eval, rejects, documents }:
+{ lib, name, eval, evalOnly, rejects, documents }:
 let
   routing = (import ../../../../examples/bird/routing.nix { inherit lib; }).services.bird;
   transit = (import ../../../../examples/bird/transit.nix).services.bird;
@@ -34,8 +34,9 @@ let
   signature.settings.function.adjusted_med = { inherit (adjusted_med) return args vars; };
   body.settings.function.adjusted_med = { inherit (adjusted_med) exec; };
   cfg = named.config.services.bird;
-  query = defs: (eval defs).config.services.bird.resolved;
-  addresses = defs: import ../../../../examples/bird/peers.nix { inherit lib; } (eval defs).config.services.bird.peers;
+  service = defs: (evalOnly "services/networking/bird.nix" defs).config.services.bird;
+  query = defs: (service defs).resolved;
+  addresses = defs: import ../../../../examples/bird/peers.nix { inherit lib; } (service defs).peers;
   fromTemplate = [
     upstream
     transit6
@@ -57,14 +58,14 @@ let
     "};"
     "}"
   ];
-  get = defs: (eval defs).config.services.bird.config;
+  get = defs: (service defs).config;
   handwritten.config = "router id 192.0.2.1;";
   other.package = if name == "bird2" then named.pkgs.bird3 else named.pkgs.bird2;
 in
 assert protocol.bgp.transit6.local.as.value == 64512;
 assert protocol.bgp.transit6.hold-time.value == 30;
 assert addresses fromTemplate == { neighbors = [ "2001:db8::1" ]; sources = [ "2001:db8::2" ]; };
-assert (eval fromTemplate).config.services.bird.peers.transit6.neighbor == { address = "2001:db8::1"; as = 64513; port = 179; peer-type = null; };
+assert (service fromTemplate).peers.transit6.neighbor == { address = "2001:db8::1"; as = 64513; port = 179; peer-type = null; };
 assert (query [ handwritten ]).membership.state == "unknown";
 assert rejects (addresses [ handwritten ]);
 # an included file can add peers but does not hide the declared ones

@@ -1,15 +1,18 @@
 { nixpkgs, system, name, host, module, option ? "settings" }:
 let
   lib = import (nixpkgs + "/lib");
+  pkgs = import nixpkgs { inherit system; };
+  modules = definitions: [ module { services.${host}.enable = true; } ]
+    ++ map (value: if builtins.isFunction value then value else { services.${host} = value; }) definitions;
   eval = definitions: import (nixpkgs + "/nixos/lib/eval-config.nix") {
     inherit system;
-    modules = [
-      module
-      {
-        system.stateVersion = "26.11";
-        services.${host}.enable = true;
-      }
-    ] ++ map (value: if builtins.isFunction value then value else { services.${host} = value; }) definitions;
+    modules = [{ system.stateVersion = "26.11"; nixpkgs = { inherit pkgs; }; }] ++ modules definitions;
+  };
+  # a complete system takes five times the memory, which CI limits. Cases that only read the
+  # options of the service evaluate its stock module and ignore what that sets elsewhere
+  evalOnly = stock: definitions: lib.evalModules {
+    modules = [ (nixpkgs + "/nixos/modules/${stock}") { _module = { args = { inherit pkgs; }; check = false; }; } ]
+      ++ modules definitions;
   };
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
   documents = sys: path: id: origin:
@@ -22,5 +25,5 @@ let
     field != null && lib.hasInfix id field.description && lib.hasInfix origin field.description;
 in
 import (./. + "/${host}.nix") {
-  inherit lib name rejects eval documents;
+  inherit lib name rejects eval evalOnly documents;
 }

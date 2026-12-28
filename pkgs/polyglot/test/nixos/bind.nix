@@ -1,7 +1,8 @@
-{ lib, eval, rejects, documents, ... }:
+{ lib, eval, evalOnly, rejects, documents, ... }:
 let
   inherit (import ../../../../lib/polyglot.nix { inherit lib; }) bind;
-  get = defs: (eval defs).config.services.bind;
+  nameservers = { lib, ... }: { options.networking.nameservers = lib.mkOption { default = [ ]; }; };
+  get = defs: (evalOnly "services/networking/bind.nix" ([ nameservers ] ++ defs)).config.services.bind;
   text = defs: (get defs).configFile.text;
   common.settings.options = {
     check-mx = "warn";
