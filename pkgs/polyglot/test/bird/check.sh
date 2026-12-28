@@ -76,6 +76,7 @@ jq -e '
 ' "$out/docs/options.json"
 jq -e '
   .trace["root.declarations"].verification.syntax == "Derivation.render_spec" and
+  .trace["root.declarations"].verification.pruning == "Pruning.trim_exact" and
   all(.alternatives[] | select(.scope == "config" and (.facts.rhs | index("INVALID_TOKEN") == null));
     .facts.projection.status == "constructor" and
     (.facts.projection.forms | index("root.declarations") != null)) and

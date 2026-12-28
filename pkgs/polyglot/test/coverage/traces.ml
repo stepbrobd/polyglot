@@ -194,6 +194,10 @@ let syntax () =
     "renderer"
     (`String "Derivation.render_spec")
     (field "verification" trace |> field "syntax");
+  expect
+    "grammar selection"
+    (`String "Pruning.trim_exact")
+    (field "verification" trace |> field "pruning");
   ignore (ok (Index.snapshot inspected))
 ;;
 

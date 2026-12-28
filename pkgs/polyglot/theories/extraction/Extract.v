@@ -1,8 +1,8 @@
 From Corelib Require Import Extraction ExtrOcamlBasic.
-From Polyglot Require Import Derivation Flow Grouping Observer Resolution Schedule Template.
+From Polyglot Require Import Derivation Flow Grouping Observer Pruning Resolution Schedule Template.
 
 Set Extraction Output Directory ".".
-Extraction "derivation.ml" Derivation.render.
+Extraction "derivation.ml" Derivation.render Pruning.trim.
 Extraction "flow.ml" Flow.check.
 Extraction "grouping.ml" Grouping.group.
 Extraction "observer.ml" Observer.check Observer.observe.

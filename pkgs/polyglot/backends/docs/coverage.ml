@@ -4,6 +4,7 @@ module Plan = Polyglot_nix.Plan
 
 let template = "Template.complete_spec"
 let syntax = "Derivation.render_spec"
+let pruning = "Pruning.trim_exact"
 
 let claims : Json.t =
   `Assoc
@@ -18,6 +19,12 @@ let claims : Json.t =
            succeeds exactly on finite derivations with the reported token yield. Grammar \
            extraction, whitespace, the Nix evaluator and host acceptance are outside \
            this theorem." )
+    ; ( pruning
+      , `String
+          "Given the set laws, faithful lookup and inhabited lexical classes, the \
+           extracted filter keeps exactly the productions used in finite derivations \
+           from the selected roots and preserves their render results. Host parsing and \
+           source discovery are outside this theorem." )
     ; ( template
       , `String
           "Schema.check uses the extracted Template.complete with string equality. It \
@@ -175,7 +182,8 @@ let facts plan scope f =
   ; ( "verification"
     , `Assoc
         ([ "template", `String template ]
-         @ if tree f then [ "syntax", `String syntax ] else []) )
+         @ if tree f then [ "syntax", `String syntax; "pruning", `String pruning ] else []
+        ) )
   ; ( "local"
     , `Assoc
         ([ "path", path field.path ]

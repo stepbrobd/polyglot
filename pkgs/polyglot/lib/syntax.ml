@@ -25,33 +25,30 @@ let rec decode at = function
   | _ -> Source.fail "%s: expected one production with an array of children or a token" at
 ;;
 
-(* every slot must admit a finite derivation, including mutually recursive rules *)
-let check_graph starts tokens rules =
+(* every published alternative must occur in a complete derivation *)
+let check_graph starts tokens rules table matchers =
   List.iter
     (fun k -> if not (Index.mem k rules) then Source.fail "unknown grammar start %S" k)
     starts;
-  let edges =
-    Index.fold
-      (fun lhs branches acc ->
-         List.fold_left (fun acc p -> (lhs, p.symbols) :: acc) acc branches)
-      rules
-      []
+  let collect lhs branches (rows, used) =
+    if branches = [] then Source.fail "empty grammar rule %S" lhs;
+    let add (rows, used) (p : production) =
+      let body = Index.find p.tag (Index.find lhs table) in
+      let row = D.{ lhs; tag = p.tag; body } in
+      row :: rows, List.fold_left (fun s key -> Names.add key s) used p.symbols
+    in
+    List.fold_left add (rows, used) branches
   in
-  let terminal k =
-    if Index.mem k tokens
-    then true
-    else if Index.mem k rules
-    then false
-    else Source.fail "unknown grammar symbol %S" k
-  in
-  let productive = Derivable.productive ~terminal edges in
-  let reached = Derivable.reachable ~starts edges in
-  let check k _ =
-    if not (reached k) then Source.fail "unreachable grammar symbol %S" k;
-    if not (productive k) then Source.fail "unproductive grammar symbol %S" k
-  in
-  Index.iter check tokens;
-  Index.iter check rules
+  let rows, used = Index.fold collect rules ([], Names.empty) in
+  Index.iter
+    (fun k _ -> if not (Names.mem k used) then Source.fail "unused grammar token %S" k)
+    tokens;
+  let lexical key = Index.mem key matchers in
+  let kept = Derivable.trim ~starts ~lexical rows in
+  if List.compare_lengths rows kept <> 0
+  then (
+    let p = List.find (fun row -> not (List.mem row kept)) rows in
+    Source.fail "unreachable or unproductive production %s -> %s" p.lhs p.tag)
 ;;
 
 let compile ~check ~starts grammar : renderer =
@@ -60,12 +57,11 @@ let compile ~check ~starts grammar : renderer =
   Index.iter
     (fun k _ -> if Index.mem k tokens then Source.fail "ambiguous grammar symbol %S" k)
     rules;
-  check_graph starts tokens rules;
   let token name = function
     | Fixed s ->
       if not (valid s) then Source.fail "invalid fixed token %S" name;
       None
-    | Pattern pattern -> Some (Lexical.compile pattern)
+    | Pattern pattern -> Some (Lexical.compile ~witness:true pattern)
     | Choices choices ->
       let words = Names.of_list choices in
       if
@@ -80,7 +76,9 @@ let compile ~check ~starts grammar : renderer =
     match Index.find_opt k tokens with
     | Some (Fixed "") -> D.Silent
     | Some (Fixed word) -> D.Fixed word
-    | _ -> D.Slot k
+    | Some _ -> D.Slot k
+    | None when Index.mem k rules -> D.Slot k
+    | None -> Source.fail "unknown grammar symbol %S" k
   in
   let alternatives lhs branches =
     List.fold_left
@@ -93,6 +91,7 @@ let compile ~check ~starts grammar : renderer =
       branches
   in
   let table = Index.mapi alternatives rules in
+  check_graph starts tokens rules table matchers;
   let lookup k tag = Option.bind (Index.find_opt k table) (Index.find_opt tag) in
   let accept k value =
     Option.fold ~none:false ~some:(fun test -> test value) (Index.find_opt k matchers)

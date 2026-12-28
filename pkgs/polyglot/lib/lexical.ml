@@ -1,5 +1,5 @@
 (* Patterns come from the compiler. Both printers use the common POSIX subset. *)
-let compile pattern =
+let compile ?(witness = false) pattern =
   try
     (* Re.Posix excludes LF from negated classes even without REG_NEWLINE *)
     let posix = Re.Posix.re pattern in
@@ -10,7 +10,27 @@ let compile pattern =
     in
     let re = Re.compile (Re.whole_string (Re.no_group expr)) in
     if Re.execp re "" then Source.fail "empty lexeme admitted by %S" pattern;
-    fun s -> Re.execp re s
+    let matches s = Re.execp re s in
+    if witness
+    then (
+      (* Re.witness ignores assertions and can choose a zero byte for a class *)
+      let candidate =
+        try Re.witness expr with
+        | Invalid_argument _ | Assert_failure _ -> Source.fail "cannot witness %S" pattern
+      in
+      let rec valid c =
+        let word =
+          String.map
+            (function
+              | '\000' -> Char.chr c
+              | v -> v)
+            candidate
+        in
+        (String.is_valid_utf_8 word && matches word)
+        || (c < 127 && String.contains candidate '\000' && valid (c + 1))
+      in
+      if not (valid 1) then Source.fail "no checked token for pattern %S" pattern);
+    matches
   with
   | Re.Posix.Parse_error
   | Re.Posix.Not_supported

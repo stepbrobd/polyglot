@@ -46,17 +46,21 @@ module By_name = Map.Make (String)
 
 let reachable ?(keep = fun _ -> true) report =
   let rules = List.filter (fun p -> p.lhs <> "$accept" && keep p) report.productions in
-  (* A removed production can leave a recursive group without a base case.
-     Keep its names in the nonterminal set so they never become lexer tokens. *)
+  (* a declared nonterminal with no remaining rules cannot become a token *)
   let variables =
-    List.fold_left (fun seen p -> Names.add p.lhs seen) Names.empty report.productions
+    List.fold_left
+      (fun seen p -> Names.add p.lhs seen)
+      (Names.of_list (List.map (fun s -> s.name) report.nonterminals))
+      report.productions
   in
-  let terminal k = not (Names.mem k variables) in
-  let edges = List.map (fun p -> p.lhs, p.rhs) in
-  let productive = Polyglot.Derivable.productive ~terminal (edges rules) in
-  let live = List.filter (fun p -> List.for_all productive p.rhs) rules in
-  let reached = Polyglot.Derivable.reachable ~starts:[ report.start ] (edges live) in
-  List.filter (fun p -> reached p.lhs) live
+  let module P = Polyglot_extracted.Derivation in
+  let symbol k = if Names.mem k variables then P.Slot k else P.Fixed k in
+  let row (p : production) = P.{ lhs = p.lhs; tag = p; body = List.map symbol p.rhs } in
+  Polyglot.Derivable.trim
+    ~starts:[ report.start ]
+    ~lexical:(Fun.const false)
+    (List.map row rules)
+  |> List.map (fun p -> p.P.tag)
 ;;
 
 exception Invalid of string

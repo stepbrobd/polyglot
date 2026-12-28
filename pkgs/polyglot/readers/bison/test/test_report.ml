@@ -77,6 +77,10 @@ let () =
   let entries = rule "entries" [ "entries"; "';'"; "$@1"; "NUM"; "@2"; "sum" ] in
   assert (syntax empty = []);
   assert (syntax entries = [ 1, "entries"; 2, "';'"; 4, "NUM"; 6, "sum" ]);
+  let partial =
+    { report with productions = List.filter (fun p -> p.lhs <> "sum") report.productions }
+  in
+  assert (not (List.mem entries (reachable partial)));
   let command = rule "command" [ {|"show  & <time>"|} ] in
   assert (List.mem command (reachable report));
   let keep p = not (List.mem "CLI" p.rhs) in

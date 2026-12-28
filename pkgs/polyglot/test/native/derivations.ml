@@ -81,6 +81,10 @@ let invalid () =
     ; delay (`String "5") "2" "ms"
     ];
   let loop = production [ "stmts" ] in
+  let pattern s =
+    { grammar with tokens = ("NUMBER", Pattern s) :: List.remove_assoc "NUMBER" tokens }
+  in
+  ignore (ok (check { candidate with grammar = Some (pattern "[^ ]+") }));
   List.iter
     (fun g ->
        if Result.is_ok (check { candidate with grammar = Some g })
@@ -89,6 +93,9 @@ let invalid () =
     ; { grammar with tokens = ("stmts", Fixed "new") :: tokens }
     ; { grammar with tokens = List.remove_assoc "UNIT" tokens }
     ; { grammar with tokens = ("OTHER", Pattern ".*") :: tokens }
+    ; pattern "$a"
+    ; { grammar with tokens = ("OTHER", Fixed "unused") :: tokens }
+    ; { grammar with rules = [ "stmts", [] ] }
     ; { grammar with rules = [ "stmts", [ statement; statement; production [] ] ] }
     ; { grammar with
         rules =
@@ -121,11 +128,53 @@ let yields =
     produce
 ;;
 
+(* mark each finite subtree by whether it uses a particular rule occurrence *)
+let pruning () =
+  let module P = Polyglot_extracted.Derivation in
+  let instances =
+    List.concat_map
+      (fun lhs ->
+         List.mapi
+           (fun tag rhs -> lhs, tag, rhs)
+           [ []; [ "A" ]; [ "B" ]; [ "A"; "B" ]; [ "B"; "A" ]; [ "A"; "B" ] ])
+      [ "A"; "B" ]
+  in
+  let possible rules target =
+    let rec expand known =
+      let step acc ((lhs, _, rhs) as row) =
+        let holds flag k = List.mem (k, flag) known in
+        let complete k = holds true k || holds false k in
+        if not (List.for_all complete rhs)
+        then acc
+        else (
+          let used = row = target || List.exists (holds true) rhs in
+          let skipped = row <> target && List.for_all (holds false) rhs in
+          let acc = if used then (lhs, true) :: acc else acc in
+          if skipped then (lhs, false) :: acc else acc)
+      in
+      let next = List.sort_uniq compare (List.fold_left step known rules) in
+      if next = known then List.mem ("A", true) known else expand next
+    in
+    expand []
+  in
+  let row (lhs, tag, rhs) = P.{ lhs; tag; body = List.map (fun k -> Slot k) rhs } in
+  for mask = 0 to (1 lsl List.length instances) - 1 do
+    let rules = List.filteri (fun i _ -> mask land (1 lsl i) <> 0) instances in
+    let actual =
+      Derivable.trim ~starts:[ "A" ] ~lexical:(Fun.const false) (List.map row rules)
+    in
+    let expected = List.map row (List.filter (possible rules) rules) in
+    if actual <> expected
+    then Alcotest.failf "grammar %x lost or added an alternative" mask
+  done
+;;
+
 let () =
   Alcotest.run
     "derivations"
     [ ( "grammar"
       , [ Alcotest.test_case "bad trees and unreachable grammars" `Quick invalid
+        ; Alcotest.test_case "rooted occurrences in 4096 grammars" `Quick pruning
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) yields
         ] )
     ]

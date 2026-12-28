@@ -2,6 +2,7 @@
  (names rendering programs derivations)
  (libraries
   polyglot
+  polyglot_extracted
   polyglot_native
   alcotest
   yojson
