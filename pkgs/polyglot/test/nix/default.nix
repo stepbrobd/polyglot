@@ -3,11 +3,13 @@ let
   evaluate = api: modules: (api.eval modules).text;
   # Synthetic forms use the default field layout.
   plan = schema: lib.mapAttrs
-    (_: forms: builtins.listToAttrs (map
-      (f: lib.nameValuePair f.name (lib.optionalAttrs
-        (map (a: a.name) f.args == [ "value" ])
-        { inline = "value"; }))
-      forms))
+    (_: forms: {
+      fields = builtins.listToAttrs (map
+        (f: lib.nameValuePair f.name (lib.optionalAttrs
+          (map (a: a.name) f.args == [ "value" ])
+          { inline = "value"; }))
+        forms);
+    })
     schema.scopes;
   runtime = args: import ../../backends/nix ({ plan = plan args.schema; } // args);
   origin = { path = "grammar"; line = 8; last = 9; };
@@ -99,7 +101,7 @@ assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inh
 assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings.description;
 assert rejects (runtime {
   inherit lib schema;
-  plan = lib.recursiveUpdate (plan schema) { match.network.path = [ "host" ]; };
+  plan = lib.recursiveUpdate (plan schema) { match.fields.network.path = [ "host" ]; };
 }).settings.description;
 assert lib.all
   (change: rejects (runtime {
@@ -108,10 +110,13 @@ assert lib.all
   }).settings.description) [
   { obsolete = { }; }
   { file.stale = { }; }
-  { body.item.key = "value"; }
-  { body.item.identity = "value"; }
-  { file.accept.inline = "missing"; }
-  { file.peer.path = [ "via" "address" ]; }
+  { file.fields.stale = { }; }
+  { file.order = "peer"; }
+  { file.order = false; }
+  { body.fields.item.key = "value"; }
+  { body.fields.item.identity = "value"; }
+  { file.fields.accept.inline = "missing"; }
+  { file.fields.peer.path = [ "via" "address" ]; }
 ];
 assert rejects (runtime {
   inherit lib schema;

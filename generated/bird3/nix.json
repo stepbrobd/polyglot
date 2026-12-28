@@ -1,167 +1,194 @@
 {
   "bgp": {
-    "local-address": {
-      "path": [ "local", "address" ],
-      "inline": "value",
-      "sequence": "updates"
-    },
-    "local-port": {
-      "path": [ "local", "port" ],
-      "inline": "value",
-      "sequence": "updates"
-    },
-    "local-as": {
-      "path": [ "local", "as" ],
-      "inline": "value",
-      "sequence": "updates"
-    },
-    "neighbor": {},
-    "disabled": { "inline": "value", "sequence": "updates" },
-    "interface": { "inline": "value", "sequence": "updates" },
-    "onlink": { "inline": "value", "sequence": "updates" },
-    "rr-client": { "inline": "value", "sequence": "updates" },
-    "rs-client": { "inline": "value", "sequence": "updates" },
-    "confederation": { "inline": "value", "sequence": "updates" },
-    "confederation-member": { "inline": "value", "sequence": "updates" },
-    "hold-time": { "inline": "value", "sequence": "updates" },
-    "min-hold-time": { "inline": "value", "sequence": "updates" },
-    "startup-hold-time": { "inline": "value", "sequence": "updates" },
-    "multihop": { "inline": "value", "sequence": "updates" },
-    "dynamic-name": { "inline": "value", "sequence": "updates" },
-    "dynamic-name-digits": { "inline": "value", "sequence": "updates" },
-    "strict-bind": { "inline": "value", "sequence": "updates" },
-    "free-bind": { "inline": "value", "sequence": "updates" },
-    "path-metric": { "inline": "value", "sequence": "updates" },
-    "med-metric": { "inline": "value", "sequence": "updates" },
-    "igp-metric": { "inline": "value", "sequence": "updates" },
-    "prefer-older": { "inline": "value", "sequence": "updates" },
-    "deterministic-med": { "inline": "value", "sequence": "updates" },
-    "default-bgp_med": { "inline": "value", "sequence": "updates" },
-    "default-bgp_local_pref": { "inline": "value", "sequence": "updates" },
-    "source-address": { "inline": "value", "sequence": "updates" },
-    "start-delay-time": { "inline": "value", "sequence": "updates" },
-    "connect-delay-time": { "inline": "value", "sequence": "updates" },
-    "connect-retry-time": { "inline": "value", "sequence": "updates" },
-    "keepalive-time": { "inline": "value", "sequence": "updates" },
-    "min-keepalive-time": { "inline": "value", "sequence": "updates" },
-    "send-hold-time": { "inline": "value", "sequence": "updates" },
-    "error-forget-time": { "inline": "value", "sequence": "updates" },
-    "disable-after-error": { "inline": "value", "sequence": "updates" },
-    "enable-route-refresh": { "inline": "value", "sequence": "updates" },
-    "enable-enhanced-route-refresh": {
-      "inline": "value",
-      "sequence": "updates"
-    },
-    "enable-as4": { "inline": "value", "sequence": "updates" },
-    "enable-extended-messages": { "inline": "value", "sequence": "updates" },
-    "advertise-hostname": { "inline": "value", "sequence": "updates" },
-    "require-route-refresh": { "inline": "value", "sequence": "updates" },
-    "require-enhanced-route-refresh": {
-      "inline": "value",
-      "sequence": "updates"
-    },
-    "require-as4": { "inline": "value", "sequence": "updates" },
-    "require-extended-messages": { "inline": "value", "sequence": "updates" },
-    "require-hostname": { "inline": "value", "sequence": "updates" },
-    "require-graceful-restart": { "inline": "value", "sequence": "updates" },
-    "require-long-lived-graceful-restart": {
-      "inline": "value",
-      "sequence": "updates"
-    },
-    "capabilities": { "inline": "value", "sequence": "updates" },
-    "password": {
-      "inline": "value",
-      "sequence": "updates",
-      "notice": "Use public test values only. BIRD settings enter the Nix store and can appear in build logs."
-    },
-    "setkey": { "inline": "value", "sequence": "updates" },
-    "passive": { "inline": "value", "sequence": "updates" },
-    "interpret-communities": { "inline": "value", "sequence": "updates" },
-    "allow-local-as": { "inline": "value", "sequence": "updates" },
-    "allow-bgp_local_pref": { "inline": "value", "sequence": "updates" },
-    "allow-bgp_med": { "inline": "value", "sequence": "updates" },
-    "allow-as-sets": { "inline": "value", "sequence": "updates" },
-    "graceful-restart": { "inline": "value", "sequence": "updates" },
-    "graceful-restart-time": { "inline": "value", "sequence": "updates" },
-    "min-graceful-restart-time": { "inline": "value", "sequence": "updates" },
-    "max-graceful-restart-time": { "inline": "value", "sequence": "updates" },
-    "long-lived-graceful-restart": {
-      "inline": "value",
-      "sequence": "updates"
-    },
-    "long-lived-stale-time": { "inline": "value", "sequence": "updates" },
-    "min-long-lived-stale-time": { "inline": "value", "sequence": "updates" },
-    "max-long-lived-stale-time": { "inline": "value", "sequence": "updates" },
-    "ttl-security": { "inline": "value", "sequence": "updates" },
-    "check-link": { "inline": "value", "sequence": "updates" },
-    "bfd": { "inline": "value", "sequence": "updates" },
-    "enforce-first-as": { "inline": "value", "sequence": "updates" },
-    "require-roles": { "inline": "value", "sequence": "updates" },
-    "disable-rx": { "inline": "value", "sequence": "updates" },
-    "tx-size-warning": { "inline": "value", "sequence": "updates" },
-    "direct": { "sequence": "updates" },
-    "multihop-default": { "sequence": "updates" },
-    "allow-local-as-default": { "sequence": "updates" },
-    "graceful-restart-aware": { "sequence": "updates" },
-    "long-lived-graceful-restart-aware": { "sequence": "updates" },
-    "bfd-graceful": { "sequence": "updates" },
-    "error-wait-time": {},
-    "ipv4": { "inline": "value" },
-    "ipv6": { "inline": "value" },
-    "ipv4-multicast": { "inline": "value" },
-    "ipv6-multicast": { "inline": "value" },
-    "ipv4-mpls": { "inline": "value" },
-    "ipv6-mpls": { "inline": "value" },
-    "vpn4-mpls": { "inline": "value" },
-    "vpn6-mpls": { "inline": "value" },
-    "vpn4-multicast": { "inline": "value" },
-    "vpn6-multicast": { "inline": "value" },
-    "flow4": { "inline": "value" },
-    "flow6": { "inline": "value" },
-    "evpn": { "inline": "value" }
+    "fields": {
+      "local-address": {
+        "path": [ "local", "address" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "local-port": {
+        "path": [ "local", "port" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "local-as": {
+        "path": [ "local", "as" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "neighbor": {},
+      "disabled": { "inline": "value", "sequence": "updates" },
+      "interface": { "inline": "value", "sequence": "updates" },
+      "onlink": { "inline": "value", "sequence": "updates" },
+      "rr-client": { "inline": "value", "sequence": "updates" },
+      "rs-client": { "inline": "value", "sequence": "updates" },
+      "confederation": { "inline": "value", "sequence": "updates" },
+      "confederation-member": { "inline": "value", "sequence": "updates" },
+      "hold-time": { "inline": "value", "sequence": "updates" },
+      "min-hold-time": { "inline": "value", "sequence": "updates" },
+      "startup-hold-time": { "inline": "value", "sequence": "updates" },
+      "multihop": { "inline": "value", "sequence": "updates" },
+      "dynamic-name": { "inline": "value", "sequence": "updates" },
+      "dynamic-name-digits": { "inline": "value", "sequence": "updates" },
+      "strict-bind": { "inline": "value", "sequence": "updates" },
+      "free-bind": { "inline": "value", "sequence": "updates" },
+      "path-metric": { "inline": "value", "sequence": "updates" },
+      "med-metric": { "inline": "value", "sequence": "updates" },
+      "igp-metric": { "inline": "value", "sequence": "updates" },
+      "prefer-older": { "inline": "value", "sequence": "updates" },
+      "deterministic-med": { "inline": "value", "sequence": "updates" },
+      "default-bgp_med": { "inline": "value", "sequence": "updates" },
+      "default-bgp_local_pref": { "inline": "value", "sequence": "updates" },
+      "source-address": { "inline": "value", "sequence": "updates" },
+      "start-delay-time": { "inline": "value", "sequence": "updates" },
+      "connect-delay-time": { "inline": "value", "sequence": "updates" },
+      "connect-retry-time": { "inline": "value", "sequence": "updates" },
+      "keepalive-time": { "inline": "value", "sequence": "updates" },
+      "min-keepalive-time": { "inline": "value", "sequence": "updates" },
+      "send-hold-time": { "inline": "value", "sequence": "updates" },
+      "error-forget-time": { "inline": "value", "sequence": "updates" },
+      "disable-after-error": { "inline": "value", "sequence": "updates" },
+      "enable-route-refresh": { "inline": "value", "sequence": "updates" },
+      "enable-enhanced-route-refresh": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "enable-as4": { "inline": "value", "sequence": "updates" },
+      "enable-extended-messages": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "advertise-hostname": { "inline": "value", "sequence": "updates" },
+      "require-route-refresh": { "inline": "value", "sequence": "updates" },
+      "require-enhanced-route-refresh": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "require-as4": { "inline": "value", "sequence": "updates" },
+      "require-extended-messages": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "require-hostname": { "inline": "value", "sequence": "updates" },
+      "require-graceful-restart": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "require-long-lived-graceful-restart": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "capabilities": { "inline": "value", "sequence": "updates" },
+      "password": {
+        "inline": "value",
+        "sequence": "updates",
+        "notice": "Use public test values only. BIRD settings enter the Nix store and can appear in build logs."
+      },
+      "setkey": { "inline": "value", "sequence": "updates" },
+      "passive": { "inline": "value", "sequence": "updates" },
+      "interpret-communities": { "inline": "value", "sequence": "updates" },
+      "allow-local-as": { "inline": "value", "sequence": "updates" },
+      "allow-bgp_local_pref": { "inline": "value", "sequence": "updates" },
+      "allow-bgp_med": { "inline": "value", "sequence": "updates" },
+      "allow-as-sets": { "inline": "value", "sequence": "updates" },
+      "graceful-restart": { "inline": "value", "sequence": "updates" },
+      "graceful-restart-time": { "inline": "value", "sequence": "updates" },
+      "min-graceful-restart-time": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "max-graceful-restart-time": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "long-lived-graceful-restart": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "long-lived-stale-time": { "inline": "value", "sequence": "updates" },
+      "min-long-lived-stale-time": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "max-long-lived-stale-time": {
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "ttl-security": { "inline": "value", "sequence": "updates" },
+      "check-link": { "inline": "value", "sequence": "updates" },
+      "bfd": { "inline": "value", "sequence": "updates" },
+      "enforce-first-as": { "inline": "value", "sequence": "updates" },
+      "require-roles": { "inline": "value", "sequence": "updates" },
+      "disable-rx": { "inline": "value", "sequence": "updates" },
+      "tx-size-warning": { "inline": "value", "sequence": "updates" },
+      "direct": { "sequence": "updates" },
+      "multihop-default": { "sequence": "updates" },
+      "allow-local-as-default": { "sequence": "updates" },
+      "graceful-restart-aware": { "sequence": "updates" },
+      "long-lived-graceful-restart-aware": { "sequence": "updates" },
+      "bfd-graceful": { "sequence": "updates" },
+      "error-wait-time": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv4-multicast": { "inline": "value" },
+      "ipv6-multicast": { "inline": "value" },
+      "ipv4-mpls": { "inline": "value" },
+      "ipv6-mpls": { "inline": "value" },
+      "vpn4-mpls": { "inline": "value" },
+      "vpn6-mpls": { "inline": "value" },
+      "vpn4-multicast": { "inline": "value" },
+      "vpn6-multicast": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "evpn": { "inline": "value" }
+    }
   },
   "channel": {
-    "table": { "inline": "value" },
-    "import": { "inline": "value" },
-    "export": { "inline": "value" }
+    "fields": {
+      "table": { "inline": "value" },
+      "import": { "inline": "value" },
+      "export": { "inline": "value" }
+    }
   },
   "root": {
-    "include": { "inline": "value" },
-    "router-id": { "inline": "value" },
-    "define": { "inline": "value" },
-    "table-ipv4": { "path": [ "table", "ipv4" ] },
-    "table-ipv6": { "path": [ "table", "ipv6" ] },
-    "table-ipv6-sadr": { "path": [ "table", "ipv6-sadr" ] },
-    "table-vpn4": { "path": [ "table", "vpn4" ] },
-    "table-vpn6": { "path": [ "table", "vpn6" ] },
-    "table-roa4": { "path": [ "table", "roa4" ] },
-    "table-roa6": { "path": [ "table", "roa6" ] },
-    "table-flow4": { "path": [ "table", "flow4" ] },
-    "table-flow6": { "path": [ "table", "flow6" ] },
-    "table-eth": { "path": [ "table", "eth" ] },
-    "table-aspa": { "path": [ "table", "aspa" ] },
-    "table-evpn": { "path": [ "table", "evpn" ] },
-    "table-mpls": { "path": [ "table", "mpls" ] },
-    "table-neighbor": { "path": [ "table", "neighbor" ] },
-    "template-device": { "path": [ "template", "device" ] },
-    "protocol-device": { "path": [ "protocol", "device" ] },
-    "function": {},
-    "filter": {},
-    "template-bgp": { "path": [ "template", "bgp" ], "inline": "body" },
-    "protocol-bgp": { "path": [ "protocol", "bgp" ], "inline": "body" },
-    "anonymous-template-device": {
-      "path": [ "anonymous", "template", "device" ]
-    },
-    "anonymous-protocol-device": {
-      "path": [ "anonymous", "protocol", "device" ]
-    },
-    "anonymous-template-bgp": {
-      "path": [ "anonymous", "template", "bgp" ],
-      "inline": "body"
-    },
-    "anonymous-protocol-bgp": {
-      "path": [ "anonymous", "protocol", "bgp" ],
-      "inline": "body"
+    "fields": {
+      "include": { "inline": "value" },
+      "router-id": { "inline": "value" },
+      "define": { "inline": "value" },
+      "table-ipv4": { "path": [ "table", "ipv4" ] },
+      "table-ipv6": { "path": [ "table", "ipv6" ] },
+      "table-ipv6-sadr": { "path": [ "table", "ipv6-sadr" ] },
+      "table-vpn4": { "path": [ "table", "vpn4" ] },
+      "table-vpn6": { "path": [ "table", "vpn6" ] },
+      "table-roa4": { "path": [ "table", "roa4" ] },
+      "table-roa6": { "path": [ "table", "roa6" ] },
+      "table-flow4": { "path": [ "table", "flow4" ] },
+      "table-flow6": { "path": [ "table", "flow6" ] },
+      "table-eth": { "path": [ "table", "eth" ] },
+      "table-aspa": { "path": [ "table", "aspa" ] },
+      "table-evpn": { "path": [ "table", "evpn" ] },
+      "table-mpls": { "path": [ "table", "mpls" ] },
+      "table-neighbor": { "path": [ "table", "neighbor" ] },
+      "template-device": { "path": [ "template", "device" ] },
+      "protocol-device": { "path": [ "protocol", "device" ] },
+      "function": {},
+      "filter": {},
+      "template-bgp": { "path": [ "template", "bgp" ], "inline": "body" },
+      "protocol-bgp": { "path": [ "protocol", "bgp" ], "inline": "body" },
+      "anonymous-template-device": {
+        "path": [ "anonymous", "template", "device" ]
+      },
+      "anonymous-protocol-device": {
+        "path": [ "anonymous", "protocol", "device" ]
+      },
+      "anonymous-template-bgp": {
+        "path": [ "anonymous", "template", "bgp" ],
+        "inline": "body"
+      },
+      "anonymous-protocol-bgp": {
+        "path": [ "anonymous", "protocol", "bgp" ],
+        "inline": "body"
+      }
     }
   }
 }

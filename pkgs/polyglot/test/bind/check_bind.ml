@@ -157,6 +157,15 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
             ; "forward only;"
             ; "192.0.2.1 port 5353;"
             ];
+        if name = "ordered"
+        then (
+          expect [ "recursion no;"; "max-cache-ttl 3600;" ];
+          let views =
+            String.split_on_char '\n' output
+            |> List.filter (String.starts_with ~prefix:"view ")
+          in
+          if views <> [ {|view "first" {|}; {|view "middle" {|}; {|view "last" {|} ]
+          then failwith ("view order differs\n" ^ output));
         if name = "sockets"
         then
           expect

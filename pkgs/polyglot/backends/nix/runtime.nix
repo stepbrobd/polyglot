@@ -174,7 +174,8 @@ let
   definitions = lib.mapAttrs
     (scope: forms:
       let
-        decisions = plan.${scope};
+        layout = plan.${scope};
+        decisions = layout.fields;
         bind = form:
           let
             field = decisions.${form.name};
@@ -193,7 +194,9 @@ let
             path = [ form.name ];
           } // form // field // { id = "${scope}.${form.name}"; };
       in
-      assert builtins.sort builtins.lessThan (map (f: f.name) forms) == builtins.attrNames decisions
+      assert layout ? fields && builtins.isAttrs decisions
+        && lib.all (k: builtins.elem k [ "fields" "order" ]) (builtins.attrNames layout)
+        && builtins.sort builtins.lessThan (map (f: f.name) forms) == builtins.attrNames decisions
         || throw "Nix plan disagrees with scope ${scope}";
       map bind forms)
     schema.scopes;
@@ -338,8 +341,10 @@ let
   emitItems = lib.concatMapStringsSep "\n" emit;
 
   # A prefix collision would silently merge an option with its descendants.
-  checkScope = fields:
+  checkScope = id: fields:
     let
+      layout = plan.${id};
+      ordering = lib.optional (layout ? order) [ layout.order ];
       validPath = path: builtins.isList path && path != [ ] && lib.all (s: builtins.isString s && s != "") path;
       valid = f:
         let
@@ -354,20 +359,52 @@ let
         && (!(f ? notice) || builtins.isString f.notice)
         && (!(f ? sequence) || (builtins.isString f.sequence && f.sequence != "" && f.cardinality == "many" && f ? assigns && f.identity == null))
         && (f.inline == null || (inline != null && !(inline ? optional) && (
-          headers == [ ] || (inline.kind == "block" && lib.all distinct definitions.${inline.scope})
+          headers == [ ] || (inline.kind == "block" && !(builtins.elem (plan.${inline.scope}.order or null) headers) && lib.all distinct definitions.${inline.scope})
         )));
       groups = lib.groupBy (f: f.assigns) (builtins.filter (f: f ? assigns && f ? sequence) fields);
       sequences = lib.unique (lib.concatMap (p: lib.optional (p ? sequence) [ p.sequence ]) fields);
-      paths = builtins.sort builtins.lessThan (map (p: p.path) fields ++ sequences);
+      paths = builtins.sort builtins.lessThan (map (p: p.path) fields ++ sequences ++ ordering);
       separate = prev: path: lib.take (builtins.length prev) path != prev;
     in
     lib.all valid fields
+    && (ordering == [ ] || (lib.all validPath ordering && sequences == [ ] && (id != scope || presentation == null)))
     && lib.all (xs: lib.all (f: f.sequence == (builtins.head xs).sequence) xs) (builtins.attrValues groups)
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
-  # Lower once, after module merging. Only identity-bearing forms may be scheduled.
+  # repeated names consume occurrences in their merged list order
+  arrange = id: items: requested:
+    let
+      key = item: builtins.toJSON (
+        if item.name == null then lib.concatStringsSep "." item.form.path
+        else lib.setAttrByPath item.form.path item.name
+      );
+      take = state: selector:
+        let
+          k = builtins.toJSON selector;
+          queue = state.queues.${k} or [ ];
+        in
+        if queue == [ ] then throw "Unknown or exhausted order selector ${k} in ${id}"
+        else {
+          queues = state.queues // { ${k} = builtins.tail queue; };
+          reversed = [ (builtins.head queue).index ] ++ state.reversed;
+        };
+      result = lib.foldl' take { queues = lib.groupBy key items; reversed = [ ]; } requested;
+    in
+    lib.reverseList result.reversed;
+
+  # lower once after module merging
   makeScope = id: configured:
     let
+      key = plan.${id}.order or null;
+      ordering = lib.optionalAttrs (key != null) {
+        ${key} = mkOption {
+          type = types.nullOr (types.listOf (types.either types.str (types.attrsOf types.raw)));
+          default = null;
+          description = ''
+            Optional complete declaration order. Use the option name for each occurrence in a list and a selector such as `{ acl = "clients"; }` for a named declaration. Repeated names keep their list order.
+          '';
+        };
+      };
       forms = builtins.filter (form: !(service && form.delegated != null)) configured;
       groups = lib.groupBy (f: f.sequence) (builtins.filter (f: f ? sequence) forms);
       sequence = _: group: mkOption {
@@ -380,13 +417,13 @@ let
         default = null;
         description = "Explicitly ordered writes. Keep each destination here or in its named options.";
       };
-      options = lib.foldl' lib.recursiveUpdate (lib.mapAttrs sequence groups)
+      options = lib.foldl' lib.recursiveUpdate (ordering // lib.mapAttrs sequence groups)
         (map (form: lib.setAttrByPath form.path (formOption form)) forms);
       writes = builtins.filter (f: f ? assigns) forms;
       # remove absent options while retaining named empty bodies and explicit empty lists
       declared = merged:
         let
-          sequences = lib.filterAttrs (_: v: v != null) (lib.getAttrs (builtins.attrNames groups) merged);
+          sequences = lib.filterAttrs (_: v: v != null) (lib.getAttrs (builtins.attrNames (groups // ordering)) merged);
           field = form:
             let
               value = lib.getAttrFromPath form.path merged;
@@ -429,8 +466,10 @@ let
             else [ (item null value) ];
           items = lib.imap0 (index: item: item // { inherit index; }) (lib.concatMap occurrences forms ++ explicit);
           indices = map (item: item.index) items;
+          requested = if key == null then null else merged.${key};
           order =
-            if id == scope && presentation != null
+            if requested != null then arrange id items requested
+            else if id == scope && presentation != null
             then presentation { inherit lib definitions values items; }
             else indices;
           valid = index: original:
@@ -441,7 +480,7 @@ let
         in
         assert conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
-          && lib.all lib.id (lib.zipListsWith valid order indices)
+          && (requested != null || lib.all lib.id (lib.zipListsWith valid order indices))
           || throw "Invalid schedule for ${id}";
         map lowerAt order;
     in
@@ -469,7 +508,7 @@ let
 in
 assert builtins.isInt schema.format && schema.format == 2 || throw "Polyglot requires schema format 2";
 assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";
-assert builtins.attrNames definitions == builtins.attrNames plan && lib.all checkScope (builtins.attrValues definitions) || throw "Invalid Nix plan";
+assert builtins.attrNames definitions == builtins.attrNames plan && lib.all (id: checkScope id definitions.${id}) (builtins.attrNames definitions) || throw "Invalid Nix plan";
 {
   inherit settings eval schema plan;
   inherit (selected) type;

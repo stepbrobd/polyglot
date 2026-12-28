@@ -8,12 +8,35 @@ let
   secondary = import ../../../../examples/bind/secondary.nix;
   named = settings: evaluate "named" [{ inherit settings; }];
   includeFile = scope: settings: builtins.toFile "bind-${scope}.conf" (evaluate scope [{ inherit settings; }]);
+  first = includeFile "named" { view = [{ name = "middle"; }]; };
+  before = includeFile "options" { recursion = false; };
+  last = includeFile "options" { max-cache-ttl = "1h"; };
+  ordered = {
+    order = [{ acl = "zebra"; } "options" { acl = "alpha"; } "view" "include" "view"];
+    acl = { alpha = [{ acl = "zebra"; }]; zebra = [{ acl = "any"; }]; };
+    options = {
+      order = [ "include" "directory" "include" ];
+      include = [ before last ];
+      directory = "/tmp";
+    };
+    include = [ first ];
+    view = [{ name = "first"; } { name = "last"; }];
+  };
   staff = import ../../../../examples/bind/staff.nix;
   options = evaluate "options";
   pair = class: policy: { inherit class policy; };
   checkNames = entries: options [{ settings.check-names = entries; }];
   rejects = settings: !(builtins.tryEval (builtins.deepSeq (named settings) true)).success;
 in
+assert rejects { order = [ "include" "include" ]; include = [ "one" ]; };
+assert rejects { order = [ ]; include = [ "one" ]; };
+assert rejects { order = [{ acl = "unknown"; }]; acl.a = [ ]; };
+assert rejects { order = [{ acl = "a"; } { acl = "a"; }]; acl = { a = [ ]; b = [ ]; }; };
+assert rejects { options.order = [ "directory" ]; };
+assert lib.hasPrefix "acl \"zebra\"" (named ordered);
+assert options [{ settings = ordered.options; }] == ''include "${before}";
+directory "/tmp";
+include "${last}";'';
 assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
 assert rejects { logging.channel.example.file = { path = "service"; size = "1x"; }; };
 assert rejects { options.query-source = { address = "*"; port = 65536; }; };
@@ -40,6 +63,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     };
   };
   documents = {
+    ordered = inspect ordered;
     products = inspect {
       remote-servers."192.0.2.1".addresses = [{ server.address = "192.0.2.2"; }];
       zone.secondary."catalog.test".primaries.addresses = [

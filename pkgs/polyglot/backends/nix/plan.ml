@@ -256,6 +256,17 @@ let check_scheduler schema =
     [ "import"; "export" ]
 ;;
 
+(* map includes are expanded in place, relative to the current directory *)
+let order language scope =
+  if
+    language = "bind"
+    && List.exists
+         (fun (f : form) -> f.name = "include" && f.cardinality = Many)
+         scope.forms
+  then Some "order"
+  else None
+;;
+
 let make schema =
   let t = data schema in
   let service =
@@ -273,7 +284,10 @@ let make schema =
       | None -> []
       | Some key -> [ [ key ], s.id ^ "." ^ key ^ " sequence" ]
     in
-    List.concat_map local s.forms |> List.sort_uniq compare
+    let keys = List.concat_map local s.forms |> List.sort_uniq compare in
+    match order t.language s with
+    | None -> keys
+    | Some name -> ([ name ], s.id ^ " order") :: keys
   in
   let add_scope plan s =
     let add plan f = Fields.add (form_id s f) (local t.language s f) plan in
@@ -390,7 +404,10 @@ let encode schema plan : Json.t =
            @ optional "delegated" path f.delegated
            @ optional "notice" text f.notice) )
     in
-    s.id, `Assoc (List.map field s.forms)
+    ( s.id
+    , `Assoc
+        (("fields", `Assoc (List.map field s.forms))
+         :: optional "order" text (order (data schema).language s)) )
   in
   `Assoc (List.map scope (data schema).scopes)
 ;;
