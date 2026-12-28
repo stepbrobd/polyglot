@@ -452,6 +452,12 @@ let evidence () =
       (Source.digest "static int\ncheck(int level) {\nreturn level == 0;\n}")
     |> fst
   in
+  let next = "\nstatic int\nnext(void) {\n  return 0;\n}" in
+  List.iter
+    (fun text ->
+       reject "check.c: expected one complete definition of check" (fun () ->
+         read (text ^ next)))
+    [ "static int\ncheck(int level);"; "static int\ncheck(int level) {\n  return 0;" ];
   let moved = read ("/* unrelated */\n\n" ^ body) in
   check (pair int int) "moved lines" (3, 6) (moved.line, moved.last);
   reject "check.c: expected one complete definition of check" (fun () ->

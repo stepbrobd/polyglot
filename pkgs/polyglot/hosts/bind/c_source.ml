@@ -15,20 +15,35 @@ let read source path =
 let section path lines ?(last = String.equal "}") name =
   let prefix = name ^ "(" in
   let invalid () = Source.fail "%s: expected one complete definition of %s" path name in
-  let rec stop i =
-    if i >= Array.length lines
-    then invalid ()
-    else if last lines.(i)
+  let line i = if i < Array.length lines then lines.(i) else invalid () in
+  let rec signature i =
+    let s = line i in
+    if String.ends_with ~suffix:") {" s
     then i
-    else stop (i + 1)
+    else if String.ends_with ~suffix:"," s
+    then signature (i + 1)
+    else invalid ()
   in
+  (* a missing brace must not extend an origin into the next definition *)
+  let rec body i =
+    let s = line i in
+    if s = "}"
+    then i
+    else if s = "" || String.ends_with ~suffix:":" s
+    then body (i + 1)
+    else (
+      match s.[0] with
+      | ' ' | '\t' | '#' | '/' -> body (i + 1)
+      | _ -> invalid ())
+  in
+  let rec stop i = if last (line i) then i else stop (i + 1) in
   let starts =
     Array.to_list lines
     |> List.filter_mapi (fun i s -> if String.starts_with ~prefix s then Some i else None)
   in
   match starts with
   | [ i ] when i > 0 ->
-    let finish = stop i in
+    let finish = stop (body (signature i + 1)) in
     let body = Array.sub lines (i - 1) (finish - i + 2) |> Array.to_list in
     Schema.origin path i ~last:(finish + 1), body
   | _ -> invalid ()
