@@ -131,7 +131,7 @@ jq -e '
   (.coverage.bgp | .missing == 0 and (.direct + .enclosing == .forms)) and
   ([.options[] | select(.scope == "bgp" and .docs.relation == "enclosing")
      | select(all(.args[]; .kind != "block" and .kind != "syntax")) | .name] | sort)
-  == ["direct","disable-rx"]
+  == ["direct","disable-rx","local-address","local-port"]
     + (if .options["bgp.restart-time"] then ["restart-time"] else [] end) + ["start-delay-time"]
 ' "$out/docs/options.json"
 jq -e '
