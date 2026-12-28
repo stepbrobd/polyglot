@@ -9,8 +9,8 @@ let port = Integer [ 0L, 65535L ]
 let wildcard item = Or_token { item; tokens = [ "*" ] }
 
 let text_keywords (row : Export.shape Export.row) (descriptor : Discovery.descriptor) =
-  match descriptor.codec, descriptor.flags, row.body with
-  | Other (_, syntax), [], [ Choices choices ] when syntax = row.syntax ->
+  match descriptor.codec, Discovery.unavailable descriptor, row.body with
+  | Other (_, syntax), None, [ Choices choices ] when syntax = row.syntax ->
     let keyword s = word s && not (String.contains s '.') in
     (match List.partition keyword choices with
      | (_ :: _ as words), [ "<quoted_string>" ] -> Some words
@@ -128,13 +128,14 @@ let join parts =
   List.concat args, List.concat emit
 ;;
 
+let field_name = function
+  | "zone list" -> "zones"
+  | "zone name" -> "name"
+  | n -> n
+;;
+
 let rec field (name, (codec : Discovery.codec)) =
-  let name =
-    match name with
-    | "zone list" -> "zones"
-    | "zone name" -> "name"
-    | n -> n
-  in
+  let name = field_name name in
   let value ?(prefix = " ") ?(omit = false) item =
     let slot ?(left = "") ?(right = "") kind =
       let before = prefix ^ left in
@@ -206,21 +207,19 @@ and tuple fields =
 
 (* shared list elements retain every declaration that supplies the tuple *)
 let products rows =
-  let rec collect (name, (codec : Discovery.codec)) =
+  let rec collect ?(field = false) (name, (codec : Discovery.codec)) =
     match codec with
     | List (label, item) ->
       let id = product label in
       let nested = collect (label, item) in
       if list_item ~label item = Some id then (id, item) :: nested else nested
-    | Keyed (head :: rest) ->
-      let key ((name, value) as field) =
-        match (value : Discovery.codec) with
-        | Tuple _ -> (record name, value) :: collect field
-        | _ -> collect field
-      in
-      collect head @ List.concat_map key rest
-    | Tuple fields -> List.concat_map collect fields
-    | Keyword { item; _ } -> collect (name, item)
+    | Tuple fields | Keyed fields ->
+      let nested = List.concat_map (collect ~field:true) fields in
+      (* only tuples in field positions introduce an extra record *)
+      (match codec with
+       | Tuple _ when field -> (record (field_name name), codec) :: nested
+       | _ -> nested)
+    | Keyword { item; _ } -> collect ~field (name, item)
     | _ -> []
   in
   let row ((r : Export.shape Export.row), (d : Discovery.descriptor)) =

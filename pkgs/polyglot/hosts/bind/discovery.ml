@@ -32,7 +32,13 @@ let source_version source =
 module Clauses = Map.Make (struct
     type t = string * string
 
-    let compare = compare
+    (* cfg_parse_mapbody compares names case insensitively *)
+    let compare (scope, a) (other, b) =
+      let c = String.compare scope other in
+      if c <> 0
+      then c
+      else String.compare (String.lowercase_ascii a) (String.lowercase_ascii b)
+    ;;
   end)
 
 type codec =

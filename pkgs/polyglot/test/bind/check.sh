@@ -69,18 +69,40 @@ expectFailure recursion polyglot inventory --host bind --source . --descriptors 
 
 cp doc/misc/options "$TMPDIR/options"
 sed '/^[[:space:]]*server-id /{p;s/server-id/future-id/;}' "$TMPDIR/options" > doc/misc/options
-jq '.clauses += [.clauses[] | select(.scope == "options" and .name == "server-id") | .name = "future-id"]' \
+jq '
+  def option($name): .clauses[] | select(.scope == "options" and .name == $name);
+  def product($name; $item): {name: $name, type: "tuple", flags: [], codec: "tuple", fields: [$item], choices: [], syntax: ""};
+  option("server-id") as $id |
+  (option("port") | del(.scope) | .name = "count") as $count |
+  .clauses += [
+    ($id | .name = "future-id"),
+    ($id | .name = "hidden-id" | .flags = ["nodoc"]),
+    (product("future-product"; product("fresh"; $count)) | .scope = "options" | .flags = ["nodoc"])
+  ]
+' \
   "$out/descriptors.json" > "$TMPDIR/future.json"
 polyglot inspect --host bind --source . --descriptors "$TMPDIR/future.json" > "$TMPDIR/extra.json"
 jq -e '
   .trace["options.future-id"] as $new |
   $new.args == .trace["options.server-id"].args and
+  $new.args == .trace["options.hidden-id"].args and
+  .trace["options.future-product"].args[0].scope == "fields.fresh" and
+  .trace["fields.fresh.entry"].args[0].name == "count" and
   $new.nixos.status == "generated" and
   (.trace[$new.args[0].scope + ".keyword"].nixos.paths | any(.[-2] == "future-id"))
 ' "$TMPDIR/extra.json"
 substituteInPlace doc/misc/options --replace-fail 'future-id ( <quoted_string> | none | hostname )' 'future-id ( <quoted_string> | none )'
 expectFailure 'options.future-id disagrees with configured syntax' polyglot inspect --host bind --source . --descriptors "$TMPDIR/future.json"
 mv "$TMPDIR/options" doc/misc/options
+
+# cfg_parse_mapbody sees names differing only in case as the same clause
+sed 's/"future-id"/"RECURSION"/g' "$TMPDIR/future.json" > "$TMPDIR/repeated.json"
+expectFailure 'duplicate BIND descriptor' polyglot inspect --host bind --source . --descriptors "$TMPDIR/repeated.json"
+jq '
+  del(.clauses[] | select(.name == "future-id")) |
+  (.clauses[] | select(.name == "future-product") | .fields[0].name) = "default-primaries"
+' "$TMPDIR/future.json" > "$TMPDIR/hidden.json"
+expectFailure 'duplicate scope "fields.default-primaries"' polyglot inspect --host bind --source . --descriptors "$TMPDIR/hidden.json"
 
 # compare all direct names with the upstream converter, including exclusions
 compareNames() {
