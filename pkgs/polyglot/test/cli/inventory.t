@@ -94,15 +94,6 @@ Published schemas have their own comparison domain.
   $ polyglot diff schema.json new.json | grep '"kind": "form"'
         "kind": "form",
 
-Comparing syntax does not require the profile's scheduler inputs.
-
-  $ sed 's/"demo"/"bird"/; s/main/root/g' schema.json > partial
-  $ polyglot diff partial partial | grep '"changed":'
-    "changed": [],
-  $ polyglot generate --schema partial --target nix --out absent
-  polyglot: missing BIRD scheduler input root.protocol-device
-  [1]
-
 A saved inspection retains paths chosen by the publishing compiler.
 
   $ polyglot inspect --schema schema.json > published

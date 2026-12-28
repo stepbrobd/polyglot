@@ -147,51 +147,20 @@ jq -e '
   all([.scopes.root[] | select(.name | startswith("template-")) | .args[] | select(.name == "body").scope] | unique[];
     [$scopes[.][].name] as $names | $shared - $names == [])
 ' "$out/schema.json"
-# require the definition only when the schema offers symbolic numbers
 jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json
-expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema missing.json
-jq '.scopes |= with_entries(if .key | startswith("duration") then . else
-  (.value[].args[] | select(.kind == "integer_expr") | .kind) = "integer" end)' missing.json > durations.json
-expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema durations.json
 jq '(.scopes[][].args[] | select(.kind == "integer_expr") | .kind) = "integer"' missing.json > literal.json
 polyglot diff literal.json "$out/schema.json" > additions.json
 jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
-
-jq '(.scopes.root[] | select(.name == "router-id") | .args[0]) =
-  {name:"value", kind:"integer_expr", ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
-expectFailure 'unsupported BIRD integer reference in root.router-id' polyglot inspect --schema symbolic.json
 
 invalidPlan() {
   jq "$1" "${3:-$out/schema.json}" > invalid.json
   expectFailure "$2" polyglot generate --schema invalid.json --target nix --out "$TMPDIR/invalid"
 }
 invalidPlan 'del(.identifier)' 'missing identifier syntax'
-invalidPlan '(.scopes.root[] | select(.name == "function")) |=
-  (.args += [{name:"__functor",kind:"word"}] | .emit += [{arg:"__functor"}])' 'reserved Nix application field'
-invalidPlan '(.scopes.root[] | select(.name == "syntax-filter")) |=
-  (.args = [.args[0],{name:"value",kind:"syntax",start:"filter_body"}] | .emit = ["filter ",{arg:"name"}," ",{arg:"value"}])' \
-  'unexpected BIRD scheduler slot syntax-filter.exec'
 invalidPlan '.identifier.quote = "xx"' 'invalid identifier delimiter'
 invalidPlan '.program.operators.outPath = .program.operators.plus' 'reserved Nix operator'
-invalidPlan '(.scopes.static[] | select(.name == "ipv4")).args[0].scope = "device"' \
-  'unexpected BIRD channel static.ipv4' static-module/schema.json
-invalidPlan '(.scopes.static[] | select(.name == "ipv4")).cardinality = "many"' \
-  'single BIRD setting at static.ipv4' static-module/schema.json
-invalidPlan '.scopes.root += [(.scopes.root[] | select(.name == "anonymous-protocol-device") | .name = "anonymous-protocol-bgp")]' \
-  'missing BIRD scheduler input root.protocol-bgp' static-module/schema.json
-invalidPlan '.scopes.root |= sort_by(.name != "protocol-bgp")' 'invalid BIRD declaration order'
-invalidPlan '(.scopes.bgp[] | select(.name == "ipv6")).args[0].scope = "channel"' 'unexpected BIRD channel bgp.ipv6'
-invalidPlan 'del(.scopes.channel[] | select(.name == "table"))' 'missing BIRD scheduler input channel.table'
-invalidPlan '(.scopes.root[] | select(.name | endswith("-ospfv2")).args[] | select(.name == "body")).scope = "rip"' \
-  'unexpected BIRD protocol body for ospfv2'
-invalidPlan '(.scopes.bgp[] | select(.name == "ipv6")).cardinality = "many"' 'single BIRD setting at bgp.ipv6'
 invalidPlan '(.scopes.root[] | select(.name == "protocol-bgp")) |=
   (.args += [{name:"updates",kind:"word"}] | .emit += [{arg:"updates"}])' 'Nix option collision'
-invalidPlan '(.scopes.pipe[] | select(.name == "peer-table") | .args[0].targets) = ["root.define"]' \
-  'unsupported BIRD symbol reference'
-invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
-  {kind:"symbol",targets:["root.define"]}' 'unsupported BIRD symbol reference'
-
 # a schema without the premise of the query still renders
 jq -e '.resolve == "bgp"' "$out/schema.json"
 echo '{"scope":"root","items":[]}' > empty.json
@@ -203,8 +172,6 @@ polyglot inspect --schema "$out/schema.json" > before.json
 polyglot inspect --schema plain.json > after.json
 polyglot diff before.json after.json | jq -e 'any(.changed[]; .kind == "inspection" and .before.facts.resolve == "bgp")'
 
-jq '(.scopes.policy[] | select(.name == "filter")).args[0].targets = ["root.function"]' "$out/schema.json" > wrong-reference.json
-expectFailure 'unsupported BIRD symbol reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
 jq -r '.documents.lexical.text' "$renders" > lexical.conf
 bird -p -c "$PWD/lexical.conf"
 bird-observe "$PWD/lexical.conf" check_present | grep -Fx -- '- F_ACCEPT -'

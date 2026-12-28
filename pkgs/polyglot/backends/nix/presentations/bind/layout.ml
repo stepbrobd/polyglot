@@ -21,14 +21,4 @@ let notice = function
   | _ -> None
 ;;
 
-let check schema =
-  if (data schema).root = "named"
-  then (
-    match
-      List.find_opt (fun (f : form) -> f.name = "options") (scope schema "named").forms
-    with
-    | Some { cardinality = Optional; args = [ ("value", Block "options") ]; _ } -> ()
-    | _ -> Source.fail "expected a single named.options block")
-;;
-
-let layout = { Presentation.default with path; notice; positional = [ "include" ]; check }
+let layout = { Presentation.default with path; notice; positional = [ "include" ] }

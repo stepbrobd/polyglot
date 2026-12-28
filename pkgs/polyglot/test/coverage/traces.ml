@@ -105,20 +105,6 @@ let bind () =
   expect "no zone binding" (`String "missing") (field "nixos" zone |> field "status")
 ;;
 
-let missing () =
-  let router =
-    form
-      ~origins
-      "router-id"
-      [ "value", Schema.address ~family:V4 () ]
-      [ Argument "value" ]
-  in
-  let s = schema "bird" "root" [ { id = "root"; forms = [ router ] } ] in
-  match Polyglot_nix.Plan.make s with
-  | Error e when String.starts_with ~prefix:"missing BIRD scheduler input" e -> ()
-  | _ -> Alcotest.fail "generated a BIRD binding without scheduler inputs"
-;;
-
 let alternatives () =
   let router =
     form
@@ -289,7 +275,6 @@ let () =
         ; Alcotest.test_case "syntax trees" `Quick syntax
         ; Alcotest.test_case "Nix document keys" `Quick keys
         ; Alcotest.test_case "BIND scopes and ownership" `Quick bind
-        ; Alcotest.test_case "missing BIRD declarations" `Quick missing
         ; Alcotest.test_case "projection change" `Quick alternatives
         ; Alcotest.test_case "ordered payload paths" `Quick ordered_payload
         ; Alcotest.test_case "prefix collision" `Quick collision

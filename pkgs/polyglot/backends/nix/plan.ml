@@ -243,7 +243,6 @@ let make schema =
            g.rules)
       t.grammar;
     let fields = List.fold_left add_scope Fields.empty t.scopes in
-    (presentation t.language).check schema;
     walk [] fields [] true (scope schema t.root))
 ;;
 

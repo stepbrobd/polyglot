@@ -6,7 +6,6 @@ type t =
   ; sequence : scope -> form -> string option
   ; positional : string list
   ; notice : string -> string option
-  ; check : Polyglot.Schema.t -> unit
   }
 
 let default =
@@ -14,7 +13,6 @@ let default =
   ; sequence = (fun _ _ -> None)
   ; positional = []
   ; notice = (fun _ -> None)
-  ; check = ignore
   }
 ;;
 
