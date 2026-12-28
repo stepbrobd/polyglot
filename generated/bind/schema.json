@@ -232,23 +232,7 @@
             "kind": "escaped",
             "bare": "[^ \t\r\n{};/\"!#]+"
           },
-          {
-            "name": "match",
-            "kind": "enum",
-            "tokens": [
-              "6to4-self", "external", "krb5-self", "krb5-selfsub",
-              "krb5-subdomain", "krb5-subdomain-self-rhs", "ms-self",
-              "ms-selfsub", "ms-subdomain", "ms-subdomain-self-rhs", "name",
-              "self", "selfsub", "selfwild", "subdomain", "tcp-self",
-              "wildcard", "zonesub"
-            ]
-          },
-          {
-            "name": "name",
-            "kind": "escaped",
-            "optional": { "prefix": " " },
-            "bare": "[^ \t\r\n{};/\"!#]+"
-          },
+          { "name": "match", "kind": "variant", "scope": "target" },
           {
             "name": "types",
             "kind": "series",
@@ -263,15 +247,13 @@
           { "arg": "identity" },
           " ",
           { "arg": "match" },
-          { "arg": "name" },
           { "arg": "types" }
         ],
         "origins": [
           { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
           { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
           { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
-        ],
-        "review": "Omit the name with zonesub. Other match types require a name."
+        ]
       },
       {
         "name": "grant",
@@ -282,23 +264,7 @@
             "kind": "escaped",
             "bare": "[^ \t\r\n{};/\"!#]+"
           },
-          {
-            "name": "match",
-            "kind": "enum",
-            "tokens": [
-              "6to4-self", "external", "krb5-self", "krb5-selfsub",
-              "krb5-subdomain", "krb5-subdomain-self-rhs", "ms-self",
-              "ms-selfsub", "ms-subdomain", "ms-subdomain-self-rhs", "name",
-              "self", "selfsub", "selfwild", "subdomain", "tcp-self",
-              "wildcard", "zonesub"
-            ]
-          },
-          {
-            "name": "name",
-            "kind": "escaped",
-            "optional": { "prefix": " " },
-            "bare": "[^ \t\r\n{};/\"!#]+"
-          },
+          { "name": "match", "kind": "variant", "scope": "target" },
           {
             "name": "types",
             "kind": "series",
@@ -313,15 +279,13 @@
           { "arg": "identity" },
           " ",
           { "arg": "match" },
-          { "arg": "name" },
           { "arg": "types" }
         ],
         "origins": [
           { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
           { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
           { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
-        ],
-        "review": "Omit the name with zonesub. Other match types require a name."
+        ]
       }
     ],
     "items.catz-tuple": [
@@ -2868,7 +2832,6 @@
           ";"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 55, "last": 65 } ],
-        "identity": "name",
         "docs": {
           "text": "Defines a stream of data that can be independently logged.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-channel",
@@ -2878,7 +2841,8 @@
             "line": 673,
             "last": 675
           }
-        }
+        },
+        "review": "A channel name may occur more than once."
       },
       {
         "name": "include",
@@ -3379,7 +3343,11 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "variant", "scope": "querysource4" }
+          {
+            "name": "value",
+            "kind": "variant",
+            "scope": "querysource4.server"
+          }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 351 } ],
@@ -3398,7 +3366,11 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "variant", "scope": "querysource6" }
+          {
+            "name": "value",
+            "kind": "variant",
+            "scope": "querysource6.server"
+          }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 352 } ],
@@ -5631,17 +5603,17 @@
           {
             "name": "low",
             "kind": "lexeme",
-            "pattern": "[0-9]+([.][0-9]+)?"
+            "pattern": "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})"
           },
           {
             "name": "high",
             "kind": "lexeme",
-            "pattern": "[0-9]+([.][0-9]+)?"
+            "pattern": "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})"
           },
           {
             "name": "discount",
             "kind": "lexeme",
-            "pattern": "[0-9]+([.][0-9]+)?"
+            "pattern": "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})"
           }
         ],
         "emit": [
@@ -7776,11 +7748,7 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "variant",
-            "scope": "querysource4.none"
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource4" }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 239 } ],
@@ -7799,11 +7767,7 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "variant",
-            "scope": "querysource6.none"
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource6" }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 240 } ],
@@ -10267,9 +10231,18 @@
           { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
         ],
         "review": "BIND deprecates the optional source port. Use * for the wildcard address."
+      },
+      {
+        "name": "none",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "none" ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 3373, "last": 3474 }
+        ]
       }
     ],
-    "querysource4.none": [
+    "querysource4.server": [
       {
         "name": "endpoint",
         "cardinality": "optional",
@@ -10277,7 +10250,7 @@
           {
             "name": "address",
             "kind": "ip",
-            "alternatives": [ "*", "none" ],
+            "alternatives": [ "*" ],
             "family": 4
           },
           {
@@ -10322,9 +10295,18 @@
           { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
         ],
         "review": "BIND deprecates the optional source port. Use * for the wildcard address."
+      },
+      {
+        "name": "none",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "none" ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 3373, "last": 3474 }
+        ]
       }
     ],
-    "querysource6.none": [
+    "querysource6.server": [
       {
         "name": "endpoint",
         "cardinality": "optional",
@@ -10332,7 +10314,7 @@
           {
             "name": "address",
             "kind": "ip",
-            "alternatives": [ "*", "none" ],
+            "alternatives": [ "*" ],
             "family": 6,
             "zone": true
           },
@@ -10458,8 +10440,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "lexeme",
-            "pattern": "[^ \t\r\n{};/\"!#]+"
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
           }
         ],
         "emit": [ { "arg": "value" } ],
@@ -10579,6 +10561,308 @@
         "emit": [ "", { "arg": "lower" }, " ", { "arg": "upper" } ],
         "origins": [
           { "path": "lib/isccfg/namedconf.c", "line": 679, "last": 700 }
+        ]
+      }
+    ],
+    "target": [
+      {
+        "name": "6to4-self",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "6to4-self ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "external",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "external ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "krb5-self",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "krb5-self ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "krb5-selfsub",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "krb5-selfsub ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "krb5-subdomain",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "krb5-subdomain ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "krb5-subdomain-self-rhs",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "krb5-subdomain-self-rhs ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "ms-self",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "ms-self ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "ms-selfsub",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "ms-selfsub ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "ms-subdomain",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "ms-subdomain ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "ms-subdomain-self-rhs",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "ms-subdomain-self-rhs ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "name",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "name ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "self",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "self ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "selfsub",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "selfsub ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "selfwild",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "selfwild ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "subdomain",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "subdomain ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "tcp-self",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "tcp-self ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "wildcard",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ "wildcard ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      },
+      {
+        "name": "zonesub",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "zonesub" ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
         ]
       }
     ],
@@ -12135,17 +12419,17 @@
           {
             "name": "low",
             "kind": "lexeme",
-            "pattern": "[0-9]+([.][0-9]+)?"
+            "pattern": "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})"
           },
           {
             "name": "high",
             "kind": "lexeme",
-            "pattern": "[0-9]+([.][0-9]+)?"
+            "pattern": "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})"
           },
           {
             "name": "discount",
             "kind": "lexeme",
-            "pattern": "[0-9]+([.][0-9]+)?"
+            "pattern": "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})"
           }
         ],
         "emit": [
@@ -13778,11 +14062,7 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "variant",
-            "scope": "querysource4.none"
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource4" }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 529 } ],
@@ -13801,11 +14081,7 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "variant",
-            "scope": "querysource6.none"
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource6" }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 530 } ],
@@ -16163,7 +16439,11 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "variant", "scope": "querysource4" }
+          {
+            "name": "value",
+            "kind": "variant",
+            "scope": "querysource4.server"
+          }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 572 } ],
@@ -16182,7 +16462,11 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "variant", "scope": "querysource6" }
+          {
+            "name": "value",
+            "kind": "variant",
+            "scope": "querysource6.server"
+          }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 573 } ],

@@ -56,7 +56,13 @@ let policy named syntax =
   (* only cname consumes the trailing string in the printed grammar *)
   if not (List.mem "cname" keys) then fail ();
   let origin =
-    C_source.require named "cfg_parse_rpz_policy" [ {|strcasecmp("cname",|} ]
+    C_source.require
+      named
+      "cfg_parse_rpz_policy"
+      [ {|if (strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) != 0) {|}
+      ; "cfg_parse_void(pctx, NULL, &obj->value.tuple[1])"
+      ; "cfg_parse_obj(pctx, fields[1].type,"
+      ]
   in
   let tag name kind prefix =
     form ~origins:[ origin ] name [ "value", kind ] [ Literal prefix; Argument "value" ]
@@ -71,8 +77,14 @@ let policy named syntax =
 
 let update named syntax =
   let open Lexer in
-  let origin = C_source.origin named in
-  let branch = origin "parse_updatepolicy" in
+  let require = C_source.require named in
+  let branch =
+    require
+      "parse_updatepolicy"
+      [ "return cfg_parse_bracketed_list("
+      ; {|strcasecmp(TOKEN_STRING(pctx), "local") == 0|}
+      ]
+  in
   let modes, matches =
     match Lexer.read "update policy" syntax with
     | [ { kind =
@@ -99,15 +111,38 @@ let update named syntax =
       ] -> words syntax modes, words syntax matches
     | _ -> Source.fail "unexpected BIND update policy %s" syntax
   in
-  let origins = [ branch; origin "parse_matchtype"; origin "parse_matchname" ] in
+  let origins =
+    [ branch
+    ; require
+        "parse_matchtype"
+        [ {|strcasecmp(TOKEN_STRING(pctx), "zonesub") == 0|}
+        ; "pctx->flags |= CFG_PCTX_SKIP;"
+        ]
+    ; require
+        "parse_matchname"
+        [ "if ((pctx->flags & CFG_PCTX_SKIP) != 0) {"
+        ; "cfg_parse_void("
+        ; "cfg_parse_astring("
+        ]
+    ]
+  in
+  if not (List.mem "zonesub" matches) then Source.fail "missing BIND zonesub match";
+  let target name =
+    if name = "zonesub"
+    then form ~origins name [] [ Literal name ]
+    else
+      form
+        ~origins
+        name
+        [ "value", Matches.astring ]
+        [ Literal (name ^ " "); Argument "value" ]
+  in
   let rule mode =
     form
       ~origins
-      ~review:"Omit the name with zonesub. Other match types require a name."
       mode
       [ "identity", Matches.astring
-      ; "match", Enum matches
-      ; "name", optional ~prefix:" " Matches.astring
+      ; "match", Variant "target"
       ; ( "types"
         , optional
             ~prefix:" "
@@ -117,7 +152,6 @@ let update named syntax =
       ; Argument "identity"
       ; Literal " "
       ; Argument "match"
-      ; Argument "name"
       ; Argument "types"
       ]
   in
@@ -132,18 +166,24 @@ let update named syntax =
         ]
     }
   ; { id = "grant"; forms = List.map rule modes }
+  ; { id = "target"; forms = List.map target matches }
   ; { id = "rrtype"
-    ; forms = [ form ~origins "type" [ "value", Fields.bare ] [ Argument "value" ] ]
+    ; forms = [ form ~origins "type" [ "value", Matches.astring ] [ Argument "value" ] ]
     }
   ]
 ;;
 
-let socket ~named ~parser (id, query, kind) =
+let socket ~named ~parser { Fields.id; query; none; address } =
   let file, name =
     if query then named, "parse_querysource" else parser, "parse_sockaddrsub"
   in
   let origin =
-    C_source.require file name [ "cfg_parse_rawaddr("; "cfg_parse_rawport(" ]
+    let guards =
+      if query
+      then [ "if (!has_none) {"; "cfg_create_obj(pctx, &cfg_type_none, &obj)" ]
+      else []
+    in
+    C_source.require file name ("cfg_parse_rawaddr(" :: "cfg_parse_rawport(" :: guards)
   in
   let port, emit = Fields.keyword "port" (Fields.wildcard Fields.port) in
   let endpoint =
@@ -151,16 +191,31 @@ let socket ~named ~parser (id, query, kind) =
       ~origins:[ origin; C_source.origin parser "cfg_parse_rawport" ]
       ~review:"BIND deprecates the optional source port. Use * for the wildcard address."
       "endpoint"
-      (("address", kind) :: port)
+      (("address", address) :: port)
       (Argument "address" :: emit)
   in
-  { id; forms = [ endpoint ] }
+  let forms =
+    if none
+    then [ endpoint; form ~origins:[ origin ] "none" [] [ Literal "none" ] ]
+    else [ endpoint ]
+  in
+  { id; forms }
 ;;
 
 let scopes ~named ~parser rows =
   let rec visit (codec : Discovery.codec) =
     match codec with
-    | Tuple fields | Keyed fields -> List.concat_map (fun (_, c) -> visit c) fields
+    | Keyed fields ->
+      ignore
+        (C_source.require
+           named
+           "cfg_parse_kv_tuple"
+           [ "if (obj->value.tuple[fn] == NULL &&"
+           ; "strcasecmp(f->name, TOKEN_STRING(pctx)) == 0"
+           ; "cfg_parse_obj(pctx, f->type, &obj->value.tuple[fn])"
+           ]);
+      List.concat_map (fun (_, c) -> visit c) fields
+    | Tuple fields -> List.concat_map (fun (_, c) -> visit c) fields
     | Keyword { item; _ } | List (_, item) -> visit item
     | Other (name, syntax) -> [ name, syntax ]
     | _ -> []

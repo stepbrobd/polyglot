@@ -153,6 +153,19 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
         in
         if name = "products" && output <> native "-p" products
         then failwith ("nested tuple values differ\n" ^ output);
+        if name = "cases"
+        then (
+          expect
+            [ "fetch-quota-params 100 0.50 1.00 0.55;"
+            ; "query-source none;"
+            ; {|grant "client." zonesub ;|}
+            ; {|grant "client." wildcard "*.rules.test." ;|}
+            ];
+          let channels =
+            String.split_on_char '\n' output
+            |> List.filter (String.starts_with ~prefix:"\tchannel ")
+          in
+          if List.length channels <> 2 then failwith ("channel occurrence lost\n" ^ output));
         if name = "continuation"
         then
           expect

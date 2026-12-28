@@ -145,6 +145,14 @@ jq -e '
 rejectReplacement lib/isccfg/namedconf.c 'parse_remoteselement(' 'read_remoteselement(' \
   'lib/isccfg/namedconf.c: expected one complete definition of parse_remoteselement'
 
+rejectReplacement lib/isccfg/namedconf.c 'strcasecmp(TOKEN_STRING(pctx), "zonesub") == 0' \
+  'strcasecmp(TOKEN_STRING(pctx), "self") == 0' 'in parse_matchtype'
+rejectReplacement lib/isccfg/namedconf.c 'strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) != 0' \
+  'strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) == 0' 'in cfg_parse_rpz_policy'
+rejectReplacement lib/isccfg/namedconf.c 'if (!has_none)' 'if (has_none)' 'in parse_querysource'
+rejectReplacement lib/isccfg/namedconf.c 'if (obj->value.tuple[fn] == NULL &&' \
+  'if (f->flags == 0 && obj->value.tuple[fn] == NULL &&' 'in cfg_parse_kv_tuple'
+
 rejectPortEdit() {
   rejectReplacement "$1" "$2" "$3" "$1: stale options.port"
 }

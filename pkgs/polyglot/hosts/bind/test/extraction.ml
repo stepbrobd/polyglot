@@ -471,11 +471,7 @@ let scalars () =
     select ("query-source " ^ syntax ^ ";") (descriptor (Other ("querysource4", syntax)))
   in
   let source = selected (query "[ address ]") in
-  check
-    bool
-    "optional keyword"
-    true
-    (source.args = [ "value", Variant "querysource4.none" ]);
+  check bool "optional keyword" true (source.args = [ "value", Variant "querysource4" ]);
   check
     bool
     "mandatory prefix"

@@ -72,7 +72,10 @@ let
     lexeme = { low = "0.1"; high = "0.3"; discount = "0.75"; }.${arg.name} or "30";
     braced = " data; ";
     ip = if name == "dns64" then "64:ff9b::/96" else if (arg.family or 4) == 6 then "2001:db8::1" else addr;
-    variant = (all arg.scope).endpoint or (if arg.scope == "update" then { local = { }; } else { text = host; });
+    variant =
+      if lib.length schema.scopes.${arg.scope} > 1 && (all arg.scope) ? endpoint
+      then { inherit (all arg.scope) endpoint; }
+      else (all arg.scope).endpoint or (if arg.scope == "update" then { local = { }; } else { text = host; });
     series = (series name).${arg.scope};
     block = all arg.scope;
   }.${arg.kind};
@@ -151,7 +154,7 @@ zones // lib.mapAttrs'
     controls = [ (removeAttrs controls [ "unix" ]) ];
     server = server "named";
     logging = named.logging // {
-      channel = lib.genAttrs channels (k: removeAttrs channel (lib.remove k channels));
+      channel = map (name: removeAttrs channel (lib.remove name channels) // { inherit name; }) channels;
     };
   };
   options = { inherit (named) options managed-keys; inherit zone; };

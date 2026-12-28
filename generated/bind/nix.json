@@ -528,10 +528,10 @@
     }
   },
   "ports": { "fields": { "port": { "inline": "value" }, "range": {} } },
-  "querysource4": { "fields": { "endpoint": {} } },
-  "querysource4.none": { "fields": { "endpoint": {} } },
-  "querysource6": { "fields": { "endpoint": {} } },
-  "querysource6.none": { "fields": { "endpoint": {} } },
+  "querysource4": { "fields": { "endpoint": {}, "none": {} } },
+  "querysource4.server": { "fields": { "endpoint": {} } },
+  "querysource6": { "fields": { "endpoint": {}, "none": {} } },
+  "querysource6.server": { "fields": { "endpoint": {} } },
   "quoted": { "fields": { "text": { "inline": "value" } } },
   "remote": { "fields": { "server": {}, "group": {} } },
   "rrtype": { "fields": { "type": { "inline": "value" } } },
@@ -542,6 +542,28 @@
   },
   "strings": { "fields": { "text": { "inline": "value" } } },
   "tags": { "fields": { "range": {} } },
+  "target": {
+    "fields": {
+      "6to4-self": { "inline": "value" },
+      "external": { "inline": "value" },
+      "krb5-self": { "inline": "value" },
+      "krb5-selfsub": { "inline": "value" },
+      "krb5-subdomain": { "inline": "value" },
+      "krb5-subdomain-self-rhs": { "inline": "value" },
+      "ms-self": { "inline": "value" },
+      "ms-selfsub": { "inline": "value" },
+      "ms-subdomain": { "inline": "value" },
+      "ms-subdomain-self-rhs": { "inline": "value" },
+      "name": { "inline": "value" },
+      "self": { "inline": "value" },
+      "selfsub": { "inline": "value" },
+      "selfwild": { "inline": "value" },
+      "subdomain": { "inline": "value" },
+      "tcp-self": { "inline": "value" },
+      "wildcard": { "inline": "value" },
+      "zonesub": {}
+    }
+  },
   "text.none": {
     "fields": {
       "text": { "inline": "value" },

@@ -58,14 +58,23 @@ let alternatives choices =
   | _ -> None
 ;;
 
+type socket =
+  { id : string
+  ; query : bool
+  ; none : bool
+  ; address : Schema.kind
+  }
+
 (* the grammar printer omits the deprecated port accepted by these callbacks *)
 let socket label syntax =
   let open Lexer in
   let choices query tokens =
     match Option.bind (Lexer.choices tokens) alternatives with
-    | Some (Or_token { item = Ip _; tokens } as kind) when List.mem "*" tokens ->
-      let id = label ^ if List.mem "none" tokens then ".none" else "" in
-      Some (id, query, kind)
+    | Some (Or_token { item = Ip _ as ip; tokens }) when List.mem "*" tokens ->
+      let none = List.mem "none" tokens in
+      let id = label ^ if query && not none then ".server" else "" in
+      let address = Or_token { item = ip; tokens = List.filter (( <> ) "none") tokens } in
+      Some { id; query; none; address }
     | _ -> None
   in
   match label with
@@ -156,7 +165,8 @@ let rec field (name, (codec : Discovery.codec)) =
     | Quoted -> slot Matches.quoted
     | Unquoted -> slot bare
     | Bracketed -> slot Braced
-    | Other ("fixedpoint", "<fixedpoint>") -> slot (Lexeme "[0-9]+([.][0-9]+)?")
+    | Other ("fixedpoint", "<fixedpoint>") ->
+      slot (Lexeme "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})")
     | Other (("duration" | "duration_or_unlimited"), _) -> slot Word
     | Uint32 -> slot uint32
     | Enum choices -> slot (Enum choices)
@@ -166,7 +176,7 @@ let rec field (name, (codec : Discovery.codec)) =
     | List (label, elem) ->
       Option.bind (list_item ~label elem) (fun id -> list (Matches.series id))
     | Other (label, syntax) ->
-      Option.bind (socket label syntax) (fun (id, _, _) -> slot (Variant id))
+      Option.bind (socket label syntax) (fun { id; _ } -> slot (Variant id))
     | _ -> None
   in
   match codec with

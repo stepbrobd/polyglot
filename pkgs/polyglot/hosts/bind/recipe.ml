@@ -79,9 +79,11 @@ let select
   let named kind =
     let args, body = clauses kind [ "name", Matches.astring ] in
     let identity, review =
-      if name = "dlz"
-      then None, Some "BIND searches these databases in declaration order."
-      else Some "name", None
+      match id, name with
+      | _, "dlz" -> None, Some "BIND searches these databases in declaration order."
+      | "named.logging", "channel" ->
+        None, Some "A channel name may occur more than once."
+      | _ -> Some "name", None
     in
     make ?identity ?review args ([ Argument "name"; Literal " " ] @ body)
   in
@@ -232,7 +234,7 @@ let select
             [ Argument "mode"; Argument "level" ]
         | Other (label, syntax), _ ->
           (match Fields.socket label syntax, body with
-           | Some (id, _, _), _ -> scalar (Variant id)
+           | Some socket, _ -> scalar (Variant socket.id)
            | None, [ Choices tokens ] ->
              (match Fields.text_keywords row descriptor with
               | Some words -> scalar (Variant (Fields.text_id words))

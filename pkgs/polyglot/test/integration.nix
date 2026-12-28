@@ -27,7 +27,7 @@ let
   options = (lib.evalModules {
     modules = [{ options.services.${host}.settings = (runtime { inherit lib schema; service = true; }).settings; }];
   }).options;
-  docs = lib.listToAttrs (map (o: lib.nameValuePair o.name o.description)
+  docs = lib.listToAttrs (map (o: lib.nameValuePair (builtins.toJSON o.loc) o.description)
     (lib.optionAttrSetToDocList options));
   files = import ./nixos {
     nixpkgs = pkgsFinal.path;
@@ -96,7 +96,7 @@ pkgsFinal.stdenvNoCC.mkDerivation {
       all(.trace | to_entries[]; .key as $id | .value |
         if .nixos.status == "generated" then
           (.nixos.paths | length) > 0 and
-          all(.nixos.paths[]; (join(".")) as $path |
+          all(.nixos.paths[]; tojson as $path |
             ($docs[0][$path] // "") | contains("`" + $id + "`"))
         else .nixos.paths == [] end)
     ' "$out/inventory.json"

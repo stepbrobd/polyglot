@@ -52,8 +52,14 @@ assert rejects { continue = [{ file = "start"; tail = [{ word = "}"; }]; }]; };
 assert rejects { include = [ "part\\" ]; };
 assert rejects { options.server-id.text = "edge\\"; };
 assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
-assert rejects { logging.channel.example.file = { path = "service"; size = "1x"; }; };
-assert rejects { options.query-source = { address = "*"; port = 65536; }; };
+assert rejects { logging.channel = [{ name = "example"; file = { path = "service"; size = "1x"; }; }]; };
+assert rejects { options.query-source.none.port = 1053; };
+assert rejects { options.query-source.endpoint = { address = "none"; port = 1053; }; };
+assert rejects { zone.primary.example.update-policy.rules = [{ grant = { identity = "client."; match.zonesub = "A"; }; }]; };
+assert lib.all
+  (low: rejects { options.fetch-quota-params = { frequency = 30; inherit low; high = "1."; discount = ".55"; }; })
+  [ "0.123" "123456" "." ];
+assert rejects { options.query-source.endpoint = { address = "*"; port = 65536; }; };
 assert rejects { server = [{ prefix = "192.0.2.1"; query-source.address = "none"; }]; };
 assert rejects { options.transfer-source.address = "::1"; };
 assert rejects { options.dnstap = [{ entry.type = "all"; }]; };
@@ -87,8 +93,8 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       zone.primary."policy.test" = {
         file = "db";
         update-policy.rules = [
-          { grant = { identity = "client."; match = "zonesub"; types = [ "A(2)" "AAAA" ]; }; }
-          { deny = { identity = "client."; match = "self"; name = "."; }; }
+          { grant = { identity = "client."; match.zonesub = { }; types = [ "A(2)" "AAAA" ]; }; }
+          { deny = { identity = "client."; match.self = "."; }; }
         ];
       };
       options = {
@@ -105,10 +111,11 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         dnstap-output = { mode = "file"; path = "tap"; size = "1m"; versions = 2; };
         rrset-order = [{ type = "AAAA"; order = "order"; ordering = "cyclic"; }];
       };
-      logging.channel.example = {
+      logging.channel = [{
+        name = "example";
         file = { path = "test.log"; suffix = "increment"; size = "default"; versions = 2; };
         severity = { mode = "debug"; level = 3; };
-      };
+      }];
       dnssec-policy.example.keys = [{
         role = "csk";
         storage.directory = { };
@@ -142,10 +149,29 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     };
     staff = inspect staff;
     secondary = inspect secondary;
+    cases = inspect {
+      logging.channel = [{ name = "duplicate"; stderr = { }; } { name = "duplicate"; null = { }; }];
+      zone.primary."rules.test" = {
+        file = "db";
+        update-policy.rules = map
+          (target: {
+            grant = {
+              identity = "client.";
+              match.${target.name} =
+                if target.name == "zonesub" then { } else if target.name == "wildcard" then "*.rules.test." else ".";
+            };
+          })
+          schema.scopes.target;
+      };
+      options = {
+        query-source.none = { };
+        fetch-quota-params = { frequency = 100; low = ".5"; high = "1."; discount = ".55"; };
+      };
+    };
     sockets = inspect {
       options = {
-        query-source = { address = "*"; port = 1053; };
-        query-source-v6.address = "none";
+        query-source.endpoint = { address = "*"; port = 1053; };
+        query-source-v6.none = { };
         notify-source-v6 = { address = "fe80::1%1"; port = 65535; };
         transfer-source = { address = "*"; port = "*"; };
       };
@@ -215,7 +241,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
   endpoints = named (secondary // {
     options = {
       notify = "explicit";
-      query-source.address = "*";
+      query-source.endpoint.address = "*";
       transfer-source-v6.address = "2001:db8::1";
       max-cache-ttl = "2h";
       fetches-per-server = { fetches = 4; response = "fail"; };
@@ -224,7 +250,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         { server.address = "2001:db8::53"; }
       ];
     };
-    logging.channel.console.stderr = { };
+    logging.channel = [{ name = "console"; stderr = { }; }];
     logging.category = [{ name = "default"; destinations = [ "console" ]; }];
     zone = secondary.zone // {
       stub."branch.test".primaries.addresses = [{ server.address = "192.0.2.2"; }];
