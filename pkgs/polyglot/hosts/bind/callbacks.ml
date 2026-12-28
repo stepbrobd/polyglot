@@ -213,6 +213,39 @@ let in_view source scopes =
     scopes
 ;;
 
+let tokens = Series { scope = "token"; separator = " "; terminator = "" }
+
+(* the included file may end between tokens of a single clause *)
+let continuation parser =
+  let origin, body =
+    C_source.section parser.C_source.path parser.lines "cfg_parser_create"
+  in
+  let special line =
+    match String.split_on_char '\'' (String.trim line) with
+    | [ "specials["; c; "] = 1;" ] -> Some c
+    | _ -> None
+  in
+  if
+    List.filter_map special body |> List.sort compare <> [ "!"; "\""; "/"; ";"; "{"; "}" ]
+  then Source.fail "%s: unexpected BIND token delimiters" parser.path;
+  let make = form ~origins:[ origin ] in
+  let scalar name kind = make name [ "value", kind ] [ Argument "value" ] in
+  [ { id = "statement"; forms = [ scalar "line" tokens ] }
+  ; { id = "token"
+    ; forms =
+        [ scalar "word" Fields.bare
+        ; scalar "text" Matches.quoted
+        ; make "slash" [] [ Literal "/" ]
+        ; make "negate" [] [ Literal "!" ]
+        ; make
+            "block"
+            [ "value", Matches.series "statement" ]
+            [ Literal "{ "; Argument "value"; Literal " }" ]
+        ]
+    }
+  ]
+;;
+
 let maps source ~parser scopes =
   let origin, branch =
     C_source.block
@@ -238,6 +271,17 @@ let maps source ~parser scopes =
       [ "value", Matches.quoted ]
       [ Literal "include "; Argument "value"; Literal ";" ]
   in
-  let add s = { s with forms = s.forms @ [ include_file ] } in
+  let resume =
+    form
+      ~origins:[ origin ]
+      ~cardinality:Many
+      ~review:
+        "Continue a clause started in an included file with a sequence of tokens. BIND \
+         checks the combined clause."
+      "continue"
+      [ "file", Matches.quoted; "tail", tokens ]
+      [ Literal "include "; Argument "file"; Literal "; "; Argument "tail"; Literal ";" ]
+  in
+  let add s = { s with forms = s.forms @ [ include_file; resume ] } in
   List.map add (in_view source scopes)
 ;;

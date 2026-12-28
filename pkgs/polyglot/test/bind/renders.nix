@@ -40,6 +40,8 @@ include "${last}";'';
 assert rejects { options.disable-empty-zone = [ "a.example\\" ]; };
 assert rejects { acl."two words\\" = [ ]; };
 assert rejects { acl."edge;\\" = [ ]; };
+assert rejects { continue = [{ file = "start"; tail = [{ word = "no; recursion yes"; }]; }]; };
+assert rejects { continue = [{ file = "start"; tail = [{ word = "}"; }]; }]; };
 assert rejects { include = [ "part\\" ]; };
 assert rejects { options.server-id.text = "edge\\"; };
 assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
@@ -143,6 +145,22 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         source-v6 = { address = "2001:db8::1"; port = 853; };
         addresses = [{ server = { address = "192.0.2.1"; port = 5353; }; }];
       };
+    };
+    continuation = inspect {
+      continue = [{
+        file = builtins.toFile "header.inc" ''zone "edge.test"'';
+        tail = [{
+          block = [
+            [{ word = "type"; } { word = "primary"; }]
+            [{ word = "file"; } { text = "file.db"; }]
+            [{ word = "allow-query"; } { block = [ [{ negate = { }; } { word = "192.0.2.0"; } { slash = { }; } { word = "24"; }] ]; }]
+          ];
+        }];
+      }];
+      options.continue = [{
+        file = builtins.toFile "option.inc" "recursion";
+        tail = [{ word = "no"; }];
+      }];
     };
     included = inspect {
       zone.included."edge.test" = {

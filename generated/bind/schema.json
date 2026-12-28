@@ -1885,6 +1885,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.controls": [
@@ -2024,6 +2045,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.dlz": [
@@ -2071,6 +2113,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.dnssec-policy": [
@@ -2472,6 +2535,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.http": [
@@ -2555,6 +2639,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.key": [
@@ -2613,6 +2718,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.key-store": [
@@ -2655,6 +2781,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.logging": [
@@ -2742,6 +2889,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.logging.channel": [
@@ -2970,6 +3138,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.server": [
@@ -3457,6 +3646,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.statistics-channels": [
@@ -3515,6 +3725,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "named.tls": [
@@ -3723,6 +3954,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "netaddr": [
@@ -9362,6 +9614,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "options.dns64": [
@@ -9508,6 +9781,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "options.rate-limit": [
@@ -9864,6 +10158,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "policy": [
@@ -10182,6 +10497,25 @@
         "review": "BIND deprecates the optional source port. Use * for the wildcard address."
       }
     ],
+    "statement": [
+      {
+        "name": "line",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
+        ]
+      }
+    ],
     "storage": [
       {
         "name": "directory",
@@ -10301,6 +10635,67 @@
         "origins": [
           { "path": "doc/misc/options", "line": 137 },
           { "path": "doc/misc/options", "line": 278 }
+        ]
+      }
+    ],
+    "token": [
+      {
+        "name": "word",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
+        ]
+      },
+      {
+        "name": "text",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
+        ]
+      },
+      {
+        "name": "slash",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "/" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
+        ]
+      },
+      {
+        "name": "negate",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "!" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
+        ]
+      },
+      {
+        "name": "block",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "statement",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "{ ", { "arg": "value" }, " }" ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 492, "last": 552 }
         ]
       }
     ],
@@ -14836,6 +15231,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "view.dlz": [
@@ -14883,6 +15299,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "view.dns64": [
@@ -15029,6 +15466,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "view.key": [
@@ -15087,6 +15545,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "view.rate-limit": [
@@ -15443,6 +15922,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "view.server": [
@@ -15930,6 +16430,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.forward": [
@@ -16009,6 +16530,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.hint": [
@@ -16061,6 +16603,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.in-view": [
@@ -16144,6 +16707,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.included": [
@@ -16648,6 +17232,27 @@
             "last": 6874
           }
         }
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       },
       {
         "name": "database",
@@ -19350,6 +19955,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.primary": [
@@ -20737,6 +21363,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.redirect": [
@@ -21091,6 +21738,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.secondary": [
@@ -22631,6 +23299,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.static-stub": [
@@ -22904,6 +23593,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ],
     "zone.stub": [
@@ -23592,6 +24302,27 @@
           { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
         ],
         "review": "BIND reads each file at this point. Earlier directory settings affect relative paths."
+      },
+      {
+        "name": "continue",
+        "cardinality": "many",
+        "args": [
+          { "name": "file", "kind": "escaped" },
+          {
+            "name": "tail",
+            "kind": "series",
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "include ", { "arg": "file" }, "; ", { "arg": "tail" }, ";"
+        ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2248, "last": 2296 }
+        ],
+        "review": "Continue a clause started in an included file with a sequence of tokens. BIND checks the combined clause."
       }
     ]
   },

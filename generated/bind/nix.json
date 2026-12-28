@@ -59,12 +59,18 @@
       },
       "zone-redirect": { "path": [ "zone", "redirect" ], "inline": "body" },
       "zone-included": { "path": [ "zone", "included" ], "inline": "body" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
   "named.controls": {
-    "fields": { "inet": {}, "unix": {}, "include": { "inline": "value" } },
+    "fields": {
+      "inet": {},
+      "unix": {},
+      "include": { "inline": "value" },
+      "continue": {}
+    },
     "order": "order"
   },
   "named.dlz": {
@@ -74,7 +80,8 @@
         "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
       },
       "search": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -99,7 +106,8 @@
       "signatures-validity": { "inline": "value" },
       "signatures-validity-dnskey": { "inline": "value" },
       "zone-propagation-delay": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -108,7 +116,8 @@
       "endpoints": { "inline": "value" },
       "listener-clients": { "inline": "value" },
       "streams-per-connection": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -119,7 +128,8 @@
         "inline": "value",
         "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
       },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -130,7 +140,8 @@
         "inline": "value",
         "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
       },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -138,7 +149,8 @@
     "fields": {
       "category": {},
       "channel": { "inline": "body" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -153,7 +165,8 @@
       "severity": {},
       "stderr": {},
       "syslog": {},
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -182,12 +195,17 @@
       "transfer-source": { "inline": "value" },
       "transfer-source-v6": { "inline": "value" },
       "transfers": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
   "named.statistics-channels": {
-    "fields": { "inet": {}, "include": { "inline": "value" } },
+    "fields": {
+      "inet": {},
+      "include": { "inline": "value" },
+      "continue": {}
+    },
     "order": "order"
   },
   "named.tls": {
@@ -202,7 +220,8 @@
       "protocols": { "inline": "value" },
       "remote-hostname": { "inline": "value" },
       "session-tickets": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -462,7 +481,8 @@
       "zero-no-soa-ttl": { "inline": "value" },
       "zero-no-soa-ttl-cache": { "inline": "value" },
       "zone-statistics": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -474,7 +494,8 @@
       "mapped": { "inline": "value" },
       "recursive-only": { "inline": "value" },
       "suffix": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -495,7 +516,8 @@
       "responses-per-second": { "inline": "value" },
       "slip": { "inline": "value" },
       "window": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -514,6 +536,7 @@
   "remote": { "fields": { "server": {}, "group": {} } },
   "rrtype": { "fields": { "type": { "inline": "value" } } },
   "sockaddr4wild": { "fields": { "endpoint": {} } },
+  "statement": { "fields": { "line": { "inline": "value" } } },
   "storage": {
     "fields": { "directory": {}, "store": { "inline": "value" } }
   },
@@ -529,6 +552,15 @@
     "fields": {
       "text": { "inline": "value" },
       "keyword": { "inline": "value" }
+    }
+  },
+  "token": {
+    "fields": {
+      "word": { "inline": "value" },
+      "text": { "inline": "value" },
+      "slash": {},
+      "negate": {},
+      "block": { "inline": "value" }
     }
   },
   "update": { "fields": { "local": {}, "rules": { "inline": "value" } } },
@@ -717,7 +749,8 @@
       "zone-redirect": { "path": [ "zone", "redirect" ], "inline": "body" },
       "zone-in-view": { "path": [ "zone", "in-view" ], "inline": "body" },
       "zone-included": { "path": [ "zone", "included" ], "inline": "body" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -728,7 +761,8 @@
         "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
       },
       "search": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -740,7 +774,8 @@
       "mapped": { "inline": "value" },
       "recursive-only": { "inline": "value" },
       "suffix": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -751,7 +786,8 @@
         "inline": "value",
         "notice": "Keep credentials out of BIND settings. Nix stores the configuration and may print it in build logs."
       },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -772,7 +808,8 @@
       "responses-per-second": { "inline": "value" },
       "slip": { "inline": "value" },
       "window": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -801,7 +838,8 @@
       "transfer-source": { "inline": "value" },
       "transfer-source-v6": { "inline": "value" },
       "transfers": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -809,7 +847,8 @@
     "fields": {
       "forward": { "inline": "value" },
       "forwarders": {},
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -817,7 +856,8 @@
     "fields": {
       "check-names": { "inline": "value" },
       "file": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -825,7 +865,8 @@
     "fields": {
       "forward": { "inline": "value" },
       "forwarders": {},
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -849,6 +890,7 @@
       "check-svcb": { "inline": "value" },
       "check-wildcard": { "inline": "value" },
       "checkds": { "inline": "value" },
+      "continue": {},
       "database": { "inline": "value" },
       "dialup": { "inline": "value" },
       "dlz": { "inline": "value" },
@@ -959,7 +1001,8 @@
       "try-tcp-refresh": { "inline": "value" },
       "zero-no-soa-ttl": { "inline": "value" },
       "zone-statistics": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -1026,7 +1069,8 @@
       "update-policy": { "inline": "value" },
       "zero-no-soa-ttl": { "inline": "value" },
       "zone-statistics": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -1045,7 +1089,8 @@
       "max-zone-ttl": { "inline": "value" },
       "primaries": {},
       "zone-statistics": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -1115,7 +1160,8 @@
       "update-check-ksk": { "inline": "value" },
       "zero-no-soa-ttl": { "inline": "value" },
       "zone-statistics": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -1131,7 +1177,8 @@
       "server-addresses": { "inline": "value" },
       "server-names": { "inline": "value" },
       "zone-statistics": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },
@@ -1163,7 +1210,8 @@
       "transfer-source": { "inline": "value" },
       "transfer-source-v6": { "inline": "value" },
       "zone-statistics": { "inline": "value" },
-      "include": { "inline": "value" }
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   }

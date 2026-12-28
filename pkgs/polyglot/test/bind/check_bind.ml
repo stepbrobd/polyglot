@@ -147,6 +147,14 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
         in
         if name = "products" && output <> native "-p" products
         then failwith ("nested tuple values differ\n" ^ output);
+        if name = "continuation"
+        then
+          expect
+            [ "recursion no;"
+            ; {|zone "edge.test"|}
+            ; {|file "file.db";|}
+            ; "!192.0.2.0/24;"
+            ];
         if name = "included"
         then expect [ "type secondary;"; "primaries {"; "192.0.2.1;" ];
         if name = "shared" then expect [ {|in-view "first";|} ];

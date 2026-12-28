@@ -37,6 +37,7 @@ jq -e '
     any(. == ["services","bind","settings","options","catalog-zones","zones","*","default-masters"])) and
   (.trace["remote.server"].nixos.paths | any(.[-1] == "server")) and
   ([.trace | to_entries[] | select(.value.name == "include")] | length) == 31 and
+  ([.trace | to_entries[] | select(.value.name == "continue")] | length) == 31 and
   (.trace["zone.in-view.forwarders"].nixos.status == "generated") and
   forms("named";"zone") == zones("named") and forms("view";"zone") == zones("view") and
   forms("view";"zone-statistics") == ["view.zone-statistics"]

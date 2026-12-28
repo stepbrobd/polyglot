@@ -152,6 +152,7 @@ let read ~descriptors root =
       Fields.text_scopes descriptors
       @ Fields.products descriptors
       @ Callbacks.scopes ~named ~parser descriptors
+      @ Callbacks.continuation parser
     in
     let scopes, excluded = List.split (List.map project scopes) in
     let scopes =
