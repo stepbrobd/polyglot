@@ -356,22 +356,36 @@ let protocols () =
       ~keywords
       {|proto: left '}' | nested;
 left: head proto_name '{' | left shared ';';
-head: proto_start versions;
+head: proto_start versions { this_proto = proto_config_new(&proto_new, $1); };
 versions: FIRST | FIRST V3;
 nested: start proto_name '{' items '}';
-start: proto_start OTHER;
+start: proto_start OTHER { this_proto = proto_config_new(&proto_item, $1); };
 items: | items shared ';';
 shared: choice | RETRY expr ',' expr | channel
   | RETRY expr { /* select timer */ SAMPLE->timer = $2; };
 choice: shared | RETRY;
 channel: channel_start channel_opt_list channel_end;
-channel_start: net_type_base;
-net_type_base: IP8;
+channel_start: net_type_base { $$ = this_channel = channel_config_get(NULL, net_label[$1], $1, this_proto); };
+net_type_base: IP8 { $$ = NET_IP8; };
 channel_opt_list: | '{' channel_opts '}';
 channel_opts: | channel_opts channel_item ';';
 channel_end: ;|}
   in
-  let headers = Protocols.headers build in
+  let network =
+    List.hd (parse {|entry: START { this_proto -> net_type = $2?NET_IP4:NET_IP6; };|})
+  in
+  let classify bit = Protocols.initial_network network (Some bit) in
+  assert (classify "$$ = 1;" = Some "NET_IP4");
+  assert (classify "$$ = 0;" = Some "NET_IP6");
+  let source = Source.create "fixture" in
+  let stale =
+    List.hd
+      (parse
+         "start: proto_start OTHER { this_proto = proto_config_new(&proto_new, $1); };")
+  in
+  rejects [ "unknown BIRD protocol allocation" ] (fun () ->
+    Registration.allocation source "item" stale);
+  let headers = Protocols.headers source build in
   Alcotest.(check (list string))
     "header names"
     [ "new"; "newv3"; "item" ]

@@ -162,7 +162,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       17
       "312d44027b7c46a9e42ed4a8d965aa7426e8be1e3bc80d0ff582e5faaf1eaa3c"
   in
-  let headers = Protocols.headers build in
+  let headers = Protocols.headers source build in
   (* choose a stable representative for variants with the same body and network *)
   let key (p : Protocols.t) = p.sequence, p.network in
   let rank (p : Protocols.t) = String.length p.id, p.id in

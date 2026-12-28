@@ -85,7 +85,7 @@ let project source build docs (evidence : Evidence.t) grammar =
       [ "value", kind ]
       [ Argument "value"; Literal ";" ]
   in
-  let bgp_fields () =
+  let bgp_fields allowed =
     let bgp = bgp_rule build in
     ignore (bgp "HOLD TIME expr");
     ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
@@ -136,23 +136,23 @@ let project source build docs (evidence : Evidence.t) grammar =
         name
         "bgp-channel-config"
         tokens
-        [ bgp "bgp_proto_channel"
-        ; rule
-            "bgp_proto_channel"
-            "bgp_channel_start bgp_channel_opt_list bgp_channel_end"
-        ; rule "bgp_channel_start" "bgp_afi"
-        ; afi
-        ; mapping
-        ; rule "bgp_channel_opt_list" "'{' bgp_channel_opts '}'"
-        ; rule "bgp_channel_opts" ""
-        ; rule "bgp_channel_opts" "bgp_channel_opts bgp_channel_item ';'"
-        ; rule "bgp_channel_end" ""
-        ; Build.plain build "bgp_channel_item" "channel_item"
-        ]
+        ([ bgp "bgp_proto_channel"
+         ; rule
+             "bgp_proto_channel"
+             "bgp_channel_start bgp_channel_opt_list bgp_channel_end"
+         ; rule "bgp_channel_start" "bgp_afi"
+         ; afi
+         ; rule "bgp_channel_opt_list" "'{' bgp_channel_opts '}'"
+         ; rule "bgp_channel_opts" ""
+         ; rule "bgp_channel_opts" "bgp_channel_opts bgp_channel_item ';'"
+         ; rule "bgp_channel_end" ""
+         ; Build.plain build "bgp_channel_item" "channel_item"
+         ]
+         @ mapping)
         [ "value", Block "channel" ]
         [ Literal "{\n"; Argument "value"; Literal "\n};" ]
     in
-    let channels = List.map channel (Families.channels source build) in
+    let channels = List.map channel (Families.channels source build allowed) in
     session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
   in
   let policy name token action =
@@ -359,7 +359,9 @@ let project source build docs (evidence : Evidence.t) grammar =
         grammar
         h.sequence
     in
-    let fields = if id = "bgp" then bgp_fields () else body h in
+    let fields =
+      if id = "bgp" then bgp_fields (allowed (registration "bgp")) else body h
+    in
     { id; forms = fields @ [ statements ] }, extra
   in
   let bodies, extra = List.split (List.map protocol bodies) in

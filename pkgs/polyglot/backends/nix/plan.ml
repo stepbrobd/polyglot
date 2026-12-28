@@ -197,7 +197,7 @@ let check_scheduler schema =
             List.iter
               (function
                 | _, Symbol { targets; _ }
-                  when targets = tables
+                  when List.for_all (fun target -> List.mem target tables) targets
                        && (scope.id = "channel" || List.mem scope.id protocols) -> ()
                 | key, (Symbol _ | Optional_arg { item = Symbol _; _ })
                   when scope.id <> "root" || key <> "from" || Option.is_none (body f) ->

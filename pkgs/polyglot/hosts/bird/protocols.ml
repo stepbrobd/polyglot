@@ -22,31 +22,30 @@ let checked build rule =
 ;;
 
 let initial_network (start : Grammar.rule) variant =
-  let action = Option.value ~default:"" start.action |> Grammar.c_code in
-  let assign = Re.Perl.compile_pat {|this_proto->net_type\s*=\s*([^;]+);|} in
+  let action = Build.code start in
+  let assign = Re.Perl.compile_pat {|(?:^|;)this_proto->net_type=([^;]+);|} in
   let fail () = Source.fail "unknown initial network in %s" (Grammar.describe start) in
+  let network = function
+    | "0" -> None
+    | name when Re.execp (Re.Perl.compile_pat {|^NET_[A-Z0-9_]+$|}) name -> Some name
+    | _ -> fail ()
+  in
   match Re.all assign action with
-  | [] -> None
+  | [] when not (String.includes ~affix:"net_type" action) -> None
   | [ m ] ->
-    let symbol code =
-      if code = "0"
-      then None
-      else if String.starts_with ~prefix:"NET_" code
-      then Some code
-      else fail ()
-    in
-    (match Re.split (Re.Perl.compile_pat {|\s+|}) (Re.Group.get m 1) with
-     | [ net ] -> symbol net
-     | [ "$2"; "?"; yes; ":"; no ] ->
-       (match variant with
-        | Some "$$ = 1;" -> symbol yes
-        | Some "$$ = 0;" -> symbol no
+    let value = Re.Group.get m 1 in
+    (match String.split_first ~sep:"?" value with
+     | None -> network value
+     | Some ("$2", choices) ->
+       (match String.split_first ~sep:":" choices, Option.map Build.compact variant with
+        | Some (yes, _), Some "$$=1;" -> network yes
+        | Some (_, no), Some "$$=0;" -> network no
         | _ -> fail ())
      | _ -> fail ())
   | _ -> fail ()
 ;;
 
-let headers build =
+let headers source build =
   let header (proto : Grammar.rule) =
     let block =
       match proto.rhs with
@@ -77,7 +76,8 @@ let headers build =
       ; id = String.concat "" words
       ; sequence
       ; network = initial_network start action
-      ; origins = origins @ spellings
+      ; origins =
+          Registration.allocation source (List.hd words) start @ origins @ spellings
       }
     in
     match start.rhs, inner_name with
@@ -176,6 +176,29 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
       rules build child
       |> List.concat_map (fun (r : Grammar.rule) ->
         expand (child :: seen) origins r r.rhs)
+    | [ "IGP"; "TABLE"; "rtable" ] when rule.lhs = "static_proto" ->
+      Build.check
+        build
+        rule
+        ~action:
+          {|if ($4->addr_type == NET_IP4)
+      STATIC_CFG->igp_table_ip4 = $4;
+    else if ($4->addr_type == NET_IP6)
+      STATIC_CFG->igp_table_ip6 = $4;
+    else
+      cf_error("Incompatible IGP table type");|};
+      let targets = [ "root.table-ipv4"; "root.table-ipv6" ] in
+      let restrict (f : form) =
+        { f with
+          args = [ "value", Symbol { max_length = evidence.max_length; targets } ]
+        ; cardinality = Many
+        ; review =
+            Some
+              "Select the IPv4 and IPv6 IGP tables by name. The last declaration per \
+               family applies."
+        }
+      in
+      Option.to_list (Option.map restrict (field rule origins tokens))
     | [ "RFC5838"; "bool" ] when rule.lhs = "ospf_proto_item" ->
       Build.check
         build
@@ -192,13 +215,9 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
       if proto.network = None
       then Option.to_list (field rule (guard @ origins) tokens)
       else []
-    | [ start; "channel_opt_list"; "channel_end" ]
-      when List.exists
-             (fun (r : Grammar.rule) -> r.rhs = [ "net_type_base" ])
-             (rules build start) ->
+    | [ start; "channel_opt_list"; "channel_end" ] ->
       let origins =
-        [ Build.rule build start "net_type_base"
-        ; Build.rule build "channel_opt_list" "'{' channel_opts '}'"
+        [ Build.rule build "channel_opt_list" "'{' channel_opts '}'"
         ; Build.rule build "channel_opts" ""
         ; Build.rule build "channel_opts" "channel_opts channel_item ';'"
         ; Build.rule build "channel_end" ""
@@ -206,17 +225,19 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
         @ origins
         @ evidence.word
       in
-      rules build "net_type_base"
-      |> List.filter_map (fun (r : Grammar.rule) ->
-        let bit = Families.network r.rhs in
+      rules build start
+      |> List.concat_map (Families.common build)
+      |> List.filter_map (fun (bit, tokens, at) ->
         if Option.fold ~none:false ~some:(( <> ) bit) proto.network
         then None
         else
           Option.map
             (fun evidence ->
-               let words, spellings = List.split (List.map (Build.keyword build) r.rhs) in
+               let words, spellings =
+                 List.split (List.map (Build.keyword build) tokens)
+               in
                form
-                 ~origins:((checked build r :: spellings) @ origins @ evidence)
+                 ~origins:(at @ spellings @ origins @ evidence)
                  ~review:
                    "The protocol mask admits this family. BIRD checks the table and \
                     channel combination."

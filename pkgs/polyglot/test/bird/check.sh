@@ -153,6 +153,10 @@ rejectReplacement proto/ospf/ospf.c 'p->ecmp = c->ecmp;' 'p->ecmp = 1;' 'ospf.c 
 rejectReplacement sysdep/unix/alloc.c 'page_size >= (1 << 10)' 'page_size >= (1 << 9)' 'alloc.c section'
 rejectReplacement proto/bgp/bgp.c '.copy_config =' '.no_copy_config =' \
   "missing BGP configuration copy callback"
+rejectReplacement proto/bgp/bgp.c 'bgp_copy_config,' 'other_copy_config,' \
+  "unknown BGP configuration copy callback"
+rejectReplacement sysdep/cf/linux.h '#define CONFIG_IP6_SADR_KERNEL' $'#if 0\n#define CONFIG_IP6_SADR_KERNEL\n#endif' \
+  'conditional kernel channel'
 rejectReplacement lib/strtoul.c 'i<=(64/4)' 'i<=(32/4)' \
   "lib/strtoul.c section bstrtoul16"
 cp conf/cf-lex.l "$TMPDIR/scanner"

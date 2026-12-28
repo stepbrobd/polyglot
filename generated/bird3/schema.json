@@ -484,9 +484,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 225, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 428 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -499,6 +499,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/babel/babel.c", "line": 2692, "last": 2696 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
@@ -511,9 +512,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 226, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -526,6 +527,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/babel/babel.c", "line": 2692, "last": 2696 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
@@ -538,10 +540,10 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 227, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "obj/conf/keywords.h", "line": 440 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -554,6 +556,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/babel/babel.c", "line": 2692, "last": 2696 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 42 }
         ],
@@ -3425,7 +3428,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 262, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2693, "last": 2694 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3436,6 +3438,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2693, "last": 2694 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 },
           { "path": "obj/conf/keywords.h", "line": 428 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -3463,7 +3472,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 263, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2724, "last": 2725 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3474,6 +3482,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2724, "last": 2725 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 },
           { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -3501,7 +3516,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 264, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2703, "last": 2704 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3512,6 +3526,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2703, "last": 2704 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 },
           { "path": "obj/conf/keywords.h", "line": 428 },
           { "path": "obj/conf/keywords.h", "line": 964 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3540,7 +3561,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 265, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2734, "last": 2735 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3551,6 +3571,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2734, "last": 2735 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 },
           { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "obj/conf/keywords.h", "line": 964 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3579,7 +3606,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 266, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2713, "last": 2714 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3590,6 +3616,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2713, "last": 2714 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 },
           { "path": "obj/conf/keywords.h", "line": 428 },
           { "path": "obj/conf/keywords.h", "line": 176 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3618,7 +3651,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 267, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2744, "last": 2745 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3629,6 +3661,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2744, "last": 2745 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 },
           { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "obj/conf/keywords.h", "line": 176 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3657,7 +3696,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 268, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2755, "last": 2756 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3668,6 +3706,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2755, "last": 2756 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 36 },
           { "path": "obj/conf/keywords.h", "line": 432 },
           { "path": "obj/conf/keywords.h", "line": 176 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3696,7 +3741,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 269, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2766, "last": 2767 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3707,6 +3751,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2766, "last": 2767 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 37 },
           { "path": "obj/conf/keywords.h", "line": 434 },
           { "path": "obj/conf/keywords.h", "line": 176 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3735,7 +3786,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 270, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2777, "last": 2778 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3746,6 +3796,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2777, "last": 2778 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 36 },
           { "path": "obj/conf/keywords.h", "line": 432 },
           { "path": "obj/conf/keywords.h", "line": 964 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3774,7 +3831,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 271, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2787, "last": 2788 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3785,6 +3841,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2787, "last": 2788 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 37 },
           { "path": "obj/conf/keywords.h", "line": 434 },
           { "path": "obj/conf/keywords.h", "line": 964 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -3813,7 +3876,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 272, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2797, "last": 2798 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3824,6 +3886,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2797, "last": 2798 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 52 },
+          { "path": "lib/net.h", "line": 40 },
           { "path": "obj/conf/keywords.h", "line": 196 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -3851,7 +3920,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 273, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2808, "last": 2809 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3862,6 +3930,13 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2808, "last": 2809 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 52 },
+          { "path": "lib/net.h", "line": 41 },
           { "path": "obj/conf/keywords.h", "line": 198 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -3889,7 +3964,6 @@
             "column": 20
           },
           { "path": "proto/bgp/config.Y", "line": 274, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2819, "last": 2820 },
           { "path": "proto/bgp/config.Y", "line": 497, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 490, "column": 1 },
           { "path": "proto/bgp/config.Y", "line": 492, "column": 4 },
@@ -3900,6 +3974,12 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 432, "column": 4 },
+          { "path": "proto/bgp/packets.c", "line": 2819, "last": 2820 },
+          { "path": "proto/bgp/bgp.c", "line": 4336, "last": 4340 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 46 },
           { "path": "obj/conf/keywords.h", "line": 186 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -4527,9 +4607,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 234, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 172 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -4547,6 +4627,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/bridge/bridge.c", "line": 981, "last": 984 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 43 }
         ],
@@ -5037,9 +5118,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 225, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 428 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5051,6 +5132,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "nest/rt-dev.c", "line": 211, "last": 215 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
@@ -5063,9 +5145,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 226, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5077,6 +5159,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "nest/rt-dev.c", "line": 211, "last": 215 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
@@ -5089,10 +5172,10 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 227, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "obj/conf/keywords.h", "line": 440 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5104,6 +5187,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "nest/rt-dev.c", "line": 211, "last": 215 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 42 }
         ],
@@ -5312,14 +5396,14 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
         "origins": [
-          { "path": "nest/config.Y", "line": 234, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 172 },
           {
             "path": "proto/evpn/config.Y",
             "line": 36,
             "last": 47,
             "column": 21
           },
+          { "path": "nest/config.Y", "line": 234, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 172 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5332,6 +5416,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/evpn/evpn.c", "line": 1248, "last": 1251 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 43 }
         ],
@@ -5343,14 +5428,14 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
         "origins": [
-          { "path": "nest/config.Y", "line": 236, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 186 },
           {
             "path": "proto/evpn/config.Y",
             "line": 36,
             "last": 47,
             "column": 21
           },
+          { "path": "nest/config.Y", "line": 236, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 186 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5363,6 +5448,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/evpn/evpn.c", "line": 1248, "last": 1251 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 46 }
         ],
@@ -5741,9 +5827,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 225, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 428 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5757,6 +5843,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1105 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
@@ -5769,9 +5856,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 226, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5785,6 +5872,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1105 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
@@ -5797,10 +5885,10 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 227, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "obj/conf/keywords.h", "line": 440 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -5814,6 +5902,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1105 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "sysdep/cf/linux.h", "line": 12 },
           { "path": "sysdep/unix/krt.c", "line": 1089, "last": 1099 },
@@ -6042,14 +6131,14 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
-          { "path": "nest/config.Y", "line": 225, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 428 },
           {
             "path": "proto/l3vpn/config.Y",
             "line": 52,
             "last": 63,
             "column": 22
           },
+          { "path": "nest/config.Y", "line": 225, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 428 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -6062,6 +6151,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
@@ -6074,14 +6164,14 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
-          { "path": "nest/config.Y", "line": 226, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 430 },
           {
             "path": "proto/l3vpn/config.Y",
             "line": 52,
             "last": 63,
             "column": 22
           },
+          { "path": "nest/config.Y", "line": 226, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -6094,6 +6184,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
@@ -6106,14 +6197,14 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
-          { "path": "nest/config.Y", "line": 228, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 432 },
           {
             "path": "proto/l3vpn/config.Y",
             "line": 52,
             "last": 63,
             "column": 22
           },
+          { "path": "nest/config.Y", "line": 228, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 432 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -6126,6 +6217,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 36 }
@@ -6138,14 +6230,14 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
-          { "path": "nest/config.Y", "line": 229, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 434 },
           {
             "path": "proto/l3vpn/config.Y",
             "line": 52,
             "last": 63,
             "column": 22
           },
+          { "path": "nest/config.Y", "line": 229, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 434 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -6158,6 +6250,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 508, "last": 511 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 50 },
           { "path": "lib/net.h", "line": 37 }
@@ -6556,6 +6649,77 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "this_proto_vrf"
+      },
+      {
+        "name": "ipv4",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
+        "origins": [
+          {
+            "path": "proto/ospf/config.Y",
+            "line": 246,
+            "last": 253,
+            "column": 21
+          },
+          { "path": "proto/ospf/config.Y", "line": 241, "column": 14 },
+          { "path": "nest/config.Y", "line": 225, "column": 4 },
+          { "path": "nest/config.Y", "line": 240, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 428 },
+          { "path": "nest/config.Y", "line": 403, "column": 4 },
+          { "path": "nest/config.Y", "line": 396, "column": 1 },
+          { "path": "nest/config.Y", "line": 398, "column": 4 },
+          { "path": "nest/config.Y", "line": 407, "last": 412, "column": 1 },
+          { "path": "proto/ospf/config.Y", "line": 255, "column": 15 },
+          { "path": "proto/ospf/config.Y", "line": 259, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
+        ],
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
+      },
+      {
+        "name": "ipv4-multicast",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "emit": [ "ipv4 multicast {\n", { "arg": "value" }, "\n};" ],
+        "origins": [
+          {
+            "path": "proto/ospf/config.Y",
+            "line": 246,
+            "last": 253,
+            "column": 21
+          },
+          { "path": "proto/ospf/config.Y", "line": 242, "column": 4 },
+          { "path": "nest/config.Y", "line": 225, "column": 4 },
+          { "path": "nest/config.Y", "line": 240, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 428 },
+          { "path": "obj/conf/keywords.h", "line": 964 },
+          { "path": "nest/config.Y", "line": 403, "column": 4 },
+          { "path": "nest/config.Y", "line": 396, "column": 1 },
+          { "path": "nest/config.Y", "line": 398, "column": 4 },
+          { "path": "nest/config.Y", "line": 407, "last": 412, "column": 1 },
+          { "path": "proto/ospf/config.Y", "line": 255, "column": 15 },
+          { "path": "proto/ospf/config.Y", "line": 259, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
+        ],
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "rfc1583compat",
@@ -7035,6 +7199,148 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "this_proto_vrf"
+      },
+      {
+        "name": "ipv4",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
+        "origins": [
+          {
+            "path": "proto/ospf/config.Y",
+            "line": 246,
+            "last": 253,
+            "column": 21
+          },
+          { "path": "proto/ospf/config.Y", "line": 241, "column": 14 },
+          { "path": "nest/config.Y", "line": 225, "column": 4 },
+          { "path": "nest/config.Y", "line": 240, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 428 },
+          { "path": "nest/config.Y", "line": 403, "column": 4 },
+          { "path": "nest/config.Y", "line": 396, "column": 1 },
+          { "path": "nest/config.Y", "line": 398, "column": 4 },
+          { "path": "nest/config.Y", "line": 407, "last": 412, "column": 1 },
+          { "path": "proto/ospf/config.Y", "line": 255, "column": 15 },
+          { "path": "proto/ospf/config.Y", "line": 259, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
+        ],
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
+      },
+      {
+        "name": "ipv4-multicast",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "emit": [ "ipv4 multicast {\n", { "arg": "value" }, "\n};" ],
+        "origins": [
+          {
+            "path": "proto/ospf/config.Y",
+            "line": 246,
+            "last": 253,
+            "column": 21
+          },
+          { "path": "proto/ospf/config.Y", "line": 242, "column": 4 },
+          { "path": "nest/config.Y", "line": 225, "column": 4 },
+          { "path": "nest/config.Y", "line": 240, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 428 },
+          { "path": "obj/conf/keywords.h", "line": 964 },
+          { "path": "nest/config.Y", "line": 403, "column": 4 },
+          { "path": "nest/config.Y", "line": 396, "column": 1 },
+          { "path": "nest/config.Y", "line": 398, "column": 4 },
+          { "path": "nest/config.Y", "line": 407, "last": 412, "column": 1 },
+          { "path": "proto/ospf/config.Y", "line": 255, "column": 15 },
+          { "path": "proto/ospf/config.Y", "line": 259, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
+        ],
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
+      },
+      {
+        "name": "ipv6",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
+        "origins": [
+          {
+            "path": "proto/ospf/config.Y",
+            "line": 246,
+            "last": 253,
+            "column": 21
+          },
+          { "path": "proto/ospf/config.Y", "line": 241, "column": 14 },
+          { "path": "nest/config.Y", "line": 226, "column": 4 },
+          { "path": "nest/config.Y", "line": 240, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 430 },
+          { "path": "nest/config.Y", "line": 403, "column": 4 },
+          { "path": "nest/config.Y", "line": 396, "column": 1 },
+          { "path": "nest/config.Y", "line": 398, "column": 4 },
+          { "path": "nest/config.Y", "line": 407, "last": 412, "column": 1 },
+          { "path": "proto/ospf/config.Y", "line": 255, "column": 15 },
+          { "path": "proto/ospf/config.Y", "line": 259, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
+        ],
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
+      },
+      {
+        "name": "ipv6-multicast",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "emit": [ "ipv6 multicast {\n", { "arg": "value" }, "\n};" ],
+        "origins": [
+          {
+            "path": "proto/ospf/config.Y",
+            "line": 246,
+            "last": 253,
+            "column": 21
+          },
+          { "path": "proto/ospf/config.Y", "line": 242, "column": 4 },
+          { "path": "nest/config.Y", "line": 226, "column": 4 },
+          { "path": "nest/config.Y", "line": 240, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 430 },
+          { "path": "obj/conf/keywords.h", "line": 964 },
+          { "path": "nest/config.Y", "line": 403, "column": 4 },
+          { "path": "nest/config.Y", "line": 396, "column": 1 },
+          { "path": "nest/config.Y", "line": 398, "column": 4 },
+          { "path": "nest/config.Y", "line": 407, "last": 412, "column": 1 },
+          { "path": "proto/ospf/config.Y", "line": 255, "column": 15 },
+          { "path": "proto/ospf/config.Y", "line": 259, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/ospf/ospf.c", "line": 1517, "last": 1521 },
+          { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
+          { "path": "nest/proto.c", "line": 1345, "last": 1349 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
+        ],
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "rfc1583compat",
@@ -7874,9 +8180,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 226, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -7889,6 +8195,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/radv/radv.c", "line": 942, "last": 945 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 35 }
         ],
@@ -8053,9 +8360,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 225, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 428 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -8068,6 +8375,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rip/rip.c", "line": 1399, "last": 1403 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 34 }
@@ -8323,9 +8631,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 226, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -8338,6 +8646,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rip/rip.c", "line": 1399, "last": 1403 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 49 },
           { "path": "lib/net.h", "line": 35 }
@@ -9155,6 +9464,7 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
+          { "path": "sysdep/unix/krt.c", "line": 229 },
           { "path": "sysdep/unix/krt.Y", "line": 96, "column": 8 },
           { "path": "sysdep/unix/krt.Y", "line": 98, "column": 18 },
           { "path": "sysdep/unix/krt.Y", "line": 101, "column": 12 },
@@ -9199,6 +9509,7 @@
           { "path": "conf/confbase.Y", "line": 248, "column": 9 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
+          { "path": "sysdep/unix/krt.c", "line": 229 },
           { "path": "sysdep/unix/krt.Y", "line": 96, "column": 8 },
           { "path": "sysdep/unix/krt.Y", "line": 98, "column": 18 },
           { "path": "sysdep/unix/krt.Y", "line": 101, "column": 12 },
@@ -11586,6 +11897,7 @@
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1115 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
+          { "path": "sysdep/unix/krt.c", "line": 1060 },
           { "path": "sysdep/unix/krt.Y", "line": 43, "column": 8 },
           {
             "path": "sysdep/unix/krt.Y",
@@ -11647,6 +11959,7 @@
           { "path": "sysdep/unix/krt.c", "line": 1101, "last": 1115 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
+          { "path": "sysdep/unix/krt.c", "line": 1060 },
           { "path": "sysdep/unix/krt.Y", "line": 43, "column": 8 },
           {
             "path": "sysdep/unix/krt.Y",
@@ -11846,6 +12159,7 @@
         "origins": [
           { "path": "conf/cf-lex.l", "line": 705, "last": 721 },
           { "path": "sysdep/unix/krt.c", "line": 277 },
+          { "path": "sysdep/unix/krt.c", "line": 229 },
           { "path": "sysdep/unix/krt.Y", "line": 96, "column": 8 },
           { "path": "sysdep/unix/krt.Y", "line": 98, "column": 18 },
           { "path": "sysdep/unix/krt.Y", "line": 101, "column": 12 },
@@ -11878,6 +12192,7 @@
         "origins": [
           { "path": "conf/cf-lex.l", "line": 705, "last": 721 },
           { "path": "sysdep/unix/krt.c", "line": 277 },
+          { "path": "sysdep/unix/krt.c", "line": 229 },
           { "path": "sysdep/unix/krt.Y", "line": 96, "column": 8 },
           { "path": "sysdep/unix/krt.Y", "line": 98, "column": 18 },
           { "path": "sysdep/unix/krt.Y", "line": 101, "column": 12 },
@@ -12165,9 +12480,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 230, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 436 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12180,6 +12495,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rpki/rpki.c", "line": 1072, "last": 1082 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 38 }
         ],
@@ -12191,9 +12507,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 231, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 438 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12206,6 +12522,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rpki/rpki.c", "line": 1072, "last": 1082 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 39 }
         ],
@@ -12217,9 +12534,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 235, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 442 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12232,6 +12549,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/rpki/rpki.c", "line": 1072, "last": 1082 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 45 }
         ],
@@ -12532,9 +12850,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 225, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 428 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12546,6 +12864,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12557,9 +12876,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 226, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12571,6 +12890,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12582,10 +12902,10 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 227, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 430 },
           { "path": "obj/conf/keywords.h", "line": 440 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12597,6 +12917,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12608,9 +12929,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 228, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 432 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12622,6 +12943,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12633,9 +12955,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 229, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 434 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12647,6 +12969,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12658,9 +12981,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 230, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 436 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12672,6 +12995,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12683,9 +13007,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 231, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 438 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12697,6 +13021,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12708,9 +13033,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 232, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 196 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12722,6 +13047,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12733,9 +13059,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 233, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 198 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12747,6 +13073,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12758,9 +13085,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 234, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 172 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12772,6 +13099,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12783,9 +13111,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 235, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 442 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12797,6 +13125,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12808,9 +13137,9 @@
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
         "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
         "origins": [
+          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 236, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 186 },
-          { "path": "nest/config.Y", "line": 356, "last": 359, "column": 16 },
           { "path": "nest/config.Y", "line": 403, "column": 4 },
           { "path": "nest/config.Y", "line": 396, "column": 1 },
           { "path": "nest/config.Y", "line": 398, "column": 4 },
@@ -12822,6 +13151,7 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
           { "path": "proto/static/static.c", "line": 867, "last": 871 },
           { "path": "lib/net.h", "line": 445, "last": 446 },
+          { "path": "nest/proto.c", "line": 1393 },
           { "path": "nest/proto.c", "line": 1345, "last": 1349 },
           { "path": "lib/net.h", "line": 54 }
         ],
@@ -12850,19 +13180,13 @@
       },
       {
         "name": "igp-table",
-        "cardinality": "optional",
+        "cardinality": "many",
         "args": [
           {
             "name": "value",
             "kind": "symbol",
             "length": { "max": 64 },
-            "targets": [
-              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
-              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
-              "root.table-roa6", "root.table-flow4", "root.table-flow6",
-              "root.table-eth", "root.table-aspa", "root.table-evpn",
-              "root.table-mpls", "root.table-neighbor"
-            ]
+            "targets": [ "root.table-ipv4", "root.table-ipv6" ]
           }
         ],
         "emit": [ "igp", " ", "table", " ", { "arg": "value" }, ";" ],
@@ -12882,7 +13206,8 @@
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ]
+        ],
+        "review": "Select the IPv4 and IPv6 IGP tables by name. The last declaration per family applies."
       },
       {
         "name": "statements",

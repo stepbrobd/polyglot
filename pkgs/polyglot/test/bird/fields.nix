@@ -12,9 +12,11 @@ let
         let
           key = f.name;
           channel = lib.any (arg: arg.kind == "block") f.args;
+          family = lib.removeSuffix "-multicast" key;
           target = "routes_${toString i}";
           base =
-            if !channel then builtins.removeAttrs defaults (lib.optional (key == "ecmp") "ecmp-limit")
+            if lib.hasPrefix "ospf" id then { area = [ 0 ]; }
+            else if !channel then builtins.removeAttrs defaults (lib.optional (key == "ecmp") "ecmp-limit")
             else if id == "l3vpn" && builtins.elem key [ "ipv6" "vpn6" ] then {
               ipv6 = { };
               vpn6.table = "vpn_routes6"; inherit (defaults) statements;
@@ -28,7 +30,7 @@ let
             integer_expr =
               if key == "tx-buffer-limit" || key == "ecmp-limit" then builtins.elemAt (builtins.head arg.ranges) 1
               else if lib.hasSuffix "version" key then 1 else 10;
-            symbol = if key == "peer-table" then "backup" else "master4";
+            symbol = if key == "peer-table" then "backup" else if key == "igp-table" then [ "master4" "master6" ] else "master4";
             ip = "192.0.2.1";
             quoted = "testcase";
           }.${arg.kind};
@@ -38,7 +40,7 @@ let
         in
         {
           template.${id}."sample_${toString i}" = base // { ${key} = value; };
-        } // lib.optionalAttrs channel { table.${key}.${target} = { }; };
+        } // lib.optionalAttrs channel { table.${family}.${target} = { }; };
       cases = lib.imap0 sample fields;
       # device permits a single declaration per file
       batches = if id == "device" then map lib.singleton cases else [ cases ];

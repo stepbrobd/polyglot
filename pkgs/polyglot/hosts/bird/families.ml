@@ -38,7 +38,42 @@ let tables build =
       (alternatives build "net_type" ~symbol)
 ;;
 
-let channels source build =
+let require_lookup start prefix =
+  if not (String.starts_with ~prefix:(Build.compact prefix) (Build.code start))
+  then Source.fail "unknown channel lookup in %s" (Grammar.describe start)
+;;
+
+let common build (start : Grammar.rule) =
+  let lookup =
+    "$$ = this_channel = channel_config_get(NULL, net_label[$1], $1, this_proto);"
+  in
+  Build.check build start;
+  match start.rhs with
+  | [ "net_type_base" ] ->
+    require_lookup start lookup;
+    alternatives build "net_type_base" ~symbol:network
+    |> List.map (fun (_, tokens, at) -> network tokens, tokens, [ start.origin; at ])
+  | [ "net_type"; "ospf_af_mc" ] ->
+    require_lookup start (lookup ^ "OSPF_CFG->af_mc = $2;");
+    let mode shape ~action = Build.rule build "ospf_af_mc" shape ~action in
+    let unicast = mode "" ~action:"$$ = 0;" in
+    let multicast = mode "MULTICAST" ~action:"$$ = 1;" in
+    tables build
+    |> List.concat_map (fun (_, tokens, origins) ->
+      let bit = network tokens in
+      [ bit, tokens, start.origin :: unicast :: origins
+      ; bit, tokens @ [ "MULTICAST" ], start.origin :: multicast :: origins
+      ])
+  | _ -> []
+;;
+
+let channels source build allowed =
+  let start = Build.find build "bgp_channel_start" "bgp_afi" in
+  require_lookup
+    start
+    "const struct bgp_af_desc *desc = bgp_get_af_desc($1); if (!desc) cf_error();\n\
+    \     this_channel = channel_config_get(&channel_bgp, desc->name, desc->net, \
+     this_proto);";
   let symbol tokens =
     let token = function
       | "MULTICAST" -> "MC"
@@ -47,16 +82,12 @@ let channels source build =
     "BGP_AF_" ^ String.concat "_" (List.map token tokens)
   in
   let lookup (name, tokens, rule) =
-    let network =
-      match List.hd tokens with
-      | "IPV4" -> "IP4"
-      | "IPV6" -> "IP6"
-      | token -> token
-    in
-    let row = Printf.sprintf ".afi = %s,\n.net = NET_%s," (symbol tokens) network in
-    name, tokens, rule, Evidence.excerpt source "proto/bgp/packets.c" row
+    let bit = network [ List.hd tokens ] in
+    let row = Printf.sprintf ".afi = %s,\n.net = %s," (symbol tokens) bit in
+    let at = Evidence.excerpt source "proto/bgp/packets.c" row in
+    Option.map (fun origins -> name, tokens, rule, at :: origins) (allowed bit)
   in
-  List.map lookup (alternatives build "bgp_afi" ~symbol)
+  List.filter_map lookup (alternatives build "bgp_afi" ~symbol)
 ;;
 
 let table_reference source build =

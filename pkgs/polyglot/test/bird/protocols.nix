@@ -75,14 +75,14 @@ let
     };
     mrt.archive = { table = "master4"; filename = "routes.dump"; period = 60; };
     ospf.backbone.area = [ 0 ];
-    ospfv2.core_v4.area = [ 0 1 ];
-    ospfv3.core_v6 = { rfc5838 = true; area = [ 0 ]; };
+    ospfv2.core_v4 = { area = [ 0 1 ]; ipv4-multicast.table = "master4"; };
+    ospfv3.core_v6 = { rfc5838 = true; area = [ 0 ]; ipv6.table = "master6"; };
     pipe.transfer = { table = "master4"; peer-table = "backup"; };
     radv.advertisements.disabled = true;
     rip.distance_v4 = { ipv4 = { }; infinity = 16; };
     ripng.distance_v6 = { ipv6 = { }; ecmp-limit = { enabled = true; limit = 4; }; };
     rpki.validator.roa4.table = "authorizations";
-    static.fixed_routes.ipv4 = { };
+    static.fixed_routes = { ipv4 = { }; igp-table = [ "backup" "master6" ]; };
     kernel.system_routes.disabled = true;
   } // lib.optionalAttrs (schema.scopes ? perf) { perf.measurement.disabled = true; };
   network = {
@@ -125,7 +125,10 @@ assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links.scan-time.symbol = "MISSING"; }
   { protocol.static.backup.from = "missing"; }
   { protocol.pipe.transfer.peer-table = "unknown"; }
-  { protocol.static.backup.igp-table = "base"; define.base = 33; }
+  { protocol.static.backup.igp-table = [ "base" ]; define.base = 33; }
+  { protocol.static.backup.igp-table = [ "authorizations" ]; table.roa4.authorizations = { }; }
+  { template.ospfv2.core_v4.ipv6 = { }; }
+  { template.ospfv3.core_v6.ipv4-multicast.table = "master6"; }
   {
     template.aggregator.report.table = "backup";
     table.ipv4.backup = { };

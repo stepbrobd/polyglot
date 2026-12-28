@@ -1,8 +1,6 @@
 open Polyglot
 open Polyglot_bison
 
-let compact = Re.replace_string (Re.Perl.compile_pat {|\s+|}) ~by:""
-
 let literal source = function
   | "RPKI_MAX_VERSION" ->
     let path = "proto/rpki/rpki.h" in
@@ -37,7 +35,7 @@ let comparison =
    inside a different conditional need not hold for every configuration. *)
 let straight_line code =
   let blocks = Re.Perl.compile_pat {|\{(cf_error\([^;{}]*\);)\}|} in
-  let action = Re.replace blocks ~f:(fun m -> Re.Group.get m 1) (compact code) in
+  let action = Re.replace blocks ~f:(fun m -> Re.Group.get m 1) (Build.compact code) in
   if
     String.exists
       (function
@@ -110,7 +108,7 @@ let storage source (rule : Grammar.rule) family declaration =
 let integer source (rule : Grammar.rule) slot =
   let code = Option.value ~default:"" rule.action |> Grammar.c_code in
   let check expected =
-    if compact code <> expected
+    if Build.compact code <> expected
     then Source.fail "stale field assignment for %s" (Grammar.describe rule)
   in
   let byte origins =

@@ -56,18 +56,20 @@ let declarations doc =
        | "anonymous" :: parts -> String.concat "-" parts
        | _ -> kind)
   in
-  let check_table scope channel item =
+  let check_table channel item =
     match item.form.name, List.assoc_opt "value" item.args with
     | "table", Some (Identifier name) ->
       let kind = symbol item.at name in
       let network =
-        if scope = "bgp" then List.hd (String.split_on_char '-' channel) else channel
+        match String.split_on_char '-' channel with
+        | [ family; ("multicast" | "mpls") ] -> family
+        | _ -> channel
       in
       if kind <> "table-" ^ network
       then Source.fail "%s requires a %s table, got %s" item.at network name
     | _ -> ()
   in
-  let rec check_argument scope item (slot, value) =
+  let rec check_argument item (slot, value) =
     let at = item.at ^ "." ^ slot in
     let rec check (kind : Schema.kind) =
       match value, kind with
@@ -88,13 +90,13 @@ let declarations doc =
         then Source.fail "%s requires a filter named %s" at name
       | Block nested, _ ->
         if nested.scope.id = "channel"
-        then List.iter (check_table scope item.form.name) nested.items;
-        List.iter (check_arguments nested.scope.id) nested.items
+        then List.iter (check_table item.form.name) nested.items;
+        List.iter check_arguments nested.items
       | Commands { body; _ }, _ -> calls at lookup body
       | _ -> ()
     in
     check (List.assoc slot item.form.args)
-  and check_arguments scope item = List.iter (check_argument scope item) item.args in
+  and check_arguments item = List.iter (check_argument item) item.args in
   let check_copy assigned_name item =
     let inherited =
       match List.assoc_opt "from" item.args with
@@ -153,7 +155,7 @@ let declarations doc =
     (* the function is in scope within its own body, a parent must already exist *)
     let recursive = item.form.name = "function" in
     if recursive then bind ();
-    check_arguments doc.scope.id item;
+    check_arguments item;
     if String.ends_with ~suffix:"-bgp" item.form.name then check_copy assigned_name item;
     if not recursive then bind ();
     assigned_name, item

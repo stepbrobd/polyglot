@@ -8,6 +8,31 @@ let implementation = function
   | word -> Printf.sprintf "proto/%s/%s.c" word word, word
 ;;
 
+let allocation source word (r : Grammar.rule) =
+  let path, name = implementation word in
+  let direct = Printf.sprintf "proto_config_new(&proto_%s," name in
+  let via stem =
+    let assignment =
+      Printf.sprintf "%s_cf = (struct %s_config *) %s class);" stem stem direct
+    in
+    stem ^ "_init_config($1)", [ Evidence.excerpt source path assignment ]
+  in
+  let call, evidence =
+    match word with
+    | "device" -> via "kif"
+    | "kernel" -> via "krt"
+    | _ -> direct ^ "$1)", []
+  in
+  let initial =
+    match r.midrules with
+    | [] -> Build.code r
+    | first :: _ -> Build.compact (Grammar.c_code first)
+  in
+  if not (String.starts_with ~prefix:("this_proto=" ^ call ^ ";") initial)
+  then Source.fail "unknown BIRD protocol allocation in %s" (Grammar.describe r);
+  evidence
+;;
+
 type t =
   { copy : Schema.origin option
   ; mask : (string * Schema.origin) option
@@ -15,31 +40,38 @@ type t =
 
 (* A registration can contain conditionally compiled fields. Do not
    infer a capability from a branch the compiler could have skipped. *)
+let lines source path =
+  let branch = Re.Perl.compile_pat {|^#\s*(if|endif)|} in
+  let classify depth (n, line) =
+    let depth =
+      match Re.exec_opt branch line with
+      | None -> depth
+      | Some m -> if Re.Group.get m 1 = "if" then depth + 1 else depth - 1
+    in
+    depth, (n, depth, line)
+  in
+  Source.read source path
+  |> Grammar.c_code
+  |> Build.lines
+  |> List.mapi (fun n line -> n + 1, String.trim line)
+  |> List.fold_left_map classify 0
+  |> snd
+;;
+
 let read source word =
   let path, name = implementation word in
   let header = "struct protocol proto_" ^ name ^ " = {" in
-  let lines =
-    Source.read source path
-    |> Grammar.c_code
-    |> Build.lines
-    |> List.mapi (fun n line -> n + 1, String.trim line)
-  in
+  let lines = lines source path in
   let first =
-    List.filter_map (fun (n, line) -> if line = header then Some n else None) lines
+    List.filter_map (fun (n, _, line) -> if line = header then Some n else None) lines
     |> Build.unique header
   in
-  let branch = Re.Perl.compile_pat {|^#\s*(if|endif)|} in
   let field = Re.Perl.compile_pat {|^\.(copy_config|channel_mask)\s*=\s*([^,]+),?$|} in
   let fail n = Source.fail "ambiguous BIRD protocol registration at %s:%d" path n in
-  let rec scan depth fields = function
+  let rec scan fields = function
     | [] -> Source.fail "unterminated %s in %s" header path
-    | (n, "};") :: _ when n > first -> fields
-    | (n, line) :: rest ->
-      let depth =
-        match Re.exec_opt branch line with
-        | None -> depth
-        | Some m -> if Re.Group.get m 1 = "if" then depth + 1 else depth - 1
-      in
+    | (n, _, "};") :: _ when n > first -> fields
+    | (n, depth, line) :: rest ->
       let fields =
         if n <= first
         then fields
@@ -57,12 +89,14 @@ let read source word =
             then fail n;
             fields)
       in
-      scan depth fields rest
+      scan fields rest
   in
-  let fields = scan 0 [] lines in
+  let fields = scan [] lines in
   let copy =
     match List.assoc_opt "copy_config" fields with
     | None | Some (("NULL" | "0"), _) -> None
+    | Some (hook, _) when word = "bgp" && hook <> "bgp_copy_config" ->
+      Source.fail "unknown BGP configuration copy callback %s" hook
     | Some (hook, at) when Re.execp (Re.Perl.compile_pat {|^[a-z_][a-z0-9_]*$|}) hook ->
       Some at
     | Some (_, at) -> fail at.last
@@ -82,6 +116,10 @@ let channels source (build : Build.t) =
     ; Evidence.excerpt
         source
         "nest/proto.c"
+        "return channel_config_new(cc, name, net_type, proto);"
+    ; Evidence.excerpt
+        source
+        "nest/proto.c"
         {|if (!net_val_match(net_type, proto->protocol->channel_mask))
   cf_error("Unsupported channel type");
 
@@ -91,20 +129,34 @@ if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) &
   in
   let definitions =
     let define = Re.Perl.compile_pat {|^#define\s+(NB_\w+)\s+(.+)$|} in
-    Source.read source net
-    |> Grammar.c_code
-    |> Build.lines
-    |> List.filter_mapi (fun n line ->
+    lines source net
+    |> List.filter_map (fun (n, depth, line) ->
       Option.map
         (fun m ->
-           Re.Group.get m 1, (String.trim (Re.Group.get m 2), Schema.origin net (n + 1)))
+           (* net.h is enclosed in its include guard *)
+           if depth <> 1 then Source.fail "conditional channel mask at %s:%d" net n;
+           Re.Group.get m 1, (String.trim (Re.Group.get m 2), Schema.origin net n))
         (Re.exec_opt define line))
   in
   let kernel =
     lazy
       (if not (List.mem_assoc "sysdep/linux/netlink.Y" build.sources)
        then Source.fail "unknown kernel channel capabilities";
-       [ Evidence.excerpt source "sysdep/cf/linux.h" "#define CONFIG_IP6_SADR_KERNEL"
+       let path = "sysdep/cf/linux.h" in
+       let flag =
+         Re.Perl.compile_pat {|^#\s*(define|undef)\s+CONFIG_IP6_SADR_KERNEL\b|}
+       in
+       let at =
+         lines source path
+         |> List.filter_map (fun (n, depth, line) ->
+           if not (Re.execp flag line)
+           then None
+           else if depth = 0 && line = "#define CONFIG_IP6_SADR_KERNEL"
+           then Some (Schema.origin path n)
+           else Source.fail "conditional kernel channel at %s:%d" path n)
+         |> Build.unique "CONFIG_IP6_SADR_KERNEL"
+       in
+       [ at
        ; Evidence.excerpt
            source
            "sysdep/unix/krt.c"
