@@ -36,7 +36,7 @@ let service_owner schema id =
   | Error _ -> None
 ;;
 
-let local language scope (form : form) =
+let local ~service language scope (form : form) =
   let id = form_id scope form in
   let path =
     match language, id with
@@ -69,7 +69,7 @@ let local language scope (form : form) =
            | _ -> false -> Some "body"
     | _ -> None
   in
-  let delegated = delegated language id in
+  let delegated = if service then delegated language id else None in
   let notice =
     match language, id with
     | ( "bind"
@@ -310,7 +310,12 @@ let make schema =
     | Some name -> ([ name ], s.id ^ " order") :: keys
   in
   let add_scope plan s =
-    let add plan f = Fields.add (form_id s f) (local t.language s f) plan in
+    let add plan f =
+      Fields.add
+        (form_id s f)
+        (local ~service:(Option.is_some service) t.language s f)
+        plan
+    in
     let plan = List.fold_left add plan s.forms in
     check_paths (public_fields plan s);
     plan

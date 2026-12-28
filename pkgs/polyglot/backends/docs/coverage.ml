@@ -54,18 +54,24 @@ let access f =
     | _, Commands _ -> Some "Only straight-line integer programs are represented."
     | _ -> None
   in
-  match List.find_map restriction f.args with
-  | Some reason -> "restricted", reason
-  | None -> "unknown", "The schema leaves the set of host alternatives open."
+  match List.filter_map restriction f.args |> List.sort_uniq String.compare with
+  | [] -> "unknown", "The schema leaves the set of host alternatives open."
+  | reasons -> "restricted", String.concat " " reasons
 ;;
 
 let structure f =
+  let rec single = function
+    | Optional_arg { item; _ } -> single item
+    | Block _ -> "block"
+    | Syntax _ -> "tree"
+    | Series _ -> "series"
+    | Variant _ -> "variant"
+    | Parameters | Locals | Commands _ -> "program"
+    | _ -> "leaf"
+  in
   match f.args with
   | [] -> "literal"
-  | [ (_, Block _) ] -> "block"
-  | [ (_, Syntax _) ] -> "tree"
-  | [ (_, (Parameters | Locals | Commands _)) ] -> "program"
-  | [ _ ] -> "leaf"
+  | [ (_, kind) ] -> single kind
   | _ -> "record"
 ;;
 

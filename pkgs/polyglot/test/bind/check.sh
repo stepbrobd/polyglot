@@ -149,6 +149,8 @@ jq -e '
   $o.docs.anchor == $z.docs.anchor and $o.source != $z.source and
   ($o.args | length) == 2 and ($z.args | length) == 1 and
   .coverage.options.direct == 225 and .coverage["zone.primary"].direct == 52 and
+  .options["options.allow-query"].trace.structure == "series" and
+  .options["options.server-id"].trace.structure == "variant" and
   .options["options.forward"].trace.nixos.status == "delegated" and
   .options["zone.primary.check-names"].trace.nixos.status == "generated" and
   (.options["zone.primary.file"].trace.nixos.paths | length) == 2 and

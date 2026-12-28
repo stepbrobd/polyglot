@@ -86,6 +86,11 @@ let bind () =
   expect "delegated" (`String "delegated") (field "status" service);
   expect "owner" (strings [ "services"; "bind"; "forward" ]) (field "delegated" service);
   expect "no shadow setting" (`List []) (field "paths" service);
+  let standalone, _ = reports "bind" "options" scopes in
+  expect
+    "no service on an options fragment"
+    (`String "missing")
+    (standalone "options.forward" |> field "nixos" |> field "status");
   let selected, _ = reports "bind" "zone.primary" scopes in
   expect
     "unselected service root"

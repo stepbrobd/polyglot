@@ -81,6 +81,7 @@ jq -e '
     (.facts.projection.forms | index("root.declarations") != null)) and
   any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","protocol","bgp","<name>","local","as"]) and
   any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","template","bgp","<name>","local","as"]) and
+  (.trace["bgp.neighbor"].reason | contains("IPv4") and contains("Integer literals")) and
   .trace["bgp.hold-time"].access == "restricted" and
   .trace["bgp.hold-time"].typedness.value == "range_or_reference" and
   .trace["root.function"].verification.template == "Template.complete_spec"
