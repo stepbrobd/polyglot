@@ -63,10 +63,11 @@ buildDunePackage {
   ];
 
   postInstall = ''
-    for path in pkgs/polyglot/test/*/check_*.ml; do
-      driver="''${path%.ml}"
-      dune build -p polyglot "$driver.exe"
-      install -Dm755 "_build/default/$driver.exe" "$tests/bin/''${driver##*/}"
+    for dir in pkgs/polyglot/test/*; do
+      driver="check_''${dir##*/}"
+      test -f "$dir/$driver.ml" || continue
+      dune build -p polyglot "$dir/$driver.exe"
+      install -Dm755 "_build/default/$dir/$driver.exe" "$tests/bin/$driver"
     done
   '';
 
