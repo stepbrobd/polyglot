@@ -37,7 +37,7 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
     in
     let number token write =
       let word, origin = keyword token in
-      field (String.lowercase_ascii token) write (" " ^ word) (origin :: fields)
+      field (String.lowercase_ascii token) write (" " ^ word) (fields @ [ origin ])
     in
     let address =
       rule
