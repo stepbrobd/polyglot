@@ -399,6 +399,19 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
     inherit splice placed;
+    special =
+      let
+        result = query [{ settings = base; }
+          {
+            settings.protocol.bgp.outPath = session;
+            settings.protocol.bgp.__toString = session // { disabled = true; };
+          }];
+      in
+      assert result.resolved.membership.value == [ "__toString" "outPath" ];
+      assert result.resolved.protocol.bgp.__toString.parsed.disabled.value;
+      assert !result.resolved.protocol.bgp.outPath.parsed.disabled.value;
+      # maps with user names can trigger Nix coercion when encoded as JSON
+      { inherit (result) document text; };
     switches = inspect [{ settings = base; }
       {
         settings = {

@@ -5,6 +5,7 @@
   (pps ppx_blob))
  (preprocessor_deps
   (file presentations/bird/default.nix)
+  (file presentations/bird/names.nix)
   (file presentations/bird/resolve.nix)
   (file program.nix)
   (file syntax.nix)

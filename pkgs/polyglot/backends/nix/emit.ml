@@ -1,5 +1,6 @@
 let runtime = [%blob "runtime.nix"]
 let bird = [%blob "presentations/bird/default.nix"]
+let names = [%blob "presentations/bird/names.nix"]
 let resolve = [%blob "presentations/bird/resolve.nix"]
 let program = [%blob "program.nix"]
 let syntax = [%blob "syntax.nix"]
@@ -30,11 +31,15 @@ let files ?binding ~peers plan schema =
   let data = Schema.data schema in
   let scheduler, assets, query =
     match data.language, data.root with
-    | "bird", "root" when peers ->
-      ( "presentation = import ./bird.nix; resolvers.bgp = import ./resolve.nix; "
-      , [ "bird.nix", bird; "resolve.nix", resolve ]
-      , Some "bgp" )
-    | "bird", "root" -> "presentation = import ./bird.nix; ", [ "bird.nix", bird ], None
+    | "bird", "root" ->
+      let scheduler = "presentation = import ./bird.nix; " in
+      let files = [ "bird.nix", bird; "names.nix", names ] in
+      if peers
+      then
+        ( scheduler ^ "resolvers.bgp = import ./resolve.nix; "
+        , ("resolve.nix", resolve) :: files
+        , Some "bgp" )
+      else scheduler, files, None
     | _ -> "", [], None
   in
   let api =

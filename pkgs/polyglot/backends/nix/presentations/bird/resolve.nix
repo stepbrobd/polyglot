@@ -125,51 +125,40 @@ let
     "root.anonymous-template-device"
   ];
   gaps = builtins.filter (f: !(closed f)) (map (i: i.form) document.items);
-  # BIRD allocates a name even for anonymous templates
-  fresh = used: n: if used ? "bgp${toString n}" then fresh used (n + 1) else n;
-  step = state: item:
-    let
+  allocated = import ./names.nix { inherit lib; entries = document.items; };
+  names = builtins.listToAttrs (map (a: lib.nameValuePair (toString a.index) a.name) allocated);
+  peers = lib.concatLists (lib.imap0
+    (i: item: lib.optional (bgp item.form) {
       inherit (item) args;
-      anonymous = !(args ? name);
-      counter = if anonymous then fresh state.used (state.counter + 1) else state.counter;
-      name = args.name or "bgp${toString counter}";
-      used = state.used // { ${name} = true; };
+      name = item.args.name or names.${toString i};
       template = lib.hasSuffix "template-bgp" item.form;
+    })
+    document.items);
+
+  # share parsed and explicit fields across all descendants
+  evaluate = { name, template, args }:
+    let
       parent =
-        if args ? from then state.peers.${args.from}
+        if args ? from then states.${args.from}
         else { explicit = empty; parsed = initial name; };
       writes = lib.foldl' (acc: v: acc // v) { } (lib.imap0 (field name) args.body);
       explicit = parent.explicit // writes;
       values = parent.parsed // writes;
       parsed = if template then values else postconfig name values;
-      result = project lib.id explicit // { inherit anonymous; parsed = project normalized parsed; };
-      group = if template then "template" else "protocol";
+      result = project lib.id explicit // { anonymous = !(args ? name); parsed = project normalized parsed; };
     in
-    if !(bgp item.form) then
-      if args ? name then state // { inherit used; } else state
-    else
-      builtins.seq parsed (state // {
-        inherit counter used;
-        peers = state.peers // { ${name} = { inherit explicit parsed; }; };
-        ${group} = state.${group} // { ${name} = result; };
-        names = lib.optional (!template) name ++ state.names;
-      });
-  result = lib.foldl' step
-    {
-      counter = 0;
-      used = { };
-      peers = { };
-      template = { };
-      protocol = { };
-      names = [ ];
-    }
-    document.items;
+    builtins.seq explicit (builtins.seq parsed { inherit explicit parsed result; });
+  states = builtins.listToAttrs (map (peer: lib.nameValuePair peer.name (evaluate peer)) peers);
+  group = template: builtins.listToAttrs (lib.concatMap
+    (peer: lib.optional (peer.template == template) (lib.nameValuePair peer.name states.${peer.name}.result))
+    peers);
 in
-# check structured declarations even when the file has more unknown peers
-builtins.seq result (if gaps != [ ] then {
+# check every structured declaration in parser order even when membership is unknown
+assert lib.all (peer: builtins.seq states.${peer.name} true) peers;
+if gaps != [ ] then {
   membership = { state = "unknown"; reason = "unmodeled root effects"; forms = gaps; };
 } else {
-  membership = { state = "known"; value = lib.reverseList result.names; };
-  protocol.bgp = result.protocol;
-  template.bgp = result.template;
-})
+  membership = { state = "known"; value = map (p: p.name) (builtins.filter (p: !p.template) peers); };
+  protocol.bgp = group false;
+  template.bgp = group true;
+}

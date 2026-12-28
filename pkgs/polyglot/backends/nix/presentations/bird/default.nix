@@ -11,37 +11,16 @@ let
   validName = item: !(masters ? ${item.name}) || item.form.name == masters.${item.name}
     || throw "${pathOf item} conflicts with BIRD table ${item.name}";
 
-  # an earlier anonymous template or protocol can take a later explicit name
-  anonymous = builtins.filter (item: lib.hasPrefix "anonymous-" item.form.name) items;
-  reserve = { key, counters, ... }:
-    if key == builtins.length anonymous then [ ] else
+  # a reference to a generated name needs a fixed declaration order
+  ordered = if explicit then items else map (i: builtins.elemAt items i) order.result;
+  allocated = import ./names.nix { inherit lib; entries = map (item: item.entry) ordered; };
+  alias = { name, index, ... }:
     let
-      item = builtins.elemAt anonymous key;
-      prefix = lib.last (lib.splitString "-" item.form.name);
-      fresh = n:
-        let
-          name = "${prefix}${toString n}";
-          owner = declared.${name} or null;
-        in
-        if owner == null then n
-        else if owner.index < item.index then fresh (n + 1)
-        else throw "${pathOf item} would take the name ${name}";
-      n = fresh ((counters.${prefix} or 0) + 1);
-      name = "${prefix}${toString n}";
+      item = builtins.elemAt ordered index;
       form = byId."root.${lib.removePrefix "anonymous-" item.form.name}";
     in
-    builtins.seq n [{
-      key = key + 1;
-      counters = counters // { ${prefix} = n; };
-      inherit name;
-      value = item // { inherit form; };
-    }];
-  allocated = builtins.tail (builtins.genericClosure {
-    startSet = [{ key = 0; counters = { }; }];
-    operator = reserve;
-  });
-  # a reference to a generated name needs a fixed declaration order
-  declarations = declared // lib.optionalAttrs explicit (builtins.listToAttrs allocated);
+    lib.nameValuePair name (item // { inherit form; });
+  declarations = declared // lib.optionalAttrs explicit (builtins.listToAttrs (map alias allocated));
 
   # attribute accesses and calls can occur inside call arguments
   accesses = path: value:
@@ -158,20 +137,24 @@ let
   address = item:
     let entry = lib.findFirst (x: x.form == "bgp.neighbor") null item.entry.args.body;
     in entry.args.address or null;
-  hasAddress = item:
-    let ip = address item; in
-    if ip != null then !(lib.hasInfix ":" ip && builtins.match "[0:.]+" ip != null)
-    else item.entry.args ? from && hasAddress declarations.${item.entry.args.from};
-  validAddress = item:
-    address item == null || !(item.entry.args ? from) || !hasAddress declarations.${item.entry.args.from}
-    || throw "${pathOf item}.neighbor.address repeats an inherited address";
+  # force one result per peer in dependency order, including address-free chains
+  addresses = builtins.listToAttrs (map (item: lib.nameValuePair (toString item.index) (assigned item)) peers);
+  assigned = item:
+    let
+      ip = address item;
+      parent = declarations.${item.entry.args.from};
+      inherited = item.entry.args ? from && addresses.${toString parent.index};
+    in
+    if ip == null then inherited else
+      assert !inherited || throw "${pathOf item}.neighbor.address repeats an inherited address";
+      !(lib.hasInfix ":" ip && builtins.match "[0:.]+" ip != null);
 in
 assert builtins.length named == builtins.length (builtins.attrNames declared) || throw "Repeated BIRD declaration name";
 assert lib.all validName named;
-assert builtins.seq allocated true;
 assert builtins.length devices <= 1 || throw "Only one BIRD device declaration is allowed";
 assert builtins.deepSeq edges true;
 assert order ? result || throw "Cyclic BIRD dependencies: ${lib.concatStringsSep " -> " cycle}";
 assert lib.all unshadowed indices;
-assert lib.all validAddress peers;
+assert builtins.seq allocated true;
+assert lib.all (i: builtins.seq (addresses.${toString i} or false) true) order.result;
 order.result

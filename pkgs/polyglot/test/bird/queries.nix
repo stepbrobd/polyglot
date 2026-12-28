@@ -6,6 +6,20 @@ let
   protocol = copyAs "protocol";
   inherited = query [ upstream transit6 ];
   direct = inherited.resolved.protocol.bgp.transit6;
+  # exercise allocation and copying beyond the evaluator's default call depth
+  chain = import ../../backends/nix/presentations/bird/resolve.nix {
+    inherit lib;
+    byId = { };
+    ipv6Words = _: throw "Unexpected address";
+    document.items =
+      builtins.genList (n: { form = "root.define"; args = { name = "bgp${toString (n + 1)}"; value = 0; }; }) 10000
+      ++ builtins.genList
+        (n: {
+          form = "root.anonymous-template-bgp";
+          args = { body = [ ]; } // lib.optionalAttrs (n != 0) { from = "bgp${toString (n + 10000)}"; };
+        })
+        5000;
+  };
   withRoutes = query [
     upstream
     transit6
@@ -145,6 +159,7 @@ assert (peers ordered.resolved) == { neighbors = [ "192.0.2.11" ]; sources = [ "
 assert numbered.resolved.protocol.bgp.campus.hold-time.value == 15;
 assert numbered.resolved.protocol.bgp.campus.connect-delay-time.value == 10;
 assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
+assert chain.template.bgp.bgp15000.parsed.hold-time.origin.declaration == "bgp10001";
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
 { inherit withRoutes mixed wideTimer addresses anonymous numbered external inherited internal ordered protocol template openFile; }

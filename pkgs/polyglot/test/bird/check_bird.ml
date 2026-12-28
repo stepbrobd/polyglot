@@ -496,6 +496,7 @@ let () =
      :: "names"
      :: "locals"
      :: "switches"
+     :: "special"
      :: "numbered"
      :: "aliases"
      :: fields);

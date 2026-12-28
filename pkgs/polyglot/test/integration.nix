@@ -70,6 +70,7 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
     ${lib.optionalString (host == "bird") ''
       diff -u ${../backends/nix/presentations/bird/default.nix} "$out/bird.nix"
+      diff -u ${../backends/nix/presentations/bird/names.nix} "$out/names.nix"
       diff -u ${../backends/nix/presentations/bird/resolve.nix} "$out/resolve.nix"
     ''}
     ${lib.optionalString (schema ? program) ''
