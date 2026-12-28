@@ -116,7 +116,7 @@ let renders =
 ;;
 
 let invalid =
-  [ Options, [ Port 65535 ]
+  [ Options, [ Port 65536 ]
   ; Options, [ Check_mx "other" ]
   ; Options, [ Empty_zone "a.example\\" ]
   ; Options, [ Recursion false; Recursion false ]

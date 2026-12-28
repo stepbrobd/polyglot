@@ -211,7 +211,7 @@ let discovery source =
     bool
     "hidden descriptor"
     true
-    (private_ = Discovery.{ flags = [ "nodoc" ]; codec = Sensitive });
+    (private_ = Discovery.{ flags = [ "nodoc" ]; codec = Sensitive; fields = [] });
   let _, routes = get Named "routes" in
   check
     bool
@@ -224,7 +224,6 @@ let discovery source =
              [ "zone name", Keyword { optional = false; name = "zone"; item = String }
              ; "old-size", Uint32
              ; "size", Uint32
-             ; "data", Bracketed
              ; "kind", Unquoted
              ] ));
   let items = Fields.products (rows Named) in
@@ -233,7 +232,7 @@ let discovery source =
      check
        (list string)
        "new list arguments"
-       [ "name"; "old-size"; "size"; "data"; "kind" ]
+       [ "name"; "old-size"; "size"; "kind" ]
        (List.map fst args);
      check
        bool
@@ -325,8 +324,7 @@ let choices = "check-names ( response | primary ) ( ignore | warn );"
 let repeated = choices ^ " // may occur multiple times\n"
 let docs reference = Manual.find ~version:"9.20.32" (Manual.index reference)
 let network _ = fail "unexpected network operand"
-let ports = [ "port" ], [ Schema.origin "check.c" 10 ]
-let descriptor ?(flags = []) codec = Discovery.{ codec; flags }
+let descriptor ?(flags = []) ?(fields = []) codec = Discovery.{ codec; flags; fields }
 
 let selected = function
   | Either.Left f -> f
@@ -338,7 +336,6 @@ let project ?(reference = manual) source =
   let row = Export.find Options "check-names" rows in
   Recipe.select
     ~docs:(docs reference)
-    ~ports
     ~network
     Options
     ( row
@@ -417,7 +414,6 @@ let zone () =
   let scope, excluded =
     Recipe.project
       ~docs:(docs manual)
-      ~ports
       ~network
       (Zone "primary")
       (List.combine rows descriptors)
@@ -445,7 +441,7 @@ let zone () =
 let scalars () =
   let select ?(reference = "") source desc =
     let rows = Export.parse Options ("options {\n" ^ source ^ "\n};") in
-    Recipe.select ~docs:(docs reference) ~ports ~network Options (List.hd rows, desc)
+    Recipe.select ~docs:(docs reference) ~network Options (List.hd rows, desc)
   in
   let reference = "   .. namedconf:statement:: future\n      :short: New option.\n" in
   let form =
@@ -481,8 +477,17 @@ let scalars () =
     true
     (Either.is_right (query "( automatic <integer> | explicit <integer> )"));
   let port = select "port <integer>;" (descriptor Uint32) |> selected in
-  check bool "port refinement" true (port.args = [ "value", Integer [ 0L, 65534L ] ]);
-  check int "port origins" 2 (List.length port.origins);
+  check bool "port refinement" true (port.args = [ "value", Integer [ 0L, 65535L ] ]);
+  let experimental =
+    select "future <boolean>;" (descriptor ~fields:[ "proxy", "experimental" ] Boolean)
+    |> selected
+  in
+  check
+    (option string)
+    "field flag"
+    (Some
+       "Use yes and no as canonical Boolean spellings. BIND flags proxy as experimental.")
+    experimental.review;
   let excluded desc =
     match select "future <boolean>;" desc with
     | Left _ -> fail "expected an exclusion"
@@ -510,11 +515,6 @@ let scalars () =
     [ "future ( a | c );", descriptor (Enum [ "a"; "b" ])
     ; "future <integer>;", descriptor Boolean
     ; "future <boolean>; // obsolete", descriptor Boolean
-    ; "port <boolean>;", descriptor Boolean
-    ; "port <quoted_string>;", descriptor Quoted
-    ; "port <string>;", descriptor String
-    ; "port <integer>; // obsolete", descriptor ~flags:[ "obsolete" ] Uint32
-    ; "port <integer>; // may occur multiple times", descriptor ~flags:[ "multi" ] Uint32
     ]
 ;;
 
@@ -524,7 +524,7 @@ let tuples () =
       Export.parse Options "options { future <integer> [ attempts <integer> ]; };"
       |> List.hd
     in
-    Recipe.select ~docs:(docs "") ~ports ~network Options (row, descriptor (Tuple fields))
+    Recipe.select ~docs:(docs "") ~network Options (row, descriptor (Tuple fields))
   in
   let fields name =
     [ "limit", Discovery.Uint32
@@ -568,35 +568,9 @@ let tuples () =
   check (option string) "unrecognized forwarder" None (endpoint "<new>")
 ;;
 
-let evidence () =
-  List.iter Recipe.check_version [ "9.20.31"; "9.20.32" ];
-  reject "configure.ac:" (fun () -> Recipe.check_version "9.21.1");
-  let body = "static int\ncheck(int level) {\n  return level == 0;\n}" in
-  let read source =
-    Port.sections
-      "check.c"
-      (String.split_on_char '\n' source |> Array.of_list)
-      (Source.digest "")
-      "check"
-      (Source.digest "static int\ncheck(int level) {\nreturn level == 0;\n}")
-    |> fst
-  in
-  check int "skip a prototype" 3 (read ("static int\ncheck(int level);\n" ^ body)).line;
-  let next = "\nstatic int\nnext(void) {\n  return 0;\n}" in
-  List.iter
-    (fun text ->
-       reject "check.c: expected one complete definition of check" (fun () ->
-         read (text ^ next)))
-    [ "static int\ncheck(int level);"; "static int\ncheck(int level) {\n  return 0;" ];
-  let moved = read ("/* unrelated */\n\n" ^ body) in
-  check (pair int int) "moved lines" (3, 6) (moved.line, moved.last);
-  reject "check.c: expected one complete definition of check" (fun () ->
-    read (body ^ "\n" ^ body));
-  List.iter
-    (fun source -> reject "check.c: stale options.port" (fun () -> read source))
-    [ "#define UINT16_MAX 3\n" ^ body
-    ; "static int\ncheck(int level) {\n  return level != 0;\n}"
-    ]
+let versions () =
+  List.iter Recipe.check_version [ "9.20.0"; "9.20.32" ];
+  reject "configure.ac:" (fun () -> Recipe.check_version "9.21.1")
 ;;
 
 let sections () =
@@ -610,7 +584,11 @@ let sections () =
   check (pair int int) "definition" (4, 7) (origin.line, origin.last);
   List.iter
     (fun s -> reject "test.c: expected one complete definition" (fun () -> read s))
-    [ prototype; prototype ^ "void\nparse(int a) {\n"; body ^ "\n" ^ body ]
+    [ prototype
+    ; prototype ^ "void\nparse(int a) {\n"
+    ; "void\nparse(int a) {\n  use(a);\nvoid\nnext(void) {\n}"
+    ; body ^ "\n" ^ body
+    ]
 ;;
 
 let () =
@@ -627,7 +605,7 @@ let () =
         ; test_case "configured scalars" `Quick scalars
         ; test_case "tuple fields and alternatives" `Quick tuples
         ; test_case "source definitions" `Quick sections
-        ; test_case "port evidence" `Quick evidence
+        ; test_case "release series" `Quick versions
         ] )
     ]
 ;;

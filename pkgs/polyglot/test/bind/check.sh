@@ -71,20 +71,12 @@ jq 'del(.clauses[] | select(.scope == "options" and .name == "recursion"))' \
   "$out/descriptors.json" > "$TMPDIR/dropped.json"
 expectFailure recursion polyglot inventory --host bind --source . --descriptors "$TMPDIR/dropped.json"
 
-# raw inventory remains available when a port check needs review
-rejectPortEvidence() {
-  jq "$1" "$out/descriptors.json" > "$TMPDIR/ports.json"
-  polyglot inventory --host bind --source . --descriptors "$TMPDIR/ports.json" > "$TMPDIR/inventory.json"
-  polyglot diff "$out/evidence.json" "$TMPDIR/inventory.json" > "$TMPDIR/delta.json"
-  jq -e '(.changed | map(.kind)) == ["probe"]' "$TMPDIR/delta.json"
-  expectFailure "$2" polyglot inspect --host bind --source . --descriptors "$TMPDIR/ports.json"
-}
-rejectPortEvidence '.source.files["lib/isc/parseint.c"] = ("0" * 64)' 'lib/isc/parseint.c: stale BIND probe'
-rejectPortEvidence 'del(.ports)' 'BIND descriptors is missing field "ports"'
-rejectPortEvidence 'del(.ports["tls-port"])' 'port observations is missing field "tls-port"'
-rejectPortEvidence '.ports.socket.rejected += [0]' 'unexpected native port results for socket'
-rejectPortEvidence '.ports.port.exact -= 1' 'unexpected native port results for port'
-rejectPortEvidence '.ports["http-port"].rejected[0] = 65534' 'unexpected native port results for http-port'
+# raw inventory remains available for a probe of other sources
+jq '.source.files["lib/isc/netaddr.c"] = ("0" * 64)' "$out/descriptors.json" > "$TMPDIR/probe.json"
+polyglot inventory --host bind --source . --descriptors "$TMPDIR/probe.json" > "$TMPDIR/inventory.json"
+polyglot diff "$out/evidence.json" "$TMPDIR/inventory.json" > "$TMPDIR/delta.json"
+jq -e '(.changed | map(.kind)) == ["probe"]' "$TMPDIR/delta.json"
+expectFailure 'lib/isc/netaddr.c: stale BIND probe' polyglot inspect --host bind --source . --descriptors "$TMPDIR/probe.json"
 
 cp doc/misc/options "$TMPDIR/options"
 sed '/^[[:space:]]*server-id /{p;s/server-id/future-id/;}' "$TMPDIR/options" > doc/misc/options
@@ -128,7 +120,7 @@ compareNames() {
   python3 doc/misc/parsegrammar.py "doc/misc/$1" \
     | jq --arg key "$2" '.[$key]._mapbody | keys' > "$TMPDIR/upstream"
   jq --arg key "$3" --arg file "doc/misc/$1" '
-    [(.scopes[$key][] | select(.origins[0].path == $file) | .name), (.excluded[] | select(.scope == $key and .origin.path == $file) | .name)] | sort
+    [(.scopes[$key][] | select(.origins[0].path == $file) | .name), (.excluded[] | select(.scope == $key and .origin.path == $file) | .name | select(contains(".") | not))] | sort
   ' "$out/schema.json" > "$TMPDIR/discovered"
   diff -u "$TMPDIR/upstream" "$TMPDIR/discovered"
 }
@@ -144,9 +136,9 @@ jq -e '
      .name == ("zone-" + (.origins[0].path | split("/")[-1] | rtrimstr(".zoneopt")))];
   all(zones("named")[],zones("view")[]; .) and
   (zones("named")|length) == 8 and (zones("view")|length) == 9 and
-  ([.excluded[] | select(.reason == "not configured")] | length) == 8 and
+  ([.excluded[] | select(.reason == "not configured")] | length) == 12 and
   ([.excluded[] | select(.reason == "ancient")] | length) == 109 and
-  ([.scopes[][] | select(.origins[0].path == "descriptors.json")] | length) == 7
+  ([.scopes[][] | select(.origins[0].path == "descriptors.json")] | length) == 8
 ' "$out/schema.json"
 jq -e '
   .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
@@ -178,10 +170,6 @@ rejectReplacement lib/isccfg/namedconf.c 'return cfg_parse_bracketed_list(pctx, 
 rejectReplacement lib/isccfg/namedconf.c 'if (obj->value.tuple[fn] == NULL &&' \
   'if (f->flags == 0 && obj->value.tuple[fn] == NULL &&' 'in cfg_parse_kv_tuple'
 
-rejectReplacement lib/isccfg/check.c \
-  'if (cfg_obj_asuint32(portobj) >= UINT16_MAX)' 'if (cfg_obj_asuint32(portobj) > UINT16_MAX)' \
-  'lib/isccfg/check.c: stale options.port'
-
 rejectReplacement lib/isc/netaddr.c '0xff >> nbits' '0xff >> (nbits + 1)' 'in isc_netaddr_prefixok'
 rejectReplacement lib/isc/netscope.c 'llz & 0xffffffffUL' 'llz & 255UL' 'in isc_netscope_pton'
 rejectReplacement lib/isccfg/check.c 'if (na.family != AF_INET6)' 'if (na.family == AF_INET6)' 'in check_dns64'
@@ -196,11 +184,4 @@ rejectProbeEdit lib/isccfg/parser.c \
   'pctx->line = isc_lex_getsourceline(pctx->lexer); pctx->token.value.as_ulong &= 255;'
 rejectProbeEdit lib/isc/netaddr.c 'nbytes++;' 'nbytes += 1;'
 rejectProbeEdit lib/isc/netscope.c 'uint32_t zone = 0;' 'uint32_t zone = 1;'
-rejectProbeEdit lib/isc/lex.c 'tokenp->value.as_ulong =' 'tokenp->value.as_ulong = (uint8_t)'
-rejectProbeEdit lib/isc/parseint.c '*uip = r;' '*uip = (uint8_t)r;'
-rejectProbeEdit lib/isc/include/isc/lex.h 'unsigned long' 'unsigned char'
 rejectProbeEdit lib/isccfg/include/isccfg/grammar.h $'uint32_t\t uint32;' $'uint8_t\t uint32;'
-rejectReplacement bin/named/server.c 'if (val > UINT16_MAX)' 'if (val >= UINT16_MAX)' \
-  'bin/named/server.c: stale port check'
-rejectReplacement bin/named/server.c 'if (val > UINT16_MAX)' \
-  $'/*\nif (val > UINT16_MAX) {\n*/\nif (val >= UINT16_MAX)' 'bin/named/server.c: stale port check'

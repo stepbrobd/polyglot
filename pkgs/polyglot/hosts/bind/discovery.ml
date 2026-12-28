@@ -68,6 +68,7 @@ type codec =
 type descriptor =
   { flags : string list
   ; codec : codec
+  ; fields : (string * string) list (* nested fields with a flag *)
   }
 
 type native =
@@ -178,6 +179,13 @@ let rec decode ?(ancient = false) ?(allow_map = true) path get =
       then Some ("[ " ^ name ^ " " ^ syntax ^ " ]")
       else Some syntax
     in
+    (* the parser accepts a field without build support and the daemon then stops *)
+    let codecs =
+      List.filter_map
+        (fun ((_, flags, _), field) ->
+           if List.mem "notconfigured" flags then None else Some field)
+        (List.combine fields codecs)
+    in
     ( (if keyed then Keyed codecs else Tuple codecs)
     , String.concat " " (first :: List.filter_map field rest) )
   | "list", [], [ ("item", _, (item, syntax)) ], "" ->
@@ -191,6 +199,15 @@ let rec decode ?(ancient = false) ?(allow_map = true) path get =
   | _ -> invalid ()
 ;;
 
+let rec flagged path get =
+  let field value =
+    let f = Json.record path descriptor_fields value in
+    let name = Json.string path (f "name") in
+    List.map (fun flag -> name, flag) (strings path f "flags") @ flagged path f
+  in
+  List.concat_map field (Json.list path (get "fields"))
+;;
+
 let zone_kind scope =
   match String.split_on_char '.' scope with
   | [ "zone"; kind ] -> Some kind
@@ -200,9 +217,9 @@ let zone_kind scope =
 let descriptors scopes version input =
   let get =
     Json.record
-      ~defaults:[ "ports", `Null; "source", `Null ]
+      ~defaults:[ "source", `Null ]
       "BIND descriptors"
-      [ "version"; "clauses"; "ports"; "source" ]
+      [ "version"; "clauses"; "source" ]
       input
   in
   let built = Json.string "version" (get "version") in
@@ -231,7 +248,8 @@ let descriptors scopes version input =
     let fields = List.map (fun k -> k, f k) attributes in
     let facts = ("flags", `List (List.map (fun x -> `String x) flags)) :: fields in
     let syntax = Export.syntax syntax in
-    let native = { descriptor = { flags; codec }; exported; syntax; facts } in
+    let descriptor = { flags; codec; fields = flagged path f } in
+    let native = { descriptor; exported; syntax; facts } in
     insert "descriptor" (scope, name) native map
   in
   List.fold_left add Clauses.empty (Json.list "clauses" (get "clauses"))

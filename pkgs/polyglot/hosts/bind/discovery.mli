@@ -27,6 +27,7 @@ type codec =
 type descriptor =
   { flags : string list
   ; codec : codec
+  ; fields : (string * string) list (** nested fields with one of their flags *)
   }
 
 val exported_flags : string -> string list -> string list

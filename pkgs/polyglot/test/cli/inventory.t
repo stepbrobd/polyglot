@@ -1,11 +1,9 @@
 Evidence is available before a release passes the schema recipe.
 
-  $ mkdir -p bin/named doc/misc lib/isccfg/include/isccfg lib/isc/include/isc
-  $ touch bin/named/server.c bin/named/config.c
+  $ mkdir -p doc/misc lib/isccfg/include/isccfg lib/isc
   $ touch lib/isc/netaddr.c lib/isc/netscope.c
-  $ touch lib/isc/lex.c lib/isc/parseint.c lib/isc/include/isc/lex.h
   $ touch lib/isccfg/check.c lib/isccfg/namedconf.c lib/isccfg/parser.c
-  $ touch lib/isccfg/include/isccfg/check.h lib/isccfg/include/isccfg/grammar.h
+  $ touch lib/isccfg/include/isccfg/grammar.h
   $ cat > configure.ac <<'EOF'
   > m4_define([bind_VERSION_MAJOR], 9)dnl
   > m4_define([bind_VERSION_MINOR], 20)dnl
@@ -40,12 +38,12 @@ A changed argument shape and a new clause are separate observations.
   $ polyglot diff after after | grep '"changed":'
     "changed": [],
 
-Changes to integer parsing are visible before publication.
+Changes to address parsing are visible before publication.
 
-  $ echo '*uip = (uint8_t)r;' > lib/isc/parseint.c
+  $ echo 'nbytes += 1;' > lib/isc/netaddr.c
   $ polyglot inventory --host bind --source . > changed
   $ polyglot diff after changed | grep '"name":'
-        "name": "lib/isc/parseint.c",
+        "name": "lib/isc/netaddr.c",
 
 Reject incomplete or incompatible descriptors.
 

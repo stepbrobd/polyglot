@@ -75,10 +75,16 @@ assert rejects { options.dnstap = [{ entry.type = "all"; }]; };
 assert rejects { zone.secondary."branch.test".primaries.addresses = [{ address = "192.0.2.1"; }]; };
 assert rejects { options.dnstap-output = { mode = "file"; path = "tap"; size = "default"; }; };
 assert rejects { options.max-cache-size = "1; recursion no"; };
+# BIND would store another number for each of these
+assert lib.all (value: rejects { options.max-cache-size = value; }) [ "-1" "-1%" "4294967297%" "18446744073709551616" ];
+assert rejects { options.max-ixfr-ratio = "4294967297%"; };
+assert rejects { options.max-journal-size = "-1m"; };
+assert rejects { options.response-policy.dnsrps-enable = true; };
 assert rejects { options.server-id = "hostname"; };
 assert rejects { options.hostname.keyword = "hostname"; };
 assert rejects { options.server-id = { text = "none"; keyword = "none"; }; };
-assert rejects { options.listen-on = [{ port = 65535; acl = [ ]; }]; };
+assert rejects { options.listen-on = [{ port = 65536; acl = [ ]; }]; };
+assert rejects { options.allow-transfer = { port = 65536; value = [ ]; }; };
 assert rejects { options.dual-stack-servers = { port = 65536; addresses = [ ]; }; };
 assert rejects { options.forwarders = { port = 70000; addresses = [ ]; }; };
 assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 65535; addresses = [ ]; }; });

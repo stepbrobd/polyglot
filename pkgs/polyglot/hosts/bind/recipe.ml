@@ -10,7 +10,6 @@ let check_version version =
 let select
       ~docs
       ~network
-      ~ports:(ports, evidence)
       scope
       ((row : Export.shape Export.row), (descriptor : Discovery.descriptor))
   =
@@ -52,8 +51,16 @@ let select
       then []
       else [ "BIND flags this declaration as " ^ String.concat ", " flags ^ "." ]
     in
+    let fields =
+      List.filter_map
+        (fun (field, flag) ->
+           if flag = "experimental"
+           then Some (Printf.sprintf "BIND flags %s as experimental." field)
+           else None)
+        descriptor.fields
+    in
     let review =
-      match Option.to_list review @ notes @ flags with
+      match Option.to_list review @ notes @ flags @ fields with
       | [] -> None
       | items -> Some (String.concat " " items)
     in
@@ -148,14 +155,6 @@ let select
   | (Options | View), "disable-empty-zone", String, [ "multi" ], [ Atom "<string>" ] ->
     (* check_name rejects an unfinished escape at the end of a DNS name *)
     scalar ~review:"BIND checks the DNS name in check_options." Matches.quoted
-  | Options, _, codec, flags, body when List.mem name ports ->
-    (match codec, flags, body with
-     | Uint32, [], [ Atom "<integer>" ] ->
-       scalar
-         ~review:"check_port rejects values at or above UINT16_MAX in global options."
-         ~extra:evidence
-         (Integer [ 0L, 65534L ])
-     | _ -> stale "with one unsigned integer port")
   | _, _, codec, _, body ->
     (match Discovery.unavailable descriptor with
      | Some why -> exclude why
@@ -178,7 +177,7 @@ let select
           let prefix, extra = network name in
           let args, body = clauses (id ^ "." ^ name) [ "prefix", prefix ] in
           make ~extra args ([ Argument "prefix"; Literal " " ] @ body)
-        | Uint32, [ Atom "<integer>" ] -> scalar (Integer [ 0L, 4294967295L ])
+        | Uint32, [ Atom "<integer>" ] -> scalar (Fields.integer name)
         | Boolean, [ Atom "<boolean>" ] ->
           scalar
             ~review:"Use yes and no as canonical Boolean spellings."
@@ -249,15 +248,23 @@ let select
         | _ -> stale "to match its configured scalar descriptor"))
 ;;
 
-let project ~docs ~ports ~network scope rows =
+let project ~docs ~network scope rows =
   let id = Export.id scope in
-  let forms, excluded = List.partition_map (select ~docs ~ports ~network scope) rows in
-  if scope = Options
-  then
-    List.iter
-      (fun port ->
-         if not (List.exists (fun (f : form) -> f.name = port) forms)
-         then Source.fail "missing required options.%s descriptor" port)
-      (fst ports);
-  { id; forms }, excluded
+  let forms, excluded = List.partition_map (select ~docs ~network scope) rows in
+  let absent ((row : Export.shape Export.row), (descriptor : Discovery.descriptor)) =
+    let exclude (name, flag) =
+      if flag <> "notconfigured"
+      then None
+      else
+        Some
+          { scope = id
+          ; name = row.name ^ "." ^ name
+          ; origin = row.origin
+          ; reason = "not configured"
+          ; count = 1
+          }
+    in
+    List.filter_map exclude descriptor.fields
+  in
+  { id; forms }, excluded @ List.concat_map absent rows
 ;;

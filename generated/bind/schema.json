@@ -5,10 +5,8 @@
   "source": {
     "url": "https://github.com/isc-projects/bind9/blob/v9.20.32",
     "files": {
-      "bin/named/config.c": "e18f5ae259ab0df12ceef5841a6a7fc99561523b1a51fb6f019b5329ece5ab8a",
-      "bin/named/server.c": "ff5c98b249ed2c20c5e3498cc6472089de44117f304eccc1a88b687d887f0114",
       "configure.ac": "9c71338c9223b1b6c6a2a6a29e0d25fdf4f110aa9b0f5546d0bd67ba38ac4e12",
-      "descriptors.json": "96694e7c825ef02d244e0c14c3a9e625612b54cab2dc52814064c34921797f13",
+      "descriptors.json": "dd2ba765a08437b228dd9dedf5659880eed638aca27f42fe0326a6d156872bc3",
       "doc/arm/dlz.inc.rst": "acce4f9d3b88fdb2f679206129779695bf2bffaad425c38dafbb194b20d1e320",
       "doc/arm/reference.rst": "a154b2e76b66b94adfa775d07e6a4226c21e6330c427bceb021cb82e9717e840",
       "doc/misc/Makefile.am": "e1b37475c58fec3871d867b0d280c323ac82619b53f34b747e380cd5f6b038ed",
@@ -22,13 +20,9 @@
       "doc/misc/secondary.zoneopt": "2b46ce377407af13559963f50a2d15d3dedc7ef1b0bdb3f7d796fc9cfb73fb61",
       "doc/misc/static-stub.zoneopt": "c1c652730c5ea70d9c7b2f901bd7343a5fbeb09c92e1a44b8c5213c1defaa8b8",
       "doc/misc/stub.zoneopt": "c2e82ef0066e35bc06e1f31b4b6bd12ef8a325672054dfd4a826e03aac73f309",
-      "lib/isc/include/isc/lex.h": "c0e2fdc59188ec4c64f4f93bb7af7f4a8a62b75c96b3084df56d8971eea05616",
-      "lib/isc/lex.c": "2dd54783dabd9ae44e3ba66bb02ed69e91d9d994924f25468b477992a3fb6635",
       "lib/isc/netaddr.c": "93fd39c231dfb85a61064a764a4c0581a113033e8eef643fef325f82c80b188f",
       "lib/isc/netscope.c": "5ad6bb096a82ae4e18cbec5a29e660ecf1e48c3d14ce4a56b5b0d93b7632dbd5",
-      "lib/isc/parseint.c": "bb6a26b45b3bfe6a7c763dd7d570b6d7e39a9be0d2032293a0d1fbb476a88faf",
       "lib/isccfg/check.c": "35f70d2e50c17238701b346b9675685e97c74b91333eeca9779679ec04599c01",
-      "lib/isccfg/include/isccfg/check.h": "e96d74309310767c8a6b5c727dcb7d5383985e148c6c1c90f8f7064d88520533",
       "lib/isccfg/include/isccfg/grammar.h": "35a1b64a2d974d7d7fed07b3578463263dd786b6e6bb9dcd0e862ccffdc19dcb",
       "lib/isccfg/namedconf.c": "1c225bc99f4a2deb49f4f147d4c6ad383e5f8a385826f64e28665ab9063a2b45",
       "lib/isccfg/parser.c": "f78d572c386beaca52675658c4cc246e5781450732ab37e8ae092b51b10ed5fd"
@@ -137,7 +131,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 4294967295 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "source",
@@ -182,7 +176,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 4294967295 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "source",
@@ -1117,8 +1111,7 @@
           " };"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17443 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "identity": "name",
         "review": "BIND flags this declaration as nodoc."
@@ -1188,8 +1181,7 @@
           " };"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17443 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "identity": "name",
         "review": "BIND flags this declaration as nodoc."
@@ -1266,8 +1258,7 @@
           " };"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17443 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "identity": "name",
         "docs": {
@@ -1327,10 +1318,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 338 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 338 } ],
         "identity": "name",
         "docs": {
           "text": "Defines a list of servers to be used by primary and secondary zones.",
@@ -3069,7 +3057,7 @@
             "kind": "lexeme",
             "optional": { "prefix": " size " },
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           },
           {
             "name": "suffix",
@@ -4498,7 +4486,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 4294967295 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "transport",
@@ -4623,10 +4611,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 84 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 84 } ],
         "docs": {
           "text": "Defines one or more hosts that are sent ``NOTIFY`` messages when zone changes occur.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-also-notify",
@@ -5644,7 +5629,7 @@
             "kind": "lexeme",
             "optional": { "prefix": " size " },
             "alternatives": [ "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           },
           {
             "name": "versions",
@@ -5726,10 +5711,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 140 },
-          { "path": "lib/isccfg/check.c", "line": 242, "last": 249 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 140 } ],
         "docs": {
           "text": "Specifies host names or addresses of machines with access to both IPv4 and IPv6 transports.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dual-stack-servers",
@@ -6034,10 +6016,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 151 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 151 } ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
@@ -6273,20 +6252,10 @@
         "name": "http-port",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65534 ] ] }
+          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
         ],
         "emit": [ "http-port ", { "arg": "value" }, ";" ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 163 },
-          { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
-          { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
-          { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
-          { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-          { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
-          { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
-          { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
-          { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 163 } ],
         "docs": {
           "text": "Specifies the TCP port number the server uses to receive and send unencrypted DNS traffic via HTTP.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-http-port",
@@ -6296,8 +6265,7 @@
             "line": 1580,
             "last": 1582
           }
-        },
-        "review": "check_port rejects values at or above UINT16_MAX in global options."
+        }
       },
       {
         "name": "http-streams-per-connection",
@@ -6326,20 +6294,10 @@
         "name": "https-port",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65534 ] ] }
+          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
         ],
         "emit": [ "https-port ", { "arg": "value" }, ";" ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 165 },
-          { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
-          { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
-          { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
-          { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-          { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
-          { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
-          { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
-          { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 165 } ],
         "docs": {
           "text": "Specifies the TCP port number the server uses to receive and send DNS-over-HTTPS protocol traffic.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-https-port",
@@ -6349,8 +6307,7 @@
             "line": 1573,
             "last": 1575
           }
-        },
-        "review": "check_port rejects values at or above UINT16_MAX in global options."
+        }
       },
       {
         "name": "interface-interval",
@@ -6520,7 +6477,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 65534 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "proxy",
@@ -6558,10 +6515,7 @@
           { "arg": "acl" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 174 },
-          { "path": "lib/isccfg/check.c", "line": 1160, "last": 1169 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 174 } ],
         "docs": {
           "text": "Specifies the IPv4 addresses on which a server listens for DNS queries.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-listen-on",
@@ -6571,7 +6525,8 @@
             "line": 3147,
             "last": 3149
           }
-        }
+        },
+        "review": "BIND flags proxy as experimental."
       },
       {
         "name": "listen-on-v6",
@@ -6581,7 +6536,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 65534 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "proxy",
@@ -6619,10 +6574,7 @@
           { "arg": "acl" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 175 },
-          { "path": "lib/isccfg/check.c", "line": 1160, "last": 1169 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 175 } ],
         "docs": {
           "text": "Specifies the IPv6 addresses on which a server listens for DNS queries.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-listen-on-v6",
@@ -6632,7 +6584,8 @@
             "line": 3151,
             "last": 3153
           }
-        }
+        },
+        "review": "BIND flags proxy as experimental."
       },
       {
         "name": "managed-keys-directory",
@@ -6721,7 +6674,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG%]?"
+            "pattern": "[+]?([0-9]{1,19}[kKmMgG]?|[0-9]{1,9}%)"
           }
         ],
         "emit": [ "max-cache-size ", { "arg": "value" }, ";" ],
@@ -6786,7 +6739,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[+-]?[0-9]+%"
+            "pattern": "[+]?[0-9]{1,9}%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -6810,7 +6763,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -7868,20 +7821,10 @@
         "name": "port",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65534 ] ] }
+          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
         ],
         "emit": [ "port ", { "arg": "value" }, ";" ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 234 },
-          { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
-          { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
-          { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
-          { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-          { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
-          { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
-          { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
-          { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 234 } ],
         "docs": {
           "text": "Specifies the UDP/TCP port number the server uses to receive and send DNS protocol traffic.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-port",
@@ -7891,8 +7834,7 @@
             "line": 1557,
             "last": 1559
           }
-        },
-        "review": "check_port rejects values at or above UINT16_MAX in global options."
+        }
       },
       {
         "name": "preferred-glue",
@@ -8378,18 +8320,6 @@
             "optional": { "prefix": " nsdname-enable " },
             "yes": "yes",
             "no": "no"
-          },
-          {
-            "name": "dnsrps-enable",
-            "kind": "boolean",
-            "optional": { "prefix": " dnsrps-enable " },
-            "yes": "yes",
-            "no": "no"
-          },
-          {
-            "name": "dnsrps-options",
-            "kind": "braced",
-            "optional": { "prefix": " dnsrps-options " }
           }
         ],
         "emit": [
@@ -8408,8 +8338,6 @@
           { "arg": "servfail-until-ready" },
           { "arg": "nsip-enable" },
           { "arg": "nsdname-enable" },
-          { "arg": "dnsrps-enable" },
-          { "arg": "dnsrps-options" },
           ";"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 269 } ],
@@ -9328,20 +9256,10 @@
         "name": "tls-port",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65534 ] ] }
+          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
         ],
         "emit": [ "tls-port ", { "arg": "value" }, ";" ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 312 },
-          { "path": "lib/isccfg/check.c", "line": 1234, "last": 1254 },
-          { "path": "lib/isccfg/check.c", "line": 1256, "last": 2172 },
-          { "path": "lib/isccfg/check.c", "line": 6488, "last": 6747 },
-          { "path": "lib/isccfg/parser.c", "line": 924, "last": 980 },
-          { "path": "lib/isccfg/parser.c", "line": 2721, "last": 2739 },
-          { "path": "lib/isccfg/parser.c", "line": 3453, "last": 3519 },
-          { "path": "lib/isc/lex.c", "line": 339, "last": 943 },
-          { "path": "lib/isc/parseint.c", "line": 25, "last": 49 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 312 } ],
         "docs": {
           "text": "Specifies the TCP port number the server uses to receive and send DNS-over-TLS protocol traffic.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-tls-port",
@@ -9351,8 +9269,7 @@
             "line": 1566,
             "last": 1568
           }
-        },
-        "review": "check_port rejects values at or above UINT16_MAX in global options."
+        }
       },
       {
         "name": "transfer-format",
@@ -11612,7 +11529,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 4294967295 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "transport",
@@ -11737,10 +11654,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 401 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 401 } ],
         "docs": {
           "text": "Defines one or more hosts that are sent ``NOTIFY`` messages when zone changes occur.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-also-notify",
@@ -12579,10 +12493,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 448 },
-          { "path": "lib/isccfg/check.c", "line": 242, "last": 249 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 448 } ],
         "docs": {
           "text": "Specifies host names or addresses of machines with access to both IPv4 and IPv6 transports.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dual-stack-servers",
@@ -12873,10 +12784,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/options", "line": 458 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
-        ],
+        "origins": [ { "path": "doc/misc/options", "line": 458 } ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
@@ -13179,7 +13087,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG%]?"
+            "pattern": "[+]?([0-9]{1,19}[kKmMgG]?|[0-9]{1,9}%)"
           }
         ],
         "emit": [ "max-cache-size ", { "arg": "value" }, ";" ],
@@ -13244,7 +13152,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[+-]?[0-9]+%"
+            "pattern": "[+]?[0-9]{1,9}%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -13268,7 +13176,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -14670,18 +14578,6 @@
             "optional": { "prefix": " nsdname-enable " },
             "yes": "yes",
             "no": "no"
-          },
-          {
-            "name": "dnsrps-enable",
-            "kind": "boolean",
-            "optional": { "prefix": " dnsrps-enable " },
-            "yes": "yes",
-            "no": "no"
-          },
-          {
-            "name": "dnsrps-options",
-            "kind": "braced",
-            "optional": { "prefix": " dnsrps-options " }
           }
         ],
         "emit": [
@@ -14700,8 +14596,6 @@
           { "arg": "servfail-until-ready" },
           { "arg": "nsip-enable" },
           { "arg": "nsdname-enable" },
-          { "arg": "dnsrps-enable" },
-          { "arg": "dnsrps-options" },
           ";"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 556 } ],
@@ -17244,7 +17138,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 65534 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "transport",
@@ -17271,8 +17165,7 @@
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 6 },
           { "path": "doc/misc/primary.zoneopt", "line": 5 },
-          { "path": "doc/misc/secondary.zoneopt", "line": 6 },
-          { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
+          { "path": "doc/misc/secondary.zoneopt", "line": 6 }
         ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to transfer the zone information from this server.",
@@ -17378,7 +17271,6 @@
           " };"
         ],
         "origins": [
-          { "path": "bin/named/config.c", "line": 624, "last": 637 },
           { "path": "doc/misc/mirror.zoneopt", "line": 8 },
           { "path": "doc/misc/primary.zoneopt", "line": 7 },
           { "path": "doc/misc/secondary.zoneopt", "line": 8 }
@@ -17954,7 +17846,6 @@
           " };"
         ],
         "origins": [
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 },
           { "path": "doc/misc/forward.zoneopt", "line": 4 },
           { "path": "doc/misc/primary.zoneopt", "line": 30 },
           { "path": "doc/misc/secondary.zoneopt", "line": 21 },
@@ -18178,8 +18069,7 @@
           " };"
         ],
         "origins": [
-          { "path": "bin/named/config.c", "line": 624, "last": 637 },
-          { "path": "descriptors.json", "line": 1, "last": 17443 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "review": "BIND flags this declaration as nodoc."
       },
@@ -18191,7 +18081,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[+-]?[0-9]+%"
+            "pattern": "[+]?[0-9]{1,9}%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -18219,7 +18109,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -18840,7 +18730,6 @@
           " };"
         ],
         "origins": [
-          { "path": "bin/named/config.c", "line": 624, "last": 637 },
           { "path": "doc/misc/primary.zoneopt", "line": 52 },
           { "path": "doc/misc/secondary.zoneopt", "line": 50 }
         ]
@@ -18929,7 +18818,6 @@
           " };"
         ],
         "origins": [
-          { "path": "bin/named/config.c", "line": 624, "last": 637 },
           { "path": "doc/misc/mirror.zoneopt", "line": 36 },
           { "path": "doc/misc/redirect.zoneopt", "line": 13 },
           { "path": "doc/misc/secondary.zoneopt", "line": 53 },
@@ -19404,10 +19292,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/forward.zoneopt", "line": 4 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
-        ],
+        "origins": [ { "path": "doc/misc/forward.zoneopt", "line": 4 } ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
@@ -19625,8 +19510,7 @@
         ],
         "origins": [
           { "path": "lib/isccfg/check.c", "line": 3605, "last": 3628 },
-          { "path": "doc/misc/forward.zoneopt", "line": 4 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
+          { "path": "doc/misc/forward.zoneopt", "line": 4 }
         ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
@@ -19777,7 +19661,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 65534 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "transport",
@@ -19801,10 +19685,7 @@
           { "arg": "aml" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/mirror.zoneopt", "line": 6 },
-          { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
-        ],
+        "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 6 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to transfer the zone information from this server.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-transfer",
@@ -19880,10 +19761,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/mirror.zoneopt", "line": 8 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 8 } ],
         "docs": {
           "text": "Defines one or more hosts that are sent ``NOTIFY`` messages when zone changes occur.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-also-notify",
@@ -20077,8 +19955,7 @@
           " };"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17443 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "review": "BIND flags this declaration as nodoc."
       },
@@ -20090,7 +19967,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[+-]?[0-9]+%"
+            "pattern": "[+]?[0-9]{1,9}%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -20114,7 +19991,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -20585,10 +20462,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/mirror.zoneopt", "line": 36 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 36 } ],
         "docs": {
           "text": "Defines one or more servers that zone transfer can be requested from.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-primaries",
@@ -20856,7 +20730,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 65534 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "transport",
@@ -20880,10 +20754,7 @@
           { "arg": "aml" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/primary.zoneopt", "line": 5 },
-          { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
-        ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 5 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to transfer the zone information from this server.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-transfer",
@@ -20959,10 +20830,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/primary.zoneopt", "line": 7 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 7 } ],
         "docs": {
           "text": "Defines one or more hosts that are sent ``NOTIFY`` messages when zone changes occur.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-also-notify",
@@ -21439,10 +21307,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/primary.zoneopt", "line": 30 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
-        ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 30 } ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
@@ -21578,7 +21443,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[+-]?[0-9]+%"
+            "pattern": "[+]?[0-9]{1,9}%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -21602,7 +21467,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -21936,10 +21801,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/primary.zoneopt", "line": 52 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ]
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 52 } ]
       },
       {
         "name": "parental-source",
@@ -22385,8 +22247,7 @@
           " };"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17443 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "review": "BIND flags this declaration as nodoc."
       },
@@ -22523,10 +22384,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/redirect.zoneopt", "line": 13 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/redirect.zoneopt", "line": 13 } ],
         "docs": {
           "text": "Defines one or more servers that zone transfer can be requested from.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-primaries",
@@ -22701,7 +22559,7 @@
             "name": "port",
             "kind": "integer",
             "optional": { "prefix": " port " },
-            "ranges": [ [ 0, 65534 ] ]
+            "ranges": [ [ 0, 65535 ] ]
           },
           {
             "name": "transport",
@@ -22725,10 +22583,7 @@
           { "arg": "aml" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/secondary.zoneopt", "line": 6 },
-          { "path": "lib/isccfg/check.c", "line": 562, "last": 574 }
-        ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 6 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to transfer the zone information from this server.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-allow-transfer",
@@ -22804,10 +22659,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/secondary.zoneopt", "line": 8 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 8 } ],
         "docs": {
           "text": "Defines one or more hosts that are sent ``NOTIFY`` messages when zone changes occur.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-also-notify",
@@ -23083,10 +22935,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/secondary.zoneopt", "line": 21 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
-        ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 21 } ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
@@ -23254,8 +23103,7 @@
           " };"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17443 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "review": "BIND flags this declaration as nodoc."
       },
@@ -23267,7 +23115,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[+-]?[0-9]+%"
+            "pattern": "[+]?[0-9]{1,9}%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -23291,7 +23139,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+            "pattern": "[+]?[0-9]{1,19}[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -23792,10 +23640,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/secondary.zoneopt", "line": 50 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ]
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 50 } ]
       },
       {
         "name": "parental-source",
@@ -23874,10 +23719,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/secondary.zoneopt", "line": 53 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 53 } ],
         "docs": {
           "text": "Defines one or more servers that zone transfer can be requested from.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-primaries",
@@ -24292,10 +24134,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/static-stub.zoneopt", "line": 6 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
-        ],
+        "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 6 } ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
@@ -24698,10 +24537,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/stub.zoneopt", "line": 10 },
-          { "path": "bin/named/server.c", "line": 6435, "last": 6442 }
-        ],
+        "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 10 } ],
         "docs": {
           "text": "Defines one or more resolvers to which queries are forwarded.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-forwarders",
@@ -24795,8 +24631,7 @@
           " };"
         ],
         "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17443 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
+          { "path": "descriptors.json", "line": 1, "last": 17396 }
         ],
         "review": "BIND flags this declaration as nodoc."
       },
@@ -25100,10 +24935,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "doc/misc/stub.zoneopt", "line": 24 },
-          { "path": "bin/named/config.c", "line": 624, "last": 637 }
-        ],
+        "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 24 } ],
         "docs": {
           "text": "Defines one or more servers that zone transfer can be requested from.",
           "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-primaries",
@@ -25244,85 +25076,85 @@
       "scope": "named",
       "name": "lwres",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "coresize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "datasize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "deallocate-on-exit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
@@ -25346,55 +25178,55 @@
       "scope": "options",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "dscp",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "fake-iquery",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "files",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
@@ -25406,31 +25238,31 @@
       "scope": "options",
       "name": "geoip-use-ecs",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "has-old-clients",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "host-statistics",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "host-statistics-max",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
@@ -25442,235 +25274,247 @@
       "scope": "options",
       "name": "lock-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "multiple-cnames",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "named-xfer",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "random-device",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "reserved-sockets",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "serial-queries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "sit-secret",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "stacksize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "statistics-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "tkey-dhkey",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "treat-cr-as-space",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "use-id-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "use-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "options",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+    },
+    {
+      "scope": "options",
+      "name": "response-policy.dnsrps-enable",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 269 }
+    },
+    {
+      "scope": "options",
+      "name": "response-policy.dnsrps-options",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 269 }
     },
     {
       "scope": "view",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
@@ -25688,43 +25532,43 @@
       "scope": "view",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
@@ -25736,103 +25580,115 @@
       "scope": "view",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+    },
+    {
+      "scope": "view",
+      "name": "response-policy.dnsrps-enable",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 556 }
+    },
+    {
+      "scope": "view",
+      "name": "response-policy.dnsrps-options",
+      "reason": "not configured",
+      "origin": { "path": "doc/misc/options", "line": 556 }
     },
     {
       "scope": "zone.forward",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.forward",
@@ -25844,7 +25700,7 @@
       "scope": "zone.hint",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.hint",
@@ -25862,13 +25718,13 @@
       "scope": "zone.mirror",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.mirror",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.mirror",
@@ -25880,25 +25736,25 @@
       "scope": "zone.mirror",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.primary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.primary",
@@ -25916,19 +25772,19 @@
       "scope": "zone.secondary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.secondary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.secondary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.secondary",
@@ -25940,7 +25796,7 @@
       "scope": "zone.secondary",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.static-stub",
@@ -25952,7 +25808,7 @@
       "scope": "zone.stub",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "zone.stub",
@@ -25964,37 +25820,37 @@
       "scope": "zone.stub",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "named.dnssec-policy",
       "name": "parent-registration-delay",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "named.server",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "named.server",
       "name": "support-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view.server",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     },
     {
       "scope": "view.server",
       "name": "support-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17443 }
+      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
     }
   ]
 }

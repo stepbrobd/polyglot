@@ -3,9 +3,20 @@ open Schema
 
 let bare = Lexeme Matches.word
 let boolean = Boolean { yes = "yes"; no = "no" }
-let size = Lexeme "[+-]?[0-9]+[kKmMgG]?"
 let uint32 = Integer [ 0L, 4294967295L ]
 let port = Integer [ 0L, 65535L ]
+
+(* the printed grammar calls a port an integer. BIND checks some of them only when the
+   daemon starts *)
+let integer name =
+  if name = "port" || String.ends_with ~suffix:"-port" name then port else uint32
+;;
+
+(* BIND reads these with strtoull and drops the overflow, so a negative or longer number
+   would silently become another value *)
+let magnitude = "[0-9]{1,19}[kKmMgG]?"
+let percentage = "[0-9]{1,9}%"
+let size = Lexeme ("[+]?" ^ magnitude)
 let wildcard item = Or_token { item; tokens = [ "*" ] }
 
 let text_keywords (row : Export.shape Export.row) (descriptor : Discovery.descriptor) =
@@ -48,8 +59,9 @@ let alternatives choices =
   | [ "<boolean>" ], _ -> domain boolean
   | [ "<integer>" ], _ -> domain uint32
   | [ "<size>" ], _ | [ "<sizeval>" ], _ -> domain size
-  | [ "<percentage>" ], _ -> domain (Lexeme "[+-]?[0-9]+%")
-  | [ "<sizeval>"; "<percentage>" ], _ -> domain (Lexeme "[+-]?[0-9]+[kKmMgG%]?")
+  | [ "<percentage>" ], _ -> domain (Lexeme ("[+]?" ^ percentage))
+  | [ "<sizeval>"; "<percentage>" ], _ ->
+    domain (Lexeme (Printf.sprintf "[+]?(%s|%s)" magnitude percentage))
   | [ "<duration>" ], _ -> domain (Lexeme "[Pp0-9][a-zA-Z0-9.]*")
   | [ "<ipv4_address>" ], _ -> domain (Schema.address ~family:V4 ())
   | [ "<ipv6_address>" ], _ -> domain (Schema.address ~family:V6 ~zone:true ())
@@ -145,7 +157,7 @@ let field_name = function
 
 let rec field (name, (codec : Discovery.codec)) =
   let name = field_name name in
-  let value ?(prefix = " ") ?(omit = false) item =
+  let value ?(word = name) ?(prefix = " ") ?(omit = false) item =
     let slot ?(left = "") ?(right = "") kind =
       let before = prefix ^ left in
       if omit
@@ -168,7 +180,7 @@ let rec field (name, (codec : Discovery.codec)) =
     | Other ("fixedpoint", "<fixedpoint>") ->
       slot (Lexeme "([0-9]{1,5}([.][0-9]{0,2})?|[.][0-9]{1,2})")
     | Other (("duration" | "duration_or_unlimited"), _) -> slot Word
-    | Uint32 -> slot uint32
+    | Uint32 -> slot (integer word)
     | Enum choices -> slot (Enum choices)
     | Aml -> list Matches.list
     | Tuple _ -> slot (Variant (record name))
@@ -181,7 +193,7 @@ let rec field (name, (codec : Discovery.codec)) =
   in
   match codec with
   | Keyword { optional; name = word; item } ->
-    value ~prefix:(" " ^ word ^ " ") ~omit:optional item
+    value ~word ~prefix:(" " ^ word ^ " ") ~omit:optional item
   | Keyed (head :: rest) ->
     let key (name, item) = name, Discovery.Keyword { optional = true; name; item } in
     tuple (head :: List.map key rest)

@@ -7,7 +7,5 @@ def descriptor:
 {
   version: $version,
   source: {files: ($sources | split("\n")[:-1] | map(split("  ") | {key: .[1], value: .[0]}) | from_entries)},
-  ports: ($ports | split("\n")[:-1] | map(split("\t") |
-    {key: .[0], value: {exact: (.[-1] | tonumber), rejected: (.[1:-1] | map(tonumber))}}) | from_entries),
   clauses: [inputs | split("\t") as $d | {scope: $d[0]} + descriptor]
 }

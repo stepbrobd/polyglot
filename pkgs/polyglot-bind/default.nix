@@ -9,21 +9,17 @@ let
   probe = ../polyglot/hosts/bind/probe;
   descriptors = pkgsFinal.runCommandCC "bind-${bind.version}-descriptors.json"
     {
-      # isc/buffer.h includes the headers used by the BIND build
       buildInputs = [ bind.dev bind.lib ] ++ bind.buildInputs;
       nativeBuildInputs = [ bind pkgsFinal.jq ];
     } ''
     # the installed BIND headers omit the configure results for libc string functions
     flags=(-std=gnu11 ${lib.optionalString pkgsFinal.stdenv.hostPlatform.isDarwin "-DHAVE_STRLCPY -DHAVE_STRLCAT"})
     $CC "''${flags[@]}" ${probe}/descriptors.c -lisccfg -o descriptors
-    $CC "''${flags[@]}" ${probe}/ports.c -lisccfg -lisc -o ports
     version=$(named-checkconf -v)
     test "$version" = "${bind.version}"
     ./descriptors > clauses.tsv
-    mapfile -t names < <(awk -F'"' '/tresult = check_port\(options, logctx, "/ {print $2}' ${src}/lib/isccfg/check.c)
-    ./ports "''${names[@]}" > ports.tsv
     (cd ${src} && xargs sha256sum < ${probe}/sources) > sources
-    jq -Rn --arg version "$version" --rawfile sources sources --rawfile ports ports.tsv \
+    jq -Rn --arg version "$version" --rawfile sources sources \
       -f ${probe}/descriptors.jq clauses.tsv > "$out"
   '';
 in
