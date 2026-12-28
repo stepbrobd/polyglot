@@ -622,6 +622,7 @@ let () =
          Yojson.Safe.Util.(
            renders |> member "documents" |> member name |> member "text" |> to_string))
     ("families"
+     :: "edge"
      :: "interfaces"
      :: "copies"
      :: "shared"

@@ -89,6 +89,9 @@ assert check [ late early ] == sample (site sequence);
     // cases "global" [ ] (import ./global.nix { inherit lib; })
     // {
       example = sample (import ../../../../examples/caddy/edge.nix).services.caddy.settings;
+      gateway = sample (import ../../../../examples/caddy/gateway.nix { inherit lib; }).services.caddy.settings;
+      # the build of Caddy with these plugins is not part of the tests
+      plugins = sample (import ../../../../examples/caddy/plugins.nix { pkgs = { }; }).services.caddy.settings;
       sorted = check [ late early ];
       ordered = sample (site [{ route = sequence; }]);
       explicit = sample {
@@ -144,5 +147,6 @@ assert check [ late early ] == sample (site sequence);
     directive_directive = "unrecognized directive: sigsci";
     plugin_directive = "unrecognized directive: sigsci";
     plugin_option = "unrecognized global option: oidc";
+    plugins = "unrecognized global option: oidc";
   };
 }

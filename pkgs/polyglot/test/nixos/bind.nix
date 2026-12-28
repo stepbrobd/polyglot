@@ -211,4 +211,5 @@ map (defs: (get defs).configFile) [
   [ boundary ]
   [ implicit ]
   [ staff listeners ]
+  [ (import ../../../../examples/bind/split.nix) ]
 ] ++ [ custom.config.services.bind.configFile ]

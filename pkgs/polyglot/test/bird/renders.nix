@@ -21,6 +21,7 @@ let
   };
   example = { config, ... }: (import ../../../../examples/bird/import-med.nix { config.services.bird = config; }).services.bird;
   program = root.eval [ example ];
+  edge = { config, ... }: (import ../../../../examples/bird/edge.nix { inherit lib; config.services.bird = config; }).services.bird;
   inherit (program.declared.function) adjusted_med;
   symbolic = n: evaluate root [
     { settings = base; }
@@ -526,6 +527,7 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
       };
     }];
     program = { inherit (program) text document; };
+    edge = inspect [ edge ];
     copy = inspect [ transit6 upstream ];
     calls = inspect [{ settings = base; } policy functions];
     ordered = inspect [{ settings = base; }

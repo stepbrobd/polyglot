@@ -18,6 +18,14 @@ let
     }
   ];
   example = import ../../../../examples/bird/import-med.nix;
+  # the example also reads its peers for the firewall
+  edge = (evalOnly "services/networking/bird.nix" [
+    (import ../../../../examples/bird/edge.nix)
+    ({ lib, ... }: {
+      options.networking.firewall.extraInputRules = lib.mkOption { type = lib.types.lines; };
+      options.environment.etc = lib.mkOption { type = lib.types.attrsOf lib.types.raw; };
+    })
+  ]).config;
   program = eval [ example ];
   inherit ((import ../../../../lib/polyglot.nix { inherit lib; }).${name}) syntax;
   limit = eval [ (import ../../../../examples/bird/med-limit.nix { inherit syntax; }) ];
@@ -128,4 +136,8 @@ assert get [ body signature declarations ] == program.config.services.bird.confi
 assert documents program "function" "root.function" "filter/config.Y:";
 assert documents program "filter" "root.filter" "filter/config.Y:";
 assert conditional.config.services.bird.resolved.membership.value == [ "transit4" ];
-map (system: system.config.environment.etc."bird/bird.conf".source) [ program named inherited channel conditional limit ]
+assert edge.services.bird.resolved.membership.state == "known";
+assert edge.services.bird.peers.transit_west.multihop == 2 && edge.services.bird.peers.core_east.multihop == 64;
+assert lib.hasInfix "2001:db8:ffff::2, 2001:db8:ffff::3, 2001:db8:4::2" edge.networking.firewall.extraInputRules;
+map (config: config.environment.etc."bird/bird.conf".source)
+  ([ edge ] ++ map (system: system.config) [ program named inherited channel conditional limit ])

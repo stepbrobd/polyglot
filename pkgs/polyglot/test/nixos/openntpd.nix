@@ -42,4 +42,4 @@ assert documents sys "directives.*.server" "directive.server" "uses the first ad
 assert documents sys "directives.*.servers" "directive.servers" "synchronize to all of them";
 assert documents sys "directives.*.server.options.*.weight" "server.weight" "src/parse.y";
 # the build of each file runs ntpd on it
-map (system: (file system).source) [ sys named ]
+map (system: (file system).source) [ sys named (eval [ (import ../../../../examples/openntpd/gateway.nix) ]) ]

@@ -91,6 +91,7 @@ assert lib.all (tree: (file tree).document == document tree) (rows.accepted ++ r
   documents = group "file" rows.accepted // group "deferred" rows.deferred // {
     inherit combined;
     example = sample [ peers ];
+    gateway = sample [ (import ../../../../examples/openntpd/gateway.nix { inherit lib; }).services.openntpd ];
     literal = sample [{ settings.directives = [{ server.address = "server"; }]; }];
     mixed = sample [{ settings = { directives = [ (testServer { weight = 6; }) ]; file = builtins.elemAt rows.accepted 2; }; }];
   };

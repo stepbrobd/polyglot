@@ -7,6 +7,7 @@ let
   traditional.virtualHosts."http://static.example.test".extraConfig = "respond 204";
   sys = eval [ edge traditional early ];
   cfg = sys.config.services.caddy;
+  gateway = (settings [ (import ../../../../examples/caddy/gateway.nix) ]).configFile;
   settings = defs: (evalOnly "services/web-servers/caddy/default.nix" defs).config.services.caddy;
   file = defs: let s = settings defs; in [ (toString s.configFile) s.globalConfig s.extraConfig s.adapter ];
   conflicts = [
@@ -79,6 +80,15 @@ assert documents sys "site.<name>.*.route" "directive.route" "httpcaddyfile/buil
       ([.. | objects | .host? // empty | .[]] | sort == ["edge.example.test","static.example.test"]) and
       any(.. | objects; .body? == "service ready") and
       any(.. | objects; .dial? == "127.0.0.1:8080")
+    ' "$out"
+  '')
+  (sys.pkgs.runCommand "caddy-gateway.json" { nativeBuildInputs = [ cfg.package sys.pkgs.jq ]; } ''
+    export HOME=$TMPDIR
+    caddy adapt --config ${gateway} --adapter caddyfile > "$out"
+    # the virtual host of another module uses the snippets of the settings
+    jq -e '
+      [.apps.http.servers[].routes[] | select(.match[0].host == ["metrics.example.test"]) | .. | .uri? // empty]
+        == ["/verify?group=operators"]
     ' "$out"
   '')
 ]
