@@ -78,7 +78,7 @@ let
     let
       data = schema // {
         root = "body";
-        scopes.body = [ word (word // { name = "other"; }) ];
+        scopes.body = [ word (word // { name = "other"; }) switch ];
       };
     in
     runtime {
@@ -116,8 +116,8 @@ assert !rejects file.settings.description;
 assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings.description)
   [ 0 1 2 3 4 5 7 6.0 "6" ];
 assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings.description;
-assert (writes [ "metric" ]).render { changes = [{ default-metric = "a"; } { metric = "b"; }]; }
-  == "item a;\nitem b;";
+assert (writes [ "metric" ]).render { changes = [{ default-metric = "a"; } { metric = "b"; }]; switch = true; }
+  == "item a;\nitem b;\nswitch on;";
 assert rejects (writes [ "default-metric" ]).settings.description;
 assert rejects (runtime {
   inherit lib schema;

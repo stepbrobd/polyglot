@@ -537,7 +537,8 @@ let
       occurrencesIn = merged:
         let
           values = byName (form: lib.getAttrFromPath form.path merged) forms;
-          explicit = lib.concatLists (lib.mapAttrsToList
+          # place ordered writes with their field group before later declarations
+          sequences = lib.listToAttrs (lib.mapAttrsToList
             (name: group:
               let
                 tags = indexBy writeTag lib.id group;
@@ -545,8 +546,9 @@ let
                   let tag = builtins.head (builtins.attrNames entry); in
                   { form = tags.${tag}; name = null; sequence = name; value = entry.${tag}; };
               in
-              map update (lib.defaultTo [ ] merged.${name}))
+              lib.nameValuePair (builtins.head group).name (map update (lib.defaultTo [ ] merged.${name})))
             groups);
+          explicit = lib.concatLists (builtins.attrValues sequences);
           # avoid inventing an order between a named write and another spelling
           active = builtins.filter (f: values.${f.name} != null) writes;
           destinations = map (f: f.assigns) active ++ lib.unique (map (item: item.form.assigns) explicit);
@@ -561,7 +563,7 @@ let
             else if value == null then [ ]
             else if repeated form then lib.imap0 (position: v: item null v // { inherit position; }) value
             else [ (item null value) ];
-          original = lib.concatMap occurrences forms ++ explicit;
+          original = lib.concatMap (form: occurrences form ++ (sequences.${form.name} or [ ])) forms;
           requested = if key == null then null else merged.${key};
           placed = if requested == null then original else arrange id original requested;
           items = lib.imap0
