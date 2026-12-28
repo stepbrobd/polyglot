@@ -159,6 +159,7 @@ let syntax () =
     let grammar =
       { tokens = []
       ; rules = [ name, [ { tag; symbols = []; origin = List.hd origins } ] ]
+      ; signatures = []
       ; text = None
       }
     in

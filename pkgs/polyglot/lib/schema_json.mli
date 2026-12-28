@@ -9,6 +9,7 @@ module Encode : sig
   val language_fields : Schema.candidate -> Json.fields
   val grammar : Schema.grammar -> Json.t
   val terminal : Schema.token -> Json.t
+  val types : Schema.signature -> (string * Json.t) list
   val form : Schema.form -> Json.fields
   val exclusion : Schema.exclusion -> Json.t
 end

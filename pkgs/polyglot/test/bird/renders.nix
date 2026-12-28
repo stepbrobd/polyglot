@@ -548,6 +548,7 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
       };
     }
   ];
+  signatures = import ./signatures.nix { inherit lib; inherit (root) syntax; };
   anonymous = root.render {
     inherit (base) router-id;
     template.bgp.upstream = session;

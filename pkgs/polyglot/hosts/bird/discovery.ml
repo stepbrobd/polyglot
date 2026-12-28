@@ -79,8 +79,9 @@ let read ?major dir =
           && not (String.starts_with ~prefix:"obj/" path))
       in
       let files =
-        [ Terminals.methods_path
-        ; "filter/f-inst.c"
+        [ Instructions.path
+        ; Instructions.definitions
+        ; Instructions.names
         ; "lib/strtoul.c"
         ; "lib/ip.c"
         ; "sysdep/unix/io.c"

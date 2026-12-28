@@ -51,6 +51,16 @@ else
   bird -p -c "$PWD/inherited.conf"
 fi
 
+# BIRD reports the same types as the schema
+head='router id 192.0.2.10; protocol device links {} roa4 table validated;'
+{ echo "$head"; jq -r '.signatures.accepted[]' "$renders"; } > typed.conf
+bird -p -c "$PWD/typed.conf"
+test "$(jq '.signatures.refused | length' "$renders")" -gt 200
+while IFS=$'\t' read -r text message; do
+  printf '%s\n%s\n' "$head" "$text" > mistyped.conf
+  expectFailure "$message" bird -p -c "$PWD/mistyped.conf"
+done < <(jq -r '.signatures.refused[] | [.text, .message] | @tsv' "$renders")
+
 # disabling a compiled protocol must change discovery even with its grammar present
 test -s "$staticSource/proto/bgp/config.Y"
 polyglot inventory --host "$profile" --source "$staticSource" > static.json
@@ -95,7 +105,9 @@ jq -e --argjson rules "$rules" '
       $all[$item] == ($all[$base] | map(select(.symbols[0] == $base) | .symbols = .symbols[1:] | if has("tag") then .tag |= ltrimstr($base + " ") else . end))) and
   .grammar.tokens.ROUTER == "router" and .grammar.tokens["$@"] == "" and
   (.grammar.tokens.ENUM_TOKEN.choices | length > 0) and
-  (.grammar.tokens.CF_SYM_METHOD_ARGS.choices | index("add") != null)
+  (.grammar.tokens.CF_SYM_METHOD_ARGS.choices | index("add") != null) and
+  ([.grammar.signatures[] | select(.tag == "len") | .args[0]] | sort) == ["bgppath","clist","eclist","lclist","prefix"] and
+  (.grammar.signatures[] | select(.tag == "term \u0027+\u0027 term") | [.args, .result, .origin.path]) == [["int","int"],"int","filter/f-inst.c"]
 ' "$out/schema.json"
 jq -e '
   (.options["bgp.password"].trace.local.notice | contains("Nix store")) and
@@ -236,7 +248,18 @@ rejectReplacement conf/cf-lex.l 'if (check_eof()) return END;' 'return 0;' 'rese
 rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\@\@ return END;' 'reserved terminal'
 rejectReplacement conf/cf-lex.l '\-\> return IMP;' '\-\< return IMP;' 'function return arrow'
 rejectReplacement obj/filter/inst-gen.c 'f_register_method(T_NET, "type", method);' \
-  $'/*\nf_register_method(T_NET, "type", method);\n*/' 'missing method registration'
+  $'/*\nf_register_method(T_NET, "type", method);\n*/' 'unrecognized method registration'
+# a changed type changes its signature, and a computed one leaves it
+typesAfter() {
+  substituteInPlace "$1" --replace-fail "$2" "$3"
+  polyglot inspect --host "$profile" --source . |
+    jq -e --argjson types "$4" 'any(.grammar.signatures[];
+      (.tag | startswith("ROA_CHECK")) and (.args | length == 3) and [.args, .result] == $types)'
+  substituteInPlace "$1" --replace-fail "$3" "$2"
+}
+typesAfter filter/data.c '"enum roa"' '"roa state"' '[["any","prefix","int"],"roa state"]'
+typesAfter obj/filter/inst-gen.c 'what->type = T_ENUM_ROA;' 'what->type = rtc->type;' '[["any","prefix","int"],null]'
+typesAfter obj/filter/inst-gen.c 'what->type = T_ENUM_ROA;' 'what->type = T_ENUM_ASPA + 0;' '[["any","prefix","int"],null]'
 rejectAction() {
   local files=("$1" obj/conf/cf-parse.y)
   local replacement=${4:-'unknown_assignment();'}

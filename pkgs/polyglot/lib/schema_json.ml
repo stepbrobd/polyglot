@@ -24,7 +24,18 @@ module Encode = struct
     | Choices words -> `Assoc [ "choices", list string words ]
   ;;
 
+  let types (s : signature) =
+    let arg = Option.fold ~none:(string "any") ~some:string in
+    ("args", list arg s.args) :: optional "result" string s.result
+  ;;
+
   let grammar g =
+    let signature (s : signature) =
+      `Assoc
+        ([ "symbol", string s.symbol; "tag", string s.tag ]
+         @ types s
+         @ [ "origin", origin s.origin ])
+    in
     let branch p =
       let tag =
         if String.concat " " p.symbols = p.tag then [] else [ "tag", string p.tag ]
@@ -37,6 +48,7 @@ module Encode = struct
     in
     `Assoc
       ([ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
+       @ (if g.signatures = [] then [] else [ "signatures", list signature g.signatures ])
        @ optional "text" text g.text)
   ;;
 
@@ -208,7 +220,11 @@ module Decode = struct
 
   let grammar value =
     let r =
-      record ~defaults:[ "text", `Null ] "grammar" [ "tokens"; "rules"; "text" ] value
+      record
+        ~defaults:[ "signatures", `List []; "text", `Null ]
+        "grammar"
+        [ "tokens"; "rules"; "signatures"; "text" ]
+        value
     in
     let token (name, value) =
       let kind =
@@ -233,12 +249,34 @@ module Decode = struct
       { tag; symbols; origin = origin (get "origin") }
     in
     let rule (name, choices) = name, items name (production name) choices in
+    let signature value : signature =
+      let at = "signature" in
+      let r =
+        record
+          ~defaults:[ "result", `Null ]
+          at
+          [ "symbol"; "tag"; "args"; "result"; "origin" ]
+          value
+      in
+      let arg v =
+        match string at v with
+        | "any" -> None
+        | name -> Some name
+      in
+      { symbol = text r "symbol"
+      ; tag = text r "tag"
+      ; args = items at arg (r "args")
+      ; result = optional (string at) (r "result")
+      ; origin = origin (r "origin")
+      }
+    in
     let text value =
       let r = record "text" [ "string"; "comment"; "stop" ] value in
       { string = text r "string"; comment = text r "comment"; stop = text r "stop" }
     in
     { tokens = List.map token (fields "tokens" (r "tokens"))
     ; rules = List.map rule (fields "rules" (r "rules"))
+    ; signatures = items "signatures" signature (r "signatures")
     ; text = optional text (r "text")
     }
   ;;

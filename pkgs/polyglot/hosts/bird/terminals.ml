@@ -1,45 +1,5 @@
 open Polyglot
 
-let methods_path = "obj/filter/inst-gen.c"
-
-let methods source =
-  let text =
-    Source.read source methods_path
-    |> Polyglot_c.active ~keep_literals:true ~path:methods_path
-  in
-  let arity = Re.Perl.compile_pat {|^method->arg_num = ([1-9][0-9]*);$|} in
-  let register =
-    Re.Perl.compile_pat
-      {|^f_register_method\(T_[A-Z0-9_]+, "(!for_next|[A-Za-z_][A-Za-z0-9_]*)", method\);$|}
-  in
-  let scan (pending, bare, args) line =
-    let line = String.trim line in
-    let extract pattern =
-      match Re.exec_opt pattern line with
-      | Some m -> Re.Group.get m 1
-      | None -> Source.fail "%s: unrecognized method declaration %s" methods_path line
-    in
-    if String.starts_with ~prefix:"method->arg_num =" line
-    then (
-      if pending <> None then Source.fail "missing method registration";
-      Some (extract arity), bare, args)
-    else if
-      String.starts_with ~prefix:"f_register_method(" line
-      && not (String.starts_with ~prefix:"f_register_method(enum " line)
-    then (
-      match pending, extract register with
-      | None, _ -> Source.fail "missing method arity"
-      | _, "!for_next" -> None, bare, args
-      | Some "1", name -> None, name :: bare, args
-      | Some _, name -> None, bare, name :: args)
-    else pending, bare, args
-  in
-  match List.fold_left scan (None, [], []) (String.split_on_char '\n' text) with
-  | None, (_ :: _ as bare), (_ :: _ as args) ->
-    List.sort_uniq String.compare bare, List.sort_uniq String.compare args
-  | _ -> Source.fail "incomplete method table"
-;;
-
 let alt xs = "(" ^ String.concat "|" xs ^ ")"
 
 (* file boundaries lie between lexer tokens, including within a production *)
@@ -180,10 +140,10 @@ let classify ~punctuation ~literals ~constants ~max_length ~quoted ~bare ~args
   | name -> fixed literals name
 ;;
 
-let read source (build : Build.t) (evidence : Evidence.t) =
+let read source (build : Build.t) (evidence : Evidence.t) (instructions : Instructions.t) =
   let punctuation = evidence.lexer.punctuation in
   let operators = List.map (fun (t, w, _) -> t, w) evidence.lexer.operators in
-  let bare, args = methods source in
+  let bare, args = Instructions.spellings instructions in
   let keywords = List.map (fun (t, w, _) -> t, w) build.keywords in
   if
     List.exists

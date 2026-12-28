@@ -2,6 +2,10 @@
 let
   # constructors produce ordinary tagged trees, including for epsilon and aliases
   token = symbol: grammar.tokens.${symbol} or null;
+  # the types that the host states, by symbol and tag. A method can have several receivers
+  signatures = lib.mapAttrs
+    (_: group: lib.mapAttrs (_: map (s: removeAttrs s [ "symbol" "tag" "origin" ])) (lib.groupBy (s: s.tag) group))
+    (lib.groupBy (s: s.symbol) (grammar.signatures or [ ]));
   normalize = value: lib.toLower (builtins.replaceStrings [ "_" ] [ "-" ] value);
   describe = name: rule:
     let
@@ -35,7 +39,13 @@ let
         let key = signature info; in
         if builtins.length labels.${key} == 1 && !(lib.hasPrefix "@" key) then key else "@${info.tag}";
     in
-    builtins.listToAttrs (map (info: lib.nameValuePair (name info) { inherit (info) tag args; }) records);
+    builtins.listToAttrs (map
+      (info: lib.nameValuePair (name info) ({
+        inherit (info) tag args;
+      } // lib.optionalAttrs (signatures ? ${symbol}.${info.tag}) {
+        signature = builtins.head signatures.${symbol}.${info.tag};
+      }))
+      records);
   rules = lib.mapAttrs choices grammar.rules;
   # check one edge at a time so building a chain does not re-render each prefix
   constructor = { tag, args, ... }:
@@ -70,7 +80,7 @@ let
       else throw "Expected a nonempty ${name} list";
 in
 {
-  inherit rules render;
+  inherit rules render signatures;
   build = lib.mapAttrs (_: lib.mapAttrs (_: constructor)) rules;
   list = lib.filterAttrs (_: f: f != null) (lib.mapAttrs sequence grammar.rules);
 }

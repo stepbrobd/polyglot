@@ -340,7 +340,7 @@ let
     + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
   contents = arg:
     if arg != null && arg.kind == "syntax" then
-      "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace a nonterminal in a tree if its brackets balance. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences. Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
+      "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace a nonterminal in a tree if its brackets balance. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences.${lib.optionalString (schema.grammar ? signatures) " `syntax.signatures` has the types that the host states for operands and results, which Polyglot does not check."} Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
     else
       lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
         ("\n\n" + describe (only arg.scope));

@@ -14,7 +14,9 @@
       "conf/gen_parser.m4": "9276f94c827cdc9d0e37a61e033e905ba5ddd169f2baa445153ac6a412d59706",
       "doc/bird.sgml": "29209861869443dbe0ea297f635796e341caeacf6b80990a8eb532f108a5daf2",
       "filter/config.Y": "87d1198ff6fc8faa4c13f4b1d5768b44768a36d4345104c50d90175d5f47b072",
+      "filter/data.c": "a84577fdde10fa136968538656231eb123a6ddc7358afb5f4d8b635d358e878e",
       "filter/data.h": "f7e5f50ebd5b0319b7fac3598617684182348a54517050546a0860091c8816f2",
+      "filter/f-inst.c": "05fef54c8dd740b9c2fbd998ace1d4bd2012861affbe0eba0231be8ed2ae625b",
       "filter/f-inst.h": "ac74107ced7d384c20f6f62f9138b9c58c6df1b9e9638351c070f0162ec8aab3",
       "filter/filter.h": "bef9ec1883418b9d1f602c2f07f749cd12d61058c00cefe7eaec72a380cd81f1",
       "lib/alloca.h": "667c951a093e51c07d85d520968daa5e01c94b5366b84b9a0bab3c6644d6a8a4",
@@ -42025,6 +42027,762 @@
         }
       ]
     },
+    "signatures": [
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "clist", "clist" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1480 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "clist", "int" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1452 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "clist", "ip" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1459 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "clist", "pair" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1444 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "clist", "quad" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1473 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "eclist", "ec" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1487 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "eclist", "eclist" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1494 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "lclist", "lc" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1501 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "add",
+        "args": [ "lclist", "lclist" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1508 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "append",
+        "args": [ "bytestring", "bytestring" ],
+        "result": "bytestring",
+        "origin": { "path": "filter/f-inst.c", "line": 1436 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "append",
+        "args": [ "string", "string" ],
+        "result": "string",
+        "origin": { "path": "filter/f-inst.c", "line": 1428 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "bgppath", "int" ],
+        "result": "bgppath",
+        "origin": { "path": "filter/f-inst.c", "line": 1515 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "bgppath", "set" ],
+        "result": "bgppath",
+        "origin": { "path": "filter/f-inst.c", "line": 1522 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "clist", "clist" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1570 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "clist", "int" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1542 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "clist", "ip" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1549 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "clist", "pair" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1534 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "clist", "quad" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1563 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "clist", "set" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1577 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "eclist", "ec" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1588 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "eclist", "eclist" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1595 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "eclist", "set" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1602 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "lclist", "lc" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1613 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "lclist", "lclist" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1620 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "delete",
+        "args": [ "lclist", "set" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1627 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "filter",
+        "args": [ "bgppath", "set" ],
+        "result": "bgppath",
+        "origin": { "path": "filter/f-inst.c", "line": 1638 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "filter",
+        "args": [ "clist", "clist" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1649 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "filter",
+        "args": [ "clist", "set" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 1656 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "filter",
+        "args": [ "eclist", "eclist" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1667 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "filter",
+        "args": [ "eclist", "set" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1674 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "filter",
+        "args": [ "lclist", "lclist" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1685 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "filter",
+        "args": [ "lclist", "set" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 1692 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "mask",
+        "args": [ "ip", "int" ],
+        "result": "ip",
+        "origin": { "path": "filter/f-inst.c", "line": 1411 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_ARGS",
+        "tag": "prepend",
+        "args": [ "bgppath", "int" ],
+        "result": "bgppath",
+        "origin": { "path": "filter/f-inst.c", "line": 1420 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "asn",
+        "args": [ "lc" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1250 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "asn",
+        "args": [ "pair" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1244 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "asn",
+        "args": [ "prefix" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1096 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "data",
+        "args": [ "pair" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1247 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "data1",
+        "args": [ "lc" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1253 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "data2",
+        "args": [ "lc" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1256 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "dst",
+        "args": [ "prefix" ],
+        "result": "prefix",
+        "origin": { "path": "filter/f-inst.c", "line": 1050 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "empty",
+        "args": [ "bgppath" ],
+        "result": "bgppath",
+        "origin": { "path": "filter/f-inst.c", "line": 556 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "empty",
+        "args": [ "clist" ],
+        "result": "clist",
+        "origin": { "path": "filter/f-inst.c", "line": 557 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "empty",
+        "args": [ "eclist" ],
+        "result": "eclist",
+        "origin": { "path": "filter/f-inst.c", "line": 558 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "empty",
+        "args": [ "lclist" ],
+        "result": "lclist",
+        "origin": { "path": "filter/f-inst.c", "line": 559 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "evpn_esi",
+        "args": [ "prefix" ],
+        "result": "bytestring",
+        "origin": { "path": "filter/f-inst.c", "line": 1183 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "evpn_tag",
+        "args": [ "prefix" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1171 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "evpn_type",
+        "args": [ "prefix" ],
+        "result": "enum net_evpn_type",
+        "origin": { "path": "filter/f-inst.c", "line": 1162 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "first",
+        "args": [ "bgppath" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1235 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "ip",
+        "args": [ "prefix" ],
+        "result": "ip",
+        "origin": { "path": "filter/f-inst.c", "line": 1123 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "is_v4",
+        "args": [ "ip" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 500 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "last",
+        "args": [ "bgppath" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1238 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "last_nonaggregated",
+        "args": [ "bgppath" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1241 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "len",
+        "args": [ "bgppath" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1008 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "len",
+        "args": [ "clist" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1009 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "len",
+        "args": [ "eclist" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1010 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "len",
+        "args": [ "lclist" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1011 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "len",
+        "args": [ "prefix" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1007 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "mac",
+        "args": [ "prefix" ],
+        "result": "mac",
+        "origin": { "path": "filter/f-inst.c", "line": 1141 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "max",
+        "args": [ "clist" ],
+        "result": "pair",
+        "origin": { "path": "filter/f-inst.c", "line": 1262 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "max",
+        "args": [ "eclist" ],
+        "result": "ec",
+        "origin": { "path": "filter/f-inst.c", "line": 1268 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "max",
+        "args": [ "lclist" ],
+        "result": "lc",
+        "origin": { "path": "filter/f-inst.c", "line": 1274 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "maxlen",
+        "args": [ "prefix" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1086 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "min",
+        "args": [ "clist" ],
+        "result": "pair",
+        "origin": { "path": "filter/f-inst.c", "line": 1259 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "min",
+        "args": [ "eclist" ],
+        "result": "ec",
+        "origin": { "path": "filter/f-inst.c", "line": 1265 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "min",
+        "args": [ "lclist" ],
+        "result": "lc",
+        "origin": { "path": "filter/f-inst.c", "line": 1271 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "rd",
+        "args": [ "prefix" ],
+        "result": "rd",
+        "origin": { "path": "filter/f-inst.c", "line": 1133 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "router_ip",
+        "args": [ "prefix" ],
+        "result": "ip",
+        "origin": { "path": "filter/f-inst.c", "line": 1213 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "src",
+        "args": [ "prefix" ],
+        "result": "prefix",
+        "origin": { "path": "filter/f-inst.c", "line": 1014 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "type",
+        "args": [ "prefix" ],
+        "result": "enum net_type",
+        "origin": { "path": "filter/f-inst.c", "line": 499 }
+      },
+      {
+        "symbol": "CF_SYM_METHOD_BARE",
+        "tag": "vlan_id",
+        "args": [ "prefix" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 1153 }
+      },
+      {
+        "symbol": "cmd",
+        "tag": "IF term THEN cmd",
+        "args": [ "bool", "any" ],
+        "origin": { "path": "filter/f-inst.c", "line": 637 }
+      },
+      {
+        "symbol": "cmd",
+        "tag": "IF term THEN cmd ELSE cmd",
+        "args": [ "bool", "any", "any" ],
+        "origin": { "path": "filter/f-inst.c", "line": 637 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "'[' ']'",
+        "args": [],
+        "result": "set",
+        "origin": { "path": "filter/config.Y", "line": 826, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "'[' fprefix_set ']'",
+        "args": [ "any" ],
+        "result": "set",
+        "origin": { "path": "filter/config.Y", "line": 832, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "BYTETEXT",
+        "args": [ "any" ],
+        "result": "bytestring",
+        "origin": { "path": "filter/config.Y", "line": 821, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "FALSE",
+        "args": [],
+        "result": "bool",
+        "origin": { "path": "filter/config.Y", "line": 819, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "MAC_",
+        "args": [ "any" ],
+        "result": "mac",
+        "origin": { "path": "filter/config.Y", "line": 824, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "NUM",
+        "args": [ "any" ],
+        "result": "int",
+        "origin": { "path": "filter/config.Y", "line": 817, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "TEXT",
+        "args": [ "any" ],
+        "result": "string",
+        "origin": { "path": "filter/config.Y", "line": 820, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "TRUE",
+        "args": [],
+        "result": "bool",
+        "origin": { "path": "filter/config.Y", "line": 818, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "VPN_RD",
+        "args": [ "any" ],
+        "result": "rd",
+        "origin": { "path": "filter/config.Y", "line": 823, "column": 4 }
+      },
+      {
+        "symbol": "constant",
+        "tag": "net_",
+        "args": [ "any" ],
+        "result": "prefix",
+        "origin": { "path": "filter/config.Y", "line": 825, "column": 4 }
+      },
+      {
+        "symbol": "constructor",
+        "tag": "'(' ec_kind ',' term ',' term ')'",
+        "args": [ "any", "any", "int" ],
+        "result": "ec",
+        "origin": { "path": "filter/f-inst.c", "line": 339 }
+      },
+      {
+        "symbol": "constructor",
+        "tag": "'(' term ',' term ')'",
+        "args": [ "int", "int" ],
+        "result": "pair",
+        "origin": { "path": "filter/f-inst.c", "line": 329 }
+      },
+      {
+        "symbol": "constructor",
+        "tag": "'(' term ',' term ',' term ')'",
+        "args": [ "int", "int", "int" ],
+        "result": "lc",
+        "origin": { "path": "filter/f-inst.c", "line": 379 }
+      },
+      {
+        "symbol": "constructor",
+        "tag": "bgp_path",
+        "args": [ "any" ],
+        "result": "bgpmask",
+        "origin": { "path": "filter/f-inst.c", "line": 386 }
+      },
+      {
+        "symbol": "term",
+        "tag": "'!' term",
+        "args": [ "bool" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 472 }
+      },
+      {
+        "symbol": "term",
+        "tag": "ASPA_CHECK '(' rtable ',' term ',' term ')'",
+        "args": [ "any", "bgppath", "bool" ],
+        "result": "enum aspa",
+        "origin": { "path": "filter/f-inst.c", "line": 1756 }
+      },
+      {
+        "symbol": "term",
+        "tag": "DEFINED '(' term ')'",
+        "args": [ "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 495 }
+      },
+      {
+        "symbol": "term",
+        "tag": "FORMAT '(' term ')'",
+        "args": [ "any" ],
+        "result": "string",
+        "origin": { "path": "filter/f-inst.c", "line": 1786 }
+      },
+      {
+        "symbol": "term",
+        "tag": "ROA_CHECK '(' rtable ')'",
+        "args": [ "any" ],
+        "result": "enum roa",
+        "origin": { "path": "filter/f-inst.c", "line": 1704 }
+      },
+      {
+        "symbol": "term",
+        "tag": "ROA_CHECK '(' rtable ',' term ',' term ')'",
+        "args": [ "any", "prefix", "int" ],
+        "result": "enum roa",
+        "origin": { "path": "filter/f-inst.c", "line": 1734 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '*' term",
+        "args": [ "int", "int" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 297 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '+' term",
+        "args": [ "int", "int" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 287 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '-' term",
+        "args": [ "int", "int" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 292 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '/' term",
+        "args": [ "int", "int" ],
+        "result": "int",
+        "origin": { "path": "filter/f-inst.c", "line": 302 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '<' term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 450 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '=' term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 443 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '>' term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 450 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term '~' term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 477 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term AND term",
+        "args": [ "bool", "bool" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 308 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term GEQ term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 461 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term LEQ term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 461 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term NEQ term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 436 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term NMA term",
+        "args": [ "any", "any" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 486 }
+      },
+      {
+        "symbol": "term",
+        "tag": "term OR term",
+        "args": [ "bool", "bool" ],
+        "result": "bool",
+        "origin": { "path": "filter/f-inst.c", "line": 318 }
+      },
+      {
+        "symbol": "term_bs",
+        "tag": "FROM_HEX '(' term ')'",
+        "args": [ "string" ],
+        "result": "bytestring",
+        "origin": { "path": "filter/f-inst.c", "line": 1771 }
+      }
+    ],
     "text": {
       "string": "\"[^\"\n]*\"",
       "comment": "#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/",

@@ -25,6 +25,16 @@ let claims t : Json.t =
            discovery are outside this theorem." )
     ]
   in
+  let signatures =
+    [ ( "signatures"
+      , `String
+          "Operand and result types that the host states for productions and methods. \
+           `any` or an absent result means that the compiler found no fixed type. It \
+           does not check trees or native text against them, and the host can convert \
+           constants." )
+    ]
+  in
+  let stated g = if g.signatures = [] then [] else signatures in
   `Assoc
     ([ "inventory", `String "open"
      ; ( "access"
@@ -38,7 +48,7 @@ let claims t : Json.t =
             checks that template slots permute declared arguments. Slot roles, host \
             syntax and target lowering are outside the theorem." )
      ]
-     @ if Option.is_none t.grammar then [] else grammar)
+     @ Option.fold ~none:[] ~some:(fun g -> stated g @ grammar) t.grammar)
 ;;
 
 let access f =

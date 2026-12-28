@@ -31,5 +31,5 @@ let make ~scope ~origin ~outside ?(envelope = fun _ -> false) rules spell =
   in
   let tokens = List.map (fun k -> k, spell k) (Symbols.elements terminals) in
   let rules = Rules.map List.rev rules |> Rules.bindings in
-  Schema.{ tokens; rules; text = None }, List.rev excluded
+  Schema.{ tokens; rules; signatures = []; text = None }, List.rev excluded
 ;;

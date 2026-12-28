@@ -7,9 +7,15 @@ let read ?major dir =
     let prepared = Build.read dir source in
     let manual = Manual.read ~version source in
     let evidence = Evidence.read source in
-    let spell = Terminals.read source prepared evidence in
+    let instructions = Instructions.read source in
+    let spell = Terminals.read source prepared evidence instructions in
     let grammar, excluded = Language.project prepared spell in
-    let grammar = { grammar with text = evidence.lexer.text } in
+    let grammar =
+      { grammar with
+        signatures = Instructions.signatures instructions prepared grammar
+      ; text = evidence.lexer.text
+      }
+    in
     let grammar, resolve, scopes =
       Recipe.project source prepared manual evidence grammar
     in

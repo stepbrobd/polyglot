@@ -64,6 +64,16 @@ type token =
   | Pattern of string
   | Choices of string list
 
+(* the types that the host states for the children of a production, or for a method that a
+   token names, whose receiver comes first. None means that it states no fixed type *)
+type signature =
+  { symbol : string
+  ; tag : string
+  ; args : string option list
+  ; result : string option
+  ; origin : origin
+  }
+
 (* the terminal or rule whose spelling the document supplies. Fixed tokens have none *)
 type lexeme =
   { spelling : string
@@ -87,6 +97,7 @@ type text =
 type grammar =
   { tokens : (string * token) list
   ; rules : (string * production list) list
+  ; signatures : signature list
   ; text : text option
   }
 

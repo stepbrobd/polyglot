@@ -554,7 +554,7 @@ let keywords () =
     ("NUM", Schema.Pattern "[0-9]+") :: List.map (fun op -> op, Schema.Fixed op) operators
   in
   let pattern =
-    match Terminals.fragment { tokens; rules = []; text = None } with
+    match Terminals.fragment { tokens; rules = []; signatures = []; text = None } with
     | Lexeme pattern -> pattern
     | _ -> Alcotest.fail "missing token pattern"
   in
@@ -581,6 +581,153 @@ let evidence () =
 let write path text =
   Out_channel.with_open_bin (Filename.concat "fixture" path) (fun ch ->
     output_string ch text)
+;;
+
+let signatures () =
+  let checked i name =
+    Printf.sprintf
+      "if (f%d->type && (f%d->type != (T_%s)) && !f_const_promotion(f%d, (T_%s)))\n\
+      \  error();\n"
+      i
+      i
+      name
+      i
+      name
+  in
+  let constructor name parameters body =
+    let parameters = List.map (fun p -> "\n#line 9\n  , " ^ p) parameters in
+    String.concat
+      "\n"
+      [ "f_new_inst_"
+        ^ name
+        ^ "(enum f_instruction_code fi_code"
+        ^ String.concat "" parameters
+      ; ")"
+      ; "{ // what->type = T_NONE;"
+      ; "  #define whati (&(what->i_" ^ name ^ "))"
+      ; "  #line 7 \"filter/f-inst.c\""
+      ; body
+      ; "  #undef whati"
+      ; "}"
+      ]
+  in
+  let operand i = Printf.sprintf "struct f_inst * f%d" i in
+  let register name arity types =
+    let check i t = Printf.sprintf "method->args_type[%d] = %s;" i t in
+    String.concat
+      "\n"
+      ([ "method->new_inst = f_new_method_" ^ name ^ ";"
+       ; Printf.sprintf "method->arg_num = %d;" arity
+       ]
+       @ List.mapi check types
+       @ [ Printf.sprintf "f_register_method(%s, \"%s\", method);" (List.hd types) name ]
+      )
+  in
+  let table ?(length = "T_INT") ?(registered = "T_NET") () =
+    [ constructor
+        "FI_ADD"
+        [ operand 1; operand 2 ]
+        (checked 1 "INT" ^ checked 2 "INT" ^ "what->type = T_INT;")
+    ; constructor
+        "FI_CHECK"
+        [ operand 1; operand 2; "struct rtable_config * rtc" ]
+        (checked 1 "NET" ^ checked 2 "INT" ^ "what->type = sym->class & 0xff;")
+    ; constructor "FI_ANY" [ operand 1 ] ""
+    ; constructor "FI_len" [ operand 1 ] ("what->type = " ^ length ^ ";")
+    ; constructor "FI_mask" [ operand 1; operand 2 ] "what->type = T_NET;"
+    ; register "FI_len" 1 [ registered ]
+    ; register "FI_mask" 2 [ "T_NET" ]
+    ]
+    |> String.concat "\n"
+  in
+  let names =
+    {|const char *f_type_str[] = {
+  [T_INT] = "int",
+  /* [T_BOOL] = "wrong", */
+  [T_BOOL] = "bool",
+  [T_NET] = "prefix",
+};|}
+  in
+  write Instructions.definitions "INST(FI_ADD, 2, 1) {";
+  write Instructions.names names;
+  let read text =
+    write Instructions.path text;
+    Instructions.read (Source.create "fixture")
+  in
+  let build =
+    fixture
+      {|expr:
+   expr '+' expr { $$ = f_new_inst(FI_ADD, $1, $3); }
+ | CHECK NAME expr expr { $$ = f_new_inst(FI_CHECK, $4, $3, $2); }
+ | TRUE { $$ = f_new_inst(FI_CONSTANT, (struct f_val) { .type = T_BOOL, .val.i = 1, }); }
+ | NAME { $$ = f_new_inst(FI_CONSTANT, (struct f_val) { .type = $1 >> 16, .val.i = 1, }); }
+ | '!' expr { $$ = f_new_inst(FI_ANY, $2); }
+ | '-' expr { adjust(); $$ = f_new_inst(FI_ADD, $2, $2); }
+ | '*' expr { $$ = f_new_inst(FI_ADD, $2); }
+ ;|}
+  in
+  let spell = function
+    | "NAME" -> Schema.Pattern "[a-z]+"
+    | name -> Fixed name
+  in
+  let grammar, _ = Language.project build spell in
+  let show text =
+    let instructions = read text in
+    Instructions.signatures instructions build grammar
+    |> List.map (fun (s : Schema.signature) ->
+      let types = List.map (Option.value ~default:"any") s.args in
+      Printf.sprintf
+        "%s(%s) %s %s:%d"
+        s.tag
+        (String.concat ", " types)
+        (Option.value ~default:"-" s.result)
+        s.origin.path
+        s.origin.line)
+  in
+  let check = Alcotest.(check (list string)) in
+  let changed old by = Re.replace_string (Re.compile (Re.str old)) ~by (table ()) in
+  let productions =
+    [ "CHECK NAME expr expr(any, int, prefix) - filter/f-inst.c:7"
+    ; "TRUE() bool proto/bgp/config.Y:4"
+    ; "expr '+' expr(int, int) int filter/f-inst.c:7"
+    ]
+  in
+  let mask = "FI_mask(prefix, any) prefix filter/f-inst.c:7" in
+  check
+    "stated types"
+    ([ mask; "FI_len(prefix) int filter/f-inst.c:7" ] @ productions)
+    (show (table ()));
+  check
+    "computed result"
+    ([ mask; "FI_len(prefix) - filter/f-inst.c:7" ] @ productions)
+    (show (table ~length:"f1->type" ()));
+  let without =
+    List.filter (fun line -> not (String.starts_with ~prefix:"FI_len" line))
+  in
+  check
+    "conditional result"
+    ([ mask; "FI_len(prefix) - filter/f-inst.c:7" ] @ productions)
+    (show (table ~length:"T_INT; if (f1) what->type = T_BOOL" ()));
+  check
+    "unknown instruction"
+    (without (show (table ())))
+    (show (changed "f_new_method_FI_len" "f_new_method_FI_other"));
+  check
+    "unnamed type"
+    ([ mask ] @ productions)
+    (show (table ~length:"T_OTHER" ~registered:"T_OTHER" ()));
+  Alcotest.(check (pair (list string) (list string)))
+    "method spellings"
+    ([ "FI_len" ], [ "FI_mask" ])
+    (Instructions.spellings (read (table ())));
+  let rejected word text = rejects [ word ] (fun () -> read text) in
+  rejected "unexpected receiver" (changed "args_type[0] = T_NET" "args_type[0] = T_INT");
+  rejected "unrecognized method registration" (changed "arg_num = 2" "arg_num = count");
+  (* a merged section could give a type to the wrong instruction *)
+  check
+    "unseparated constructors"
+    [ "TRUE() bool proto/bgp/config.Y:4" ]
+    (show (changed "#undef whati" ""))
 ;;
 
 let copy_hook () =
@@ -726,6 +873,7 @@ let () =
         ; case "shared release evidence" evidence
         ; case "MED evidence" capabilities
         ; case "keywords and dummy token" keywords
+        ; case "stated types" signatures
         ; case "projected alternatives" alternatives
         ; case "pre-projection inventory" inventory
         ] )

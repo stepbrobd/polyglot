@@ -23,7 +23,7 @@ let production ?tag symbols =
 
 let statement = production ~tag:"delay" [ "stmts"; "WAIT"; "$@"; "NUMBER"; "UNIT"; "';'" ]
 let rules = [ "stmts", [ production []; statement ] ]
-let grammar = { tokens; rules; text = None }
+let grammar = { tokens; rules; signatures = []; text = None }
 
 let candidate =
   { language = "schedule"
@@ -209,6 +209,7 @@ let native () =
           Some
             { tokens
             ; rules = ("stmts", alternatives) :: (if start = "limit" then limit else [])
+            ; signatures = []
             ; text = Some text
             }
       ; scopes = [ { id = "file"; forms = [ field ] } ]
@@ -400,6 +401,39 @@ let pruning () =
   done
 ;;
 
+let signatures () =
+  let types ?result symbol tag args = { symbol; tag; args; result; origin } in
+  let attempt signatures =
+    check { candidate with grammar = Some { grammar with signatures } }
+  in
+  let delay = types "stmts" "delay" [ None; Some "int"; None ] in
+  let seconds = types ~result:"int" "UNIT" "s" [ None ] in
+  let overload = types "UNIT" "s" [ Some "time" ] in
+  let stated = [ delay; seconds; overload ] in
+  let saved = attempt stated |> ok |> Schema_json.encode |> Schema_json.decode |> ok in
+  assert (Option.map (fun g -> g.signatures) (data saved).grammar = Some stated);
+  let inventory schema = ok (Inventory.of_schema schema) in
+  let difference = Inventory.diff (inventory schema) (inventory saved) |> ok in
+  let added =
+    Json.list "added" (Json.get "diff" (Json.fields "diff" difference) "added")
+  in
+  Alcotest.(check int) "one entry for each tag" 2 (List.length added);
+  List.iter
+    (fun signatures -> assert (Result.is_error (attempt signatures)))
+    [ [ types "stmts" "delay" [ Some "int" ] ]
+    ; [ types "stmts" "missing" [ Some "int" ] ]
+    ; [ types "stmts" "delay" [ None; None; None ] ]
+    ; [ types "stmts" "delay" [ None; Some "any"; None ] ]
+    ; [ types ~result:"" "stmts" "delay" [ None; None; None ] ]
+    ; [ types "UNIT" "h" [ Some "int" ] ]
+    ; [ types ~result:"int" "UNIT" "s" [] ]
+    ; [ types "NUMBER" "5" [ Some "int" ] ]
+    ; [ delay; types ~result:"int" "stmts" "delay" [ None; None; None ] ]
+    ; [ seconds; seconds ]
+    ; [ { delay with origin = Schema.origin "absent" 1 } ]
+    ]
+;;
+
 let () =
   Alcotest.run
     "derivations"
@@ -407,6 +441,7 @@ let () =
       , [ Alcotest.test_case "bad trees and unreachable grammars" `Quick invalid
         ; Alcotest.test_case "tree and integer alternatives" `Quick alternatives
         ; Alcotest.test_case "native text" `Quick native
+        ; Alcotest.test_case "stated types" `Quick signatures
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 7 |]) isolation
         ; Alcotest.test_case "reserved words and length limits" `Quick identifiers
         ; Alcotest.test_case "rooted occurrences in 4096 grammars" `Quick pruning

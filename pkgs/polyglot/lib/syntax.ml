@@ -101,6 +101,38 @@ let unfinished table =
   least table (fun found parts -> ends found (List.rev parts))
 ;;
 
+(* a signature has one type for each child of its production, or belongs to a spelling *)
+let check_signatures ~check tokens table signatures =
+  let name (s : signature) =
+    s.symbol, s.tag, if Index.mem s.symbol table then [] else s.args
+  in
+  let named t = valid t && String.trim t <> "" && t <> "any" in
+  List.iter
+    (fun (s : signature) ->
+       check s.symbol s.origin;
+       let applies =
+         match Index.find_opt s.symbol table, Index.find_opt s.symbol tokens with
+         | Some branches, _ ->
+           let slot = function
+             | D.Slot _ -> true
+             | _ -> false
+           in
+           Index.find_opt s.tag branches
+           |> Option.fold ~none:false ~some:(fun parts ->
+             List.compare_lengths (List.filter slot parts) s.args = 0)
+         | None, Some (Choices words) -> s.args <> [] && List.mem s.tag words
+         | _ -> false
+       in
+       let types = List.filter_map Fun.id (s.result :: s.args) in
+       if not (applies && types <> [] && List.for_all named types)
+       then Source.fail "invalid signature for %s -> %s" s.symbol s.tag)
+    signatures;
+  if
+    List.compare_lengths signatures (List.sort_uniq compare (List.map name signatures))
+    <> 0
+  then Source.fail "duplicate signature"
+;;
+
 let compile ~check ~starts ~reserved grammar : renderer =
   let tokens = index "terminal" grammar.tokens in
   let rules = index "nonterminal" grammar.rules in
@@ -144,6 +176,7 @@ let compile ~check ~starts ~reserved grammar : renderer =
   in
   let table = Index.mapi alternatives rules in
   check_graph starts tokens rules table matchers;
+  check_signatures ~check tokens table grammar.signatures;
   let lookup k tag = Option.bind (Index.find_opt k table) (Index.find_opt tag) in
   let native =
     match grammar.text with

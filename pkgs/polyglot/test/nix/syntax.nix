@@ -48,6 +48,18 @@ let
     (rule [ "NAME" ] // { tag = "single"; })
     (rule [ "conf" "';'" "NAME" ] // { tag = "more"; })
   ];
+  typed = (runtime {
+    inherit lib;
+    schema = schema // {
+      grammar = grammar // {
+        signatures = [
+          { symbol = "MODE"; tag = "on"; args = [ "any" ]; result = "bool"; inherit origin; }
+          { symbol = "MODE"; tag = "on"; args = [ "int" ]; inherit origin; }
+          { symbol = "conf"; tag = "pair"; args = [ "int" "any" ]; inherit origin; }
+        ];
+      };
+    };
+  }).syntax;
   aliases = extend [
     (rule [ "NAME" ] // { tag = "first"; })
     (rule [ "NAME" ] // { tag = "second"; })
@@ -103,6 +115,10 @@ let
 in
 assert (builtins.fromJSON (builtins.toJSON api.syntax.rules)) == api.syntax.rules;
 assert api.syntax.rules.conf."let" == { inherit tag; args = [ "NAME" "mode" ]; };
+assert typed.rules.conf.conf == { tag = "pair"; args = [ "conf" "conf" ]; signature.args = [ "int" "any" ]; };
+assert typed.rules.conf."let" == api.syntax.rules.conf."let" && api.syntax.signatures == { };
+assert typed.signatures.MODE.on == [{ args = [ "any" ]; result = "bool"; } { args = [ "int" ]; }];
+assert typed.build.conf.conf first second == nested;
 assert build.conf."let" "x" build.mode.empty == first;
 assert build.conf."let" "y" (build.mode.mode "on") == second;
 assert build.conf.conf first second == nested;

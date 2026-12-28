@@ -327,7 +327,8 @@ let read dir =
       ]
     in
     let grammar =
-      { text = None
+      { signatures = []
+      ; text = None
       ; tokens = [ "IMPORT", Fixed "import" ]
       ; rules =
           [ "reserved", [ { tag = "IMPORT"; symbols = [ "IMPORT" ]; origin = reserved } ]
