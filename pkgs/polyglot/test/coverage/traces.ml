@@ -22,7 +22,6 @@ let schema language root scopes =
     ; root
     ; identifier = None
     ; grammar = None
-    ; program = None
     ; resolve = None
     ; scopes
     ; excluded = []
@@ -159,6 +158,7 @@ let syntax () =
     let grammar =
       { tokens = []
       ; rules = [ name, [ { tag; symbols = []; origin = List.hd origins } ] ]
+      ; text = None
       }
     in
     check

@@ -62,19 +62,16 @@ type kind =
       ; terminator : string
       }
   | Block of string
-  | Parameters
-  | Locals
-  | Commands of finish
 
 type token =
   | Fixed of string
   | Pattern of string
   | Choices of string list
 
-(* fixed tokens carry no terminal *)
+(* the terminal or rule whose spelling the document supplies. Fixed tokens have none *)
 type lexeme =
   { spelling : string
-  ; terminal : string option
+  ; symbol : string option
   }
 
 type production =
@@ -83,42 +80,22 @@ type production =
   ; origin : origin
   }
 
+(* patterns for the lexemes whose characters have no structure, and for what native text
+   cannot contain outside them *)
+type text =
+  { skip : string
+  ; stop : string
+  }
+
 type grammar =
   { tokens : (string * token) list
   ; rules : (string * production list) list
+  ; text : text option
   }
 
 type piece =
   | Literal of string
   | Argument of string
-
-type operator =
-  { emit : piece list
-  ; nonzero : bool
-  }
-
-type attribute =
-  { optional : bool
-  ; writable : bool
-  }
-
-(* straight-line programs with a single bounded integer type *)
-type program =
-  { scalar : string
-  ; minimum : int64
-  ; maximum : int64
-  ; operators : (string * operator) list
-  ; attributes : (string * attribute) list
-  ; parameter : piece list
-  ; parameter_sep : string
-  ; local : piece list
-  ; assign : piece list
-  ; return_value : piece list
-  ; exits : (string * string) list
-  ; call : piece list
-  ; call_sep : string
-  ; statement_sep : string
-  }
 
 type cardinality =
   | Optional
@@ -174,7 +151,6 @@ type candidate =
   ; root : string
   ; identifier : identifier option
   ; grammar : grammar option
-  ; program : program option
   ; resolve : string option
     (** a scope whose effective settings follow from its forms, because they include every
         write to the fields that [assigns] names *)

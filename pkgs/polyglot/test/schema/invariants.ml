@@ -27,7 +27,6 @@ let candidate =
   ; root = root.id
   ; identifier = None
   ; grammar = None
-  ; program = None
   ; resolve = None
   ; scopes = [ root ]
   ; excluded =

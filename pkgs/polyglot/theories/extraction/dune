@@ -6,8 +6,6 @@
   bounds.mli
   derivation.ml
   derivation.mli
-  flow.ml
-  flow.mli
   resolution.ml
   resolution.mli
   template.ml

@@ -9,14 +9,14 @@
         "name": "adjusted_med",
         "return": "int",
         "args": [
-          { "name": "base_med", "type": "int" },
-          { "name": "link_cost", "type": "int" }
+          { "form": "parameter.binding", "args": { "name": "base_med", "type": "int" } },
+          { "form": "parameter.binding", "args": { "name": "link_cost", "type": "int" } }
         ],
-        "vars": [{ "name": "total_med", "type": "int" }],
+        "vars": [{ "form": "parameter.binding", "args": { "name": "total_med", "type": "int" } }],
         "exec": [
-          { "assign": ["total_med", { "plus": ["base_med", "link_cost"] }] },
-          { "assign": ["total_med", { "plus": ["total_med", { "attribute": "bgp_med" }] }] },
-          { "return": { "divide": ["total_med", 2] } }
+          { "form": "instruction.command", "args": { "value": "total_med = base_med + link_cost;" } },
+          { "form": "instruction.command", "args": { "value": "total_med = total_med + bgp_med;" } },
+          { "form": "instruction.command", "args": { "value": "return total_med / 2;" } }
         ]
       }
     },
@@ -25,8 +25,8 @@
       "args": {
         "name": "set_med",
         "exec": [
-          { "assign": [{ "attribute": "bgp_med" }, { "call": { "name": "adjusted_med", "args": [10, 4] } }] },
-          "accept"
+          { "form": "instruction.command", "args": { "value": "bgp_med = adjusted_med(10, 4);" } },
+          { "form": "instruction.command", "args": { "value": "accept;" } }
         ]
       }
     },

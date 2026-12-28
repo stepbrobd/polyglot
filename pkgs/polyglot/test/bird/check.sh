@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Bison positional references such as $4 are literal grammar text
 # shellcheck disable=SC2016
-: "${out:?}" "${profile:?}" "${staticSource:?}" "${medExample:?}" "${renders:?}"
+: "${out:?}" "${profile:?}" "${staticSource:?}" "${renders:?}"
 
 # BIRD 3 creates the built-in table on first use
 jq -r '.documents.late.text' "$renders" > master.conf
@@ -62,7 +62,6 @@ polyglot generate --host bird --source "$staticSource" --target nixos --out stat
 test ! -e static-module/resolve.nix
 jq -e '(.scopes | has("static") and (has("bgp") | not)) and
        (.grammar.rules | has("bgp_proto") | not) and
-       (.program.attributes | has("bgp_med") | not) and
        all(.source.files | keys[]; startswith("proto/bgp/") | not)
 ' static-module/schema.json
 cat > static-values.json <<'EOF'
@@ -75,7 +74,6 @@ cat > static-values.json <<'EOF'
 EOF
 polyglot render --schema static-module/schema.json --values static-values.json > static.conf
 bird -p -c "$PWD/static.conf"
-expectFailure "unknown attribute" polyglot render --schema static-module/schema.json --values "$medExample"
 
 # count each named rule once, including same-line alternatives
 rules=$(grep -Ec '<lhs>[A-Za-z_]' obj/conf/cf-parse.xml)
@@ -116,7 +114,6 @@ jq -e '
   .options["root.template-bgp"].origins[0].path == "proto/bgp/config.Y" and
   all(.options[] | select(.scope == "root" and (.name | test("^(anonymous-)?(template|protocol)-")));
     (.origins[0].path | endswith(".Y"))) and
-  .program.attributes.bgp_med == {optional:true, writable:true} and
   .options["bgp.disabled"].assigns == "disabled" and
   .options["bgp.disabled"].docs.relation == "direct" and
   (.coverage.bgp | .missing == 0 and (.direct + .enclosing == .forms)) and
@@ -158,7 +155,6 @@ invalidPlan() {
 }
 invalidPlan 'del(.identifier)' 'missing identifier syntax'
 invalidPlan '.identifier.quote = "xx"' 'invalid identifier delimiter'
-invalidPlan '.program.operators.outPath = .program.operators.plus' 'reserved Nix operator'
 invalidPlan '(.scopes.root[] | select(.name == "protocol-bgp")) |=
   (.args += [{name:"updates",kind:"word"}] | .emit += [{arg:"updates"}])' 'Nix option collision'
 # a schema without the premise of the query still renders
@@ -178,39 +174,15 @@ bird-observe "$PWD/lexical.conf" check_present | grep -Fx -- '- F_ACCEPT -'
 jq '.documents.lexical.document | .items |= (.[0:3] + (.[3:] | reverse))' "$renders" > reordered.json
 expectFailure 'uses shadowed BIRD keyword defined' polyglot render --schema "$out/schema.json" --values reordered.json
 jq '.documents.conditional.document' "$renders" > conditional.json
-polyglot inspect --schema "$out/schema.json" --values conditional.json | jq -e '
-  INDEX(.programs[]; .identifiers.name) as $p |
-  ($p | keys) == ["check_local","is_allowed","is_customer","prefer_customer","reject_transit"] and
-  $p.is_customer.parameters == ["class_name"] and $p.is_customer.locals == ["selected"] and
-  $p.is_allowed.parameters == ["true"] and $p.check_local.locals == ["true"] and
-  all(.programs[]; .effects == {state:"unknown", reason:"syntax"})
-'
-jq '(.items[] | select(.args.name == "is_allowed").args.exec[0].args.value[][0]) =
+jq '(.items[] | select(.args.name == "is_allowed").args.exec[0].args.value.cmd[0][][0]) =
   {constant:[{TRUE:[]}]}' conditional.json > shadowed.json
 expectFailure 'uses shadowed BIRD keyword true' polyglot render --schema "$out/schema.json" --values shadowed.json
 jq '(.items[] | select(.args.name == "is_allowed").args) |= (.vars = .args)' conditional.json > duplicate.json
 expectFailure 'repeats local true' polyglot render --schema "$out/schema.json" --values duplicate.json
 jq '.items = [{form:"root.define",args:{name:"accept",value:2}},
-              {form:"root.filter",args:{name:"check_exit",exec:["accept"]}}]' conditional.json > exit.json
+              {form:"root.filter",args:{name:"check_exit",exec:[{form:"instruction.command",args:{value:{cmd:[{"break_command var_list_r \u0027;\u0027":[{ACCEPT:[]},{"":[]}]}]}}}]}}]' conditional.json > exit.json
 expectFailure 'uses shadowed BIRD keyword accept' polyglot render --schema "$out/schema.json" --values exit.json
-polyglot inspect --schema "$out/schema.json" --values "$medExample" > effects.json
-jq -e '
-  .programs[0].effects.direct as $fn | .programs[1].effects.direct as $filter |
-  $fn[0].write.local == "total_med" and
-  $fn[1].accesses == [{read:{local:"total_med"}},{read:{attribute:"bgp_med"},optional:true}] and
-  $fn[2].return == "int" and
-  $filter[0] == {accesses:[{call:"adjusted_med"}],write:{attribute:"bgp_med"}} and
-  $filter[1].decision == "accept"
-' effects.json
-rejectReplacement filter/f-inst.c 'v1.val.i / v2.val.i' 'v2.val.i / v1.val.i' \
-  "filter/f-inst.c section INST(FI_DIVIDE"
 
-if [[ $profile == bird3 ]]; then
-  cp proto/bgp/bgp.c "$TMPDIR/bgp.c"
-  sed -i '/bgp_register_attrs();/d' proto/bgp/bgp.c
-  expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
-  mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
-fi
 rejectReplacement proto/bgp/packets.c '.no_igp = 1,' '.no_igp = 0,' 'unknown BGP channel capabilities'
 rejectReplacement proto/bgp/bgp.h 'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_FLOW )' \
   'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_UNICAST )' 'duplicate BGP family code'
@@ -327,8 +299,6 @@ rejectAction proto/evpn/config.Y 'EVPN_CFG->vni = $2;' 'no BIRD action stores th
 rejectAction filter/config.Y 'tmp->next = dummy->arg_list;' 'unexpected BIRD actions for function_def'
 rejectAction filter/config.Y '$2->filter = f;' 'unexpected BIRD actions for filter_def'
 rejectAction filter/config.Y 'cmd_var: var | cmd ;' 'unexpected BIRD action for cmd_var' 'cmd_var: var | cmd { $$ = NULL; } ;'
-rejectReplacement obj/conf/cf-parse.y $'this_for_scope = NULL;\n  f_method_scope_pos = -1;' \
-  'this_for_scope = reset;' 'section f_parse_init'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
 polyglot inspect --host "$profile" --source . | jq -e '

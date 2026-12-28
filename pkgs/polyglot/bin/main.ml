@@ -107,18 +107,11 @@ let render =
 ;;
 
 let inspect =
-  let values =
-    optional
-      "values"
-      Arg.file
-      "FILE"
-      "Show direct program effects for these JSON values. Calls are left opaque."
-  in
   command
     "inspect"
-    "Report schema coverage or inspect programs in a values document. With upstream \
-     input, include the individual alternatives and their projection."
-    Term.(const Compiler.inspect $ input $ values)
+    "Report schema coverage. With upstream input, include the individual alternatives \
+     and their projection."
+    Term.(const Compiler.inspect $ input)
 ;;
 
 let inventory =
@@ -143,7 +136,7 @@ let () =
     Cmd.info
       "polyglot"
       ~version:Polyglot.Version.value
-      ~doc:"Derive configuration interfaces from program descriptions."
+      ~doc:"Derive configuration interfaces from host sources."
   in
   exit
     (Cmd.eval' (Cmd.group info [ generate; inspect; render; resolve; inventory; diff ]))

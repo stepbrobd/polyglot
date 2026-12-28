@@ -2,11 +2,6 @@
     belong to the checked schema. References retain their tag and spelling,
     with resolution left to the host. *)
 
-type program = private
-  { spec : Schema.program
-  ; body : Program.t
-  }
-
 type t = private
   { schema : Schema.t
   ; scope : Schema.scope
@@ -37,14 +32,9 @@ and value = private
       ; separator : string
       ; terminator : string
       }
-  | Parameters of program
-  | Locals of program
-  | Commands of program
   | Omitted
 
 val decode : Schema.t -> Json.t -> (t, string) result
 
 (** Visit occurrences in pre-order, including choices and list entries. *)
 val iter : (occurrence -> unit) -> t -> unit
-
-val program : occurrence -> program option

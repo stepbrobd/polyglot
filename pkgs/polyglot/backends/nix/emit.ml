@@ -3,7 +3,6 @@ let bird = [%blob "presentations/bird/default.nix"]
 let calls = [%blob "presentations/bird/calls.nix"]
 let names = [%blob "presentations/bird/names.nix"]
 let resolve = [%blob "presentations/bird/resolve.nix"]
-let program = [%blob "program.nix"]
 let syntax = [%blob "syntax.nix"]
 let constructors = [%blob "constructors.nix"]
 
@@ -56,11 +55,6 @@ let files ?binding plan schema =
     | None -> [ "default.nix", library api ]
     | Some source ->
       [ "default.nix", service api; "binding.nix", source; "lib.nix", library api ]
-  in
-  let assets =
-    match data.program with
-    | None -> assets
-    | Some _ -> ("program.nix", program) :: assets
   in
   let assets =
     match data.grammar with

@@ -1,3 +1,0 @@
-(test
- (name local_reads)
- (libraries polyglot_extracted alcotest))

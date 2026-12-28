@@ -83,7 +83,7 @@ let
     in
     evaluate {
       protocol.device.links = { };
-      filter.allow_routes.exec = [ "accept" ];
+      filter.allow_routes.exec = [ "accept;" ];
       table.${family}.tested_routes = { };
       template.${protocol} = builtins.listToAttrs (lib.imap0 entry (lib.concatMap values fields));
     };

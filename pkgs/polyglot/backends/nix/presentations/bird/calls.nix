@@ -43,14 +43,9 @@ in
     else value;
   forms = {
     "root.function" = {
-      apply = name: self: curry self.args (args: { call = { inherit name args; }; });
-      description = "Call a merged declaration with one Nix argument per parameter, or `{ }` for no parameters. The result is a checked program expression.";
-    };
-    "root.syntax-function" = {
       apply = name: self: curry (lib.defaultTo [ ] self.args) (call name);
       description = "Call a merged declaration with one term tree per parameter, or `{ }` for no parameters. The result is a term tree.";
     };
     "root.filter" = filter;
-    "root.syntax-filter" = filter;
   };
 }

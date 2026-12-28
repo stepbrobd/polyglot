@@ -49,9 +49,6 @@ let
       after = fragment [ "8" ";" "}" ];
     }];
   }];
-  invalid = exec:
-    let sample = root.eval [{ settings.function.adjusted_med = adjusted_med // { inherit exec; }; }]; in
-    rejects sample.text && rejects sample.document && rejects sample.resolved.membership;
   base = {
     router-id = "192.0.2.10";
     protocol.device.links = { };
@@ -67,11 +64,10 @@ let
     hold-time = 30;
     error-wait-time = { lower = 5; upper = 60; };
   };
-  call = name: args: { call = { inherit name args; }; };
   unary = result: {
     return = "int";
     args = [{ name = "link_cost"; type = "int"; }];
-    exec = [{ return = result; }];
+    exec = [ "return ${result};" ];
   };
   identifiers = root.eval [
     { settings = base; }
@@ -82,16 +78,10 @@ let
         function."med-offset" = {
           return = "int";
           args = [{ name = "base-med"; type = "int"; }];
-          vars."next-med" = "int";
-          exec = [
-            { assign = [ "next-med" { plus = [ "base-med" 4 ]; } ]; }
-            { return = "next-med"; }
-          ];
+          vars = [{ name = "next-med"; type = "int"; }];
+          exec = [ "'next-med' = 'base-med' + 4;" "return 'next-med';" ];
         };
-        filter."policy:in".exec = [
-          { assign = [{ attribute = "bgp_med"; } (call "med-offset" [ 8 ])]; }
-          "accept"
-        ];
+        filter."policy:in".exec = [ "bgp_med = 'med-offset'(8);" "accept;" ];
         template.bgp."aaaaaaaaaaaaaaaaaaaa" = {
           local.as.symbol = "as-local";
           ipv4 = { table = "edge.4"; import.filter = "policy:in"; export = "none"; };
@@ -101,7 +91,7 @@ let
     }
     { settings.protocol.bgp."peer-1".neighbor.address = "192.0.2.11"; }
   ];
-  caller = unary { plus = [ (call "transit_cost" [ "link_cost" ]) 10 ]; };
+  caller = unary "transit_cost(link_cost) + 10";
   placed = root.eval [
     { settings = base; }
     { settings.include = [ "templates.conf" "peers.conf" ]; }
@@ -111,13 +101,13 @@ let
     define.INTERVAL = 30;
     template.bgp = { base.hold-time.symbol = "INTERVAL"; middle.from = "base"; };
     protocol.bgp.edge = { from = "middle"; local.as = 64512; neighbor = { address = "192.0.2.11"; as = 64513; }; };
-    filter.discard.exec = [ "reject" ];
+    filter.discard.exec = [ "reject;" ];
   };
-  # every typed name below comes from the included file
+  # every name below comes from the included file
   borrowed = {
     include = [ "names.conf" ];
     define.LIMIT = 40;
-    function.adjusted_med = unary (call "transit_cost" [ "link_cost" 1 ]);
+    function.adjusted_med = unary "transit_cost(link_cost, 1)";
     protocol.bgp = {
       transit4 = {
         from = "core";
@@ -130,13 +120,10 @@ let
   };
   functions.settings.function = {
     adjusted_med = caller;
-    transit_cost = unary { plus = [ "link_cost" 1 ]; };
+    transit_cost = unary "link_cost + 1";
   };
   policy.settings = {
-    filter.set_med.exec = [
-      { assign = [{ attribute = "bgp_med"; } (call "adjusted_med" [ 4 ])]; }
-      "accept"
-    ];
+    filter.set_med.exec = [ "bgp_med = adjusted_med(4);" "accept;" ];
     protocol.bgp.transit4 = program.declared.protocol.bgp.transit4;
   };
   families = [
@@ -187,7 +174,10 @@ let
   conditional = root.eval filters;
   boolean = { name = "true"; type.BOOL = [ ]; };
   literal = { constant = [{ TRUE = [ ]; }]; };
-  readTrue.command."RETURN term ';'" = [ literal ];
+  command = value: { cmd = [ value ]; };
+  readTrue = command { "RETURN term ';'" = [ literal ]; };
+  accept = command { "break_command var_list_r ';'" = [{ ACCEPT = [ ]; } { "" = [ ]; }]; };
+  number = value: { constant = [{ NUM = [ value ]; }]; };
   globals = import ./globals.nix { inherit base lib query rejects root schema session; };
   queries = (import ./queries.nix { inherit lib root query copyAs upstream transit6 base session; }) // {
     inherit (globals) global;
@@ -302,7 +292,7 @@ assert root.render { table = { ipv4.master4 = { }; ipv6.master6 = { }; }; }
 assert named == evaluate root [ transit routing ];
 assert named == evaluate root [ routing transit { settings.protocol.bgp.inactive = lib.mkIf false { }; } ];
 assert dependencies == evaluate root [ functions policy { settings = base; } ];
-assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_cost" ]); }
+assert root.render { function.transit_cost = unary "transit_cost(link_cost)"; }
   == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
 assert root.render { protocol.device.links = { }; } == "protocol device links {\n\n}";
 assert root.render { } == "";
@@ -310,14 +300,6 @@ assert root.render placed.declared == placed.text;
 assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
   { settings = base; order = [ "router-id" "router-id" ]; }
   { settings = base; order = [ "router-id" { protocol.device = "missing"; } ]; }
-  {
-    settings = functions.settings;
-    order = [{ function = "adjusted_med"; } { function = "transit_cost"; }];
-  }
-  {
-    settings = functions.settings // { inherit (policy.settings) filter; };
-    order = [{ function = "transit_cost"; } { filter = "set_med"; } { function = "adjusted_med"; }];
-  }
   {
     settings = { template.bgp.base = { }; protocol.bgp.edge.from = "base"; };
     order = [{ protocol.bgp = "edge"; } { template.bgp = "base"; }];
@@ -327,7 +309,7 @@ assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
     order = [{ protocol.bgp = "edge"; } { define = "INTERVAL"; }];
   }
   {
-    settings = { filter.discard.exec = [ "reject" ]; protocol.bgp.edge.ipv4.import.filter = "discard"; };
+    settings = { filter.discard.exec = [ "reject;" ]; protocol.bgp.edge.ipv4.import.filter = "discard"; };
     order = [{ protocol.bgp = "edge"; } { filter = "discard"; }];
   }
   {
@@ -355,33 +337,29 @@ assert rejects (root.render (removeAttrs borrowed [ "include" ]));
 # a declaration in the document still has to precede its users and have the right kind
 assert lib.all (settings: rejects (root.render (lib.recursiveUpdate borrowed settings))) [
   { template.bgp.core = { }; order = [{ protocol.bgp = "transit4"; } { template.bgp = "core"; }]; }
-  { filter.transit_cost.exec = [ "reject" ]; }
   { define.INTERVAL = 2; }
   { table.ipv6.edge_routes = { }; }
 ];
-assert rejects (evaluate root (filters ++ [{ settings.syntax.function.is_allowed.vars = [ boolean ]; }]));
-assert builtins.isString (root.render { syntax.filter.local.exec = [{ var = boolean // { value = literal; }; }]; });
+assert rejects (evaluate root (filters ++ [{ settings.function.is_allowed.vars = [ boolean ]; }]));
 assert conditional.document == (root.eval [{ settings = conditional.declared; }]).document;
 assert conditional.resolved.membership == { state = "known"; value = [ "transit4" ]; };
 assert conditional.resolved.protocol.bgp.transit4.parsed.local.as.value == 64512;
 assert lib.all (settings: rejects (root.render settings)) [
-  { syntax.filter.policy.exec = [ ]; filter.policy.exec = [ "reject" ]; }
-  { syntax.define.off.constant = [{ NUM = [ "1" ]; }]; protocol.bgp.transit4.disabled = false; }
-  { syntax.define.LIMIT.constant = [{ NUM = [ "31" ]; }]; protocol.bgp.transit4.hold-time.symbol = "LIMIT"; }
-  { syntax.filter.example.exec = [{ command."RETURN term ';'" = [ ]; }]; }
-  { syntax.function.test = { args = [ boolean ]; exec = [ readTrue ]; }; }
-  { syntax.function.test = { vars = [ boolean ]; exec = [ readTrue ]; }; }
-  { syntax.function.test.exec = [{ var = boolean; } readTrue]; }
-  { syntax.function.test.exec = [{ var = boolean; } { var = boolean; }]; }
-  { syntax.define.accept.constant = [{ NUM = [ "2" ]; }]; filter.test.exec = [ "accept" ]; }
-  { define.return = 23; function.test = { return = "int"; exec = [{ return = 1; }]; }; }
-  { define.int = 23; filter.test = { vars.metric = "int"; exec = [ "reject" ]; }; }
-  { filter.test = { vars.reject = "int"; exec = [ "reject" ]; }; }
-  { syntax.function.route_class.exec = [ ]; protocol.bgp.transit4.ipv4.import.filter = "route_class"; }
+  { function.policy.exec = [ ]; filter.policy.exec = [ "reject;" ]; }
+  { syntax.define.off = number "1"; protocol.bgp.transit4.disabled = false; }
+  { syntax.define.LIMIT = number "31"; protocol.bgp.transit4.hold-time.symbol = "LIMIT"; }
+  { filter.example.exec = [ (command { "RETURN term ';'" = [ ]; }) ]; }
+  { function.test = { args = [ boolean ]; exec = [ readTrue ]; }; }
+  { function.test = { vars = [ boolean ]; exec = [ readTrue ]; }; }
+  { syntax.define.accept = number "2"; filter.test.exec = [ accept ]; }
+  { define.return = 23; function.test = { return = "int"; exec = [ readTrue ]; }; }
+  { define.int = 23; filter.test = { vars = [{ name = "metric"; type.INT = [ ]; }]; exec = [ "reject;" ]; }; }
+  { filter.test = { vars = [{ name = "accept"; type = "int"; }]; exec = [ accept ]; }; }
+  { function.route_class.exec = [ ]; protocol.bgp.transit4.ipv4.import.filter = "route_class"; }
   {
-    syntax.filter.example.exec = [ ];
+    filter.example.exec = [ ];
     protocol.bgp.transit4.ipv4.import.filter = "example";
-    order = [{ protocol.bgp = "transit4"; } { syntax.filter = "example"; }];
+    order = [{ protocol.bgp = "transit4"; } { filter = "example"; }];
   }
 ];
 assert splice.resolved.membership.state == "unknown";
@@ -410,9 +388,6 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { define.aware = 0; template.bgp.edge.graceful-restart-aware = { }; }
   { define.aware = 1; template.ospf.core.graceful-restart-aware = { }; }
   { define.graceful = 0; template.bgp.edge.bfd-graceful = { }; }
-  { define.base_cost = 9; function.metric = { return = "int"; exec = [{ return.attribute = 13; }]; }; }
-  { define.bgp_med = 23; function.read_metric = { return = "int"; exec = [{ return.attribute = "bgp_med"; }]; }; }
-  { define.bgp_med = 23; filter.set_metric.exec = [{ assign = [{ attribute = "bgp_med"; } 5]; } "accept"]; }
   { protocol.device.links = { }; anonymous.protocol.device = { }; }
   { template.device.links = { }; protocol.device.ports = { }; }
   { protocol.bgp.transit6.from = "unknown"; }
@@ -445,17 +420,9 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { protocol.bgp.transit4.local-as = 64512; }
   { protocol.device.links = { }; protocol.bgp.links = { }; }
   { function."bad ;" = adjusted_med; }
-  { filter."bad ;".exec = [ "reject" ]; }
+  { filter."bad ;".exec = [ "reject;" ]; }
   { function.adjusted_med = adjusted_med // { name = "alternate"; }; }
-  { filter.set_med = { name = "alternate"; exec = [ "accept" ]; }; }
-  { function.adjusted_med = caller; }
-  { function.adjusted_med = unary (call 42 [ ]); }
-  { function.link_cost = unary (call "link_cost" [ 1 ]); }
-  { function.adjusted_med = caller; filter.transit_cost.exec = [ "reject" ]; }
-  { function.adjusted_med = caller; function.transit_cost = unary (call "adjusted_med" [ "link_cost" ]); }
-  { function.transit_cost = unary (call "transit_cost" [ ]); }
-  { function.transit_cost = unary (call "transit_cost" [ (call "unknown" [ ]) ]); }
-  { filter.set_med.exec = [{ assign = [{ attribute = "bgp_med"; } (call "unknown" [ ])]; } "accept"]; }
+  { filter.set_med = { name = "alternate"; exec = [ "accept;" ]; }; }
   { protocol.bgp.transit4.ipv4.import.filter = "unknown"; }
   { protocol.bgp.transit4.ipv6.import.filter = "unknown"; }
   { protocol.bgp.transit4.flow6.table = "missing"; }
@@ -467,13 +434,6 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { router-id = "2001:db8::1"; }
   { table.ipv6.transit4 = { }; protocol.bgp.transit4 = { }; }
   { protocol.bgp.transit4.ipv4.export.filter = "adjusted_med"; function = { inherit adjusted_med; }; }
-];
-assert lib.all invalid [
-  (lib.reverseList adjusted_med.exec)
-  [ (builtins.elemAt adjusted_med.exec 1) (lib.last adjusted_med.exec) ]
-  [{ return.divide = [ "base_med" 0 ]; }]
-  [{ return.attribute = "missing"; }]
-  [{ return = "base_med + link_cost"; }]
 ];
 {
   inherit named dependencies inherited queries;
@@ -493,6 +453,7 @@ assert lib.all invalid [
     limit = inspect [ ({ config, ... }: (limit { config.services.bird = config; }).services.bird) ];
     applications = assert (applications retagged).text == (applications root).text; applications root;
     lexical = import ./lexical.nix { inherit base schema root inspect rejects; };
+    text = import ./text.nix { inherit base lib root bgp inspect rejects session; };
     inherit (queries) forwarding directives tables;
     special =
       let
@@ -551,12 +512,8 @@ assert lib.all invalid [
       settings = base // {
         function.default_metric = {
           return = "int";
-          vars = { __toString = "int"; outPath = "int"; };
-          exec = [
-            { assign = [ "__toString" 10 ]; }
-            { assign = [ "outPath" "__toString" ]; }
-            { return = "outPath"; }
-          ];
+          vars = map (name: { inherit name; type = "int"; }) [ "__toString" "outPath" ];
+          exec = [ "__toString = 10;" "outPath = __toString;" "return outPath;" ];
         };
       };
     }];
@@ -605,8 +562,8 @@ assert lib.all invalid [
   adjusted_med = program.text;
   adjustedMedInput = lib.importJSON ../../../../examples/bird/import-med.json;
   constant = root.render (base // {
-    function.maxval = { return = "int"; exec = [{ return = 4294967295; }]; };
-    filter.drop_route.exec = [ "reject" ];
+    function.maxval = { return = "int"; exec = [ "return 4294967295;" ]; };
+    filter.drop_route.exec = [ "reject;" ];
   });
   full = peer (session // timers);
   omitted = peer session;

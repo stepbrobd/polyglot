@@ -116,12 +116,11 @@ assert (get [ handwritten { settings.function.adjusted_med = lib.mkIf false { };
 assert rejects (get [ example { settings.protocol.device.adjusted_med = { }; } ]);
 assert rejects (get [ example { settings.protocol.device.set_med = { }; } ]);
 assert lib.hasInfix "import filter set_med;" program.config.services.bird.config;
-assert (adjusted_med 10 4).call == { name = "adjusted_med"; args = [ 10 4 ]; };
+assert syntax.render "term" (adjusted_med "10" "4") == "adjusted_med ( 10 , 4 )";
 assert (program.config.services.bird.settings.filter.set_med { }) == { filter = "set_med"; };
 assert get [ declarations signature body ] == program.config.services.bird.config;
 assert get [ body signature declarations ] == program.config.services.bird.config;
 assert documents program "function" "root.function" "filter/config.Y:";
 assert documents program "filter" "root.filter" "filter/config.Y:";
-assert documents conditional "syntax.function" "root.syntax-function" "filter/config.Y:";
 assert conditional.config.services.bird.resolved.membership.value == [ "transit4" ];
 map (system: system.config.environment.etc."bird/bird.conf".source) [ program named inherited channel conditional limit ]

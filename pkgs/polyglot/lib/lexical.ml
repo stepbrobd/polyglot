@@ -1,41 +1,67 @@
 (* Patterns come from the compiler. Both printers use the common POSIX subset. *)
-let compile ?(witness = false) pattern =
+let parse pattern =
   try
     (* Re.Posix excludes LF from negated classes even without REG_NEWLINE *)
     let posix = Re.Posix.re pattern in
-    let expr =
-      if String.includes ~affix:"[^" pattern
-      then Re.Perl.re ~opts:[ `Dotall; `Dollar_endonly ] pattern
-      else posix
-    in
-    let re = Re.compile (Re.whole_string (Re.no_group expr)) in
-    if Re.execp re "" then Source.fail "empty lexeme admitted by %S" pattern;
-    let matches s = Re.execp re s in
-    if witness
-    then (
-      (* Re.witness ignores assertions and can choose a zero byte for a class *)
-      let candidate =
-        try Re.witness expr with
-        | Invalid_argument _ | Assert_failure _ -> Source.fail "cannot witness %S" pattern
-      in
-      let rec valid c =
-        let word =
-          String.map
-            (function
-              | '\000' -> Char.chr c
-              | v -> v)
-            candidate
-        in
-        (String.is_valid_utf_8 word && matches word)
-        || (c < 127 && String.contains candidate '\000' && valid (c + 1))
-      in
-      if not (valid 1) then Source.fail "no checked token for pattern %S" pattern);
-    matches
+    Re.no_group
+      (if String.includes ~affix:"[^" pattern
+       then Re.Perl.re ~opts:[ `Dotall; `Dollar_endonly ] pattern
+       else posix)
   with
   | Re.Posix.Parse_error
   | Re.Posix.Not_supported
   | Re.Perl.Parse_error
   | Re.Perl.Not_supported -> Source.fail "invalid lexeme pattern %S" pattern
+;;
+
+let compile ?(witness = false) pattern =
+  let expr = parse pattern in
+  let re = Re.compile (Re.whole_string expr) in
+  if Re.execp re "" then Source.fail "empty lexeme admitted by %S" pattern;
+  let matches s = Re.execp re s in
+  if witness
+  then (
+    (* Re.witness ignores assertions and can choose a zero byte for a class *)
+    let candidate =
+      try Re.witness expr with
+      | Invalid_argument _ | Assert_failure _ -> Source.fail "cannot witness %S" pattern
+    in
+    let rec valid c =
+      let word =
+        String.map
+          (function
+            | '\000' -> Char.chr c
+            | v -> v)
+          candidate
+      in
+      (String.is_valid_utf_8 word && matches word)
+      || (c < 127 && String.contains candidate '\000' && valid (c + 1))
+    in
+    if not (valid 1) then Source.fail "no checked token for pattern %S" pattern);
+  matches
+;;
+
+(* native text stays inside its position when its strings and comments are complete and
+   its braces balance. A separator outside braces could end the enclosing declaration *)
+let enclosed ~skip ~stop =
+  let skipped = compile skip in
+  let pieces =
+    Re.compile (Re.longest (Re.alt [ parse skip; parse stop; Re.set "{};" ]))
+  in
+  fun ~separated text ->
+    let step depth piece =
+      match depth, piece with
+      | None, _ | _, `Text _ -> depth
+      | Some n, `Delim groups ->
+        (match Re.Group.get groups 0 with
+         | "{" -> Some (n + 1)
+         | "}" when n > 0 -> Some (n - 1)
+         | ";" when n > 0 || separated -> depth
+         | piece when skipped piece -> depth
+         | _ -> None)
+    in
+    String.trim text <> ""
+    && List.fold_left step (Some 0) (Re.split_full pieces text) = Some 0
 ;;
 
 (* Backslashes are preserved except for the one immediately escaping a quote.

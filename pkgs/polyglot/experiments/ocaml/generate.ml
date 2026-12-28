@@ -60,7 +60,7 @@ let choice ?extra tokens =
   "[ " ^ join " | " fst cases ^ " ]", "(function " ^ join " | " snd cases ^ ")"
 ;;
 
-let rec codec program = function
+let rec codec = function
   | Boolean _ -> "bool", "(fun x -> `Bool x)"
   | Integer _ -> "int64", "Builder.integer"
   | Integer_expr _ ->
@@ -69,7 +69,7 @@ let rec codec program = function
        `String x])" )
   | Enum tokens -> choice tokens
   | Or_token { tokens; item } ->
-    let t, f = codec program item in
+    let t, f = codec item in
     let f =
       match item with
       | Ip _ | Lexeme _ -> sprintf "Builder.scalar [%s]" (join "; " (sprintf "%S") tokens)
@@ -81,21 +81,11 @@ let rec codec program = function
   | Word | Lexeme _ | Quoted _ | Identifier _ | Symbol _ | Ip _ | Escaped _ | Braced ->
     "string", "(fun x -> `String x)"
   | Syntax _ -> "Builder.tree", "Builder.tree"
-  | Parameters | Locals ->
-    "string list", sprintf "Builder.bindings %S" (Option.get program).scalar
-  | Commands finish ->
-    let t, f =
-      match finish with
-      | Return -> "Builder.expr", "(fun x -> `Assoc [\"return\", Builder.expr x])"
-      | Decision -> choice (List.map fst (Option.get program).exits)
-    in
-    ( sprintf "[ `Assign of Builder.place * Builder.expr | `Exit of %s ] list" t
-    , "Builder.commands " ^ f )
   | Optional_arg _ -> Source.fail "Nested optional field"
 ;;
 
 let generate schema =
-  let { program; root; scopes; _ } = data schema in
+  let { root; scopes; _ } = data schema in
   distinct
     ~encode:cap
     "scope names"
@@ -114,15 +104,15 @@ let generate schema =
     let slot i (key, kind) =
       let var = "p" ^ string_of_int i in
       match kind with
-      | Optional_arg { item; _ } | ((Parameters | Locals) as item) ->
-        let t, f = codec program item in
+      | Optional_arg { item; _ } ->
+        let t, f = codec item in
         let label = "?" ^ name key ^ ":" in
         ( true
         , label ^ t
         , label ^ var
         , sprintf "Option.map (fun x -> %S, %s x) %s" key f var )
       | _ ->
-        let t, f = codec program kind in
+        let t, f = codec kind in
         false, t, var, sprintf "Some (%S, %s %s)" key f var
     in
     let fields = List.mapi slot form.args in

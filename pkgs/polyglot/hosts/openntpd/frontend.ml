@@ -24,7 +24,6 @@ let read dir =
         ; root = "root"
         ; identifier = None
         ; grammar = Some grammar
-        ; program = None
         ; resolve = None
         ; scopes
         ; excluded

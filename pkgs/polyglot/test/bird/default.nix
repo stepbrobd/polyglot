@@ -35,6 +35,5 @@ in
     diff -u ${../../backends/nix/presentations/bird/names.nix} "$out/names.nix"
     profile=${name}
     staticSource=${withoutBgp}
-    medExample=${../../../../examples/bird/import-med.json}
   '';
 }

@@ -93,7 +93,7 @@ assert bad { define.PERIOD = 0; table.ipv4.cache.gc-period.ms.symbol = "PERIOD";
 assert !(bad { watchdog.timeout.s = 0; table.ipv4.cache.gc-period.us = 1; });
 assert bad { debug.commands = 2147483648; };
 assert bad (socket 0) && bad (socket 108) && !(bad (socket 107));
-assert bad { log = [{ destination = "stderr"; mask = "off"; }]; };
+assert bad { log = [{ destination = "stderr"; mask = "{ trace"; }]; };
 assert bad { graceful-restart-wait.symbol = "MISSING"; };
 assert bad { debug.protocols = "all"; updates = [{ debug-protocols = "off"; }]; };
 assert !current || (bad { threads = 0; } && bad { filter-stacks = { values = 15; execution = 64; }; }

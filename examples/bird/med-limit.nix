@@ -1,8 +1,8 @@
 { syntax }:
 { config, ... }:
 let
-  inherit (config.services.bird.settings.syntax) function filter;
-  inherit (syntax.build) cmd term constant type break_command var_list_r;
+  inherit (config.services.bird.settings) function filter;
+  inherit (syntax.build) cmd cmd_var term constant type break_command var_list_r;
   number = n: term.constant (constant.num (toString n));
   reference = name:
     if syntax.build ? symbol_value then
@@ -15,23 +15,24 @@ let
   total = term."()" (term."+" (reference "advertised") (reference "baseline"));
   average = term."/" total (number 2);
   exit = action: cmd.break-command action var_list_r.empty;
+  when = condition: action: cmd_var.cmd (cmd.if-then condition (exit action));
 in
 {
   services.bird.settings = {
     router-id = "192.0.2.10";
     protocol.device.links = { };
-    syntax.function.within_limit = {
+    function.within_limit = {
       args = [
         { name = "advertised"; type = type.int; }
         { name = "baseline"; type = type.int; }
       ];
       return = type.bool;
-      exec = [{ command = cmd.return (term."<=" average (number 5)); }];
+      exec = [ (cmd_var.cmd (cmd.return (term."<=" average (number 5)))) ];
     };
-    syntax.filter.admit_metric.exec = [
-      { command = cmd.if-then (term."!" (term.defined med)) (exit break_command.reject); }
-      { command = cmd.if-then (function.within_limit med (number 4)) (exit break_command.accept); }
-      { command = exit break_command.reject; }
+    filter.admit_metric.exec = [
+      (when (term."!" (term.defined med)) break_command.reject)
+      (when (function.within_limit med (number 4)) break_command.accept)
+      (cmd_var.cmd (exit break_command.reject))
     ];
     protocol.bgp.transit4 = {
       local.as = 64512;

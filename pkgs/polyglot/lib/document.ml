@@ -1,8 +1,3 @@
-type program =
-  { spec : Schema.program
-  ; body : Program.t
-  }
-
 type t =
   { schema : Schema.t
   ; scope : Schema.scope
@@ -33,9 +28,6 @@ and value =
       ; separator : string
       ; terminator : string
       }
-  | Parameters of program
-  | Locals of program
-  | Commands of program
   | Omitted
 
 let token at expected valid value =
@@ -59,13 +51,13 @@ let integer at ranges value =
   Integer n
 ;;
 
-let rec argument schema program at (kind : Schema.kind) value =
+let rec argument schema at (kind : Schema.kind) value =
   match kind with
-  | Optional_arg { item; _ } -> argument schema program at item value
+  | Optional_arg { item; _ } -> argument schema at item value
   | Or_token { item; tokens } ->
     (match value with
      | `String s when List.mem s tokens -> Token s
-     | _ -> argument schema program at item value)
+     | _ -> argument schema at item value)
   | Boolean { yes; no } -> Boolean { value = Json.bool at value; yes; no }
   | Integer ranges -> integer at ranges value
   | Integer_expr ranges ->
@@ -111,9 +103,6 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Identifier { max_length; except } ->
     Identifier (identifier ?max_length ?except schema at value)
   | Symbol _ -> Identifier (identifier schema at value)
-  | Parameters -> Parameters (Lazy.force program)
-  | Locals -> Locals (Lazy.force program)
-  | Commands _ -> Commands (Lazy.force program)
   | Ip { family; prefix; zone } ->
     let expected =
       match family, prefix with
@@ -143,19 +132,12 @@ and occurrence schema at (form : Schema.form) args =
     | key, Schema.Optional_arg _ -> Some (key, `Null)
     | _ -> None
   in
-  let defaults = List.filter_map optional form.args @ Program.defaults form.args in
+  let defaults = List.filter_map optional form.args in
   let read = Json.record ~defaults at (List.map fst form.args) args in
-  (* parameters, locals and commands share one flow check *)
-  let program =
-    lazy
-      (match (Schema.data schema).program with
-       | None -> Source.fail "%s needs a program specification" at
-       | Some spec -> { spec; body = Program.parse schema spec at form.args read })
-  in
   let slot (key, kind) =
     match args with
     | `Assoc fields when not (List.mem_assoc key fields) -> key, Omitted
-    | _ -> key, argument schema program (at ^ "." ^ key) kind (read key)
+    | _ -> key, argument schema (at ^ "." ^ key) kind (read key)
   in
   { at; form; args = List.map slot form.args }
 
@@ -185,14 +167,6 @@ let decode schema value =
     let read = Json.record "values" [ "scope"; "items" ] value in
     let scope = Schema.scope schema (Json.string "scope" (read "scope")) in
     items schema scope "items" (read "items"))
-;;
-
-let program item =
-  List.find_map
-    (function
-      | _, Commands body -> Some body
-      | _ -> None)
-    item.args
 ;;
 
 let iter visit document =

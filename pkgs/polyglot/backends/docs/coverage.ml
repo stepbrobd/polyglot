@@ -12,9 +12,10 @@ let claims t : Json.t =
       , `String
           "polyglot render uses the extracted renderer. For a supplied grammar table and \
            token predicates it succeeds exactly on finite derivations with the reported \
-           token yield. Grammar extraction, whitespace and host acceptance are outside \
-           this theorem. The Nix runtime renders trees with its own evaluator, which \
-           tests compare with this renderer." )
+           token yield. Native text counts as one token, whose contents only the host \
+           parses. Grammar extraction, whitespace and host acceptance are outside this \
+           theorem. The Nix runtime renders trees with its own evaluator, which tests \
+           compare with this renderer." )
     ; ( pruning
       , `String
           "Given the set laws, faithful lookup and inhabited lexical classes, the \
@@ -66,7 +67,6 @@ let access f =
     | _, Lexeme _ -> Some "Only spellings matching the lexical pattern are represented."
     | _, Word ->
       Some "Word values use ASCII letters, digits, underscores, dots and hyphens."
-    | _, Commands _ -> Some "Only straight-line integer programs are represented."
     | _ -> None
   in
   match List.filter_map restriction f.args |> List.sort_uniq String.compare with
@@ -81,7 +81,6 @@ let structure f =
     | Syntax _ | Or_token { item = Syntax _; _ } -> "tree"
     | Series _ -> "series"
     | Variant _ | Or_token { item = Variant _; _ } -> "variant"
-    | Parameters | Locals | Commands _ -> "program"
     | _ -> "leaf"
   in
   match f.args with
@@ -107,7 +106,6 @@ let rec typedness = function
   | Integer _ -> "range"
   | Syntax _ -> "syntax"
   | Block _ -> "child_scope"
-  | Parameters | Locals | Commands _ -> "program"
 ;;
 
 let rec uses_syntax = function

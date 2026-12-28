@@ -31,7 +31,10 @@ module Encode = struct
       in
       `Assoc (tag @ [ "symbols", list string p.symbols; "origin", origin p.origin ])
     in
-    `Assoc [ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
+    let text { skip; stop } = `Assoc [ "skip", string skip; "stop", string stop ] in
+    `Assoc
+      ([ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
+       @ optional "text" text g.text)
   ;;
 
   let length ?(min = 0) limit =
@@ -58,16 +61,6 @@ module Encode = struct
         let exclude = if forbid = "" then [] else [ token "forbid" forbid ] in
         "quoted", length ~min:min_length max_length :: exclude
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
-      | Parameters -> "parameters", []
-      | Locals -> "locals", []
-      | Commands finish ->
-        ( "commands"
-        , [ token
-              "finish"
-              (match finish with
-               | Return -> "return"
-               | Decision -> "decision")
-          ] )
       | Word -> "word", []
       | Escaped bare -> "escaped", optional "bare" string bare
       | Braced -> "braced", []
@@ -109,47 +102,11 @@ module Encode = struct
     | Argument arg -> `Assoc [ "arg", string arg ]
   ;;
 
-  let program p =
-    let operator (op : operator) =
-      `Assoc [ "emit", list piece op.emit; "nonzero", `Bool op.nonzero ]
-    in
-    let attribute a =
-      `Assoc [ "optional", `Bool a.optional; "writable", `Bool a.writable ]
-    in
-    `Assoc
-      [ ( "scalar"
-        , `Assoc
-            [ "name", string p.scalar
-            ; "minimum", number p.minimum
-            ; "maximum", number p.maximum
-            ] )
-      ; "operators", table operator p.operators
-      ; "attributes", table attribute p.attributes
-      ; "exits", table string p.exits
-      ; ( "emit"
-        , `Assoc
-            [ "parameter", list piece p.parameter
-            ; "local", list piece p.local
-            ; "assign", list piece p.assign
-            ; "return", list piece p.return_value
-            ; "call", list piece p.call
-            ] )
-      ; ( "separator"
-        , `Assoc
-            [ "parameter", string p.parameter_sep
-            ; "call", string p.call_sep
-            ; "statement", string p.statement_sep
-            ] )
-      ]
-  ;;
-
   let language_fields t =
     let identifier spec =
       `Assoc (("pattern", string spec.pattern) :: optional "quote" string spec.quote)
     in
-    optional "identifier" identifier t.identifier
-    @ optional "program" program t.program
-    @ optional "resolve" string t.resolve
+    optional "identifier" identifier t.identifier @ optional "resolve" string t.resolve
   ;;
 
   let doc d =
@@ -245,7 +202,9 @@ module Decode = struct
   ;;
 
   let grammar value =
-    let r = record "grammar" [ "tokens"; "rules" ] value in
+    let r =
+      record ~defaults:[ "text", `Null ] "grammar" [ "tokens"; "rules"; "text" ] value
+    in
     let token (name, value) =
       let kind =
         match value with
@@ -269,8 +228,13 @@ module Decode = struct
       { tag; symbols; origin = origin (get "origin") }
     in
     let rule (name, choices) = name, items name (production name) choices in
+    let text value =
+      let r = record "text" [ "skip"; "stop" ] value in
+      { skip = string "skip" (r "skip"); stop = string "stop" (r "stop") }
+    in
     { tokens = List.map token (fields "tokens" (r "tokens"))
     ; rules = List.map rule (fields "rules" (r "rules"))
+    ; text = optional text (r "text")
     }
   ;;
 
@@ -299,16 +263,6 @@ module Decode = struct
         in
         params, Quoted { min_length; max_length; forbid }
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
-      | "parameters" -> [], Parameters
-      | "locals" -> [], Locals
-      | "commands" ->
-        let finish =
-          match text r "finish" with
-          | "return" -> Return
-          | "decision" -> Decision
-          | other -> Source.fail "%s has unknown finish %S" at other
-        in
-        [ "finish" ], Commands finish
       | "word" -> [], Word
       | "escaped" ->
         (match List.assoc_opt "bare" fields with
@@ -387,50 +341,6 @@ module Decode = struct
     | `String s -> Literal s
     | `Assoc [ ("arg", arg) ] -> Argument (string id arg)
     | v -> mismatch id "a literal or one argument reference" v
-  ;;
-
-  let program v =
-    let r =
-      record
-        "program"
-        [ "scalar"; "operators"; "attributes"; "exits"; "emit"; "separator" ]
-        v
-    in
-    let scalar = record "scalar" [ "name"; "minimum"; "maximum" ] (r "scalar") in
-    let emit =
-      record "emit" [ "parameter"; "local"; "assign"; "return"; "call" ] (r "emit")
-    in
-    let separator =
-      record "separator" [ "parameter"; "call"; "statement" ] (r "separator")
-    in
-    let template at v = items at (piece at) v in
-    let table key parse =
-      List.map (fun (name, v) -> name, parse name v) (fields key (r key))
-    in
-    let operator name v =
-      let r = record name [ "emit"; "nonzero" ] v in
-      { emit = template name (r "emit"); nonzero = bool name (r "nonzero") }
-    in
-    let attribute name v =
-      let r = record name [ "optional"; "writable" ] v in
-      { optional = bool name (r "optional"); writable = bool name (r "writable") }
-    in
-    let emit key = template key (emit key) in
-    { scalar = text scalar "name"
-    ; minimum = int64 "minimum" (scalar "minimum")
-    ; maximum = int64 "maximum" (scalar "maximum")
-    ; operators = table "operators" operator
-    ; attributes = table "attributes" attribute
-    ; parameter = emit "parameter"
-    ; parameter_sep = text separator "parameter"
-    ; local = emit "local"
-    ; assign = emit "assign"
-    ; return_value = emit "return"
-    ; exits = table "exits" string
-    ; call = emit "call"
-    ; call_sep = text separator "call"
-    ; statement_sep = text separator "statement"
-    }
   ;;
 
   let doc v =
@@ -514,8 +424,7 @@ module Decode = struct
     if revision <> format then Source.fail "unsupported schema format %d" revision;
     let r =
       record
-        ~defaults:
-          [ "program", `Null; "resolve", `Null; "grammar", `Null; "identifier", `Null ]
+        ~defaults:[ "resolve", `Null; "grammar", `Null; "identifier", `Null ]
         "schema"
         [ "format"
         ; "compiler"
@@ -523,7 +432,6 @@ module Decode = struct
         ; "source"
         ; "root"
         ; "identifier"
-        ; "program"
         ; "resolve"
         ; "grammar"
         ; "scopes"
@@ -541,7 +449,6 @@ module Decode = struct
     ; root = text r "root"
     ; identifier = optional identifier (r "identifier")
     ; grammar = optional grammar (r "grammar")
-    ; program = optional program (r "program")
     ; resolve = optional (string "resolve") (r "resolve")
     ; scopes = List.map scope (fields "scopes" (r "scopes"))
     ; excluded = items "excluded" exclusion (r "excluded")

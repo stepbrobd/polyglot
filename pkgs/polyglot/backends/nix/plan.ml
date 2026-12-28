@@ -232,9 +232,6 @@ let make schema =
   in
   Source.protect (fun () ->
     Option.iter
-      (fun p -> List.iter (fun (op, _) -> document_key "operator" op) p.operators)
-      t.program;
-    Option.iter
       (fun g ->
          List.iter
            (fun (name, rules) ->

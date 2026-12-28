@@ -23,7 +23,7 @@ let production ?tag symbols =
 
 let statement = production ~tag:"delay" [ "stmts"; "WAIT"; "$@"; "NUMBER"; "UNIT"; "';'" ]
 let rules = [ "stmts", [ production []; statement ] ]
-let grammar = { tokens; rules }
+let grammar = { tokens; rules; text = None }
 
 let candidate =
   { language = "schedule"
@@ -33,7 +33,6 @@ let candidate =
   ; files = [ "grammar", Source.digest "" ]
   ; identifier = None
   ; grammar = Some grammar
-  ; program = None
   ; resolve = None
   ; root = "file"
   ; excluded = []
@@ -183,6 +182,118 @@ let invalid () =
     ]
 ;;
 
+let text =
+  { skip = "\"[^\"\n]*\"|#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
+  ; stop = "[\"#]|/[*]|include[ \t]*\""
+  }
+;;
+
+let native () =
+  let alternatives =
+    [ production []
+    ; statement
+    ; production ~tag:"group" [ "stmts"; "'{'"; "stmts"; "'}'" ]
+    ]
+  in
+  let limit = [ production [ "NUMBER" ]; production [ "'{'"; "stmts"; "'}'" ] ] in
+  let tokens = ("'{'", Fixed "{") :: ("'}'", Fixed "}") :: tokens in
+  let using start =
+    let field =
+      form ~origins:[ origin ] "wait" [ "value", Syntax start ] [ Argument "value" ]
+    in
+    let limit = [ "limit", limit ] in
+    check
+      { candidate with
+        grammar =
+          Some
+            { tokens
+            ; rules = ("stmts", alternatives) :: (if start = "limit" then limit else [])
+            ; text = Some text
+            }
+      ; scopes = [ { id = "file"; forms = [ field ] } ]
+      }
+    |> ok
+    |> Schema_json.encode
+    |> Schema_json.decode
+    |> ok
+  in
+  let statements = using "stmts" in
+  let limit = using "limit" in
+  let same using value =
+    assert (render ~using (`String value) = Ok value);
+    assert (Result.is_error (render (`String value)))
+  in
+  List.iter
+    (same statements)
+    [ "wait 5 ms;"; "wait # }\n 5 ms;"; "{ wait 5 ms; }"; "\"{\"" ];
+  assert (
+    render ~using:statements (delay (`String "wait 1 s;") "5" "ms")
+    = Ok "wait 1 s; wait 5 ms ;");
+  (* a token still needs its own spelling *)
+  assert (Result.is_error (render ~using:statements (delay empty "5 ms; wait 6" "ms")));
+  (* the rule has a separator only inside braces *)
+  same limit "{ wait 5 ms; }";
+  assert (Result.is_error (render ~using:limit (`String "5; wait 5 ms")));
+  List.iter
+    (fun value -> assert (Result.is_error (render ~using:statements (`String value))))
+    [ ""; "\n"; "}{"; "{"; "\""; "# open"; "/* open"; "include \"file\";"; "\"a\nb\"" ]
+;;
+
+(* follow the scanner one character at a time *)
+let enclosed ~separated text =
+  let n = String.length text in
+  let at i s = i + String.length s <= n && String.sub text i (String.length s) = s in
+  let find i s =
+    let rec go i = if i >= n then None else if at i s then Some i else go (i + 1) in
+    go i
+  in
+  let rec included i =
+    if i < n && (text.[i] = ' ' || text.[i] = '\t') then included (i + 1) else at i "\""
+  in
+  let rec scan i depth =
+    if i >= n
+    then depth = 0
+    else (
+      let after close =
+        match find (i + String.length close) close with
+        | Some j -> scan (j + String.length close) depth
+        | None -> false
+      in
+      match text.[i] with
+      | '"' ->
+        (match find (i + 1) "\"", find (i + 1) "\n" with
+         | Some j, Some k when k < j -> false
+         | Some j, _ -> scan (j + 1) depth
+         | None, _ -> false)
+      | '#' ->
+        (match find i "\n" with
+         | Some j -> scan (j + 1) depth
+         | None -> false)
+      | '/' when at i "/*" -> after "*/"
+      | 'i' when at i "include" && included (i + 7) -> false
+      | '{' -> scan (i + 1) (depth + 1)
+      | '}' -> depth > 0 && scan (i + 1) (depth - 1)
+      | ';' -> (depth > 0 || separated) && scan (i + 1) depth
+      | _ -> scan (i + 1) depth)
+  in
+  String.trim text <> "" && scan 0 0
+;;
+
+let isolation =
+  let open QCheck2 in
+  let check = Lexical.enclosed ~skip:text.skip ~stop:text.stop in
+  let piece =
+    Gen.oneof_list
+      [ "{"; "}"; ";"; "\""; "#"; "\n"; "/"; "*"; "/*"; "*/"; "include"; " "; "x" ]
+  in
+  Test.make
+    ~count:20000
+    ~name:"native text agrees with a scanner"
+    ~print:Print.(pair bool string)
+    Gen.(pair bool (map (String.concat "") (list_size (int_bound 12) piece)))
+    (fun (separated, text) -> check ~separated text = enclosed ~separated text)
+;;
+
 let yields =
   let open QCheck2 in
   let produce statements =
@@ -197,7 +308,7 @@ let yields =
     let fixed =
       Schema.render_syntax schema ~at:"test" ~start:"stmts" tree
       |> List.filter_map (fun t ->
-        if t.Schema.terminal = None then Some t.spelling else None)
+        if t.Schema.symbol = None then Some t.spelling else None)
     in
     render tree = Ok expected
     && fixed = List.concat_map (fun _ -> [ "wait"; ";" ]) statements
@@ -256,6 +367,8 @@ let () =
     [ ( "grammar"
       , [ Alcotest.test_case "bad trees and unreachable grammars" `Quick invalid
         ; Alcotest.test_case "tree and integer alternatives" `Quick alternatives
+        ; Alcotest.test_case "native text" `Quick native
+        ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 7 |]) isolation
         ; Alcotest.test_case "reserved words and length limits" `Quick identifiers
         ; Alcotest.test_case "rooted occurrences in 4096 grammars" `Quick pruning
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) yields

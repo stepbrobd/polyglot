@@ -188,7 +188,6 @@ let read ~descriptors root =
         ; root = "named"
         ; identifier = None
         ; grammar = None
-        ; program = None
         ; resolve = None
         ; scopes
         ; excluded

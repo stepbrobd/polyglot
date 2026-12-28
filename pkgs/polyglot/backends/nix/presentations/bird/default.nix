@@ -1,4 +1,4 @@
-{ lib, byId, items, syntax, spec }:
+{ lib, byId, items, syntax }:
 let
   named = builtins.filter (item: item.name != null) items;
   declared = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
@@ -26,43 +26,6 @@ let
     lib.nameValuePair name (item // { inherit form; });
   declarations = declared // lib.optionalAttrs explicit (builtins.listToAttrs (map alias generated));
 
-  # attribute accesses and calls can occur inside call arguments
-  accesses = path: value:
-    if builtins.isList value then lib.concatLists (lib.imap0 (i: accesses "${path}[${toString i}]") value)
-    else if !builtins.isAttrs value then [ ]
-    else if value ? attribute then
-      assert builtins.isString value.attribute || throw "Invalid attribute at ${path}";
-      literal true path value.attribute
-    else
-      lib.optional (value ? call) { inherit path; inherit (value) call; }
-      ++ lib.concatMap (field: accesses "${path}.${field}" value.${field}) (builtins.attrNames value);
-  program = item:
-    let
-      body = item.entry.args;
-      terminal = if body.exec == [ ] then null else lib.last body.exec;
-      finish =
-        if builtins.isString terminal then [ (spec.exits.${terminal} or "") ]
-        else if terminal ? return then builtins.filter builtins.isString spec.emit.return
-        else [ ];
-      locals = map (p: p.name) (body.vars ++ (body.args or [ ]));
-      check = access:
-        if access ? word then [ access ] else
-        let
-          inherit (access) path call;
-          fn = lookup path call.name;
-        in
-        assert builtins.isString (call.name or null) && builtins.isList (call.args or null)
-          || throw "Invalid call at ${path}";
-        assert !builtins.elem call.name locals || throw "${path} calls local variable ${call.name}";
-        assert foreign call.name || fn.form.name == "function" || throw "${path} requires a function named ${call.name}";
-        assert foreign call.name || builtins.length call.args == builtins.length fn.entry.args.args
-          || throw "${path} calls ${call.name} with the wrong number of arguments";
-        # functions bind their own name before the body
-        lib.optional (item.name != call.name) { inherit (call) name; path = "${path}.call"; };
-    in
-    lib.concatMap check (accesses "${pathOf item}.exec" body.exec)
-    ++ lib.concatMap (literal true "${pathOf item}.exec") finish;
-
   # inspect the lowered document so path overrides and ordered writes agree
   keyword = scoped: path: word:
     lib.optional (builtins.isString word && (scoped || declared ? ${word}) && builtins.match "[A-Za-z_][A-Za-z_0-9]*" word != null)
@@ -70,18 +33,26 @@ let
   literal = scoped: path: text:
     if !scoped && declared == { } then [ ] else
     lib.concatMap (keyword scoped path) (builtins.split "[^a-zA-Z_0-9]+" text);
+  # BIRD parses native text, so its words only suggest an order
+  mention = path: text:
+    if declared == { } then [ ] else
+    lib.concatMap
+      (word: lib.optional (builtins.isList word && declared ? ${unquoted (builtins.head word)})
+        { mentioned = unquoted (builtins.head word); inherit path; })
+      (lib.concatMap (builtins.split "('[^'\n]*'|[a-zA-Z_0-9]+)") (syntax.outside text));
+  unquoted = word:
+    let name = builtins.match "'(.*)'" word; in if name == null then word else builtins.head name;
   # the first word after a dot belongs to the method scope
   phrase = scoped: at: words:
     let
       fixed = i: word: i >= 0 && i < builtins.length words
-        && (builtins.elemAt words i).terminal == null && (builtins.elemAt words i).word == word;
-      unquoted = word:
-        let name = builtins.match "'(.*)'" word; in if name == null then word else builtins.head name;
-      event = i: { word, terminal, ... }:
+        && (builtins.elemAt words i).symbol == null && (builtins.elemAt words i).word == word;
+      event = i: { word, symbol, ... }:
         if fixed (i - 1) "." then [ ]
-        else if terminal == null then keyword scoped at word
-        else if terminal == "CF_SYM_UNDEFINED" then [{ fresh = unquoted word; }]
-        else if terminal == "CF_SYM_KNOWN" then [{ known = unquoted word; called = fixed (i + 1) "("; path = at; }]
+        else if symbol == null then keyword scoped at word
+        else if symbol == "CF_SYM_UNDEFINED" then [{ fresh = unquoted word; }]
+        else if symbol == "CF_SYM_KNOWN" then [{ known = unquoted word; called = fixed (i + 1) "("; path = at; }]
+        else if syntax.rules ? ${symbol} then mention at word
         else [ ];
     in
     lib.concatLists (lib.imap0 event words);
@@ -127,8 +98,6 @@ let
             assert foreign value.symbol || (lookup at value.symbol).form.id == "root.define" && lib.any inside arg.ranges
             || throw "Constant ${value.symbol} is invalid for ${at}";
             ref value.symbol
-          else if builtins.elem arg.kind [ "parameters" "locals" ] then
-            lib.concatMap (p: literal scoped at p.type ++ [{ bind = p.name; path = at; }]) value
           else if arg.kind == "variant" then child value
           else if arg.kind == "series" then lib.concatMap child value
           else [ ]
@@ -136,17 +105,15 @@ let
     in
     lib.concatMap (literal scoped path) (builtins.filter builtins.isString form.emit)
     ++ lib.concatMap slot form.args
-    ++ lib.optional (builtins.elem entry.form [ "parameter.binding" "instruction.var" ]) { inherit path; bind = entry.args.name; };
+    ++ lib.optional (entry.form == "parameter.binding") { inherit path; bind = entry.args.name; };
   dependencies = item:
     let
-      typed = builtins.elem item.form.name [ "function" "filter" ];
-      scoped = typed || builtins.elem item.form.name [ "syntax-function" "syntax-filter" ];
-      events = references scoped (pathOf item) item.entry ++ lib.optionals typed (program item);
+      scoped = builtins.elem item.form.name [ "function" "filter" ];
+      events = references scoped (pathOf item) item.entry;
       # a name enters scope before its body, but after the parent of a protocol and the value of a constant
       inside = path: !builtins.elem item.form.name [ "define" "syntax-define" ]
         && !builtins.elem path [ (pathOf item) "${pathOf item}.from" ];
       own = name: path: name == item.name && inside path;
-      # an initializer precedes its binding in the event stream
       visit = { locals, bound, uses }@state: use:
         let
           keep = event: let next = uses ++ [ event ]; in builtins.seq next (state // { uses = next; });
@@ -162,9 +129,11 @@ let
           if (locals // masters) ? ${use.known} || !(declared ? ${use.known}) || own use.known use.path then state
           else assert use.known != item.name || throw "${use.path} references itself";
           keep { name = use.known; inherit (use) path; preferred = bound ? ${use.known}; }
+        else if use ? mentioned then
+          if (locals // masters) ? ${use.mentioned} || use.mentioned == item.name then state
+          else keep { name = use.mentioned; inherit (use) path; preferred = true; }
         else if use ? name then
-          assert !(locals ? ${use.name}) || throw "${use.path} calls local variable ${use.name}";
-          if use.name == item.name || foreign use.name then state else keep use
+          if foreign use.name then state else keep use
         else
           assert !(locals ? ${use.word} || own use.word use.path) || throw "${use.path} uses shadowed BIRD keyword ${use.word}";
           if declared ? ${use.word} then keep use else state;

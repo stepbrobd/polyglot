@@ -1,6 +1,6 @@
 { base, schema, root, inspect, rejects }:
 let
-  ret = value: { command."RETURN term ';'" = [ value ]; };
+  ret = value: { cmd = [{ "RETURN term ';'" = [ value ]; }]; };
   exit = action: { "break_command var_list_r ';'" = [{ ${action} = [ ]; } { "" = [ ]; }]; };
   number = { constant = [{ NUM = [ "7" ]; }]; };
   defined = { "DEFINED '(' term ')'" = [ number ]; };
@@ -16,7 +16,7 @@ let
     then { symbol_value = [{ symbol_known = [ receiver ]; }]; }
     else { lvalue = [ receiver ]; };
   weight.term_dot_method = [{ "term '.' $@ method_name_cont" = [ route { static_attr = [{ WEIGHT = [ ]; }]; } ]; }];
-  syntax = {
+  settings = {
     function.route_cost = {
       args = [
         { name = "r"; type.ROUTE = [ ]; }
@@ -28,16 +28,15 @@ let
     };
     function.defined = fn { constant = [{ FALSE = [ ]; }]; };
     filter.check_present.exec = [
-      { command."IF term THEN cmd" = [ defined (exit "ACCEPT") ]; }
-      { command = exit "REJECT"; }
+      { cmd = [{ "IF term THEN cmd" = [ defined (exit "ACCEPT") ]; }]; }
+      { cmd = [ (exit "REJECT") ]; }
     ];
   };
 in
-assert rejects (root.render { inherit syntax; });
-assert rejects (root.render { syntax.function.defined = fn defined; });
+assert rejects (root.render settings);
+assert rejects (root.render { function.defined = fn defined; });
 inspect [{
-  settings = base // {
-    inherit syntax;
-    order = [ "router-id" { protocol.device = "links"; } { syntax.function = "route_cost"; } { syntax.filter = "check_present"; } { syntax.function = "defined"; } ];
+  settings = base // settings // {
+    order = [ "router-id" { protocol.device = "links"; } { function = "route_cost"; } { filter = "check_present"; } { function = "defined"; } ];
   };
 }]

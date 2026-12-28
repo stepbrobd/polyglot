@@ -74,11 +74,8 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     polyglot generate --schema "$out/schema.json" --target nix --out "$TMPDIR/standalone"
     diff -u "$TMPDIR/standalone/default.nix" "$out/lib.nix"
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
-    ${lib.optionalString (plan.${schema.root} ? resolve) ''
+    ${lib.optionalString (schema ? resolve) ''
       diff -u ${../backends/nix/presentations + "/${host}/resolve.nix"} "$out/resolve.nix"
-    ''}
-    ${lib.optionalString (schema ? program) ''
-      diff -u ${../backends/nix/program.nix} "$out/program.nix"
     ''}
     ${lib.optionalString (schema ? grammar) ''
       diff -u ${../backends/nix/syntax.nix} "$out/syntax.nix"
@@ -93,7 +90,7 @@ pkgsFinal.stdenvNoCC.mkDerivation {
           .key as $k |
           ($map or ($k | test("^[a-z]+$"))) and
           (.value | fields(($map | not) and
-            (["scopes","fields","files","operators","exits","attributes","tokens","rules"] | index($k) != null))))
+            (["scopes","fields","files","tokens","rules"] | index($k) != null))))
         elif type == "array" then all(.[]; fields(false))
         else . != null end;
       fields(false) and ($plan[0] | fields(true)) and

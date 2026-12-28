@@ -14,7 +14,11 @@ let name = function
   | Filter -> "filter"
 ;;
 
-let id kind = "syntax-" ^ name kind
+(* an integer definition has its own form, which ranges can check *)
+let id = function
+  | Define -> "syntax-define"
+  | kind -> name kind
+;;
 
 let layout kind =
   let parameters separator terminator =
@@ -49,16 +53,6 @@ let binding =
   , [ Argument "type"; Literal " "; Argument "name" ] )
 ;;
 
-let parameter = "binding", binding
-let command = "command", ([ "value", Syntax "cmd" ], [ Argument "value" ])
-
-let variable =
-  let args, emit = binding in
-  ( "var"
-  , ( args @ [ "value", optional ~prefix:" = " (Syntax "term") ]
-    , emit @ [ Argument "value"; Literal ";" ] ) )
-;;
-
 let derive build (evidence : Evidence.t) (syntax : Functions.syntax) ~manual ~root =
   let rule = Build.rule build in
   let named kind origins =
@@ -68,8 +62,7 @@ let derive build (evidence : Evidence.t) (syntax : Functions.syntax) ~manual ~ro
       match kind with
       | Define -> "BIRD evaluates this term. Use define for a checked integer reference."
       | Function | Filter ->
-        "Commands run in list order. BIRD checks the types and control flow. Use order \
-         for dependencies inside grammar trees."
+        "Commands run in list order. BIRD checks the types and control flow."
     in
     let origins =
       origins
@@ -94,43 +87,17 @@ let derive build (evidence : Evidence.t) (syntax : Functions.syntax) ~manual ~ro
   let body = syntax.body @ [ local ] @ syntax.commands in
   let fn = named Function (syntax.fn @ body) in
   let filter = named Filter (syntax.filter @ body) in
-  let helper (name, (args, emit)) origins = form name ~origins args emit in
-  let alternatives lhs forms =
-    if List.compare_lengths (Build.branches build lhs) forms <> 0
-    then Source.fail "unexpected BIRD alternatives for %s" lhs;
-    List.map (rule lhs) forms
+  let helper id name origins (args, emit) =
+    { id; forms = [ form name ~origins args emit ] }
   in
-  let wrapper = alternatives "cmd_var" [ "cmd"; "var" ] in
-  let vars = alternatives "var" [ "type symbol ';'"; "type symbol '=' term ';'" ] in
   ( define
   , fn
   , filter
-  , [ { id = "parameter"
-      ; forms = [ helper parameter ([ syntax.parameter; local ] @ evidence.bounds) ]
-      }
-    ; { id = "instruction"
-      ; forms =
-          [ helper command (syntax.commands @ wrapper)
-          ; helper variable (syntax.commands @ wrapper @ vars @ evidence.bounds)
-          ]
-      }
+  , [ helper "parameter" "binding" ([ syntax.parameter; local ] @ evidence.bounds) binding
+    ; helper
+        "instruction"
+        "command"
+        syntax.commands
+        ([ "value", Syntax "cmd_var" ], [ Argument "value" ])
     ] )
-;;
-
-(* only the header and explicit declarations are known outside the command trees *)
-let signature (entry : Document.occurrence) =
-  let open Document in
-  let names slot =
-    let name x =
-      match List.assoc_opt "name" x.args with
-      | Some (Identifier s) -> Some s
-      | _ -> None
-    in
-    match List.assoc_opt slot entry.args with
-    | Some (Series { entries; _ }) -> List.filter_map name entries
-    | _ -> []
-  in
-  match entry.form.name with
-  | "syntax-function" | "syntax-filter" -> Some (names "args", names "vars" @ names "exec")
-  | _ -> None
 ;;

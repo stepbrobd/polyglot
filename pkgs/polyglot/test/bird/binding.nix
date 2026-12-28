@@ -6,7 +6,7 @@ let
     if lib.any (rule: rule.symbols == [ "lvalue" ]) root.schema.grammar.rules.term
     then { lvalue = [{ CF_SYM_KNOWN = [ name ]; }]; }
     else { symbol_value = [ (symbol name) ]; };
-  returning = value: { return.INT = [ ]; exec = [{ command."RETURN term ';'" = [ value ]; }]; };
+  returning = value: { return.INT = [ ]; exec = [ (give value) ]; };
   evaluate = settings: order: root.eval [
     { settings = base; }
     settings
@@ -29,12 +29,12 @@ let
     };
     call = {
       settings = { config, ... }: {
-        settings.syntax.function = {
+        settings.function = {
           later = returning number;
-          early = returning (config.settings.syntax.function.later { });
+          early = returning (config.settings.function.later { });
         };
       };
-      order = [{ syntax.function = "later"; } { syntax.function = "early"; }];
+      order = [{ function = "later"; } { function = "early"; }];
     };
     body = {
       settings.settings = {
@@ -48,19 +48,19 @@ let
   hidden = {
     settings.settings = {
       define.local = 1;
-      syntax.function.early = returning (known "local") // { args = [{ name = "local"; type.INT = [ ]; }]; };
+      function.early = returning (known "local") // { args = [{ name = "local"; type.INT = [ ]; }]; };
     };
-    order = [{ define = "local"; } { syntax.function = "early"; }];
+    order = [{ define = "local"; } { function = "early"; }];
   };
   # a block binds the name of another function. The global name is still visible after
   # the block, unless that function calls this one
   shadowing = binder: name: calls: { config, ... }:
-    let inherit (config.settings.syntax) function; in {
-      settings.syntax.function = {
+    let inherit (config.settings) function; in {
+      settings.function = {
         ${binder} = returning number // {
           exec = [
-            { command."IF term THEN cmd" = [{ constant = [{ TRUE = [ ]; }]; } (block [ (bind name) (give (known name)) ])]; }
-            { command."RETURN term ';'" = [ (if calls then number else function.${name} { }) ]; }
+            { cmd = [{ "IF term THEN cmd" = [{ constant = [{ TRUE = [ ]; }]; } (block [ (bind name) (give (known name)) ])]; }]; }
+            (give (if calls then number else function.${name} { }))
           ];
         };
         ${name} = returning (if calls then function.${binder} { } else number);
@@ -77,7 +77,7 @@ let
     let commands.cmds_int = [ (root.syntax.list.cmds_int (map (cmd: { cmd_var = [ cmd ]; }) body)) ]; in
     if root.schema.grammar.rules ? cmds_scoped then { "'{' cmds_scoped '}'" = [{ "$@ cmds" = [ commands ]; }]; }
     else { "'{' $@ cmds $@ '}'" = [ commands ]; };
-  functions = document: map (item: item.args.name) (builtins.filter (item: item.form == "root.syntax-function") document.items);
+  functions = document: map (item: item.args.name) (builtins.filter (item: item.form == "root.function") document.items);
   documents = { settings, order }: {
     sorted = (evaluate settings null).document;
     given = (evaluate settings order).document;
@@ -88,8 +88,8 @@ let
   };
 in
 assert lib.all ({ settings, order }: rejects (evaluate settings (lib.reverseList order)).document) (builtins.attrValues pairs);
-assert lib.all (syntax: rejects (evaluate { settings = { inherit syntax; }; } null).document) [
-  { inherit (recursive) define; }
+assert lib.all (settings: rejects (evaluate { inherit settings; } null).document) [
+  { syntax = { inherit (recursive) define; }; }
   { inherit (recursive) function; }
 ];
 assert functions (shadowed [ before ]).document == [ "later" "early" ];

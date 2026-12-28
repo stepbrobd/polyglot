@@ -178,29 +178,11 @@ let document schema values =
   Ok doc
 ;;
 
-let inspect input path =
+let inspect input =
   let* schema, cases = project input in
+  let* plan = Polyglot_nix.Plan.make schema in
   let* report =
-    match path with
-    | None ->
-      let* plan = Polyglot_nix.Plan.make schema in
-      Source.protect (fun () -> Polyglot_docs.Index.inventory ?cases plan schema)
-    | Some path ->
-      let* values = Json.read path in
-      let programs = ref [] in
-      let signature =
-        match (Schema.data schema).language with
-        | "bird" -> Polyglot_bird.Declarations.signature
-        | _ -> Fun.const None
-      in
-      let visit entry =
-        Option.iter
-          (fun p -> programs := p :: !programs)
-          (Polyglot_docs.Effects.program signature entry)
-      in
-      let* document = document schema values in
-      Document.iter visit document;
-      Ok (`Assoc [ "programs", `List (List.rev !programs) ])
+    Source.protect (fun () -> Polyglot_docs.Index.inventory ?cases plan schema)
   in
   print_report report
 ;;

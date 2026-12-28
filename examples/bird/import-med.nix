@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.services.bird.settings) function filter;
+  inherit (config.services.bird.settings) filter;
 in
 {
   services.bird.settings = {
@@ -13,17 +13,18 @@ in
         { name = "base_med"; type = "int"; }
         { name = "link_cost"; type = "int"; }
       ];
-      vars.total_med = "int";
+      vars = [{ name = "total_med"; type = "int"; }];
       exec = [
-        { assign = [ "total_med" { plus = [ "base_med" "link_cost" ]; } ]; }
-        { assign = [ "total_med" { plus = [ "total_med" { attribute = "bgp_med"; } ]; } ]; }
-        { return.divide = [ "total_med" 2 ]; }
+        "total_med = base_med + link_cost;"
+        "total_med = total_med + bgp_med;"
+        "return total_med / 2;"
       ];
     };
 
+    # adjusted_med is declared first because the text names it
     filter.set_med.exec = [
-      { assign = [{ attribute = "bgp_med"; } (function.adjusted_med 10 4)]; }
-      "accept"
+      "bgp_med = adjusted_med(10, 4);"
+      "accept;"
     ];
 
     protocol.bgp.transit4 = {

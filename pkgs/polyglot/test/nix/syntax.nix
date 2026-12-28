@@ -70,6 +70,21 @@ let
   docs = lib.optionAttrSetToDocList (lib.evalModules {
     modules = [{ options.settings = api.settings; }];
   }).options;
+  # `conf` derives a separator outside braces and `block` only inside them
+  native = runtime {
+    inherit lib;
+    schema = schema // {
+      grammar = grammar // {
+        tokens = grammar.tokens // { "'{'" = "{"; "'}'" = "}"; };
+        rules = grammar.rules // { block = [ (rule [ "'{'" "conf" "'}'" ]) ]; };
+        text = { skip = "\"[^\"\n]*\"|#[^\n]*\n"; stop = "[\"#]"; };
+      };
+      scopes.file = [
+        declaration
+        (form "block" "optional" [ (arg // { start = "block"; }) ] [ (slot "value") ])
+      ];
+    };
+  };
   tag = "LET NAME $@ mode ';'";
   entry = name: mode: { ${tag} = [ name mode ]; };
   empty = { "" = [ ]; };
@@ -115,6 +130,12 @@ assert merged.document == {
   items = map (value: { form = "file.declarations"; args = { inherit value; }; }) declarations;
 };
 assert merged.text == "let x ; let y on ;\nlet y on ;";
+assert native.render { declarations = [ "let x;" { pair = [ "let y; # }\n" second ]; } ]; block = "{ let x; }"; }
+  == "let x;\nlet y; # }\n let y on ;\n{ let x; }";
+assert native.syntax.build.conf.conf "let x;" second == { pair = [ "let x;" second ]; };
+assert lib.all (text: rejects (native.render { declarations = [ text ]; })) [ "" " " "}{" "{" "\"" "# open" "\"a\nb\"" ];
+assert rejects (native.render { block = "{ let x; }; let y"; });
+assert rejects (native.render { declarations = [ (entry "x; let y" empty) ]; });
 assert api.render { declarations = [ deep ]; } == "let y on ;" + lib.concatStrings (lib.replicate 2048 " let x ;");
 assert api.render { inherit declarations; } == merged.text;
 assert api.render { declarations = [ ]; } == "";

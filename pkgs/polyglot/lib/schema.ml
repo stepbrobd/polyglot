@@ -141,8 +141,7 @@ let rec check_kind at = function
     check "prefix" prefix;
     check "suffix" suffix;
     (match item with
-     | Optional_arg _ | Block _ | Parameters | Locals | Commands _ ->
-       fail "%s requires an optional value or choice" at
+     | Optional_arg _ | Block _ -> fail "%s requires an optional value or choice" at
      | _ -> check_kind at item)
   | Or_token { item; tokens } ->
     if tokens = [] || not (List.for_all (fun t -> word t || t = "*") tokens)
@@ -200,9 +199,7 @@ let rec check_kind at = function
     fail "%s allows compact prefixes only for IPv4" at
   | Ip { family = V4; zone = true; _ } ->
     fail "%s does not allow zones on IPv4 addresses" at
-  | Word
-  | Escaped None
-  | Braced | Ip _ | Block _ | Variant _ | Parameters | Locals | Commands _ -> ()
+  | Word | Escaped None | Braced | Ip _ | Block _ | Variant _ -> ()
 ;;
 
 let check_template id declared emit =
@@ -231,38 +228,6 @@ let check_template id declared emit =
       id
       (String.concat ", " slots)
       (String.concat ", " declared)
-;;
-
-let check_program spell p =
-  if p.minimum > p.maximum then fail "invalid program integer range";
-  if not (word p.scalar) then fail "invalid program scalar";
-  let keys label fields =
-    let keys = List.map fst fields in
-    distinct label keys;
-    List.iter (name label) keys
-  in
-  keys "operator" p.operators;
-  keys "attribute" p.attributes;
-  keys "exit" p.exits;
-  List.iter
-    (fun (key, (op : operator)) ->
-       if List.mem key [ "attribute"; "call" ] then fail "reserved operator %S" key;
-       check_template key [ "left"; "right" ] op.emit)
-    p.operators;
-  List.iter
-    (fun (key, _) -> if spell key <> Some key then fail "invalid attribute %S" key)
-    p.attributes;
-  List.iter (fun (key, code) -> text key code) p.exits;
-  List.iter
-    (fun sep ->
-       if String.contains sep '\000' || not (String.is_valid_utf_8 sep)
-       then fail "invalid program separator")
-    [ p.parameter_sep; p.statement_sep; p.call_sep ];
-  check_template "parameter" [ "type"; "name" ] p.parameter;
-  check_template "local" [ "type"; "name" ] p.local;
-  check_template "assign" [ "target"; "value" ] p.assign;
-  check_template "return_value" [ "value" ] p.return_value;
-  check_template "call" [ "name"; "args" ] p.call
 ;;
 
 let check_form t scope (f : form) =
@@ -295,24 +260,6 @@ let check_form t scope (f : form) =
        | Some (Identifier _ | Word | Escaped _) -> ()
        | _ -> fail "%s identity %s must name an identifier, word or escaped string" id key)
     f.identity;
-  let roles =
-    List.filter_map
-      (function
-        | _, Parameters -> Some "parameters"
-        | _, Locals -> Some "locals"
-        | _, Commands finish ->
-          (match finish, t.program with
-           | Decision, Some { exits = []; _ } -> fail "%s has no decisions" id
-           | _ -> ());
-          Some "commands"
-        | _ -> None)
-      f.args
-  in
-  if roles <> []
-  then (
-    distinct (id ^ " program role") roles;
-    if Option.is_none t.program then fail "%s needs a program specification" id;
-    if not (List.mem "commands" roles) then fail "%s has no commands" id);
   check_template id declared f.emit
 ;;
 
@@ -340,8 +287,7 @@ let check_scopes t =
          then fail "%s.%s cannot be a variant" id f.name;
          List.iter
            (function
-             | _, (Block _ | Parameters | Locals | Commands _) ->
-               fail "%s.%s requires scalar or tagged fields" id f.name
+             | _, Block _ -> fail "%s.%s requires scalar or tagged fields" id f.name
              | _ -> ())
            f.args)
       variants
@@ -422,13 +368,12 @@ let check t =
       | _ -> false
     in
     let needs_names =
-      Option.is_some t.program
-      || List.exists
-           (fun s ->
-              List.exists
-                (fun f -> List.exists (fun (_, k) -> uses_identifier k) f.args)
-                s.forms)
-           t.scopes
+      List.exists
+        (fun s ->
+           List.exists
+             (fun f -> List.exists (fun (_, k) -> uses_identifier k) f.args)
+             s.forms)
+        t.scopes
     in
     let spell =
       match needs_names, t.identifier with
@@ -437,7 +382,6 @@ let check t =
       | false, Some _ -> fail "unused identifier syntax"
       | false, None -> Fun.const None
     in
-    Option.iter (check_program spell) t.program;
     Option.iter (fun id -> ignore (find_scope t id)) t.resolve;
     List.iter
       (fun e ->
@@ -479,17 +423,11 @@ let check t =
       ; grammar =
           Option.map
             (fun g ->
-               { tokens = List.sort compare g.tokens; rules = List.sort compare g.rules })
-            t.grammar
-      ; program =
-          Option.map
-            (fun p ->
-               { p with
-                 operators = List.sort compare p.operators
-               ; attributes = List.sort compare p.attributes
-               ; exits = List.sort compare p.exits
+               { g with
+                 tokens = List.sort compare g.tokens
+               ; rules = List.sort compare g.rules
                })
-            t.program
+            t.grammar
       ; scopes = List.sort (fun a b -> String.compare a.id b.id) t.scopes
       }
     in

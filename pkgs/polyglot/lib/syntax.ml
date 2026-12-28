@@ -54,6 +54,30 @@ let check_graph starts tokens rules table matchers =
     Source.fail "unreachable or unproductive production %s -> %s" p.lhs p.tag)
 ;;
 
+(* the rules that derive a separator outside braces *)
+let separated table =
+  let within found parts =
+    let step (depth, seen) = function
+      | D.Fixed { spelling = "{"; _ } -> depth + 1, seen
+      | D.Fixed { spelling = "}"; _ } -> depth - 1, seen
+      | D.Fixed { spelling = ";"; _ } -> depth, seen || depth = 0
+      | D.Slot k -> depth, seen || (depth = 0 && Names.mem k found)
+      | _ -> depth, seen
+    in
+    snd (List.fold_left step (0, false) parts)
+  in
+  let rec grow found =
+    let add k branches found =
+      if Index.exists (fun _ parts -> within found parts) branches
+      then Names.add k found
+      else found
+    in
+    let next = Index.fold add table found in
+    if Names.equal next found then found else grow next
+  in
+  grow Names.empty
+;;
+
 let compile ~check ~starts ~reserved grammar : renderer =
   let tokens = index "terminal" grammar.tokens in
   let rules = index "nonterminal" grammar.rules in
@@ -80,7 +104,7 @@ let compile ~check ~starts ~reserved grammar : renderer =
   let part k =
     match Index.find_opt k tokens with
     | Some (Fixed "") -> D.Silent
-    | Some (Fixed word) -> D.Fixed { spelling = word; terminal = None }
+    | Some (Fixed word) -> D.Fixed { spelling = word; symbol = None }
     | Some _ -> D.Slot k
     | None when Index.mem k rules -> D.Slot k
     | None -> Source.fail "unknown grammar symbol %S" k
@@ -98,10 +122,18 @@ let compile ~check ~starts ~reserved grammar : renderer =
   let table = Index.mapi alternatives rules in
   check_graph starts tokens rules table matchers;
   let lookup k tag = Option.bind (Index.find_opt k table) (Index.find_opt tag) in
+  let native =
+    match grammar.text with
+    | None -> fun _ _ -> false
+    | Some { skip; stop } ->
+      let enclosed = Lexical.enclosed ~skip ~stop in
+      let separated = separated table in
+      fun k s -> valid s && enclosed ~separated:(Names.mem k separated) s
+  in
+  (* native text takes the place of a tree and the host parses it *)
   let scan k spelling =
-    match Index.find_opt k matchers with
-    | Some accepts when accepts spelling -> Some { spelling; terminal = Some k }
-    | _ -> None
+    let accepts = Option.value (Index.find_opt k matchers) ~default:(native k) in
+    if accepts spelling then Some { spelling; symbol = Some k } else None
   in
   let literals id =
     let add _ parts set =

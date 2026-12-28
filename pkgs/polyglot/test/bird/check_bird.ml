@@ -314,11 +314,11 @@ let binding schema cases =
 
 let dependencies rendered =
   let callee =
-    "function transit_cost(int link_cost) -> int {\nreturn (link_cost + 1);\n}"
+    "function transit_cost(int link_cost) -> int {\nreturn link_cost + 1;\n}"
   in
   let caller =
     "function adjusted_med(int link_cost) -> int {\n\
-     return (transit_cost(link_cost) + 10);\n\
+     return transit_cost(link_cost) + 10;\n\
      }"
   in
   let filter = "filter set_med {\nbgp_med = adjusted_med(4);\naccept;\n}" in
@@ -402,17 +402,6 @@ let () =
        let shadow = item "root.define" [ "name", `String word; "value", `Int 1 ] in
        invalid (doc "root" [ shadow; peer [ item ("bgp." ^ option) [] ] ]))
     [ "aware", "graceful-restart-aware"; "graceful", "bfd-graceful" ];
-  let metric = `Assoc [ "attribute", `String "bgp_med" ] in
-  let read =
-    item
-      "root.function"
-      [ "name", `String "read_metric"
-      ; "return", `String "int"
-      ; "exec", `List [ `Assoc [ "return", metric ] ]
-      ]
-  in
-  let shadow = item "root.define" [ "name", `String "bgp_med"; "value", `Int 23 ] in
-  invalid (doc "root" [ shadow; read ]);
   let bgp ?name ?parent kind body =
     let field key = function
       | None -> []
@@ -643,6 +632,7 @@ let () =
      :: "special"
      :: "numbered"
      :: "aliases"
+     :: "text"
      :: fields);
   let output name = Yojson.Safe.Util.(member name renders |> to_string) in
   let anonymous = item "root.anonymous-protocol-device" [ "body", `List [] ] in
@@ -906,11 +896,11 @@ let () =
   dependencies Yojson.Safe.Util.(member "dependencies" renders |> to_string);
   let adjusted_med =
     {|
-function adjusted_med(int base_med; int link_cost) -> int {
-int total_med;
-total_med = (base_med + link_cost);
-total_med = (total_med + bgp_med);
-return (total_med / 2);
+function adjusted_med(int base_med; int link_cost) -> int
+int total_med; {
+total_med = base_med + link_cost;
+total_med = total_med + bgp_med;
+return total_med / 2;
 }
 |}
     |> String.trim
@@ -930,18 +920,19 @@ return (total_med / 2);
     "set_med"
     (lines [ "- F_ACCEPT 15"; "0 F_ACCEPT 15"; "7 F_ACCEPT 15"; "8 F_ACCEPT 15" ])
     (output "dependencies");
+  let command text = value "instruction.command" (`String text) in
   let constant =
     item
       "root.function"
       [ "name", `String "maxval"
       ; "return", `String "int"
-      ; "exec", `List [ `Assoc [ "return", `Int 4294967295 ] ]
+      ; "exec", `List [ command "return 4294967295;" ]
       ]
   in
   let drop =
     item
       "root.filter"
-      [ "name", `String "drop_route"; "exec", `List [ `String "reject" ] ]
+      [ "name", `String "drop_route"; "exec", `List [ command "reject;" ] ]
   in
   check
     "constant"
@@ -1002,5 +993,5 @@ return (total_med / 2);
     [ file [ "neighbor 192.0.2.11 as 64514;"; "hold time 30;"; delay; "passive on;" ]
     ; file [ remote; "hold time 30;"; "error wait time 60, 5;"; "passive on;" ]
     ];
-  print_endline "BIRD passed peer, channel, program, ordering and mutation tests"
+  print_endline "BIRD passed peer, channel, function, ordering and mutation tests"
 ;;

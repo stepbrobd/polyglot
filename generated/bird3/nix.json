@@ -467,9 +467,7 @@
       "declaration": { "inline": "value" }
     }
   },
-  "instruction": {
-    "fields": { "command": { "inline": "value" }, "var": {} }
-  },
+  "instruction": { "fields": { "command": { "inline": "value" } } },
   "kernel": {
     "fields": {
       "kernel-table": { "inline": "value" },
@@ -805,9 +803,7 @@
         "inline": "body"
       },
       "function": {},
-      "syntax-function": { "path": [ "syntax", "function" ] },
       "filter": {},
-      "syntax-filter": { "path": [ "syntax", "filter" ] },
       "template-direct": {
         "path": [ "template", "direct" ],
         "inline": "body"

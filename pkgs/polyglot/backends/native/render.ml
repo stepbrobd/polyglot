@@ -11,7 +11,12 @@ and occurrence spell { form; args; _ } =
     | value, Optional_arg { prefix; suffix; _ } -> prefix ^ argument spell value ^ suffix
     | value, _ -> argument spell value
   in
-  Syntax.template form.emit slot
+  List.map
+    (function
+      | Polyglot.Schema.Literal s -> s
+      | Argument key -> slot key)
+    form.emit
+  |> String.concat ""
 
 and argument spell = function
   | Boolean { value; yes; no } -> if value then yes else no
@@ -27,8 +32,5 @@ and argument spell = function
     String.concat
       separator
       (List.map (fun entry -> occurrence spell entry ^ terminator) entries)
-  | Parameters { spec; body } -> Syntax.parameters spell spec body
-  | Locals { spec; body } -> Syntax.locals spell spec body
-  | Commands { spec; body } -> Syntax.commands spell spec body
   | Omitted -> ""
 ;;

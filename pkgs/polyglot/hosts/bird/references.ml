@@ -1,47 +1,6 @@
 open Polyglot
 open Document
 
-let program at lookup literal { spec; body } =
-  let place = function
-    | Program.Local _ -> ()
-    | Attribute name -> literal at name
-  in
-  let rec expression : Program.expression -> unit = function
-    | Call (name, args) ->
-      if List.mem name body.parameters || List.mem name body.locals
-      then Source.fail "%s calls local variable %s" at name;
-      let fn = lookup at name in
-      let check fn =
-        match fn.form.name, List.assoc_opt "exec" fn.args with
-        | "function", Some (Commands { body; _ }) ->
-          if List.compare_lengths body.parameters args <> 0
-          then Source.fail "%s calls %s with the wrong number of arguments" at name
-        | _ -> Source.fail "%s requires a function named %s" at name
-      in
-      Option.iter check fn;
-      List.iter expression args
-    | Binary (_, left, right) ->
-      expression left;
-      expression right
-    | Read target -> place target
-    | Number _ -> ()
-  in
-  List.iter
-    (function
-      | Program.Assign (target, expr) ->
-        place target;
-        expression expr
-      | Return_value expr ->
-        List.iter
-          (function
-            | Schema.Literal s -> literal at s
-            | Argument _ -> ())
-          spec.return_value;
-        expression expr
-      | Exit key -> literal at (List.assoc key spec.exits))
-    body.commands
-;;
-
 (* IPv4 uses mapped IPv6 addresses, so even 0.0.0.0 is nonzero *)
 let nonzero ip =
   not
@@ -140,12 +99,12 @@ let declarations doc =
   (* the first word after a dot belongs to the method scope *)
   let rec phrase at = function
     | [] -> ()
-    | { Schema.terminal = None; spelling = "." } :: _ :: tail -> phrase at tail
-    | { terminal; spelling } :: tail ->
-      (match terminal, tail with
+    | { Schema.symbol = None; spelling = "." } :: _ :: tail -> phrase at tail
+    | { symbol; spelling } :: tail ->
+      (match symbol, tail with
        | None, _ -> if Re.execp identifier spelling then keyword at spelling
        | Some "CF_SYM_UNDEFINED", _ -> Hashtbl.replace bound (unquote spelling) ()
-       | Some "CF_SYM_KNOWN", { terminal = None; spelling = "(" } :: _ ->
+       | Some "CF_SYM_KNOWN", { symbol = None; spelling = "(" } :: _ ->
          known at ~called:true (unquote spelling)
        | Some "CF_SYM_KNOWN", _ -> known at ~called:false (unquote spelling)
        | Some _, _ -> ());
@@ -183,9 +142,8 @@ let declarations doc =
       | Series { entries; _ }, Series { scope; _ } ->
         let visit entry =
           check_arguments entry;
-          (* an initializer is scanned before the new variable is bound *)
           match scope, List.assoc_opt "name" entry.args with
-          | ("parameter" | "instruction"), Some (Identifier name) -> bind entry.at name
+          | "parameter", Some (Identifier name) -> bind entry.at name
           | _ -> ()
         in
         List.iter visit entries
@@ -193,18 +151,6 @@ let declarations doc =
         if List.mem nested.scope.id [ "channel"; "bgp.channel"; "bgp.flow" ]
         then List.iter (check_table item.form.name) nested.items;
         List.iter check_arguments nested.items
-      | (Parameters p | Locals p), _ ->
-        let formals =
-          match value with
-          | Parameters _ -> p.body.parameters
-          | _ -> p.body.locals
-        in
-        List.iter
-          (fun name ->
-             keyword at p.spec.scalar;
-             bind at name)
-          formals
-      | Commands p, _ -> program at lookup literal p
       | _ -> ()
     in
     check (List.assoc slot item.form.args)

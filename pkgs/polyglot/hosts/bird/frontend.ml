@@ -9,7 +9,8 @@ let read ?major dir =
     let evidence = Evidence.read source in
     let spell = Terminals.read source prepared evidence in
     let grammar, excluded = Language.project prepared spell in
-    let grammar, program, resolve, scopes =
+    let grammar = { grammar with text = evidence.lexer.text } in
+    let grammar, resolve, scopes =
       Recipe.project source prepared manual evidence grammar
     in
     ( Schema.
@@ -26,7 +27,6 @@ let read ?major dir =
               ; quote = Some "'"
               }
         ; grammar = Some grammar
-        ; program = Some program
         ; resolve
         ; scopes
         ; excluded

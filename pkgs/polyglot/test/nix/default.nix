@@ -305,5 +305,4 @@ assert lib.all (v: rejects (file.render v)) [
   { group = [{ name = "g"; body = pairs 1; }]; }
 ];
 assert import ./order.nix { inherit lib runtime form slot rejects; };
-assert import ./syntax.nix { inherit lib runtime form slot origin rejects; };
-import ./program.nix { inherit lib runtime form slot rejects; }
+import ./syntax.nix { inherit lib runtime form slot origin rejects; }

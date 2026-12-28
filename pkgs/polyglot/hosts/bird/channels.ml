@@ -275,7 +275,7 @@ let policies build (evidence : Evidence.t) read =
       "filter"
       "FILTER"
       (Functions.filter_ref build @ evidence.bounds)
-      (Symbol [ "root.filter"; "root." ^ Declarations.id Filter ])
+      (Symbol [ "root." ^ Declarations.id Filter ])
   in
   let inline =
     branch

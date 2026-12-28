@@ -28,7 +28,6 @@ let table rows =
 let fixture ?original ?(keywords = "") lines =
   let source = Option.value ~default:lines original in
   { Build.rules = List.map (fun r -> r, true) (parse lines)
-  ; initial_actions = []
   ; sources = [ "proto/bgp/config.Y", Array.of_list (String.split_on_char '\n' source) ]
   ; constants = (table keywords).constants
   ; keywords = (table keywords).keywords
@@ -504,14 +503,7 @@ let capabilities () =
   assert (named (fixture "filter: symbol_known;") = "symbol_known");
   assert (named (fixture "filter: CF_SYM_KNOWN;") = "CF_SYM_KNOWN");
   rejects [ "ambiguous"; "named filter" ] (fun () ->
-    named (fixture "filter: symbol_known | CF_SYM_KNOWN;"));
-  let registration = "bgp_register_attrs(void)" in
-  let direct = fixture "dynamic_attr: BGP_MED;" in
-  let indirect = fixture "lvalue: CF_SYM_KNOWN;" in
-  assert (Functions.grammar_med direct "");
-  assert (not (Functions.grammar_med indirect registration));
-  rejects [ "missing"; "MED" ] (fun () -> Functions.grammar_med indirect "");
-  rejects [ "ambiguous"; "MED" ] (fun () -> Functions.grammar_med direct registration)
+    named (fixture "filter: symbol_known | CF_SYM_KNOWN;"))
 ;;
 
 let keywords () =
@@ -559,7 +551,7 @@ let keywords () =
     ("NUM", Schema.Pattern "[0-9]+") :: List.map (fun op -> op, Schema.Fixed op) operators
   in
   let pattern =
-    match Terminals.fragment { tokens; rules = [] } with
+    match Terminals.fragment { tokens; rules = []; text = None } with
     | Lexeme pattern -> pattern
     | _ -> Alcotest.fail "missing token pattern"
   in
@@ -604,17 +596,6 @@ let copy_hook () =
   reject ".copy_config = pick(),";
   reject ".copy_config = one,\n.copy_config = two,";
   reject "#if 0\n.copy_config = disabled,\n#endif"
-;;
-
-let initializer_action () =
-  let build = fixture "dynamic_attr: BGP_MED;" in
-  let read build = Functions.initialization (Source.create "fixture") build in
-  write "conf/confbase.Y" "%start config";
-  rejects [ "unreviewed"; "%initial-action" ] (fun () -> read build);
-  write "conf/confbase.Y" "%initial-action { other(); }";
-  rejects [ "does not match"; "conf/confbase.Y" ] (fun () -> read build);
-  rejects [ "unreviewed"; "%initial-action" ] (fun () ->
-    read { build with initial_actions = [ 1, "other();" ] })
 ;;
 
 let alternatives () =
@@ -741,7 +722,6 @@ let () =
         ; case "protocol copy hook" copy_hook
         ; case "shared release evidence" evidence
         ; case "MED evidence" capabilities
-        ; case "filter initialization" initializer_action
         ; case "keywords and dummy token" keywords
         ; case "projected alternatives" alternatives
         ; case "pre-projection inventory" inventory

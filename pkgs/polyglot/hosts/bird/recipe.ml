@@ -4,37 +4,11 @@ open Schema
 
 let uint32 = Integer Scalars.uint32
 
-let program ~bgp =
-  let infix symbol nonzero =
-    { emit =
-        [ Literal "("; Argument "left"; Literal symbol; Argument "right"; Literal ")" ]
-    ; nonzero
-    }
-  in
-  let parameter = [ Argument "type"; Literal " "; Argument "name" ] in
-  { scalar = "int"
-  ; minimum = 0L
-  ; maximum = 4294967295L
-  ; operators = [ "plus", infix " + " false; "divide", infix " / " true ]
-  ; attributes = (if bgp then [ "bgp_med", { optional = true; writable = true } ] else [])
-  ; parameter
-  ; parameter_sep = "; "
-  ; local = parameter @ [ Literal ";\n" ]
-  ; assign = [ Argument "target"; Literal " = "; Argument "value"; Literal ";" ]
-  ; return_value = [ Literal "return "; Argument "value"; Literal ";" ]
-  ; exits = [ "accept", "accept;"; "reject", "reject;" ]
-  ; call = [ Argument "name"; Literal "("; Argument "args"; Literal ")" ]
-  ; call_sep = ", "
-  ; statement_sep = "\n"
-  }
-;;
-
 let project source build docs (evidence : Evidence.t) grammar =
   Limits.check_guards build;
   let manual = Manual.lookup docs in
   let identifier = Schema.identifier () in
   let bgp = Build.has_bgp build.Build.rules in
-  let program = program ~bgp in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let integer = Scalars.integer_expression build evidence in
@@ -319,47 +293,11 @@ let project source build docs (evidence : Evidence.t) grammar =
       rules = grammar.rules @ table_rules @ common_rules @ bgp_rules @ List.concat extra
     }
   in
-  let syntax, functions, filters = Functions.read source build ~evidence ~manual in
+  let syntax = Functions.read build evidence in
   let constant, function_syntax, filter_syntax, helpers =
     Declarations.derive build evidence syntax ~manual ~root
   in
-  let definition name origins review fields header finish =
-    form
-      ~identity:"name"
-      ~cardinality:Many
-      ~review
-      ~docs:(manual ("opt-" ^ name))
-      ~origins:(origins @ root)
-      name
-      ([ "name", identifier ] @ fields @ [ "vars", Locals; "exec", Commands finish ])
-      ([ Literal (name ^ " "); Argument "name" ]
-       @ header
-       @ [ Literal " {\n"; Argument "vars"; Argument "exec"; Literal "\n}" ])
-  in
-  let fn =
-    definition
-      "function"
-      functions
-      ("Parameters are positional. Initialize each local before reading it and end with \
-        return."
-       ^ if bgp then " Reading an absent bgp_med can fail at runtime." else "")
-      [ "args", Parameters; "return", Enum [ program.scalar ] ]
-      [ Literal "("; Argument "args"; Literal ") -> "; Argument "return" ]
-      Return
-  in
-  let filter =
-    definition
-      "filter"
-      filters
-      ((if bgp then "Assignments to bgp_med modify the current route. " else "")
-       ^ "End with accept or reject. BIRD resolves function names and checks call arity."
-      )
-      []
-      []
-      Decision
-  in
   ( grammar
-  , program
   , resolve
   , [ { id = "root"
       ; forms =
@@ -368,7 +306,7 @@ let project source build docs (evidence : Evidence.t) grammar =
           @ [ declarations; splice ]
           @ tables
           @ devices
-          @ [ fn; function_syntax; filter; filter_syntax ]
+          @ [ function_syntax; filter_syntax ]
           @ protocols
           @ peers
           @ device_defaults

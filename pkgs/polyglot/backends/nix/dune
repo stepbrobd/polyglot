@@ -10,7 +10,6 @@
   (file presentations/bird/calls.nix)
   (file presentations/bird/names.nix)
   (file presentations/bird/resolve.nix)
-  (file program.nix)
   (file syntax.nix)
   (file constructors.nix)
   (file runtime.nix)))

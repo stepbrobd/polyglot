@@ -5,7 +5,40 @@ type t =
   { source : Polyglot_flex.t
   ; punctuation : Re.re * Schema.origin
   ; operators : (string * string * Schema.origin) list
+  ; text : Schema.text option
   }
+
+(* only strings and comments hide a brace or separator. An included file could contain
+   anything, and an unterminated string or comment would reach past the text *)
+let native (source : Polyglot_flex.t) =
+  let enter = Re.Perl.compile_pat {|\bBEGIN\(([A-Z]+)\)|} in
+  let transition r =
+    Re.all enter (Polyglot_c.active r.action)
+    |> List.map (fun m -> r.pattern, Re.Group.get m 1)
+  in
+  if
+    List.sort compare (List.concat_map transition source.rules)
+    = List.sort
+        compare
+        [ {|^{WHITE}*include{WHITE}*\"|}, "INCLUDE"
+        ; {|<INCLUDE>[^"\n]+["]{WHITE}*;|}, "INITIAL"
+        ; {|[']|}, "APOSTROPHED"
+        ; {|<APOSTROPHED>[']|}, "INITIAL"
+        ; {|["]|}, "QUOTED"
+        ; {|<QUOTED>["]|}, "INITIAL"
+        ; "#", "COMMENT"
+        ; {|<COMMENT>\n|}, "INITIAL"
+        ; {|\/\*|}, "CCOMM"
+        ; {|<CCOMM>\*\/|}, "INITIAL"
+        ; {|<CLI>(.|\n)|}, "INITIAL"
+        ]
+  then
+    Some
+      { Schema.skip = "\"[^\"\n]*\"|#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
+      ; stop = "[\"#]|/[*]|include[ \t]*\""
+      }
+  else None
+;;
 
 let read text =
   let source = Polyglot_flex.read ~path:Build.lexer_path text in
@@ -56,6 +89,7 @@ let read text =
   { source
   ; punctuation = punctuation, chars.origin
   ; operators = List.filter_map read source.rules
+  ; text = native source
   }
 ;;
 

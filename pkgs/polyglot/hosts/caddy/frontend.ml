@@ -327,7 +327,8 @@ let read dir =
       ]
     in
     let grammar =
-      { tokens = [ "IMPORT", Fixed "import" ]
+      { text = None
+      ; tokens = [ "IMPORT", Fixed "import" ]
       ; rules =
           [ "reserved", [ { tag = "IMPORT"; symbols = [ "IMPORT" ]; origin = reserved } ]
           ]
@@ -341,7 +342,6 @@ let read dir =
       ; root = "root"
       ; identifier = Some { pattern = "[][a-zA-Z0-9._/:*@+-]+"; quote = None }
       ; grammar = Some grammar
-      ; program = None
       ; resolve = None
       ; scopes
       ; excluded = gaps @ missing

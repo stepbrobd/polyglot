@@ -20,9 +20,6 @@ let
   resolver =
     if (schema.resolve or null) == null || scope != schema.root then null
     else resolvers.${schema.resolve} or (throw "Missing resolver for ${schema.resolve}");
-  program =
-    if (schema.program or null) == null then null
-    else import ./program.nix { inherit lib identifier spell template validTemplate; spec = schema.program; };
   syntax =
     if (schema.grammar or null) == null then null
     else import ./syntax.nix { inherit lib; inherit (schema) grammar; inputs = applications.inputs or { }; };
@@ -165,8 +162,7 @@ let
     variant = arg: variantType visited arg.scope;
     series = arg: types.listOf (variantType visited arg.scope);
     block = arg: scopes.${arg.scope}.type;
-  } // lib.optionalAttrs (program != null) program.kinds
-  // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
+  } // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
   argType = visited: arg:
     let base = (kinds visited).${arg.kind} arg; in
     if arg ? alternatives
@@ -210,7 +206,7 @@ let
       option = arg: mkOption ({
         type = if arg ? optional then types.nullOr (fieldType arg) else fieldType arg;
         description = "Argument `${arg.name}` of `${form.id}`." + contents arg;
-      } // (if arg ? optional then { default = null; } else program.defaults.${arg.kind} or { }));
+      } // (if arg ? optional then { default = null; } else { }));
       children = if inline == null then _: { } else scopes.${inline.scope}.options;
     in
     if inline != null && args == [ ] then fieldType inline
@@ -301,11 +297,10 @@ let
         builtins.isAttrs arg.optional
         && lib.all (key: builtins.elem key [ "prefix" "suffix" ] && builtins.isString arg.optional.${key})
           (builtins.attrNames arg.optional)
-        && !builtins.elem arg.kind [ "block" "parameters" "locals" "commands" ]
+        && arg.kind != "block"
         && arg.name != (form.identity or null)
       ))
       form.args
-    && (program == null || program.supports form.args)
     && validTemplate (map (arg: arg.name) form.args) form.emit
     || throw "Polyglot cannot interpret form ${form.id}";
   optionKey = key: !builtins.elem key [ "_module" "_type" ];
@@ -331,7 +326,7 @@ let
     + lib.optionalString (links != [ ]) ("\n\n" + lib.concatStringsSep " | " links);
   contents = arg:
     if arg != null && arg.kind == "syntax" then
-      "\n\nUse a `${arg.start}` syntax tree. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences. Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
+      "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace any nonterminal in a tree. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences. Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
     else
       lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
         ("\n\n" + describe (only arg.scope));
@@ -375,9 +370,7 @@ let
     else if arg.kind == "series" then map (choice arg.scope) value
     else value;
   lowerArg = arg: value:
-    # builtins.toJSON treats outPath and __toString as coercions in a local name map
-    if arg.kind == "locals" then lib.mapAttrsToList (name: type: { inherit name type; }) value
-    else projectArg (scope: scope.lower) lowerChoice arg value;
+    projectArg (scope: scope.lower) lowerChoice arg value;
   declaredArg = projectArg (scope: scope.declared)
     (id:
       if only id != null then declaredPayload (only id)
@@ -426,10 +419,9 @@ let
     let
       form = byId.${item.form};
       inherit (item) args;
-      code = if program == null then { } else program.render form.args args;
       slot = arg:
         if args ? ${arg.name} then
-          code.${arg.kind} or ((arg.optional.prefix or "") + emitScalar arg args.${arg.name} + (arg.optional.suffix or ""))
+          (arg.optional.prefix or "") + emitScalar arg args.${arg.name} + (arg.optional.suffix or "")
         else "";
     in
     lib.warnIf (service && form ? notice) "${form.id} ${form.notice}" (template form.emit (byName slot form.args));
@@ -621,7 +613,7 @@ let
           indices = map (item: item.index) items;
           order =
             if id == scope && presentation ? order
-            then presentation.order { inherit lib byId items syntax; spec = schema.program or null; }
+            then presentation.order { inherit lib byId items syntax; }
             else indices;
           keeps = select:
             let chosen = builtins.filter (i: select (builtins.elemAt items i)) order; in
@@ -651,7 +643,7 @@ let
       declared = if merged == null then null else selected.declared merged;
       items = if merged == null then [ ] else selected.lower merged;
       text = emitItems items;
-      # program and derivation checks run during emission
+      # derivation checks run during emission
       document = builtins.seq text { inherit scope items; };
     in
     { inherit declared document text; }
@@ -660,7 +652,7 @@ let
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
 assert builtins.isInt schema.format && schema.format == 7 || throw "Polyglot requires schema format 7";
-assert (if names == null then program == null else
+assert names == null || (
 builtins.match names.pattern "" == null &&
   (!(names ? quote) || builtins.match "[!-~]" names.quote != null))
   || throw "Invalid identifier syntax";
