@@ -87,19 +87,19 @@ let
         || throw "Native text for ${name} must complete its strings, comments and braces, without an include or a separator that ends the declaration";
       { word = tree; symbol = name; inherit next; }
     else
-    let
-      keys = attrNames tree;
-      tag = builtins.head keys;
-      children = tree.${tag};
-      rule = rules.${name}.${tag};
-    in
-    assert isAttrs tree && length keys == 1
-      || throw "Expected one production tag${lib.optionalString (opaque != null) " or native text"} for ${name}";
-    assert rules ? ${name} || throw "Unknown grammar rule ${name}";
-    assert rules.${name} ? ${tag} || throw "Unknown production '${tag}' for ${name}";
-    assert isList children && length children == rule.arity
-      || throw "Expected ${toString rule.arity} children for ${name} production '${tag}'";
-    builtins.foldl' (rest: part: part children rest) next rule.parts;
+      let
+        keys = attrNames tree;
+        tag = builtins.head keys;
+        children = tree.${tag};
+        rule = rules.${name}.${tag};
+      in
+      assert isAttrs tree && length keys == 1
+        || throw "Expected one production tag${lib.optionalString (opaque != null) " or native text"} for ${name}";
+      assert rules ? ${name} || throw "Unknown grammar rule ${name}";
+      assert rules.${name} ? ${tag} || throw "Unknown production '${tag}' for ${name}";
+      assert isList children && length children == rule.arity
+        || throw "Expected ${toString rule.arity} children for ${name} production '${tag}'";
+      builtins.foldl' (rest: part: part children rest) next rule.parts;
 
   # a single pending suffix visits left-recursive lists without nesting Nix calls
   steps = name: tree: builtins.genericClosure {

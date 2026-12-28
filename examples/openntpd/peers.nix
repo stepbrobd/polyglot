@@ -4,7 +4,7 @@
     {
       server = {
         address = "192.0.2.10";
-        options = [{ weight = 3; } { trusted = { }; }];
+        options = [{ weight = 3; } { trusted = true; }];
       };
     }
     { query = "2001:db8::1"; }

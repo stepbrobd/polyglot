@@ -185,7 +185,7 @@ let
   changes = [
     { hold-time = 31; }
     { hold-time = 32; }
-    { direct = { }; }
+    { direct = true; }
     { multihop = 3; }
     { start-delay-time = 10; }
     { connect-delay-time = 20; }
@@ -247,17 +247,17 @@ assert root.render (root.eval [ upstream transit6 ]).declared == inherited;
 assert bgp.render { connect-delay-time = 20; } == "connect delay time 20;";
 assert rejects (evaluate bgp [{ settings.start-delay-time = 10; } { settings.connect-delay-time = 20; }]);
 assert rejects (peer { start-delay-time = 10; connect-delay-time = 20; });
-assert rejects (peer { direct = { }; multihop = 2; });
-assert rejects (peer { direct = { }; updates = [{ multihop = 3; }]; });
+assert rejects (peer { direct = true; multihop = 2; });
+assert rejects (peer { direct = true; updates = [{ multihop = 3; }]; });
 assert rejects (peer { updates = [{ hold-time = 2; }]; });
 assert rejects (peer { updates = [{ hold-time.symbol = "MISSING"; }]; });
 assert rejects (peer { updates = [{ hold-time = 10; multihop = 3; }]; });
 assert rejects (peer { updates = [{ ipv4 = { }; }]; });
 assert evaluate bgp [
   { settings.updates = [{ multihop = 3; }]; }
-  { settings.updates = lib.mkBefore [{ direct = { }; }]; }
+  { settings.updates = lib.mkBefore [{ direct = true; }]; }
 ] == "direct;\nmultihop 3;";
-assert bgp.render { multihop-default = { }; } == "multihop;";
+assert bgp.render { multihop-default = true; } == "multihop;";
 assert bgp.render { updates = [{ local-as = 64512; } { local-as = 64513; }]; }
   == "local as 64512;\nlocal as 64513;";
 assert bgp.render { send-hold-time = 2147483647; } == "send hold time 2147483647;";
@@ -331,7 +331,7 @@ assert root.render (chained // { order = [{ protocol.bgp = "edge"; } { filter = 
   == "define INTERVAL = 30;\ntemplate bgp base {\nhold time INTERVAL;\n}\ntemplate bgp middle from base {\n\n}\n"
   + "protocol bgp edge from middle {\nlocal as 64512;\nneighbor 192.0.2.11 as 64513;\n}\nfilter discard {\nreject;\n}";
 assert rejects (root.render (chained // { order = [{ protocol.bgp = "edge"; } { template.bgp = "base"; }]; }));
-assert evaluate bgp [{ settings.multihop = lib.mkDefault 2; } { settings.direct = { }; }] == "direct;";
+assert evaluate bgp [{ settings.multihop = lib.mkDefault 2; } { settings.direct = true; }] == "direct;";
 assert conditional.document == (root.eval (lib.reverseList filters)).document;
 assert rejects (root.render (removeAttrs borrowed [ "include" ]));
 # a declaration in the document still has to precede its users and have the right kind
@@ -385,9 +385,9 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { define.on = 0; protocol.bgp.campus.disabled = true; }
   { define.off = 1; anonymous.template.bgp = [{ updates = [{ disabled = false; }]; }]; }
   { define.off = 1; template.ospf.core.ecmp-limit = { enabled = false; limit = 22; }; }
-  { define.aware = 0; template.bgp.edge.graceful-restart-aware = { }; }
-  { define.aware = 1; template.ospf.core.graceful-restart-aware = { }; }
-  { define.graceful = 0; template.bgp.edge.bfd-graceful = { }; }
+  { define.aware = 0; template.bgp.edge.graceful-restart-aware = true; }
+  { define.aware = 1; template.ospf.core.graceful-restart-aware = true; }
+  { define.graceful = 0; template.bgp.edge.bfd-graceful = true; }
   { protocol.device.links = { }; anonymous.protocol.device = { }; }
   { template.device.links = { }; protocol.device.ports = { }; }
   { protocol.bgp.transit6.from = "unknown"; }
@@ -503,7 +503,7 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
         };
         settings.template.direct.local_net = {
           vrf = "lab";
-          vrf-default = { };
+          vrf-default = true;
           order = [ "vrf" "vrf-default" ];
         };
       }
@@ -528,12 +528,12 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   keywords = evaluate root [{ settings = base; }
     {
       settings.template.bgp.edge_session.updates = [
-        { direct = { }; }
-        { multihop-default = { }; }
-        { allow-local-as-default = { }; }
-        { graceful-restart-aware = { }; }
-        { long-lived-graceful-restart-aware = { }; }
-        { bfd-graceful = { }; }
+        { direct = true; }
+        { multihop-default = true; }
+        { allow-local-as-default = true; }
+        { graceful-restart-aware = true; }
+        { long-lived-graceful-restart-aware = true; }
+        { bfd-graceful = true; }
       ];
     }];
   copyTemplate = (copyAs "template").text;

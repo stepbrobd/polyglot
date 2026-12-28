@@ -75,7 +75,7 @@ let
     variant =
       if lib.length schema.scopes.${arg.scope} > 1 && (all arg.scope) ? endpoint
       then { inherit (all arg.scope) endpoint; }
-      else (all arg.scope).endpoint or (if arg.scope == "update" then { local = { }; } else { text = host; });
+      else (all arg.scope).endpoint or (if arg.scope == "update" then { local = true; } else { text = host; });
     series = (series name).${arg.scope};
     block = all arg.scope;
   }.${arg.kind};
@@ -89,6 +89,7 @@ let
       args = lib.listToAttrs (map (a: lib.nameValuePair a.name (value name a)) required);
       body =
         if name == "continue" then { file = builtins.toFile "next.inc" "include"; tail = [{ text = "/dev/null"; }]; }
+        else if f.args == [ ] then true
         else if inline == null then args else if builtins.length required == 1
         then args.${inline} else args.${inline} // removeAttrs args [ inline ];
     in

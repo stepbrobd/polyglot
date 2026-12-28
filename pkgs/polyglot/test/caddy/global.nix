@@ -10,7 +10,7 @@ let
     auto_https = args [ "off" ];
     cert_issuer = [ (args [ "internal" ]) ];
     cert_lifetime = "24h";
-    debug = { };
+    debug = true;
     default_bind = [ (args [ "127.0.0.1" ]) ];
     default_sni = "localhost";
     dns = args [ "http" ];
@@ -23,7 +23,7 @@ let
     http_port = 8080;
     https_port = 8443;
     key_type = "ed25519";
-    local_certs = { };
+    local_certs = true;
     log = [ (args [ "default" ]) ];
     metrics = { };
     ocsp_interval = "10m";
@@ -37,7 +37,7 @@ let
     renewal_window_ratio = args [ "0.3" ];
     servers = [{ block = [{ name = "protocols"; args = [ "h1" "h2" ]; }]; }];
     shutdown_delay = "1s";
-    skip_install_trust = { };
+    skip_install_trust = true;
     storage = args [ "file_system" ] // { block = [{ name = "root"; args = [ "/data" ]; }]; };
     storage_check = args [ "off" ];
     storage_clean_interval = args [ "off" ];

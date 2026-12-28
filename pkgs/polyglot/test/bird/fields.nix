@@ -67,7 +67,8 @@ let
             variant.ms = 10;
           }.${arg.kind};
           value =
-            if builtins.length f.args == 1 then argument (builtins.head f.args)
+            if f.args == [ ] then true
+            else if builtins.length f.args == 1 then argument (builtins.head f.args)
             else builtins.listToAttrs (map (arg: lib.nameValuePair arg.name (argument arg)) f.args);
         in
         {

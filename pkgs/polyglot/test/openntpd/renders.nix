@@ -27,9 +27,9 @@ let
     { constraint = { url = "https://192.0.2.10/time"; addresses = [ "server" ]; }; }
     (testServer { weight = 0; })
     (testServer { weight = 11; })
-    (testServer { trusted = true; })
+    (testServer { trusted = false; })
     (testServer { trusted = { unknown = "x"; }; })
-    (testServer { weight = 3; trusted = { }; })
+    (testServer { weight = 3; trusted = true; })
     (testServer { stratum = 2; })
     (testSensor { refid = ""; })
     (testSensor { refid = "ABCDE"; })
@@ -47,7 +47,7 @@ let
     {
       server = {
         address = "192.0.2.1";
-        options = [{ weight = 1; } { trusted = { }; } { weight = 10; }];
+        options = [{ weight = 1; } { trusted = true; } { weight = 10; }];
       };
     }
     { query = "2001:db8::1"; }
@@ -62,7 +62,7 @@ let
           { stratum = 1; }
           { stratum = 15; }
           { weight = 5; }
-          { trusted = { }; }
+          { trusted = true; }
         ];
       };
     }

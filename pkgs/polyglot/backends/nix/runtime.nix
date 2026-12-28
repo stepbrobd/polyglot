@@ -212,7 +212,8 @@ let
       } // (if arg ? optional then { default = null; } else { }));
       children = if inline == null then _: { } else scopes.${inline.scope}.options;
     in
-    if inline != null && args == [ ] then fieldType inline
+    if form.args == [ ] then types.enum [ true ]
+    else if inline != null && args == [ ] then fieldType inline
     else submodule (evaluated: byName option args // children evaluated);
 
   # each decision belongs to a known form and cannot override its semantics
@@ -339,7 +340,10 @@ let
       payload = payloadType [ ] form;
       copied = types.addCheck types.raw (v: builtins.isAttrs v && builtins.isFunction (v.__functor or null));
       item = if calls ? ${form.id} then types.coercedTo copied (v: removeAttrs v [ "__functor" ]) payload else payload;
-      field = if repeated form then types.listOf item else item;
+      field =
+        if repeated form then types.listOf item
+        else if form.args == [ ] then types.bool
+        else item;
       keyed = form.identity != null;
       key = lib.findFirst (arg: arg.name == form.identity) null form.args;
     in
@@ -347,6 +351,7 @@ let
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
       description = describe form + contents (payloadFields form).inline
+        + lib.optionalString (form.args == [ ] && !repeated form) "\n\nFalse leaves the statement out. It does not undo an inherited setting."
         + lib.optionalString (calls ? ${form.id}) ("\n\n" + calls.${form.id}.description);
     } // lib.optionalAttrs keyed {
       apply = instances:
@@ -386,7 +391,7 @@ let
       headers = byName (arg: declaredArg arg value.${arg.name}) present;
       body = declaredArg inline value;
     in
-    builtins.seq value (if inline == null then headers else if args == [ ] then body else headers // body);
+    builtins.seq value (if form.args == [ ] then value else if inline == null then headers else if args == [ ] then body else headers // body);
   lower = form: identity: value:
     let
       get = arg:
@@ -535,8 +540,11 @@ let
       spellings = lib.mapAttrs
         (_: group: map (f: f.path) group ++ lib.unique (map (f: [ f.sequence ]) (builtins.filter (f: f ? sequence) group)))
         named;
+      # a statement without arguments is only written when it is true
+      switches = map (form: form.path) (builtins.filter (form: form.args == [ ]) forms);
+      unset = path: value: value == null || value == false && builtins.elem path switches;
       writesTo = dest: path: value:
-        value != null && (!isSequence path || lib.any (entry: (ordered (builtins.head path) entry).form.assigns == dest) value);
+        !(unset path value) && (!isSequence path || lib.any (entry: (ordered (builtins.head path) entry).form.assigns == dest) value);
       isSequence = path: builtins.length path == 1 && groups ? ${builtins.head path};
       # a definition with higher priority also replaces other spellings of its destination
       replaced = evaluated: lib.mapAttrs
@@ -563,8 +571,8 @@ let
       };
       drops = merged: dest: path: builtins.elem path merged._replaced.${dest};
       get = merged: form:
-        if form ? assigns && drops merged form.assigns form.path then null
-        else lib.getAttrFromPath form.path merged;
+        let value = lib.getAttrFromPath form.path merged; in
+        if form ? assigns && drops merged form.assigns form.path || unset form.path value then null else value;
       getSequence = merged: name: lib.mapNullable
         (builtins.filter (entry: !drops merged (ordered name entry).form.assigns [ name ]))
         merged.${name};
@@ -658,8 +666,9 @@ let
 in
 assert builtins.isInt schema.format && schema.format == 7 || throw "Polyglot requires schema format 7";
 assert names == null || (
-builtins.match names.pattern "" == null &&
-  (!(names ? quote) || builtins.match "[!-~]" names.quote != null))
+  builtins.match names.pattern "" == null &&
+    (!(names ? quote) || builtins.match "[!-~]" names.quote != null)
+)
   || throw "Invalid identifier syntax";
 assert syntax == null || syntax.valid || throw "Invalid grammar";
 assert scopes ? ${scope} || throw "Unknown Polyglot scope ${scope}";

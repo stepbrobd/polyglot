@@ -108,7 +108,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       zone.primary."policy.test" = {
         file = "db";
         update-policy.rules = [
-          { grant = { identity = "client."; match.zonesub = { }; types = [ "A(2)" "AAAA" ]; }; }
+          { grant = { identity = "client."; match.zonesub = true; types = [ "A(2)" "AAAA" ]; }; }
           { deny = { identity = "client."; match.self = "."; }; }
         ];
       };
@@ -133,7 +133,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       }];
       dnssec-policy.example.keys = [{
         role = "csk";
-        storage.directory = { };
+        storage.directory = true;
         lifetime = "P365D";
         algorithm = "RSASHA256";
         tags = { lower = 100; upper = 65000; };
@@ -165,7 +165,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     staff = inspect staff;
     secondary = inspect secondary;
     cases = inspect {
-      logging.channel = [{ name = "duplicate"; stderr = { }; } { name = "duplicate"; null = { }; }];
+      logging.channel = [{ name = "duplicate"; stderr = true; } { name = "duplicate"; null = true; }];
       zone.primary."rules.test" = {
         file = "db";
         update-policy.rules = map
@@ -173,13 +173,13 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
             grant = {
               identity = "client.";
               match.${target.name} =
-                if target.name == "zonesub" then { } else if target.name == "wildcard" then "*.rules.test." else ".";
+                if target.name == "zonesub" then true else if target.name == "wildcard" then "*.rules.test." else ".";
             };
           })
           schema.scopes.target;
       };
       options = {
-        query-source.none = { };
+        query-source.none = true;
         forwarders = { addresses = [{ address = "192.0.2.1"; port = 0; }]; };
         fetch-quota-params = { frequency = 100; low = ".5"; high = "1."; discount = ".55"; };
       };
@@ -187,7 +187,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     sockets = inspect {
       options = {
         query-source.endpoint = { address = "*"; port = 1053; };
-        query-source-v6.none = { };
+        query-source-v6.none = true;
         notify-source-v6 = { address = "fe80::1%1"; port = 65535; };
         transfer-source = { address = "*"; port = "*"; };
       };
@@ -205,7 +205,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
           block = [
             [{ word = "type"; } { word = "primary"; }]
             [{ word = "file"; } { text = "file.db"; }]
-            [{ word = "allow-query"; } { block = [ [{ negate = { }; } { word = "192.0.2.0"; } { slash = { }; } { word = "24"; }] ]; }]
+            [{ word = "allow-query"; } { block = [ [{ negate = true; } { word = "192.0.2.0"; } { slash = true; } { word = "24"; }] ]; }]
           ];
         }];
       }];
@@ -227,7 +227,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       continue = [{
         open = [{ keyword = "options"; }];
         file = builtins.toFile "middle.inc" ''recursion no; }; acl "branch" {'';
-        tail = [{ word = "192.0.2.0"; } { slash = { }; } { word = "24"; }];
+        tail = [{ word = "192.0.2.0"; } { slash = true; } { word = "24"; }];
         close = [{ }];
       }];
     };
@@ -241,7 +241,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       continue = [
         {
           file = builtins.toFile "acl.inc" ''acl "staff" {'';
-          close = [{ before = [ [{ word = "192.0.2.0"; } { slash = { }; } { word = "24"; }] ]; }];
+          close = [{ before = [ [{ word = "192.0.2.0"; } { slash = true; } { word = "24"; }] ]; }];
         }
         {
           file = builtins.toFile "nested.inc" ''view "first" { zone "edge.test" { type primary;'';
@@ -338,7 +338,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         { server.address = "2001:db8::53"; }
       ];
     };
-    logging.channel = [{ name = "console"; stderr = { }; }];
+    logging.channel = [{ name = "console"; stderr = true; }];
     logging.category = [{ name = "default"; destinations = [ "console" ]; }];
     zone = secondary.zone // {
       stub."branch.test".primaries.addresses = [{ server.address = "192.0.2.2"; }];

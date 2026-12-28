@@ -163,8 +163,8 @@ assert lib.all (v: rejects (root.render v)) [
   { protocol.static.local_routes.from = "base_routes"; template.direct.base_routes = { }; }
   { template.direct.campus.from = "branch"; protocol.direct.branch.from = "campus"; }
   { template.ospfv2.core_v4.from = "upstream"; }
-  { protocol.static.fixed_routes = { vrf = "lab"; vrf-default = { }; }; }
-  { template.bgp.edge = { vrf = "lab"; vrf-default = { }; }; }
+  { protocol.static.fixed_routes = { vrf = "lab"; vrf-default = true; }; }
+  { template.bgp.edge = { vrf = "lab"; vrf-default = true; }; }
   { template.direct.campus.router-id = "2001:db8::1"; }
   { protocol.static.fixed_routes.ipv6-sadr.table = "master6"; }
 ];
@@ -232,7 +232,7 @@ assert lib.all (v: rejects (root.render v)) [
       local.as = 64512;
       neighbor = { address = "192.0.2.21"; as = 64513; };
       debug = "off";
-      vrf-default = { };
+      vrf-default = true;
     };
     template.bgp.fabric = {
       strict-bind = true;

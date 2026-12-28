@@ -24,7 +24,7 @@ let
     { site."localhost\n:8881" = [ ]; }
     { global.http_port = 65536; }
     { global.grace_period = "10s\nadmin off"; }
-    { global.debug = true; }
+    { global.debug = { }; }
     { global.option = [{ name = "http_port"; args = [ "8082" ]; }]; }
     { global.pki = [{ } { }]; }
     (site [{ proxy = { }; }])
@@ -34,7 +34,7 @@ let
   ] ++ map (value: site [{ method = value; }]) [ "" "one two" "one\nfs * two" "{test}" "\\" "#comment" "\"x\"" ];
   global_options = {
     global = {
-      debug = { };
+      debug = true;
       http_port = 8080;
       https_port = 8443;
       grace_period = "5s";
@@ -50,7 +50,7 @@ let
       email = "test@example.com";
       admin.args = [ "off" ];
       on_demand_tls.block = [{ name = "ask"; args = [ "https://example.com" ]; }];
-      local_certs = { };
+      local_certs = true;
       key_type = "ed25519";
     };
     site.":80" = [ ];
