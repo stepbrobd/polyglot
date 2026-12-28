@@ -99,7 +99,7 @@ let decode s =
 
 let defaults () =
   let omitted = decode {|{"steps":[{"return":1}]}|} |> get in
-  let explicit = decode {|{"inputs":[],"scratch":{},"steps":[{"return":1}]}|} |> get in
+  let explicit = decode {|{"inputs":[],"scratch":[],"steps":[{"return":1}]}|} |> get in
   let input doc = List.assoc "inputs" (List.hd doc.Document.items).args in
   (match input omitted, input explicit with
    | Document.Omitted, Parameters { body = { parameters = []; _ }; _ } -> ()
@@ -117,7 +117,7 @@ let ordered () =
     decode
       {|
     { "inputs": [{"name":"z","type":"num"},{"name":"a","type":"num"}],
-      "scratch": {"d":"num","c":"num"},
+      "scratch": [{"name":"d","type":"num"},{"name":"c","type":"num"}],
       "steps": [
         {"assign":["c",{"ratio":["a","z"]}]},
         {"assign":[{"attribute":"mark"},{"call":{"name":"f","args":["c",{"attribute":"seen"}]}}]},
@@ -128,7 +128,7 @@ let ordered () =
   Document.iter_programs visit document;
   Alcotest.(check string)
     "render"
-    "(num z, num a)\nnum c;\nnum d;\nc := a/z;\nmark := f(c; seen);\nyield mark/2;"
+    "(num z, num a)\nnum d;\nnum c;\nc := a/z;\nmark := f(c; seen);\nyield mark/2;"
     (Polyglot_native.Render.document document);
   let open Program in
   Alcotest.(check bool)
@@ -146,8 +146,9 @@ let invalid () =
   List.iter
     (fun s -> rejects (decode s))
     [ {|{"steps":[{"return":"x"}]}|}
+    ; {|{"scratch":[{"name":"x","type":"num"},{"name":"x","type":"num"}],"steps":[{"return":1}]}|}
     ; {|{"steps":[{"assign":["x",2]},{"return":"x"}]}|}
-    ; {|{"scratch":{"x":"num"},"steps":[{"assign":["x","x"]},{"return":"x"}]}|}
+    ; {|{"scratch":[{"name":"x","type":"num"}],"steps":[{"assign":["x","x"]},{"return":"x"}]}|}
     ; {|{"steps":[{"assign":[{"attribute":"seen"},1]},{"return":0}]}|}
     ; {|{"steps":[{"return":{"ratio":[2,0]}}]}|}
     ; {|{"steps":[{"return":10}]}|}
@@ -156,8 +157,8 @@ let invalid () =
     ; {|{"steps":[{"return":1,"return":2}]}|}
     ; {|{"steps":[{"return":{"call":{"name":"f","args":["x"]}}}]}|}
     ; {|{"steps":[{"return":{"attribute":"x"}}]}|}
-    ; {|{"scratch":{"seen":"num"},"steps":[{"return":1}]}|}
-    ; {|{"inputs":[{"name":"x","type":"num"}],"scratch":{"x":"num"},"steps":[{"return":"x"}]}|}
+    ; {|{"scratch":[{"name":"seen","type":"num"}],"steps":[{"return":1}]}|}
+    ; {|{"inputs":[{"name":"x","type":"num"}],"scratch":[{"name":"x","type":"num"}],"steps":[{"return":"x"}]}|}
     ; {|{"steps":["yes"]}|}
     ; {|{"steps":[]}|}
     ]

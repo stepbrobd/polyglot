@@ -469,6 +469,7 @@ let () =
      :: "copies"
      :: "routes"
      :: "names"
+     :: "locals"
      :: "numbered"
      :: "aliases"
      :: fields);

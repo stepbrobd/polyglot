@@ -422,6 +422,19 @@ assert lib.all invalid [
         };
       }
     ];
+    locals = inspect [{
+      settings = base // {
+        function.default_metric = {
+          return = "int";
+          vars = { __toString = "int"; outPath = "int"; };
+          exec = [
+            { assign = [ "__toString" 10 ]; }
+            { assign = [ "outPath" "__toString" ]; }
+            { return = "outPath"; }
+          ];
+        };
+      };
+    }];
     program = inspect [ example ];
     copy = inspect [ transit6 upstream ];
     calls = inspect [{ settings = base; } policy functions];

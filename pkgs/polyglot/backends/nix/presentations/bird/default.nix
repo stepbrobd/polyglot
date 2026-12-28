@@ -53,7 +53,7 @@ let
   program = item:
     let
       body = item.entry.args;
-      locals = builtins.attrNames body.vars ++ map (p: p.name) (body.args or [ ]);
+      locals = map (p: p.name) (body.vars ++ (body.args or [ ]));
       check = { path, call }:
         let fn = lookup path call.name; in
         assert builtins.isString (call.name or null) && builtins.isList (call.args or null)

@@ -115,13 +115,13 @@ let
     let
       roles = builtins.listToAttrs (map (arg: lib.nameValuePair arg.kind arg) (fields descriptors));
       inputs = if roles ? parameters then args.${roles.parameters.name} else [ ];
-      vars = if roles ? locals then args.${roles.locals.name} else { };
+      vars = if roles ? locals then args.${roles.locals.name} else [ ];
       declare = emit: { name, type }: template emit { name = spell name; inherit type; };
     in
     {
       parameters = lib.concatMapStringsSep spec.separator.parameter (declare spec.emit.parameter) inputs;
-      locals = lib.concatStrings (lib.mapAttrsToList (name: type: declare spec.emit.local { inherit name type; }) vars);
-      commands = commands (map (p: p.name) inputs) (attrNames vars) roles.commands.finish args.${roles.commands.name};
+      locals = lib.concatMapStrings (declare spec.emit.local) vars;
+      commands = commands (map (p: p.name) inputs) (map (v: v.name) vars) roles.commands.finish args.${roles.commands.name};
     };
 in
 assert !(spec.operators ? attribute || spec.operators ? call)

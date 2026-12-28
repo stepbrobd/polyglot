@@ -12,7 +12,7 @@
           { "name": "base_med", "type": "int" },
           { "name": "link_cost", "type": "int" }
         ],
-        "vars": { "total_med": "int" },
+        "vars": [{ "name": "total_med", "type": "int" }],
         "exec": [
           { "assign": ["total_med", { "plus": ["base_med", "link_cost"] }] },
           { "assign": ["total_med", { "plus": ["total_med", { "attribute": "bgp_med" }] }] },

@@ -321,7 +321,10 @@ let
     else if arg.kind == "variant" then choice arg.scope value
     else if arg.kind == "series" then map (choice arg.scope) value
     else value;
-  lowerArg = projectArg (scope: scope.lower) lowerChoice;
+  lowerArg = arg: value:
+    # builtins.toJSON treats outPath and __toString as coercions in a local name map
+    if arg.kind == "locals" then lib.mapAttrsToList (name: type: { inherit name type; }) value
+    else projectArg (scope: scope.lower) lowerChoice arg value;
   declaredArg = projectArg (scope: scope.declared)
     (id:
       if only id != null then declaredPayload (only id)

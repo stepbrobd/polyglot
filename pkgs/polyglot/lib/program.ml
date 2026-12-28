@@ -62,8 +62,7 @@ let step spec cmd =
 
 let defaults : (string * kind) list -> Json.fields =
   List.filter_map (function
-    | key, Parameters -> Some (key, `List [])
-    | key, Locals -> Some (key, `Assoc [])
+    | key, (Parameters | Locals) -> Some (key, `List [])
     | _ -> None)
 ;;
 
@@ -136,20 +135,16 @@ let parse schema spec at descriptors read =
     | None -> []
     | Some (key, _) -> parse (at ^ "." ^ key) (read key)
   in
-  let parameters =
-    field Parameters (fun at v ->
+  let bindings kind =
+    field kind (fun at v ->
       let parameter v =
         let get = Json.record at [ "name"; "type" ] v in
         binding at (get "name") (get "type")
       in
       List.map parameter (Json.list at v))
   in
-  let locals =
-    field Locals (fun at v ->
-      Json.fields at v
-      |> List.map (fun (key, ty) -> binding at (`String key) ty)
-      |> List.sort String.compare)
-  in
+  let parameters = bindings Parameters
+  and locals = bindings Locals in
   let declared = parameters @ locals in
   if List.length (List.sort_uniq String.compare declared) <> List.length declared
   then Source.fail "%s repeats a parameter or local" at;
