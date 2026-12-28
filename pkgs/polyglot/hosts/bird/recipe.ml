@@ -4,7 +4,7 @@ open Schema
 
 let uint32 = Integer Scalars.uint32
 
-let bgp build ?action tail =
+let bgp_rule build ?action tail =
   Build.rule build ?action "bgp_proto" ("bgp_proto " ^ tail ^ " ';'")
 ;;
 
@@ -32,7 +32,7 @@ let error_wait_time build directives =
   d, lo, hi
 ;;
 
-let program max_length =
+let program max_length ~bgp =
   let infix symbol nonzero =
     { emit =
         [ Literal "("; Argument "left"; Literal symbol; Argument "right"; Literal ")" ]
@@ -45,7 +45,7 @@ let program max_length =
   ; minimum = 0L
   ; maximum = 4294967295L
   ; operators = [ "plus", infix " + " false; "divide", infix " / " true ]
-  ; attributes = [ "bgp_med", { optional = true; writable = true } ]
+  ; attributes = (if bgp then [ "bgp_med", { optional = true; writable = true } ] else [])
   ; parameter
   ; parameter_sep = "; "
   ; local = parameter @ [ Literal ";\n" ]
@@ -62,7 +62,8 @@ let project source build docs (evidence : Evidence.t) grammar =
   let manual = Manual.lookup docs in
   let max_length = evidence.max_length in
   let identifier = Identifier { max_length } in
-  let program = program max_length in
+  let bgp = Build.has_bgp build.Build.rules in
+  let program = program max_length ~bgp in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let integer = Scalars.integer_expression build evidence in
@@ -84,66 +85,75 @@ let project source build docs (evidence : Evidence.t) grammar =
       [ "value", kind ]
       [ Argument "value"; Literal ";" ]
   in
-  let bgp = bgp build in
-  ignore (bgp "HOLD TIME expr");
-  ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
-  let directives = Scalars.directives build in
-  let scalars = Scalars.derive source build evidence docs ~integer directives in
-  let flags = Scalars.flags build evidence docs scalars directives in
-  let wait =
-    let d, lo, hi = error_wait_time build directives in
-    let bound, origins = integer Scalars.uint32 in
-    let slots = [ lo, "lower"; hi, "upper" ] in
-    let spellings = List.map (fun t -> snd (keyword t)) d.tokens in
-    let review =
-      Printf.sprintf
-        "The action assigns slot %d to error_delay_time_min and slot %d to \
-         error_delay_time_max."
-        lo
-        hi
+  let bgp_fields () =
+    let bgp = bgp_rule build in
+    ignore (bgp "HOLD TIME expr");
+    ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
+    let directives = Scalars.directives build in
+    let scalars = Scalars.derive source build evidence docs ~integer directives in
+    let flags = Scalars.flags build evidence docs scalars directives in
+    let wait =
+      let d, lo, hi = error_wait_time build directives in
+      let bound, origins = integer Scalars.uint32 in
+      let slots = [ lo, "lower"; hi, "upper" ] in
+      let spellings = List.map (fun t -> snd (keyword t)) d.tokens in
+      let review =
+        Printf.sprintf
+          "The action assigns slot %d to error_delay_time_min and slot %d to \
+           error_delay_time_max."
+          lo
+          hi
+      in
+      form
+        ~review
+        ~docs:(manual "bgp-error-wait-time")
+        ~origins:((d.branch.rule.origin :: origins) @ spellings @ evidence.word)
+        "error-wait-time"
+        (List.map (fun (_, name) -> name, bound) slots)
+        (Directive.pieces build d ~name:(fun slot _ -> List.assoc slot slots))
     in
-    form
-      ~review
-      ~docs:(manual "bgp-error-wait-time")
-      ~origins:((d.branch.rule.origin :: origins) @ spellings @ evidence.word)
-      "error-wait-time"
-      (List.map (fun (_, name) -> name, bound) slots)
-      (Directive.pieces build d ~name:(fun slot _ -> List.assoc slot slots))
-  in
-  let session = Peer.derive source build evidence ~manual ~integer in
-  let disabled =
-    let spelling, word = keyword "DISABLED" in
-    let kind, switches = Scalars.switch build in
-    let action = rule "proto_item" "DISABLED bool" ~action:"this_proto->disabled = $2;" in
-    form
-      ~docs:(manual "proto-disabled")
-      ~assigns:"disabled"
-      ~cardinality:Many
-      ~origins:
-        ([ Build.plain build "bgp_proto" "bgp_proto proto_item ';'"; action; word ]
-         @ switches
-         @ evidence.word)
-      "disabled"
-      [ "value", kind ]
-      [ Literal (spelling ^ " "); Argument "value"; Literal ";" ]
-  in
-  let channel (name, tokens, afi, mapping) =
-    make
-      name
-      "bgp-channel-config"
-      tokens
-      [ bgp "bgp_proto_channel"
-      ; rule "bgp_proto_channel" "bgp_channel_start bgp_channel_opt_list bgp_channel_end"
-      ; rule "bgp_channel_start" "bgp_afi"
-      ; afi
-      ; mapping
-      ; rule "bgp_channel_opt_list" "'{' bgp_channel_opts '}'"
-      ; rule "bgp_channel_opts" ""
-      ; rule "bgp_channel_opts" "bgp_channel_opts bgp_channel_item ';'"
-      ; rule "bgp_channel_end" ""
-      ]
-      [ "value", Block "channel" ]
-      [ Literal "{\n"; Argument "value"; Literal "\n};" ]
+    let session = Peer.derive source build evidence ~manual ~integer in
+    let disabled =
+      let spelling, word = keyword "DISABLED" in
+      let kind, switches = Scalars.switch build in
+      let action =
+        rule "proto_item" "DISABLED bool" ~action:"this_proto->disabled = $2;"
+      in
+      form
+        ~docs:(manual "proto-disabled")
+        ~assigns:"disabled"
+        ~cardinality:Many
+        ~origins:
+          ([ Build.plain build "bgp_proto" "bgp_proto proto_item ';'"; action; word ]
+           @ switches
+           @ evidence.word)
+        "disabled"
+        [ "value", kind ]
+        [ Literal (spelling ^ " "); Argument "value"; Literal ";" ]
+    in
+    let channel (name, tokens, afi, mapping) =
+      make
+        name
+        "bgp-channel-config"
+        tokens
+        [ bgp "bgp_proto_channel"
+        ; rule
+            "bgp_proto_channel"
+            "bgp_channel_start bgp_channel_opt_list bgp_channel_end"
+        ; rule "bgp_channel_start" "bgp_afi"
+        ; afi
+        ; mapping
+        ; rule "bgp_channel_opt_list" "'{' bgp_channel_opts '}'"
+        ; rule "bgp_channel_opts" ""
+        ; rule "bgp_channel_opts" "bgp_channel_opts bgp_channel_item ';'"
+        ; rule "bgp_channel_end" ""
+        ; Build.plain build "bgp_channel_item" "channel_item"
+        ]
+        [ "value", Block "channel" ]
+        [ Literal "{\n"; Argument "value"; Literal "\n};" ]
+    in
+    let channels = List.map channel (Families.channels source build) in
+    session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
   in
   let policy name token action =
     let all, accept = keyword "ALL" in
@@ -154,7 +164,6 @@ let project source build docs (evidence : Evidence.t) grammar =
       [ token ]
       ([ rule "channel_item_" (token ^ " imexport") ~action
        ; rule "channel_item" "channel_item_"
-       ; rule "bgp_channel_item" "channel_item"
        ; rule "imexport" "ALL" ~action:"$$ = FILTER_ACCEPT;"
        ; rule "imexport" "NONE" ~action:"$$ = FILTER_REJECT;"
        ; accept
@@ -210,7 +219,6 @@ let project source build docs (evidence : Evidence.t) grammar =
       [ Argument "name"; Literal ";" ]
   in
   let tables = List.map table (Families.tables build) in
-  let channels = List.map channel (Families.channels source build) in
   let targets = List.map (fun (t : form) -> "root." ^ t.name) tables in
   let reference = Symbol { max_length; targets } in
   let lookup = Families.table_reference source build @ evidence.bounds in
@@ -351,11 +359,7 @@ let project source build docs (evidence : Evidence.t) grammar =
         grammar
         h.sequence
     in
-    let fields =
-      if id = "bgp"
-      then session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
-      else body h
-    in
+    let fields = if id = "bgp" then bgp_fields () else body h in
     { id; forms = fields @ [ statements ] }, extra
   in
   let bodies, extra = List.split (List.map protocol bodies) in
@@ -384,8 +388,9 @@ let project source build docs (evidence : Evidence.t) grammar =
     definition
       "function"
       functions
-      "Parameters are positional. Initialize each local before reading it and end with \
-       return. Reading an absent bgp_med can fail at runtime."
+      ("Parameters are positional. Initialize each local before reading it and end with \
+        return."
+       ^ if bgp then " Reading an absent bgp_med can fail at runtime." else "")
       [ "args", Parameters; "return", Enum [ program.scalar ] ]
       [ Literal "("; Argument "args"; Literal ") -> "; Argument "return" ]
       Return
@@ -394,8 +399,9 @@ let project source build docs (evidence : Evidence.t) grammar =
     definition
       "filter"
       filters
-      "Assignments to bgp_med modify the current route. End with accept or reject. BIRD \
-       resolves function names and checks call arity."
+      ((if bgp then "Assignments to bgp_med modify the current route. " else "")
+       ^ "End with accept or reject. BIRD resolves function names and checks call arity."
+      )
       []
       []
       Decision

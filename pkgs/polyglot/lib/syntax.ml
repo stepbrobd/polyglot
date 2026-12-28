@@ -27,42 +27,28 @@ let rec decode at = function
 
 (* every slot must admit a finite derivation, including mutually recursive rules *)
 let check_graph starts tokens rules =
-  let all = Index.fold (fun k _ seen -> Names.add k seen) tokens Names.empty in
-  let rec close seen =
-    let next =
-      Index.fold
-        (fun lhs branches acc ->
-           if
-             List.exists
-               (fun p -> List.for_all (fun k -> Names.mem k seen) p.symbols)
-               branches
-           then Names.add lhs acc
-           else acc)
-        rules
-        seen
-    in
-    if Names.equal next seen then seen else close next
+  List.iter
+    (fun k -> if not (Index.mem k rules) then Source.fail "unknown grammar start %S" k)
+    starts;
+  let edges =
+    Index.fold
+      (fun lhs branches acc ->
+         List.fold_left (fun acc p -> (lhs, p.symbols) :: acc) acc branches)
+      rules
+      []
   in
-  let productive = close all in
-  let rec visit seen k =
-    if Names.mem k seen
-    then seen
-    else (
-      let acc = Names.add k seen in
-      match Index.find_opt k rules with
-      | None when Index.mem k tokens -> acc
-      | None -> Source.fail "unknown grammar symbol %S" k
-      | Some branches ->
-        List.fold_left (fun acc p -> List.fold_left visit acc p.symbols) acc branches)
+  let terminal k =
+    if Index.mem k tokens
+    then true
+    else if Index.mem k rules
+    then false
+    else Source.fail "unknown grammar symbol %S" k
   in
-  let root seen k =
-    if not (Index.mem k rules) then Source.fail "unknown grammar start %S" k;
-    visit seen k
-  in
-  let reached = List.fold_left root Names.empty starts in
+  let productive = Derivable.productive ~terminal edges in
+  let reached = Derivable.reachable ~starts edges in
   let check k _ =
-    if not (Names.mem k reached) then Source.fail "unreachable grammar symbol %S" k;
-    if not (Names.mem k productive) then Source.fail "unproductive grammar symbol %S" k
+    if not (reached k) then Source.fail "unreachable grammar symbol %S" k;
+    if not (productive k) then Source.fail "unproductive grammar symbol %S" k
   in
   Index.iter check tokens;
   Index.iter check rules

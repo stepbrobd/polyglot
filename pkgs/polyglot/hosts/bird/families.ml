@@ -91,6 +91,5 @@ let channel_table build =
        cf_error("Incompatible table type");
      this_channel->table = $2;|}
   ; Build.plain build "channel_item" "channel_item_"
-  ; Build.plain build "bgp_channel_item" "channel_item"
   ]
 ;;

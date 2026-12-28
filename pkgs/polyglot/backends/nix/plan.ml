@@ -137,9 +137,8 @@ let check_scheduler schema =
     | Some (Block id) -> Some id
     | _ -> None
   in
-  let protocols =
-    "bgp" :: "device" :: List.filter_map body root |> List.sort_uniq String.compare
-  in
+  let protocols = List.filter_map body root |> List.sort_uniq String.compare in
+  let bgp = List.exists (fun scope -> scope.id = "bgp") (data schema).scopes in
   let tables =
     List.filter_map
       (fun (f : form) ->
@@ -178,10 +177,11 @@ let check_scheduler schema =
   in
   let protocol (f : form) =
     match String.split_on_char '-' f.name with
-    | [ ("protocol" | "template"); id ] -> Some id
+    | [ ("protocol" | "template"); id ] | [ "anonymous"; ("protocol" | "template"); id ]
+      -> Some id
     | _ -> None
   in
-  "bgp" :: "device" :: List.filter_map protocol root
+  (if bgp then [ "bgp" ] else []) @ List.filter_map protocol root
   |> List.sort_uniq String.compare
   |> List.iter validate;
   let symbolic (_, kind) =
@@ -243,24 +243,21 @@ let check_scheduler schema =
     then Source.fail "expected a single BIRD setting at %s.%s" scope name;
     f.args
   in
-  let channel =
-    match single "bgp" "ipv4" with
-    | [ ("value", Block id) ] -> id
-    | _ -> Source.fail "expected a BIRD channel scope"
+  let channel = "channel" in
+  if bgp then slot (require "bgp" "ipv4") "value" (Block channel);
+  let check_channel id (f : form) =
+    if
+      List.exists
+        (function
+          | _, Block _ -> true
+          | _ -> false)
+        f.args
+    then (
+      match single id f.name with
+      | [ ("value", Block target) ] when target = channel -> ()
+      | _ -> Source.fail "unexpected BIRD channel %s.%s" id f.name)
   in
-  List.iter
-    (fun (f : form) ->
-       if
-         List.exists
-           (function
-             | _, Block _ -> true
-             | _ -> false)
-           f.args
-       then (
-         match single "bgp" f.name with
-         | [ ("value", Block id) ] when id = channel -> ()
-         | _ -> Source.fail "unexpected BIRD channel bgp.%s" f.name))
-    (scope schema "bgp").forms;
+  List.iter (fun id -> List.iter (check_channel id) (scope schema id).forms) protocols;
   (match single channel "table" with
    | [ ("value", Symbol { targets; _ }) ] when targets = tables -> ()
    | _ -> Source.fail "expected a BIRD table reference in %s.table" channel);

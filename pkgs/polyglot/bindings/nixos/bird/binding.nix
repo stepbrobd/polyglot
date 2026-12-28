@@ -17,6 +17,15 @@ assert schema.host.name == "bird" && schema.root == "root" && builtins.elem majo
         Supply its files at check time and at runtime.
       '';
     };
+    config = lib.mkOption {
+      apply = raw:
+        if !active then raw
+        else if lib.versions.major (lib.getVersion cfg.package) != major then
+          throw "services.bird.package must match the BIRD ${major} settings"
+        else if raw != "" then throw "services.bird.settings conflicts with services.bird.config"
+        else rendered;
+    };
+  } // lib.optionalAttrs (api ? resolve) {
     resolved = lib.mkOption {
       type = lib.types.raw;
       readOnly = true;
@@ -26,25 +35,16 @@ assert schema.host.name == "bird" && schema.root == "root" && builtins.elem majo
         These observations describe declarations before protocol startup.
       '';
     };
-    config = lib.mkOption {
-      apply = raw:
-        if !active then raw
-        else if lib.versions.major (lib.getVersion cfg.package) != major then
-          throw "services.bird.package must match the BIRD ${major} settings"
-        else if raw != "" then throw "services.bird.settings conflicts with services.bird.config"
-        else rendered;
-    };
   };
 
   config.services.bird = {
-    # the raw service file may itself depend on settings
-    resolved =
-      if !(evaluation ? resolved) then {
-        membership = { state = "unknown"; reason = "unsupported BIRD peer query schema"; };
-      } else if evaluation.document.items == [ ] then {
-        membership = { state = "unknown"; reason = "no structured BIRD configuration"; };
-      } else evaluation.resolved;
     package = lib.mkDefault pkgs."bird${major}";
     config = lib.mkIf active (lib.mkOptionDefault "");
+  } // lib.optionalAttrs (api ? resolve) {
+    # the raw service file may itself depend on settings
+    resolved =
+      if evaluation.document.items == [ ] then {
+        membership = { state = "unknown"; reason = "no structured BIRD configuration"; };
+      } else evaluation.resolved;
   };
 }

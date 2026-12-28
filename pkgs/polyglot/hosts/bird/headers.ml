@@ -154,7 +154,6 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let from, spelling = keyword "FROM" in
-  let copy = copy_evidence source @ initial_state source build in
   let generated_name =
     Evidence.section
       Build.lexer_path
@@ -193,7 +192,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
         ( Many
         , []
         , (match (registration word).copy with
-           | Some at -> Some (at :: copy)
+           | Some at -> Some ((at :: copy_evidence source) @ initial_state source build)
            | None -> Source.fail "missing BGP configuration copy callback")
         , "Copy a named BGP protocol or template before applying the body. Protocols \
            include the results of BIRD postconfiguration." )
@@ -276,5 +275,9 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
     |> List.filter (fun (p : Protocols.t) -> p.id <> "bgp" && p.id <> "device")
     |> List.concat_map declarations
   in
-  selected "device", selected "bgp", other, bodies, registration
+  let bgp = Build.has_bgp build.rules in
+  if bgp <> List.exists (fun (h : Protocols.t) -> h.id = "bgp") headers
+  then Source.fail "inconsistent BGP protocol and header";
+  let bgp = if bgp then selected "bgp" else [] in
+  selected "device", bgp, other, bodies, registration
 ;;

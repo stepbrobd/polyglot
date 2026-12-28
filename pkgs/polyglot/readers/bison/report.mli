@@ -39,6 +39,6 @@ val is_action : string -> bool
 (** Symbols other than midrule actions, paired with their original one-based slots. *)
 val syntax : production -> (int * string) list
 
-(** Apply [keep] before traversing from the start symbol.
-    Return reachable rules in report order, excluding [$accept]. *)
+(** Apply [keep] and discard productions with no finite yield before traversing
+    from the start symbol. Return reachable rules in report order, excluding [$accept]. *)
 val reachable : ?keep:(production -> bool) -> t -> production list

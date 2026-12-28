@@ -4,10 +4,10 @@ module Rules = Map.Make (String)
 module Symbols = Set.Make (String)
 
 let outside (a : Grammar.alternative) =
-  if not a.active
-  then Some "outside the configuration entry point"
-  else if List.mem "INVALID_TOKEN" a.rule.rhs
+  if List.mem "INVALID_TOKEN" a.rule.rhs
   then Some "dummy rule without a lexer token"
+  else if not a.active
+  then Some "outside the configuration entry point"
   else None
 ;;
 

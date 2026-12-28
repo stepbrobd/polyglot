@@ -3392,6 +3392,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 433 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
@@ -3429,6 +3430,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 435 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
@@ -3466,6 +3468,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 433 },
           { "path": "obj/conf/keywords.h", "line": 987 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3504,6 +3507,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 435 },
           { "path": "obj/conf/keywords.h", "line": 987 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3542,6 +3546,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 433 },
           { "path": "obj/conf/keywords.h", "line": 181 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3580,6 +3585,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 435 },
           { "path": "obj/conf/keywords.h", "line": 181 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3618,6 +3624,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 437 },
           { "path": "obj/conf/keywords.h", "line": 181 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3656,6 +3663,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 439 },
           { "path": "obj/conf/keywords.h", "line": 181 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3694,6 +3702,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 437 },
           { "path": "obj/conf/keywords.h", "line": 987 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3732,6 +3741,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 439 },
           { "path": "obj/conf/keywords.h", "line": 987 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
@@ -3770,6 +3780,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 201 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
@@ -3807,6 +3818,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 203 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
@@ -3844,6 +3856,7 @@
             "last": 500,
             "column": 1
           },
+          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 191 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
@@ -4571,7 +4584,6 @@
         "origins": [
           { "path": "nest/config.Y", "line": 308, "last": 312, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
-          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "nest/config.Y", "line": 356, "column": 9 },
           { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
           { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
@@ -4606,7 +4618,6 @@
         "origins": [
           { "path": "nest/config.Y", "line": 313, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
-          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
@@ -4651,7 +4662,6 @@
         "origins": [
           { "path": "nest/config.Y", "line": 314, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
-          { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
@@ -9525,8 +9535,6 @@
           { "path": "filter/config.Y", "line": 1046, "last": 1061 },
           { "path": "conf/confbase.Y", "line": 242, "column": 9 },
           { "path": "obj/conf/keywords.h", "line": 271 },
-          { "path": "obj/conf/keywords.h", "line": 907 },
-          { "path": "doc/bird.sgml", "line": 4253, "last": 4256 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/cf-lex.l", "line": 342, "last": 344 },
           { "path": "filter/config.Y", "line": 464, "column": 4 },
@@ -9600,6 +9608,8 @@
             "column": 4
           },
           { "path": "filter/config.Y", "line": 1034, "last": 1045 },
+          { "path": "obj/conf/keywords.h", "line": 907 },
+          { "path": "doc/bird.sgml", "line": 4253, "last": 4256 },
           {
             "path": "proto/bgp/config.Y",
             "line": 511,
@@ -9675,8 +9685,6 @@
           { "path": "filter/config.Y", "line": 991, "column": 4 },
           { "path": "conf/confbase.Y", "line": 242, "column": 9 },
           { "path": "obj/conf/keywords.h", "line": 271 },
-          { "path": "obj/conf/keywords.h", "line": 907 },
-          { "path": "doc/bird.sgml", "line": 4253, "last": 4256 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/cf-lex.l", "line": 342, "last": 344 },
           { "path": "filter/config.Y", "line": 464, "column": 4 },
@@ -9750,6 +9758,8 @@
             "column": 4
           },
           { "path": "filter/config.Y", "line": 1034, "last": 1045 },
+          { "path": "obj/conf/keywords.h", "line": 907 },
+          { "path": "doc/bird.sgml", "line": 4253, "last": 4256 },
           {
             "path": "proto/bgp/config.Y",
             "line": 511,

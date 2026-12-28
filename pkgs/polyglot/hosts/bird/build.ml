@@ -18,7 +18,7 @@ let join (report : Report.t) rules =
   let keep (p : Report.production) =
     match p.lhs, p.rhs with
     | "config", "CLI_MARKER" :: _ -> false
-    | _ -> true
+    | _ -> not (List.mem "INVALID_TOKEN" p.rhs)
   in
   let rules = Grammar.join ~keep report rules in
   if
@@ -29,6 +29,18 @@ let join (report : Report.t) rules =
 ;;
 
 let lines text = String.split_on_char '\n' text
+
+let features rules =
+  List.filter_map
+    (function
+      | { Grammar.rhs = "proto_start" :: token :: _; origin; _ }, true ->
+        (match String.split_on_char '/' origin.path with
+         | [ "proto"; family; "config.Y" ] -> Some family
+         | _ -> Some (String.lowercase_ascii token))
+      | _ -> None)
+    rules
+  |> List.sort_uniq String.compare
+;;
 
 let has_bgp =
   List.exists (fun ((r : Grammar.rule), active) -> active && r.lhs = "bgp_proto")

@@ -18,7 +18,24 @@ jq -e '(.features | index("bgp") == null) and
        any(.entries[]; .scope == "config") and
        all(.entries[]; .scope != "config" or (.name | startswith("bgp_proto ") | not))
 ' static.json
-expectFailure "BGP is unavailable" polyglot inspect --host bird --source "$staticSource"
+polyglot generate --host bird --source "$staticSource" --target nixos --out static-module
+test ! -e static-module/resolve.nix
+jq -e '(.scopes | has("static") and (has("bgp") | not)) and
+       (.grammar.rules | has("bgp_proto") | not) and
+       (.program.attributes | has("bgp_med") | not) and
+       all(.source.files | keys[]; startswith("proto/bgp/") | not)
+' static-module/schema.json
+cat > static-values.json <<'EOF'
+{"scope":"root","items":[
+  {"form":"root.router-id","args":{"value":"192.0.2.10"}},
+  {"form":"root.protocol-static","args":{"name":"routes","body":[
+    {"form":"static.ipv4","args":{"value":[]}}
+  ]}}
+]}
+EOF
+polyglot render --schema static-module/schema.json --values static-values.json > static.conf
+bird -p -c "$PWD/static.conf"
+expectFailure "unknown attribute" polyglot render --schema static-module/schema.json --values "$medExample"
 
 # count each named rule once, including same-line alternatives
 rules=$(grep -Ec '<lhs>[A-Za-z_]' obj/conf/cf-parse.xml)
@@ -81,9 +98,15 @@ jq '(.scopes.root[] | select(.name == "router-id") | .args[0]) =
 expectFailure 'unsupported BIRD integer reference in root.router-id' polyglot inspect --schema symbolic.json
 
 invalidPlan() {
-  jq "$1" "$out/schema.json" > invalid.json
+  jq "$1" "${3:-$out/schema.json}" > invalid.json
   expectFailure "$2" polyglot generate --schema invalid.json --target nix --out "$TMPDIR/invalid"
 }
+invalidPlan '(.scopes.static[] | select(.name == "ipv4")).args[0].scope = "device"' \
+  'unexpected BIRD channel static.ipv4' static-module/schema.json
+invalidPlan '(.scopes.static[] | select(.name == "ipv4")).cardinality = "many"' \
+  'single BIRD setting at static.ipv4' static-module/schema.json
+invalidPlan '.scopes.root += [(.scopes.root[] | select(.name == "anonymous-protocol-device") | .name = "anonymous-protocol-bgp")]' \
+  'missing BIRD scheduler input root.protocol-bgp' static-module/schema.json
 invalidPlan '.scopes.root |= sort_by(.name != "protocol-bgp")' 'invalid BIRD declaration order'
 invalidPlan 'del(.scopes.channel[] | select(.name == "table"))' 'missing BIRD scheduler input channel.table'
 invalidPlan '(.scopes.root[] | select(.name | endswith("-ospfv2")).args[] | select(.name == "body")).scope = "rip"' \

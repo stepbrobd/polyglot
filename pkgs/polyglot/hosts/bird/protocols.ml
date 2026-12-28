@@ -94,18 +94,6 @@ let headers build =
   List.concat_map header (rules build "proto")
 ;;
 
-let features rules =
-  List.filter_map
-    (function
-      | { Grammar.rhs = "proto_start" :: token :: _; origin; _ }, true ->
-        (match String.split_on_char '/' origin.path with
-         | [ "proto"; family; "config.Y" ] -> Some family
-         | _ -> Some (String.lowercase_ascii token))
-      | _ -> None)
-    rules
-  |> List.sort_uniq String.compare
-;;
-
 let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto : t) =
   let channel = lazy (channels (List.hd proto.words)) in
   let boolean = lazy (Scalars.switch build) in

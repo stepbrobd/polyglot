@@ -193,9 +193,12 @@ type child =
   | Text
 
 let directives build =
+  let bfd = List.mem "bfd" (Build.features build.Build.rules) in
   Directive.derive build
   |> List.filter (fun (d : Directive.t) ->
-    d.branch.rule.lhs = "bgp_proto" && d.branch.rule.midrules = [])
+    d.branch.rule.lhs = "bgp_proto"
+    && d.branch.rule.midrules = []
+    && (bfd || not (List.mem "BFD" d.tokens)))
 ;;
 
 let candidate (d : Directive.t) =

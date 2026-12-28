@@ -96,6 +96,34 @@ let configured () =
     "configuration only"
     [ true; false; true; true ]
     (List.map snd rules);
+  let branches =
+    parse
+      "config: conf_entries END;\n\
+       conf_entries: | conf_entries conf;\n\
+       conf: VALID | OPEN hidden opts | MAYBE live;\n\
+       hidden: ACTION;\n\
+       opts: opts START | nested;\n\
+       nested: opts | INVALID_TOKEN;\n\
+       live: INVALID_TOKEN | OK;"
+  in
+  let rows = List.map (fun (r : Grammar.rule) -> r.lhs, r.rhs) branches in
+  Alcotest.(check (list bool))
+    "exclude branches that depend on an unavailable token"
+    [ true
+    ; true
+    ; true
+    ; true
+    ; false
+    ; true
+    ; false
+    ; false
+    ; false
+    ; false
+    ; false
+    ; false
+    ; true
+    ]
+    (List.map snd (Build.join (report rows) branches));
   let extra =
     fixture "config: conf_entries END | CLI_MARKER cli_cmd | NUM conf_entries END;"
   in
@@ -402,6 +430,26 @@ Channel scope.|}
 ;;
 
 let capabilities () =
+  let named = Functions.filter_symbol in
+  assert (named (fixture "filter: symbol_known;") = "symbol_known");
+  assert (named (fixture "filter: CF_SYM_KNOWN;") = "CF_SYM_KNOWN");
+  rejects [ "ambiguous"; "named filter" ] (fun () ->
+    named (fixture "filter: symbol_known | CF_SYM_KNOWN;"));
+  let bgp =
+    {|bool: ON; bgp_proto: bgp_proto BFD bool ';' | bgp_proto BFD GRACEFUL ';';|}
+  in
+  let fields text =
+    let keywords =
+      {|{ "bfd", BFD },
+{ "graceful", GRACEFUL },|}
+    in
+    Scalars.directives (fixture ~keywords text) |> List.length
+  in
+  Alcotest.(check int) "BGP without BFD" 0 (fields bgp);
+  Alcotest.(check int)
+    "BGP with BFD"
+    2
+    (fields (bgp ^ "\n#line 1 \"proto/bfd/config.Y\"\nbfd_start: proto_start BFD;"));
   let registration = "bgp_register_attrs(void)" in
   let direct = fixture "dynamic_attr: BGP_MED;" in
   let indirect = fixture "lvalue: CF_SYM_KNOWN;" in

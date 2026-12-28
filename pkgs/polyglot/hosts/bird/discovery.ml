@@ -129,32 +129,39 @@ let read ?major dir =
     let report, grammar, rules, table = Build.discover dir source in
     let sources = Build.originals ~required:false dir source rules in
     let bgp = Build.has_bgp rules in
-    let features = Protocols.features rules in
+    let features = Build.features rules in
     let section scope name hash =
       Inventory.entry ~kind:"source" ~scope name [ "sha256", hash ]
     in
     let dependencies =
       let files =
+        [ Terminals.methods_path
+        ; "filter/f-inst.c"
+        ; "lib/strtoul.c"
+        ; "lib/ip.c"
+        ; "lib/net.h"
+        ; "sysdep/cf/linux.h"
+        ; "nest/proto.c"
+        ; "nest/rt-table.c"
+        ; "conf/conf.h"
+        ]
+        @ (if List.mem "rip" features
+           then [ "proto/rip/rip.h"; "sysdep/config.h" ]
+           else [])
+        @ (if List.mem "rpki" features then [ "proto/rpki/rpki.h" ] else [])
+        @
         if bgp
         then
-          [ Terminals.methods_path
-          ; "proto/bgp/attrs.c"
-          ; "proto/bgp/bgp.h"
-          ; "filter/f-inst.c"
-          ; "lib/strtoul.c"
-          ; "lib/ip.c"
-          ; "lib/ip.h"
-          ; "lib/net.h"
-          ; "proto/rip/rip.h"
-          ; "proto/rpki/rpki.h"
-          ; "sysdep/config.h"
-          ; "sysdep/cf/linux.h"
-          ; "nest/proto.c"
-          ; "nest/rt-attr.c"
-          ; "nest/rt-table.c"
-          ; "proto/bgp/packets.c"
-          ; "conf/conf.h"
-          ]
+          [ "lib/ip.h"; "proto/bgp/attrs.c"; "proto/bgp/bgp.h"; "proto/bgp/packets.c" ]
+          @
+          if
+            List.exists
+              (function
+                | { Grammar.lhs = "filter"; rhs = [ "CF_SYM_KNOWN" ]; _ }, true -> true
+                | _ -> false)
+              rules
+          then [ "nest/rt-attr.c" ]
+          else []
         else []
       in
       let protocols =

@@ -8,16 +8,18 @@ let keyword build token =
   at
 ;;
 
+let filter_symbol build =
+  build.Build.rules
+  |> List.filter_map (function
+    | ( { Grammar.lhs = "filter"; rhs = [ (("CF_SYM_KNOWN" | "symbol_known") as s) ]; _ }
+      , true ) -> Some s
+    | _ -> None)
+  |> Build.unique "named filter"
+;;
+
 let filter_ref build =
   let rule = Build.rule build in
-  let symbol =
-    build.Build.rules
-    |> List.filter_map (function
-      | ( { Grammar.lhs = "filter"; rhs = [ (("CF_SYM_KNOWN" | "symbol_known") as s) ]; _ }
-        , true ) -> Some s
-      | _ -> None)
-    |> Build.unique "named filter"
-  in
+  let symbol = filter_symbol build in
   [ rule "imexport" "FILTER filter" ~action:"$$ = $2;"
   ; rule
       "filter"
@@ -75,7 +77,8 @@ let integer_constant build =
 ;;
 
 let read source build ~(evidence : Evidence.t) ~manual =
-  let grammar_med = grammar_med build (Source.read source "proto/bgp/attrs.c") in
+  let symbol = filter_symbol build in
+  let direct = symbol = "symbol_known" in
   let initial = initialization source build in
   let rule = Build.rule build in
   let word = keyword build in
@@ -83,9 +86,71 @@ let read source build ~(evidence : Evidence.t) ~manual =
   let parser = review "filter/config.Y" in
   let lex = review Build.lexer_path in
   let instruction = review "filter/f-inst.c" in
-  let med : Schema.doc = manual "rta-bgp-med" in
+  let attributes =
+    if not (Build.has_bgp build.Build.rules)
+    then []
+    else (
+      if grammar_med build (Source.read source "proto/bgp/attrs.c") <> direct
+      then Source.fail "inconsistent BGP MED and filter grammar";
+      let med : Schema.doc = manual "rta-bgp-med" in
+      word "BGP_MED"
+      :: med.origin
+      ::
+      (if direct
+       then
+         [ rule
+             "dynamic_attr"
+             "BGP_MED"
+             ~action:
+               "$$ = f_new_dynamic_attr(EAF_TYPE_INT, T_INT, EA_CODE(PROTOCOL_BGP, \
+                BA_MULTI_EXIT_DISC));\t$$.flags = BAF_OPTIONAL;"
+         ; rule
+             "term"
+             "dynamic_attr"
+             ~action:
+               "$$ = f_new_inst(FI_EA_GET, f_new_inst(FI_CONSTANT, (struct f_val) { \
+                .type = T_ROUTE, .val.rte = NULL }), $1);"
+         ; rule
+             "cmd"
+             "dynamic_attr '=' term ';'"
+             ~action:"$$ = f_new_inst(FI_EA_SET, $3, $1);"
+         ]
+       else (
+         let attrs = review "proto/bgp/attrs.c" in
+         [ attrs
+             "[BA_MULTI_EXIT_DISC] = {"
+             8
+             "fca599c0efde583049ceaeb66ca25b0e921ca1a56ace1d32156eac9092da8c4b"
+         ; attrs
+             "bgp_register_attrs(void)"
+             18
+             "a385cfd0c2bce1bf01154b610b9acabe482c8acc8ece637c10ff5ec03ef86b0c"
+         ; review
+             "proto/bgp/bgp.c"
+             "void bgp_build(void)"
+             4
+             (Source.digest
+                "void bgp_build(void)\n\
+                 {\n\
+                \  proto_build(&proto_bgp);\n\
+                \  bgp_register_attrs();")
+         ; review
+             "nest/rt-attr.c"
+             "ea_register_init(struct ea_class *clp)"
+             12
+             "06a7c02ece47af0ea6a030ee18d325442df2eb5eeedd8b244d8da66984b9d391"
+         ; lex
+             "ea_lex_register(struct ea_class *def)"
+             6
+             "a6dc0c2245c594a6c0548febaab0e7a1cf9fd158a8351710943f05c09c7eb3a2"
+         ; lex
+             "cf_enter_filters(void)"
+             12
+             "94890209a807b504aecb0ead98fc07832e21d2c272e414802ffa54bb68392de1"
+         ])))
+  in
   let variables =
-    if grammar_med
+    if direct
     then
       [ rule "symbol_known" "CF_SYM_KNOWN"
       ; rule "symbol_value" "symbol_known"
@@ -99,56 +164,9 @@ let read source build ~(evidence : Evidence.t) ~manual =
           "| symbol_known '=' term ';' {"
           12
           "7a154910203fcdd682ed6ce54f2a5de298eeccd43728102e1807a6752cd525f3"
-      ; rule
-          "dynamic_attr"
-          "BGP_MED"
-          ~action:
-            "$$ = f_new_dynamic_attr(EAF_TYPE_INT, T_INT, EA_CODE(PROTOCOL_BGP, \
-             BA_MULTI_EXIT_DISC));\t$$.flags = BAF_OPTIONAL;"
-      ; rule
-          "term"
-          "dynamic_attr"
-          ~action:
-            "$$ = f_new_inst(FI_EA_GET, f_new_inst(FI_CONSTANT, (struct f_val) { .type = \
-             T_ROUTE, .val.rte = NULL }), $1);"
-      ; rule
-          "cmd"
-          "dynamic_attr '=' term ';'"
-          ~action:"$$ = f_new_inst(FI_EA_SET, $3, $1);"
       ]
-    else (
-      let attrs = review "proto/bgp/attrs.c" in
-      [ attrs
-          "[BA_MULTI_EXIT_DISC] = {"
-          8
-          "fca599c0efde583049ceaeb66ca25b0e921ca1a56ace1d32156eac9092da8c4b"
-      ; attrs
-          "bgp_register_attrs(void)"
-          18
-          "a385cfd0c2bce1bf01154b610b9acabe482c8acc8ece637c10ff5ec03ef86b0c"
-      ; review
-          "proto/bgp/bgp.c"
-          "void bgp_build(void)"
-          4
-          (Source.digest
-             "void bgp_build(void)\n\
-              {\n\
-             \  proto_build(&proto_bgp);\n\
-             \  bgp_register_attrs();")
-      ; review
-          "nest/rt-attr.c"
-          "ea_register_init(struct ea_class *clp)"
-          12
-          "06a7c02ece47af0ea6a030ee18d325442df2eb5eeedd8b244d8da66984b9d391"
-      ; lex
-          "ea_lex_register(struct ea_class *def)"
-          6
-          "a6dc0c2245c594a6c0548febaab0e7a1cf9fd158a8351710943f05c09c7eb3a2"
-      ; lex
-          "cf_enter_filters(void)"
-          12
-          "94890209a807b504aecb0ead98fc07832e21d2c272e414802ffa54bb68392de1"
-      ; rule "lvalue" "CF_SYM_KNOWN"
+    else
+      [ rule "lvalue" "CF_SYM_KNOWN"
       ; parser
           "lvalue:"
           17
@@ -159,19 +177,16 @@ let read source build ~(evidence : Evidence.t) ~manual =
           "e915ad0c1f6eaf98e875377062141356b47057ba6726a8807ec06c1a9ebbab32"
       ; rule "term" "lvalue" ~action:"$$ = f_lval_getter(&$1);"
       ; rule "cmd" "lvalue '=' term ';'" ~action:"$$ = f_lval_setter(&$1, $3);"
-      ])
+      ]
   in
   let punctuation =
-    if grammar_med
+    if direct
     then {|[={}:;,.()+*/%<>~\[\]?!\|-] {|}
     else {|[={}:;,.()+*/%<>~\[\]?!\|&-] {|}
   in
-  let symbol = if grammar_med then "symbol_known" else "CF_SYM_KNOWN" in
   let common =
     [ rule "symbol" "CF_SYM_UNDEFINED"
     ; word "INT"
-    ; word "BGP_MED"
-    ; med.origin
     ; evidence.number
     ; lex punctuation 3 (Source.digest (punctuation ^ "\n  return yytext[0];\n}"))
     ; rule "type" "INT" ~action:"$$ = T_INT;"
@@ -231,11 +246,12 @@ let read source build ~(evidence : Evidence.t) ~manual =
     ; instruction
         "INST(FI_CALL, 0, 1) {"
         25
-        (if grammar_med
+        (if direct
          then "3c4192e3c47a5994b3e898efc410d7d9b5834a12ba3ea9025a8c3e00e7ab58d2"
          else "8ca6d112a3d99c6eea8ad10c99d281e62950c97618c3c9b36c8dd43208d5fc8d")
     ]
     @ variables
+    @ attributes
     @ integer_constant build
     @ initial
     @ evidence.word
@@ -248,7 +264,7 @@ let read source build ~(evidence : Evidence.t) ~manual =
     ; rule "conf" "function_def"
     ; word "FUNCTION"
     ; word "RETURN"
-    ; (match grammar_med, initial with
+    ; (match direct, initial with
        | true, [] -> Source.fail "missing BIRD filter initialization"
        | true, _ ->
          parser
@@ -288,7 +304,7 @@ let read source build ~(evidence : Evidence.t) ~manual =
     ; word "FILTER"
     ; word "ACCEPT"
     ; word "REJECT"
-    ; (if grammar_med
+    ; (if direct
        then
          parser
            "filter_def:"
