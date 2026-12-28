@@ -34,8 +34,9 @@ type kind =
       ; max_length : int
       }
   | Quoted of
-      { allow_backslash : bool
-      ; nonempty : bool
+      { min_length : int
+      ; max_length : int
+      ; forbid : string
       }
   | Enum of string list
   | Named_choice of

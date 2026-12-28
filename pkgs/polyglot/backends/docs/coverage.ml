@@ -33,9 +33,13 @@ let access f =
       Some "Only the listed tokens and the declared scalar domain are represented."
     | _, Integer_expr _ ->
       Some "Integer literals and symbols are available. Compound expressions remain open."
-    | _, Quoted { allow_backslash = false; _ } ->
-      Some "Only single-line text without double quotes or backslashes is represented."
-    | _, Quoted _ -> Some "Only single-line text without double quotes is represented."
+    | _, Quoted { min_length; max_length; forbid } ->
+      Some
+        (Printf.sprintf
+           "Single-line text of %d to %d bytes. Excludes %S."
+           min_length
+           max_length
+           ("\"" ^ forbid))
     | _, Ip { prefix = true; _ } ->
       Some "Only literal addresses and numeric prefix lengths are represented."
     | _, Ip { family = Both; _ } ->

@@ -93,7 +93,8 @@ let bound source path name =
 type t =
   { word : origin list
   ; number : origin
-  ; quoted : origin
+  ; quoted : origin list
+  ; text_length : int
   ; address : origin
   ; ipv6 : origin list
   ; max_length : int
@@ -105,6 +106,7 @@ let read source =
   let review path = section path (Source.read source path) in
   let lex = review Build.lexer_path in
   let max_length, limit = bound source "conf/conf.h" "SYM_MAX_LEN" in
+  let buffer, size = bound source Build.lexer_path "QUOTED_BUFFER_SIZE" in
   { word =
       [ lex
           "ALPHA [a-zA-Z_]"
@@ -124,8 +126,14 @@ let read source =
         "{DIGIT}+ {"
         10
         "a0dcc21429d57a70db7f6ef014b1314768646e216e43bdcca94774c8f4c01048"
+  ; text_length = buffer - 1
   ; quoted =
-      lex {|["] {|} 15 "104690b349359279e3fd7c71d8357267dc8b5edcba6fc93df526e5255f576d45"
+      [ size
+      ; lex
+          {|["] {|}
+          15
+          "104690b349359279e3fd7c71d8357267dc8b5edcba6fc93df526e5255f576d45"
+      ]
   ; address =
       lex
         {|{DIGIT}+\.{DIGIT}+\.{DIGIT}+\.{DIGIT}+ {|}

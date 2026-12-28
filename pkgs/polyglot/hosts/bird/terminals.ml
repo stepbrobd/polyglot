@@ -202,14 +202,11 @@ let classify ~punctuation ~literals ~constants ~max_length ~quoted ~bare ~args
   | name -> fixed literals name
 ;;
 
-let read source (build : Build.t) ~max_length =
+let read source (build : Build.t) (evidence : Evidence.t) =
   let punctuation, operators = operators source in
   let bare, args = methods source in
   let keywords = List.map (fun (t, w, _) -> t, w) build.keywords in
   let constants = List.map (fun (name, _, _, _) -> name) build.constants in
-  let buffer, _ = Evidence.bound source Build.lexer_path "QUOTED_BUFFER_SIZE" in
-  (* the symbol and text scanners both reserve a byte for the trailing zero *)
-  let quoted = buffer - 1 in
   (* hex conversion counts leading zeros against its sixteen-digit limit *)
   ignore
     (Evidence.excerpt
@@ -226,6 +223,6 @@ let read source (build : Build.t) ~max_length =
     ~constants
     ~bare
     ~args
-    ~max_length
-    ~quoted
+    ~max_length:evidence.max_length
+    ~quoted:evidence.text_length
 ;;

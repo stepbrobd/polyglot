@@ -7,7 +7,7 @@ let read ?major dir =
     let prepared = Build.read dir source in
     let manual = Manual.read ~version source in
     let evidence = Evidence.read source in
-    let spell = Terminals.read source prepared ~max_length:evidence.max_length in
+    let spell = Terminals.read source prepared evidence in
     let grammar, excluded = Language.project prepared spell in
     let grammar, program, scopes =
       Recipe.project source prepared manual evidence grammar

@@ -98,11 +98,9 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
   let channel = lazy (channels (List.hd proto.words)) in
   let boolean = lazy (Scalars.switch build) in
   let ip = lazy (Evidence.addresses build evidence) in
-  let text = lazy [ Build.plain build "text" "TEXT"; evidence.quoted ] in
   let scalar = function
     | "bool" -> Some (Lazy.force boolean)
     | "ipa" -> Some (address (), Lazy.force ip)
-    | "text" -> Some (Quoted { allow_backslash = true; nonempty = false }, Lazy.force text)
     | "rtable" -> Some table
     | _ -> None
   in
@@ -111,14 +109,15 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
   let assignment = Re.Perl.compile_pat {|^(\w+)->(\w+)\s*=\s*[^=;]+;|} in
   let field (rule : Grammar.rule) origins tokens =
     let arg rest token =
-      if token <> "expr"
-      then scalar token
-      else (
-        let last = List.length rule.rhs - if rule.rhs = tokens then 0 else 1 in
-        let slot = last - List.length rest in
+      let last = List.length rule.rhs - if rule.rhs = tokens then 0 else 1 in
+      let slot = last - List.length rest in
+      match token with
+      | "text" -> Some (Limits.text source build evidence rule slot)
+      | "expr" ->
         let ranges, at = Limits.integer source rule slot in
         let kind, origins = integer ranges in
-        Some (kind, at @ origins))
+        Some (kind, at @ origins)
+      | _ -> scalar token
     in
     let rec parts names args emit sources = function
       | [] when names <> [] ->
@@ -171,7 +170,7 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
     | [ child ]
       when (not (List.mem child seen))
            && (not (keyword child))
-           && child <> "expr"
+           && (not (List.mem child [ "expr"; "text" ]))
            && scalar child = None ->
       rules build child
       |> List.concat_map (fun (r : Grammar.rule) ->

@@ -54,7 +54,7 @@ let
       (scalar "label" "optional" { kind = "escaped"; })
       (scalar "plugin" "optional" { kind = "braced"; })
       (form "accept" "optional" [ matches ] [ "accept { " (slot "value") " };" ])
-      (form "source" "optional" [{ name = "value"; kind = "quoted"; allow.backslash = false; allow.empty = false; }] [ (slot "value") ])
+      (form "source" "optional" [{ name = "value"; kind = "quoted"; length = { min = 1; max = 12; }; forbid = "\\"; }] [ (slot "value") ])
       (form "listen" "optional" [
         { name = "address"; kind = "ip"; }
         (number // { name = "port"; optional.prefix = " port "; })
@@ -194,6 +194,7 @@ assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { network = "192.0.2.1"; group = [ ]; }
 ];
 assert rejects (file.render { source = ""; });
+assert rejects (file.render { source = "0123456789012"; });
 assert rejects (file.render { source = "a\\"; });
 assert (body.eval [ ]).declared == null;
 assert (body.eval [{ settings = { }; }]).declared == { };

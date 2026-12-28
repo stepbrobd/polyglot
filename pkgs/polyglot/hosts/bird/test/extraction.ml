@@ -276,7 +276,8 @@ let test_lexer =
   Evidence.
     { word = []
     ; number = at
-    ; quoted = at
+    ; quoted = [ at ]
+    ; text_length = 4095
     ; address = at
     ; ipv6 = []
     ; max_length = 64

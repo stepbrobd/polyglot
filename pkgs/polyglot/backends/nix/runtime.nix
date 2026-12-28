@@ -92,8 +92,10 @@ let
       };
     });
     quoted = arg: types.addCheck types.str (s:
-      (arg.allow.empty || s != "") &&
-        builtins.match "[^\"\n\r]*" s != null && (arg.allow.backslash || !lib.hasInfix "\\" s));
+      let n = builtins.stringLength s; in
+      n >= (arg.length.min or 0) && n <= arg.length.max &&
+        builtins.match "[^\"\n\r]*" s != null &&
+        lib.all (c: !lib.hasInfix c s) (lib.stringToCharacters (arg.forbid or "")));
     enum = arg: types.enum arg.tokens;
     lexeme = arg: types.strMatching arg.pattern;
     escaped = arg: types.addCheck types.str (x: canQuote x || (arg ? bare && builtins.match arg.bare x != null));

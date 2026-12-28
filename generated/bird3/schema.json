@@ -20,6 +20,8 @@
       "lib/net.h": "272f5f0bcd3072e5abe5bcecfc1f834ed532951af6bedd5e512d31b1d88ff172",
       "lib/strtoul.c": "99c6d45ec398b6d0938fed74e11465bfa0f5722270462e3bee886323bb0d8898",
       "nest/config.Y": "75d52c69ef83fae45cd6b41f4990a8a20003589401bc03cf58b6909c35a896da",
+      "nest/iface.c": "fc3b2b52a7a0bdc5aa53f23d35f75def490519895fa9c4804e9204ef25fcbbcd",
+      "nest/iface.h": "9353fdc6e2ae423f214fbcbef330424624f38ae3ee11a768a0e7fc8405910c52",
       "nest/mpls.Y": "326912240b26a6b65872a39c78adde5f216cfe65b99770b73e8515fcb0e03f8c",
       "nest/proto.c": "c100dda5b729245b850f25e2dd8a368e4a195a02ef6aefbec37ed671bf775622",
       "nest/rt-attr.c": "67304a470ecf12767086f6f92ff72a7bcf363c23ae05646a7848759c6a7bd001",
@@ -103,11 +105,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -116,6 +114,7 @@
           { "path": "proto/aggregator/config.Y", "line": 85, "column": 38 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -127,11 +126,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -140,6 +135,7 @@
           { "path": "proto/aggregator/config.Y", "line": 85, "column": 38 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -151,11 +147,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -164,7 +156,10 @@
           { "path": "proto/aggregator/config.Y", "line": 85, "column": 38 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -393,11 +388,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -406,6 +397,7 @@
           { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -417,11 +409,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -430,6 +418,7 @@
           { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -441,11 +430,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -454,7 +439,10 @@
           { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -633,11 +621,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -646,6 +630,7 @@
           { "path": "proto/bfd/config.Y", "line": 75, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -657,11 +642,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -670,6 +651,7 @@
           { "path": "proto/bfd/config.Y", "line": 75, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -681,11 +663,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -694,7 +672,10 @@
           { "path": "proto/bfd/config.Y", "line": 75, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -1031,17 +1012,16 @@
         "name": "interface",
         "cardinality": "many",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "interface ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 175, "column": 4 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "obj/conf/keywords.h", "line": 406 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -1379,7 +1359,8 @@
           {
             "name": "value",
             "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
+            "length": { "max": 48 },
+            "forbid": "%"
           }
         ],
         "emit": [ "dynamic name ", { "arg": "value" }, ";" ],
@@ -1391,6 +1372,7 @@
             "column": 4
           },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
@@ -2462,16 +2444,13 @@
         "name": "password",
         "cardinality": "many",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "password ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 230, "column": 4 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "obj/conf/keywords.h", "line": 466 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -4145,11 +4124,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4157,6 +4132,7 @@
           { "path": "proto/bmp/config.Y", "line": 51, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -4168,11 +4144,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4180,6 +4152,7 @@
           { "path": "proto/bmp/config.Y", "line": 51, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -4191,11 +4164,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4203,7 +4172,10 @@
           { "path": "proto/bmp/config.Y", "line": 51, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -4258,7 +4230,7 @@
           {
             "name": "value",
             "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
+            "length": { "min": 1, "max": 255 }
           }
         ],
         "emit": [
@@ -4274,7 +4246,9 @@
           { "path": "obj/conf/keywords.h", "line": 1076 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "proto/bmp/bmp.h", "line": 23 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -4287,7 +4261,7 @@
           {
             "name": "value",
             "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
+            "length": { "min": 1, "max": 255 }
           }
         ],
         "emit": [ "system", " ", "name", " ", { "arg": "value" }, ";" ],
@@ -4301,7 +4275,9 @@
           { "path": "obj/conf/keywords.h", "line": 1076 },
           { "path": "obj/conf/keywords.h", "line": 982 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "proto/bmp/bmp.h", "line": 23 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -4516,11 +4492,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4529,6 +4501,7 @@
           { "path": "proto/bridge/config.Y", "line": 53, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -4540,11 +4513,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4553,6 +4522,7 @@
           { "path": "proto/bridge/config.Y", "line": 53, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -4564,11 +4534,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4577,7 +4543,10 @@
           { "path": "proto/bridge/config.Y", "line": 53, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -4637,11 +4606,7 @@
         "name": "bridge-device",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "bridge", " ", "device", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4650,7 +4615,10 @@
           { "path": "obj/conf/keywords.h", "line": 1086 },
           { "path": "obj/conf/keywords.h", "line": 1088 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -4861,11 +4829,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4874,6 +4838,7 @@
           { "path": "sysdep/unix/krt.Y", "line": 102, "column": 12 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -4885,11 +4850,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4898,6 +4859,7 @@
           { "path": "sysdep/unix/krt.Y", "line": 102, "column": 12 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -4909,11 +4871,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -4922,7 +4880,10 @@
           { "path": "sysdep/unix/krt.Y", "line": 102, "column": 12 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -5031,11 +4992,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5043,6 +5000,7 @@
           { "path": "nest/config.Y", "line": 562, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -5054,11 +5012,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5066,6 +5020,7 @@
           { "path": "nest/config.Y", "line": 562, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -5077,11 +5032,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5089,7 +5040,10 @@
           { "path": "nest/config.Y", "line": 562, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -5305,11 +5259,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5318,6 +5268,7 @@
           { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -5329,11 +5280,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5342,6 +5289,7 @@
           { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -5353,11 +5301,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5366,7 +5310,10 @@
           { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -5736,11 +5683,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5749,6 +5692,7 @@
           { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -5760,11 +5704,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5773,6 +5713,7 @@
           { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -5784,11 +5725,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -5797,7 +5734,10 @@
           { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -6040,11 +5980,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6053,6 +5989,7 @@
           { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -6064,11 +6001,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6077,6 +6010,7 @@
           { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -6088,11 +6022,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6101,7 +6031,10 @@
           { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -6320,11 +6253,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6333,6 +6262,7 @@
           { "path": "proto/mrt/config.Y", "line": 47, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -6344,11 +6274,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6357,6 +6283,7 @@
           { "path": "proto/mrt/config.Y", "line": 47, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -6368,11 +6295,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6381,7 +6304,10 @@
           { "path": "proto/mrt/config.Y", "line": 47, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -6441,11 +6367,7 @@
         "name": "filename",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "filename", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6453,6 +6375,7 @@
           { "path": "proto/mrt/config.Y", "line": 47, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1120 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -6565,11 +6488,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6578,6 +6497,7 @@
           { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -6589,11 +6509,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6602,6 +6518,7 @@
           { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -6613,11 +6530,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -6626,7 +6539,10 @@
           { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -7115,11 +7031,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7128,6 +7040,7 @@
           { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -7139,11 +7052,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7152,6 +7061,7 @@
           { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -7163,11 +7073,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7176,7 +7082,10 @@
           { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -7759,11 +7668,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7771,6 +7676,7 @@
           { "path": "proto/pipe/config.Y", "line": 43, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -7782,11 +7688,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7794,6 +7696,7 @@
           { "path": "proto/pipe/config.Y", "line": 43, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -7805,11 +7708,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7817,7 +7716,10 @@
           { "path": "proto/pipe/config.Y", "line": 43, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -8089,11 +7991,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8102,6 +8000,7 @@
           { "path": "proto/radv/config.Y", "line": 82, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -8113,11 +8012,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8126,6 +8021,7 @@
           { "path": "proto/radv/config.Y", "line": 82, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -8137,11 +8033,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8150,7 +8042,10 @@
           { "path": "proto/radv/config.Y", "line": 82, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -8269,11 +8164,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8282,6 +8173,7 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -8293,11 +8185,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8306,6 +8194,7 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -8317,11 +8206,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8330,7 +8215,10 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -8540,11 +8428,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8553,6 +8437,7 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -8564,11 +8449,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8577,6 +8458,7 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -8588,11 +8470,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8601,7 +8479,10 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -12389,11 +12270,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12402,6 +12279,7 @@
           { "path": "proto/rpki/config.Y", "line": 59, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -12413,11 +12291,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12426,6 +12300,7 @@
           { "path": "proto/rpki/config.Y", "line": 59, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -12437,11 +12312,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12450,7 +12321,10 @@
           { "path": "proto/rpki/config.Y", "line": 59, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
@@ -12763,11 +12637,7 @@
         "name": "hostname",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12775,6 +12645,7 @@
           { "path": "proto/static/config.Y", "line": 66, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 388 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -12786,11 +12657,7 @@
         "name": "description",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
         ],
         "emit": [ "description", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12798,6 +12665,7 @@
           { "path": "proto/static/config.Y", "line": 66, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 528 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
@@ -12809,11 +12677,7 @@
         "name": "vrf",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "quoted",
-            "allow": { "backslash": true, "empty": true }
-          }
+          { "name": "value", "kind": "quoted", "length": { "max": 15 } }
         ],
         "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -12821,7 +12685,10 @@
           { "path": "proto/static/config.Y", "line": 66, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 414 },
           { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
           { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "nest/iface.h", "line": 37, "last": 39 },
+          { "path": "nest/iface.c", "line": 776 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }

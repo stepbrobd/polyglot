@@ -153,3 +153,36 @@ let description = function
     Some "BIRD stores this value in an unsigned byte."
   | _ -> None
 ;;
+
+let text source build (evidence : Evidence.t) (rule : Grammar.rule) slot =
+  let origins = Build.plain build "text" "TEXT" :: evidence.quoted in
+  let make ?(min_length = 0) ?(forbid = "") limit extra =
+    let max_length = min limit evidence.text_length in
+    Schema.Quoted { min_length; max_length; forbid }, origins @ extra
+  in
+  let code = Build.code rule in
+  let interface = Printf.sprintf "if_get_by_name($%d)" slot in
+  match rule.lhs, rule.rhs with
+  | "bgp_proto", [ "bgp_proto"; "DYNAMIC"; "NAME"; "text"; "';'" ] ->
+    make ~forbid:"%" (evidence.max_length - 16) evidence.bounds
+  | "bmp_proto", [ "bmp_proto"; "SYSTEM"; ("NAME" | "DESCRIPTION"); "text"; "';'" ] ->
+    if
+      not
+        (String.starts_with
+           ~prefix:
+             "if(!$4||(strlen($4)==0))cf_error();elseif(strlen($4)>MIB_II_STR_LEN)cf_error();"
+           code)
+    then Source.fail "unknown BMP text checks in %s" (Grammar.describe rule);
+    let limit, at = Evidence.bound source "proto/bmp/bmp.h" "MIB_II_STR_LEN" in
+    make ~min_length:1 limit [ at ]
+  | _ when String.includes ~affix:interface code ->
+    make
+      15
+      [ Evidence.member source "nest/iface.h" "iface" "char name[16];"
+      ; Evidence.excerpt
+          source
+          "nest/iface.c"
+          "strncpy(i->name, name, sizeof(i->name)-1);"
+      ]
+  | _ -> make evidence.text_length []
+;;

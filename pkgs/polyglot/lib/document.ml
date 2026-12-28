@@ -83,23 +83,20 @@ let rec argument schema program at (kind : Schema.kind) value =
     (match value with
      | `Assoc _ -> reference at ~tag:"symbol" ~prefix:"" max_length value
      | _ -> integer at ranges value)
-  | Quoted { allow_backslash; nonempty } ->
+  | Quoted { min_length; max_length; forbid } ->
     let valid s =
-      ((not nonempty) || s <> "")
-      && (allow_backslash || not (String.contains s '\\'))
-      && not
-           (String.exists
-              (function
-                | '"' | '\n' | '\r' -> true
-                | _ -> false)
-              s)
+      let n = String.length s in
+      min_length <= n
+      && n <= max_length
+      && not (String.exists (String.contains ("\"\n\r" ^ forbid)) s)
     in
     let expected =
-      if allow_backslash
-      then "single-line text without double quotes"
-      else "single-line text without double quotes or backslashes"
+      Printf.sprintf
+        "single-line text of %d to %d bytes without %S"
+        min_length
+        max_length
+        ("\"" ^ forbid)
     in
-    let expected = if nonempty then "nonempty " ^ expected else expected in
     Quoted (token at expected valid value)
   | Enum tokens ->
     Token

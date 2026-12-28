@@ -199,6 +199,11 @@ assert rejects (bgp.render { hold-time = "SESSION_HOLD"; });
 assert rejects (bgp.render { hold-time.symbol = "invalid;"; });
 assert rejects (bgp.render { interface = "uplink\"; passive on;"; });
 assert rejects (bgp.render { interface = "uplink\n"; });
+assert rejects (bgp.render { interface = "abcdefghijklmnop"; });
+assert rejects (bgp.render { dynamic-name = "peer%"; });
+assert rejects (bgp.render { dynamic-name = lib.concatStrings (lib.replicate 49 "x"); });
+assert bgp.render { interface = "abcdefghijklmno"; } == ''interface "abcdefghijklmno";'';
+assert bgp.render { dynamic-name = lib.concatStrings (lib.replicate 48 "x"); } != "";
 assert rejects (root.render { define.links = 30; protocol.device.links = { }; });
 assert if lib.versions.major schema.host.version == "3" then bgp.render { tx-size-warning = 2048; } == "tx size warning 2048;"
 else rejects (bgp.render { tx-size-warning = 2048; });

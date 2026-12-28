@@ -150,6 +150,10 @@ let rec check_kind at = function
     check_kind at (Identifier { max_length })
   | Identifier { max_length } ->
     if max_length < 1 then fail "%s has an empty identifier domain" at
+  | Quoted { min_length; max_length; forbid } ->
+    if min_length < 0 || max_length < min_length then fail "%s has invalid text bounds" at;
+    if not (String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '"') forbid)
+    then fail "%s has invalid excluded characters" at
   | Series { separator; terminator; _ } ->
     let valid s = (not (String.contains s '\000')) && String.is_valid_utf_8 s in
     if (not (valid separator && valid terminator)) || (separator = "" && terminator = "")
@@ -163,8 +167,7 @@ let rec check_kind at = function
     fail "%s does not allow zones on IPv4 addresses" at
   | Word
   | Escaped None
-  | Braced | Quoted _ | Ip _ | Block _ | Variant _ | Parameters | Locals | Commands _ ->
-    ()
+  | Braced | Ip _ | Block _ | Variant _ | Parameters | Locals | Commands _ -> ()
 ;;
 
 let check_template id declared emit =

@@ -74,9 +74,8 @@ let direct build (rule : Grammar.rule) slot =
       slot
 ;;
 
-let quoted build (evidence : Evidence.t) rule tokens slot =
-  let origins = [ Build.plain build "text" "TEXT"; evidence.quoted ] in
-  let kind = Quoted { allow_backslash = true; nonempty = false } in
+let quoted source build (evidence : Evidence.t) rule tokens slot =
+  let kind, origins = Limits.text source build evidence rule slot in
   let review = "Use a single-line string without double quotes." in
   match tokens with
   | [ "DYNAMIC"; "NAME" ] ->
@@ -88,7 +87,7 @@ let quoted build (evidence : Evidence.t) rule tokens slot =
      if (strlen($4) > (SYM_MAX_LEN - 16)) cf_error("Dynamic name too long");
      BGP_CFG->dynamic_name = $4;|};
     ( kind
-    , origins @ evidence.bounds
+    , origins
     , Printf.sprintf
         "%s BIRD rejects %% and names longer than %d bytes."
         review
@@ -258,7 +257,7 @@ let derive source build (evidence : Evidence.t) manual ~integer directives =
         ( Schema.address ()
         , Evidence.addresses build evidence
         , "Use a literal IPv4 or IPv6 address. BIRD checks the peer context." )
-      | Text -> quoted build evidence rule tokens slot
+      | Text -> quoted source build evidence rule tokens slot
     in
     let review =
       match rule.action with

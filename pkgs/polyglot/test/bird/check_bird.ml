@@ -551,6 +551,13 @@ let () =
     ; [ table "ipv6" "master4" ]
     ; [ report "missing" ]
     ; [ template "bmp" (value "bmp.tx-buffer-limit" (`Int 4194304)) ]
+    ; [ template "bmp" (value "bmp.system-name" (`String "")) ]
+    ; [ template "bmp" (value "bmp.system-description" (`String (String.make 256 'x'))) ]
+    ; [ template "bgp" (value "bgp.dynamic-name" (`String "peer%")) ]
+    ; [ template "bgp" (value "bgp.dynamic-name" (`String (String.make 49 'x'))) ]
+    ; [ template "bgp" (value "bgp.interface" (`String "abcdefghijklmnop")) ]
+    ; [ template "direct" (value "direct.vrf" (`String "abcdefghijklmnop")) ]
+    ; [ template "direct" (value "direct.description" (`String (String.make 4096 'x'))) ]
     ; [ template
           "ospf"
           (item "ospf.ecmp-limit" [ "enabled", `Bool true; "limit", `Int 260 ])

@@ -34,7 +34,10 @@ module Encode = struct
     `Assoc [ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
   ;;
 
-  let length limit = "length", `Assoc [ "max", `Int limit ]
+  let length ?(min = 0) limit =
+    let lower = if min = 0 then [] else [ "min", `Int min ] in
+    "length", `Assoc (lower @ [ "max", `Int limit ])
+  ;;
 
   let arg (name, kind) =
     let token key value = key, string value in
@@ -52,12 +55,9 @@ module Encode = struct
       | Integer ranges -> "integer", [ "ranges", list range ranges ]
       | Integer_expr { ranges; max_length } ->
         "integer_expr", [ "ranges", list range ranges; length max_length ]
-      | Quoted { allow_backslash; nonempty } ->
-        ( "quoted"
-        , [ ( "allow"
-            , `Assoc [ "backslash", `Bool allow_backslash; "empty", `Bool (not nonempty) ]
-            )
-          ] )
+      | Quoted { min_length; max_length; forbid } ->
+        let exclude = if forbid = "" then [] else [ token "forbid" forbid ] in
+        "quoted", length ~min:min_length max_length :: exclude
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
       | Named_choice { tokens; tag; prefix; max_length } ->
         ( "named_choice"
@@ -290,12 +290,15 @@ module Decode = struct
         ( [ "ranges"; "length" ]
         , Integer_expr { ranges = items at range (r "ranges"); max_length = length r } )
       | "quoted" ->
-        let allow = record at [ "empty"; "backslash" ] (r "allow") in
-        ( [ "allow" ]
-        , Quoted
-            { allow_backslash = bool at (allow "backslash")
-            ; nonempty = not (bool at (allow "empty"))
-            } )
+        let bound = record ~defaults:[ "min", `Int 0 ] at [ "min"; "max" ] (r "length") in
+        let min_length = int at (bound "min")
+        and max_length = int at (bound "max") in
+        let params, forbid =
+          match List.assoc_opt "forbid" fields with
+          | None -> [ "length" ], ""
+          | Some v -> [ "length"; "forbid" ], string at v
+        in
+        params, Quoted { min_length; max_length; forbid }
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
       | "named_choice" ->
         ( [ "tokens"; "tag"; "prefix"; "length" ]

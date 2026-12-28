@@ -108,6 +108,11 @@ assert lib.all (v: rejects (root.render v)) [
   { template.ospfv2.core_v4.ecmp-limit = { enabled = true; limit = 260; }; }
   { template.ospfv3.core_v6.ecmp-limit = { enabled = true; limit.symbol = "PATHS_HIGH"; }; define.PATHS_HIGH = 256; }
   { template.bmp.collector.tx-buffer-limit = 4194304; }
+  { template.bmp.collector.system-name = ""; }
+  { template.bmp.collector.system-description = lib.concatStrings (lib.replicate 256 "a"); }
+  { protocol.device.links.description = lib.concatStrings (lib.replicate 4096 "a"); }
+  { template.direct.campus.vrf = "abcdefghijklmnop"; }
+  { template.bridge.fabric.bridge-device = "abcdefghijklmnop"; }
   { template.bmp.collector.tx-buffer-limit.symbol = "HUGE_LIMIT"; define.HUGE_LIMIT = 16777216; }
   { template.ospfv3.core_v6.instance-id = 256; }
   { template.ospf.backbone.graceful-restart-time = 0; }

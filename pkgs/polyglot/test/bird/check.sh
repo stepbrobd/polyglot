@@ -161,7 +161,11 @@ rejectReplacement lib/strtoul.c 'i<=(64/4)' 'i<=(32/4)' \
   "lib/strtoul.c section bstrtoul16"
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
-polyglot inspect --host "$profile" --source . | jq -e '.grammar.tokens.TEXT.pattern | contains("{0,1023}")'
+polyglot inspect --host "$profile" --source . | jq -e '
+  (.grammar.tokens.TEXT.pattern | contains("{0,1023}")) and
+  .trace["device.description"].args[0].length.max == 1023 and
+  .trace["bgp.interface"].args[0].length.max == 15
+'
 mv "$TMPDIR/scanner" conf/cf-lex.l
 rejectReplacement lib/ip.h '#define ipa_nonzero(x) ip6_nonzero(x)' '#define ipa_nonzero(x) ipa_nonzero2(x)' \
   "lib/ip.h section #define ipa_nonzero"

@@ -32,7 +32,7 @@ let
               else if lib.hasSuffix "version" key then 1 else 10;
             symbol = if key == "peer-table" then "backup" else if key == "igp-table" then [ "master4" "master6" ] else "master4";
             ip = "192.0.2.1";
-            quoted = "testcase";
+            quoted = if arg.length.max <= 255 then lib.concatStrings (lib.replicate arg.length.max "x") else "testcase";
           }.${arg.kind};
           value =
             if builtins.length f.args == 1 then argument (builtins.head f.args)
