@@ -124,6 +124,7 @@ let unmodeled =
   [ "PEER->hold = $1 & 0xff;"
   ; "PEER->port = PEER->hold = $1 << 1;"
   ; "PEER->hold = $1; PEER->hold = 0;"
+  ; "PEER->hold = $1; current->hold = 0;"
   ; "$1 = 0; PEER->hold = $1;"
   ; "PEER->hold = $1; adjust($1);"
   ; "PEER->hold = $1; adjust(this);"

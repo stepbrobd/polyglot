@@ -362,6 +362,19 @@ rangeAfter nest/config.Y "$preference" 'this_channel->preference = $2;' channel.
 treeAfter proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'BMP_CFG->sys_name = trim($4);' bmp.system-name
 treeAfter nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'this_proto->vrf = if_find($2);' bgp.vrf
 treeAfter proto/bgp/config.Y 'BGP_CFG->dynamic_name = $4;' 'BGP_CFG->dynamic_name = trim($4);' bgp.dynamic-name
+# an action that writes a queried field in another way leaves no peer fact
+hiddenAfter() {
+  local files=("$1" obj/conf/cf-parse.y)
+  substituteInPlace "${files[@]}" --replace-fail "$2" "$3"
+  polyglot inspect --host "$profile" --source . |
+    jq -e --arg form "$4" '.trace[$form] | has("args") and (has("assigns") | not)'
+  substituteInPlace "${files[@]}" --replace-fail "$3" "$2"
+}
+hiddenAfter nest/config.Y 'this_proto->disabled = $2;' 'this_proto->disabled = !$2;' bgp.disabled
+hiddenAfter proto/bgp/config.Y 'BGP_CFG->connect_delay_time = $5;' 'BGP_CFG->connect_delay_time = $5 * 60;' bgp.connect-delay-time
+hiddenAfter proto/bgp/config.Y 'BGP_CFG->passive = $3;' \
+  'BGP_CFG->passive = $3; if ($3) BGP_CFG->connect_delay_time = 0;' bgp.passive
+rejectAction proto/bgp/config.Y 'BGP_CFG->remote_port = $3;' 'stale BIRD action for bgp_nbr_opts' 'BGP_CFG->remote_port = $3 + 1;'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
 rejectAction proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'unexpected peer access' 'this_proto->disabled = !!$2;'
 rejectAction filter/config.Y 'tmp->next = dummy->arg_list;' 'unexpected BIRD actions for function_def'

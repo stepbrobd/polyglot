@@ -1,4 +1,5 @@
 open Polyglot
+open Polyglot_bison
 open Schema
 
 (* The local options are independent writes. The address and trailing options
@@ -14,7 +15,10 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
     let field token =
       let rule = Build.find build lhs (lhs ^ " " ^ token ^ " expr") in
       let kind, origins = Scalars.number build ~integer rule 3 in
-      (kind, Option.map snd (Scalars.destination rule)), rule.origin :: origins
+      let assigns = Option.map snd (Scalars.destination build rule) in
+      if assigns = None
+      then Source.fail "stale BIRD action for %s" (Grammar.describe rule);
+      (kind, assigns), rule.origin :: origins
     in
     let port, a = field "PORT" in
     let asn, b = field "AS" in

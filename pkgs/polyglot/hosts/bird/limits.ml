@@ -103,19 +103,36 @@ let stored build (rule : Grammar.rule) slot =
     R.derive context ~slot ~operand statements)
 ;;
 
-(* whether an action only checks its operands and then sets one field *)
+(* the value of an action that otherwise only checks its operands and sets one field *)
 let setting build rule =
   let open Polyglot_action.Ast in
   let check = function
-    | If (_, [ Do (Call (Name "cf_error", _)) ], []) -> true
+    | If (_, [ Do (Call (Name "cf_error", _)) ], []) | Do (Call (Name "cf_warn", _)) ->
+      true
     | _ -> false
   in
   action build rule (fun (_ : R.context) statements ->
     match List.filter (Fun.negate check) statements with
     | [ Do (Assign (Member _, Assign _)) ] -> None
-    | [ Do (Assign (Member _, _)) ] -> Some ()
+    | [ Do (Assign (Member _, value)) ] -> Some value
     | _ -> None)
-  |> Option.is_some
+  |> Option.map fst
+;;
+
+(* the peer query reports these fields, so an action that writes one may only store its
+   unchanged operand or a constant, which Headers compares with the query *)
+let faithful =
+  let observed =
+    Re.Perl.compile_pat
+      ("(?:BGP_CFG|this_proto)->(?:local_ip|local_port|local_as|remote_ip|remote_port"
+       ^ "|remote_as|peer_type|disabled|hold_time|multihop|connect_delay_time)=[^=]")
+  in
+  fun build (rule : Grammar.rule) ->
+    (not (Re.execp observed (Build.code rule)))
+    ||
+    match setting build rule with
+    | Some (Slot _ | Int _) -> true
+    | _ -> false
 ;;
 
 (* the constant factor of an action that only multiplies its operand *)

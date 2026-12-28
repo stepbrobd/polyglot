@@ -236,9 +236,15 @@ let rec step guard state statement =
     if List.exists effects args then raise Unmodeled;
     state, []
   | Do e ->
+    (* two bases can name the same object, so compare fields by name *)
+    let alias target e =
+      match target, e with
+      | Member (_, a), Member (_, b) -> a = b
+      | _ -> target = e
+    in
     let replaced = function
       | Assign (target, _) ->
-        List.exists (fun (field, _) -> exists (( = ) target) field) held
+        List.exists (fun (field, _) -> exists (alias target) field) held
       | _ -> false
     in
     if held <> [] && (calls e || exists replaced e) then raise Unmodeled;

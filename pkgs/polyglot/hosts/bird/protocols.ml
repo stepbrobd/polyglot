@@ -119,7 +119,7 @@ let setting
       origins
       tokens
   =
-  let tree = lazy (Limits.setting build rule) in
+  let tree = lazy (Option.is_some (Limits.setting build rule)) in
   let operand name =
     match read name with
     | None when Build.branches build name <> [] && Lazy.force tree ->
