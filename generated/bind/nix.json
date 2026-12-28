@@ -1,4 +1,5 @@
 {
+  "closure": { "fields": { "close": {} } },
   "dual-stack": { "fields": { "server": {}, "host": {} } },
   "fields.default-masters": { "fields": { "entry": {} } },
   "fields.default-primaries": { "fields": { "entry": {} } },

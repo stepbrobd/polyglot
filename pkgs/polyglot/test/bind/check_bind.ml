@@ -174,6 +174,16 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
             ; {|file "file.db";|}
             ; "!192.0.2.0/24;"
             ];
+        if name = "nested"
+        then
+          expect
+            [ {|acl "staff"|}
+            ; "192.0.2.0/24;"
+            ; {|view "first"|}
+            ; {|zone "edge.test"|}
+            ; {|file "db";|}
+            ];
+        if name = "trailing" then expect [ "response-policy {"; "recursive-only no;" ];
         if name = "aliases"
         then (
           expect [ "type master;"; "type slave;" ];

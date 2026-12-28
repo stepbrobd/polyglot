@@ -49,6 +49,7 @@ assert rejects { acl."two words\\" = [ ]; };
 assert rejects { acl."edge;\\" = [ ]; };
 assert rejects { continue = [{ file = "start"; tail = [{ word = "no; recursion yes"; }]; }]; };
 assert rejects { continue = [{ file = "start"; tail = [{ word = "}"; }]; }]; };
+assert rejects { continue = [{ file = "start"; close = [{ after = [{ word = "};"; }]; }]; }]; };
 assert rejects { include = [ "part\\" ]; };
 assert rejects { options.server-id.text = "edge\\"; };
 assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
@@ -196,6 +197,26 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       options.continue = [{
         file = builtins.toFile "option.inc" "recursion";
         tail = [{ word = "no"; }];
+      }];
+    };
+    nested = inspect {
+      continue = [
+        {
+          file = builtins.toFile "acl.inc" ''acl "staff" {'';
+          close = [{ before = [ [{ word = "192.0.2.0"; } { slash = { }; } { word = "24"; }] ]; }];
+        }
+        {
+          file = builtins.toFile "nested.inc" ''view "first" { zone "edge.test" { type primary;'';
+          tail = [{ word = "file"; } { text = "db"; }];
+          close = [{ } { }];
+        }
+      ];
+    };
+    trailing = inspect {
+      zone.primary."edge.test".file = "db";
+      options.continue = [{
+        file = builtins.toFile "rpz.inc" ''response-policy { zone "edge.test";'';
+        close = [{ after = [{ word = "recursive-only"; } { word = "no"; }]; }];
       }];
     };
     included = inspect {

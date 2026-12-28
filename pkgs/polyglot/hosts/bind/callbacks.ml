@@ -286,6 +286,16 @@ let continuation parser =
   let make = form ~origins:[ origin ] in
   let scalar name kind = make name [ "value", kind ] [ Argument "value" ] in
   [ { id = "statement"; forms = [ scalar "line" tokens ] }
+  ; { id = "closure"
+    ; forms =
+        [ make
+            "close"
+            [ "before", optional ~suffix:" " (Matches.series "statement")
+            ; "after", optional ~prefix:" " tokens
+            ]
+            [ Argument "before"; Literal "}"; Argument "after" ]
+        ]
+    }
   ; { id = "token"
     ; forms =
         [ scalar "word" Fields.bare
@@ -331,11 +341,19 @@ let maps source ~parser scopes =
       ~origins:[ origin ]
       ~cardinality:Many
       ~review:
-        "Continue a clause started in an included file with a sequence of tokens. BIND \
-         checks the combined clause."
+        "Finish the clause started in the included file. Tail ends one statement. Close \
+         any open blocks from the inside out. BIND checks the combined clause."
       "continue"
-      [ "file", Matches.quoted; "tail", tokens ]
-      [ Literal "include "; Argument "file"; Literal "; "; Argument "tail"; Literal ";" ]
+      [ "file", Matches.quoted
+      ; "tail", optional ~prefix:" " ~suffix:";" tokens
+      ; "close", optional ~prefix:" " (Matches.series "closure")
+      ]
+      [ Literal "include "
+      ; Argument "file"
+      ; Literal ";"
+      ; Argument "tail"
+      ; Argument "close"
+      ]
   in
   let add s = { s with forms = s.forms @ [ include_file; resume ] } in
   List.map add (in_view source scopes)
