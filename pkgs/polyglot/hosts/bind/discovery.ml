@@ -215,13 +215,7 @@ let zone_kind scope =
 ;;
 
 let descriptors scopes version input =
-  let get =
-    Json.record
-      ~defaults:[ "source", `Null ]
-      "BIND descriptors"
-      [ "version"; "clauses"; "source" ]
-      input
-  in
+  let get = Json.record "BIND descriptors" [ "version"; "clauses"; "source" ] input in
   let built = Json.string "version" (get "version") in
   if built <> version
   then Source.fail "BIND descriptor version %s differs from source %s" built version;

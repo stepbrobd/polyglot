@@ -191,7 +191,7 @@ let discovery source =
     Discovery.configured
       ~origin:(Schema.origin "descriptors.json" 1)
       source
-      (`Assoc [ "version", `String "9.20.32"; "clauses", `List clauses ])
+      (`Assoc [ "version", `String "9.20.32"; "clauses", `List clauses; "source", `Null ])
   in
   let { Discovery.rows; headers; registrations; _ } = read () in
   let inherited = List.assoc "in-view" headers in

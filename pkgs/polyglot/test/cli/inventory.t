@@ -47,7 +47,7 @@ Changes to address parsing are visible before publication.
 
 Reject incomplete or incompatible descriptors.
 
-  $ echo '{"version":"9.20.32","clauses":[]}' > descriptors
+  $ echo '{"version":"9.20.32","source":{},"clauses":[]}' > descriptors
   $ polyglot inventory --host bind --source . --descriptors descriptors
   polyglot: BIND descriptor version 9.20.32 differs from source 9.20.31
   [1]
@@ -55,7 +55,7 @@ Reject incomplete or incompatible descriptors.
   $ class='{"name":"class","type":"optional_class","codec":"other","flags":[],"choices":[],"fields":[],"syntax":"[ <class> ]"}'
   $ zone='{"name":"options","type":"zoneopts","codec":"zone-map","flags":[],"choices":[],"fields":[],"syntax":""}'
   $ cat > descriptors <<EOF
-  > {"version":"9.20.31","clauses":[
+  > {"version":"9.20.31","source":{},"clauses":[
   >   {"scope":"named","name":"options","type":"options","codec":"map","flags":[],"choices":[],"fields":[],"syntax":""},
   >   {"scope":"named","name":"acl","type":"acl","codec":"tuple","flags":["multi"],"choices":[],"syntax":"","fields":[
   >     $name,{"name":"value","type":"bracketed_aml","codec":"aml","flags":[],"choices":[],"syntax":"","fields":[
