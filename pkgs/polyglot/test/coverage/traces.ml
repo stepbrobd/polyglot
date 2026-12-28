@@ -228,7 +228,7 @@ let mixed () =
   in
   let plan = ok (Polyglot_nix.Plan.make schema) in
   let choice = Polyglot_nix.Plan.find plan "size.literal" in
-  assert (choice.inline = None && choice.paths = [ [ "limit"; "value" ] ])
+  assert (choice.inline = None && choice.paths = [ [ "limit" ] ])
 ;;
 
 let ordered_payload () =

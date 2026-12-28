@@ -101,7 +101,11 @@ let modeled source build forms =
   let cites (r : Grammar.rule) field value (f : form) =
     writes f field
     && List.mem r.origin f.origins
-    && (field = "peer_type" || String.starts_with ~prefix:"$" value = (f.args <> []))
+    && (field = "peer_type"
+        ||
+        match f.args with
+        | [ (_, Optional_arg _) ] -> true
+        | args -> String.starts_with ~prefix:"$" value = (args <> []))
   in
   let action (r : Grammar.rule) =
     let code = Build.code r in
@@ -137,7 +141,7 @@ let modeled source build forms =
     match f.name, f.assigns with
     | "statements", _ -> true
     | "neighbor", _ -> trees = []
-    | ("direct" | "multihop-default"), _ -> f.args = []
+    | "direct", _ -> f.args = []
     | _, Some field when List.mem field reported ->
       trees = [] && List.map fst f.args = [ "value" ] && not (List.mem field remote)
     | _ ->

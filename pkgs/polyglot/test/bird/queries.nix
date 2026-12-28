@@ -118,7 +118,7 @@ let
         { disabled = false; }
         { start-delay-time = 19; }
         { connect-delay-time = 10; }
-        { multihop-default = true; }
+        { multihop = true; }
         { direct = true; }
         { local-port = 180; }
       ];

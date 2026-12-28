@@ -274,7 +274,6 @@ bgp_proto: bgp_proto_start proto_name '{'
   Alcotest.(check (list (pair string (option string))))
     "names and destinations"
     [ "new-switch", Some "enabled"
-    ; "multihop-default", Some "hops"
     ; "multihop", Some "hops"
     ; "bfd", Some "bfd"
     ; "error-wait-time", None
@@ -282,6 +281,12 @@ bgp_proto: bgp_proto_start proto_name '{'
     ]
     (List.map (fun (f : Schema.form) -> f.name, f.assigns) base);
   let find name fields = List.find (fun (f : Schema.form) -> f.name = name) fields in
+  let hops = find "multihop" base in
+  assert (hops.emit = [ Literal "multihop"; Argument "value"; Literal ";" ]);
+  assert (
+    match hops.args with
+    | [ ("value", Optional_arg { prefix = " "; suffix = ""; _ }) ] -> true
+    | _ -> false);
   let switch = find "new-switch" base in
   assert (switch.emit = [ Literal "new switch "; Argument "value"; Literal ";" ]);
   assert (switch.args = [ "value", Boolean { yes = "on"; no = "off" } ]);
@@ -361,6 +366,7 @@ channel_end: ;|}
     (fun (h : Protocols.t) ->
        match fields h with
        | [ flag; pair; channel; timer ] ->
+         (* only spellings of one destination share an option *)
          assert (timer.name = "retry" && timer.assigns = Some "timer");
          Alcotest.(check string) "channel family" "ipv8" channel.name;
          assert (channel.args = [ "value", Block "channel" ]);

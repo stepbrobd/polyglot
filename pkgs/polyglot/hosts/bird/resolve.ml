@@ -138,9 +138,9 @@ let write constants name state (index, item) =
     { state with connect_delay = scalar state.connect_delay }
   | _, Some "multihop" ->
     let multihop =
-      match form.name with
-      | "direct" -> set state.multihop "direct" 0L
-      | "multihop-default" -> set state.multihop "multihop" 64L
+      match form.name, args with
+      | "direct", _ -> set state.multihop "direct" 0L
+      | _, [ (_, Omitted) ] -> set state.multihop "multihop" 64L
       | _ -> scalar state.multihop
     in
     { state with multihop }

@@ -2591,37 +2591,18 @@
         }
       },
       {
-        "name": "multihop-default",
-        "cardinality": "many",
-        "args": [],
-        "emit": [ "multihop;" ],
-        "origins": [
-          { "path": "proto/bgp/config.Y", "line": 187, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 810 },
-          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
-          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ],
-        "assigns": "multihop",
-        "docs": {
-          "text": "Configure multihop BGP session to a neighbor that isn't directly connected.",
-          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-multihop",
-          "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3402, "last": 3404 }
-        }
-      },
-      {
         "name": "multihop",
         "cardinality": "many",
         "args": [
           {
             "name": "value",
             "kind": "integer",
+            "optional": { "prefix": " " },
             "symbol": true,
             "ranges": [ [ 1, 255 ] ]
           }
         ],
-        "emit": [ "multihop ", { "arg": "value" }, ";" ],
+        "emit": [ "multihop", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 188, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 810 },
@@ -2643,7 +2624,8 @@
           { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/bgp/config.Y", "line": 187, "column": 4 }
         ],
         "assigns": "multihop",
         "docs": {
@@ -3989,39 +3971,18 @@
         }
       },
       {
-        "name": "allow-local-as-default",
-        "cardinality": "many",
-        "args": [],
-        "emit": [ "allow local as;" ],
-        "origins": [
-          { "path": "proto/bgp/config.Y", "line": 234, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 952 },
-          { "path": "obj/conf/keywords.h", "line": 814 },
-          { "path": "obj/conf/keywords.h", "line": 182 },
-          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
-          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ],
-        "assigns": "allow_local_as",
-        "docs": {
-          "text": "BGP prevents routing loops by rejecting received routes with the local AS number in the AS path.",
-          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-allow-local-as",
-          "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3622, "last": 3624 }
-        }
-      },
-      {
         "name": "allow-local-as",
         "cardinality": "many",
         "args": [
           {
             "name": "value",
             "kind": "integer",
+            "optional": { "prefix": " " },
             "symbol": true,
             "ranges": [ [ 0, 2147483646 ] ]
           }
         ],
-        "emit": [ "allow local as ", { "arg": "value" }, ";" ],
+        "emit": [ "allow local as", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 235, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 952 },
@@ -4045,7 +4006,8 @@
           { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "proto/bgp/config.Y", "line": 234, "column": 4 }
         ],
         "assigns": "allow_local_as",
         "docs": {

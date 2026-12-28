@@ -36,7 +36,9 @@ let local language scope (form : form) =
   let inline =
     let payload = List.filter (fun (name, _) -> Some name <> key) form.args in
     match payload with
-    | [ ("value", Optional_arg _) ] -> None
+    (* true writes the statement without its operand *)
+    | [ ("value", Optional_arg { item = Boolean _ | Or_token { item = Boolean _; _ }; _ })
+      ] -> None
     | [ ("value", _) ] -> Some "value"
     | _
       when match List.assoc_opt "body" payload with

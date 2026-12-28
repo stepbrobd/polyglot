@@ -257,7 +257,15 @@ assert evaluate bgp [
   { settings.updates = [{ multihop = 3; }]; }
   { settings.updates = lib.mkBefore [{ direct = true; }]; }
 ] == "direct;\nmultihop 3;";
-assert bgp.render { multihop-default = true; } == "multihop;";
+# the operand of a statement can be left out, and one option holds both spellings
+assert bgp.render { multihop = true; } == "multihop;" && bgp.render { allow-local-as = true; } == "allow local as;";
+assert bgp.render { multihop = false; } == "" && rejects (bgp.render { multihop = "true"; });
+assert evaluate bgp [{ settings.multihop = lib.mkDefault true; } { settings.multihop = 3; }] == "multihop 3;";
+assert evaluate bgp [{ settings.multihop = true; } { settings.direct = lib.mkForce true; }] == "direct;";
+assert evaluate bgp [{ settings.multihop = lib.mkForce false; } { settings.direct = true; }] == "direct;";
+assert rejects (evaluate bgp [{ settings.multihop = true; } { settings.multihop = 3; }]);
+assert rejects (bgp.render { updates = [{ multihop = false; }]; });
+assert (bgp.eval [{ settings.multihop = true; }]).declared == { multihop = true; };
 assert bgp.render { updates = [{ local-as = 64512; } { local-as = 64513; }]; }
   == "local as 64512;\nlocal as 64513;";
 assert bgp.render { send-hold-time = 2147483647; } == "send hold time 2147483647;";
@@ -529,8 +537,8 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
     {
       settings.template.bgp.edge_session.updates = [
         { direct = true; }
-        { multihop-default = true; }
-        { allow-local-as-default = true; }
+        { multihop = true; }
+        { allow-local-as = true; }
         { graceful-restart-aware = true; }
         { long-lived-graceful-restart-aware = true; }
         { bfd-graceful = true; }

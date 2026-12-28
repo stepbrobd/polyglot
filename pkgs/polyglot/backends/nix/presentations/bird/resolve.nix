@@ -72,7 +72,7 @@ let
       // put "port" "remote_port" // put "as" "remote_as" // put "peer-type" "peer_type"
     else if key == "local_ip" then { local_ip = address "value"; }
     else if form == "bgp.direct" then { multihop = at "direct" 0; }
-    else if form == "bgp.multihop-default" then { multihop = at "multihop" 64; }
+    else if form == "bgp.multihop" && args == { } then { multihop = at "multihop" 64; }
     else lib.optionalAttrs (key != null && empty ? ${key}) { ${key} = read "value"; };
 
   postconfig = declaration: v:

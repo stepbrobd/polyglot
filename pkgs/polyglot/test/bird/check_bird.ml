@@ -782,8 +782,8 @@ let () =
   writes "reverseWrites" (List.rev updates) "31 0 10";
   let flags =
     [ "direct"
-    ; "multihop-default"
-    ; "allow-local-as-default"
+    ; "multihop"
+    ; "allow-local-as"
     ; "graceful-restart-aware"
     ; "long-lived-graceful-restart-aware"
     ; "bfd-graceful"

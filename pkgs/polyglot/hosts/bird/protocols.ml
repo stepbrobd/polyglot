@@ -86,6 +86,34 @@ let headers source build =
   List.concat_map header (Build.branches build "proto")
 ;;
 
+(* two rules for one destination can differ only in an operand that one leaves out *)
+let merge forms =
+  let bare (f : form) (g : form) =
+    match f.emit, g.args, g.emit with
+    | [ Literal text ], [ (arg, kind) ], [ Literal head; Argument _; Literal last ]
+      when f.name = g.name
+           && Option.is_some f.assigns
+           && f.assigns = g.assigns
+           && text = String.trim head ^ last ->
+      Some
+        (form
+           ?assigns:g.assigns
+           ?docs:g.docs
+           ?review:g.review
+           ~origins:(g.origins @ f.origins)
+           g.name
+           [ arg, optional ~prefix:" " kind ]
+           [ Literal (String.trim head); Argument arg; Literal last ])
+    | _ -> None
+  in
+  List.filter_map
+    (fun f ->
+       if List.exists (fun g -> Option.is_some (bare f g)) forms
+       then None
+       else Some (Option.value ~default:f (List.find_map (fun g -> bare g f) forms)))
+    forms
+;;
+
 (* a longer spelling can share its keywords with a shorter one *)
 let distinct forms =
   let rename (f : form) =
@@ -269,5 +297,5 @@ let body source build (evidence : Evidence.t) ~read ~manual ~channels (proto : t
        | _ -> [])
     | _ -> []
   in
-  List.concat_map statement (Build.branches build sequence) |> distinct
+  List.concat_map statement (Build.branches build sequence) |> merge |> distinct
 ;;

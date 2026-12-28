@@ -200,6 +200,8 @@ let
     inline = lib.findFirst (arg: arg.name == form.inline) null form.args;
     args = builtins.filter (arg: arg.name != form.identity && arg.name != form.inline) form.args;
   };
+  # true writes such a statement without its only operand
+  bare = form: lib.any (arg: arg.name == form.inline && arg ? optional) form.args;
   # settings of one scope can compare their priorities
   submodule = declare: types.submodule ({ options, ... }: { options = declare options; });
   payloadType = visited: form:
@@ -213,6 +215,7 @@ let
       children = if inline == null then _: { } else scopes.${inline.scope}.options;
     in
     if form.args == [ ] then types.enum [ true ]
+    else if bare form then types.either (types.enum [ true ]) (fieldType inline)
     else if inline != null && args == [ ] then fieldType inline
     else submodule (evaluated: byName option args // children evaluated);
 
@@ -325,6 +328,7 @@ let
     + lib.optionalString ((o.column or null) != null) ":${toString o.column}"
     + lib.optionalString (o.line != (o.last or o.line)) "-${toString o.last}";
   repeated = form: form.cardinality == "many" && !(form ? sequence);
+  switch = form: (form.args == [ ] || bare form) && form.identity == null && !repeated form;
   describe = form:
     let
       grammar = builtins.head form.origins;
@@ -352,6 +356,7 @@ let
       field =
         if repeated form then types.listOf item
         else if form.args == [ ] then types.bool
+        else if bare form then types.either types.bool item
         else item;
       keyed = form.identity != null;
       key = lib.findFirst (arg: arg.name == form.identity) null form.args;
@@ -360,7 +365,8 @@ let
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
       description = describe form + contents (payloadFields form).inline
-        + lib.optionalString (form.args == [ ] && !repeated form) "\n\nFalse leaves the statement out. It does not undo an inherited setting."
+        + lib.optionalString (bare form) "\n\nTrue writes the statement without a value."
+        + lib.optionalString (switch form) "\n\nFalse leaves the statement out. It does not undo an inherited setting."
         + lib.optionalString (calls ? ${form.id}) ("\n\n" + calls.${form.id}.description);
     } // lib.optionalAttrs keyed {
       apply = instances:
@@ -393,19 +399,20 @@ let
     (id:
       if only id != null then declaredPayload (only id)
       else lib.mapAttrs (name: declaredPayload scopes.${id}.tags.${name}));
+  omitted = form: value: bare form && value == true;
   declaredPayload = form: value:
     let
       inherit (payloadFields form) inline args;
       present = builtins.filter (arg: value.${arg.name} != null) args;
       headers = byName (arg: declaredArg arg value.${arg.name}) present;
-      body = declaredArg inline value;
+      body = if omitted form value then value else declaredArg inline value;
     in
     builtins.seq value (if form.args == [ ] then value else if inline == null then headers else if args == [ ] then body else headers // body);
   lower = form: identity: value:
     let
       get = arg:
         if arg.name == form.identity then identity
-        else if arg.name == form.inline then value
+        else if arg.name == form.inline then if omitted form value then null else value
         else value.${arg.name};
       present = arg: !(arg ? optional) || get arg != null;
     in
@@ -465,7 +472,7 @@ let
         && (!(f ? notice) || builtins.isString f.notice)
         && (!(f ? assigns) || f.identity == null)
         && (!(f ? sequence) || (validPath [ f.sequence ] && f.cardinality == "many" && f ? assigns && f.identity == null))
-        && (f.inline == null || (inline != null && !(inline ? optional) && (
+        && (f.inline == null || (inline != null && (!(inline ? optional) || headers == [ ] && inline.kind != "boolean") && (
           headers == [ ] || (inline.kind == "block" && !(builtins.elem (plan.${inline.scope}.order or null) headers) && lib.all distinct definitions.${inline.scope})
         )));
       ordered = builtins.filter (f: f ? assigns && f ? sequence) fields;
@@ -548,8 +555,8 @@ let
       spellings = lib.mapAttrs
         (_: group: map (f: f.path) group ++ lib.unique (map (f: [ f.sequence ]) (builtins.filter (f: f ? sequence) group)))
         named;
-      # a statement without arguments is only written when it is true
-      switches = map (form: form.path) (builtins.filter (form: form.args == [ ]) forms);
+      # false leaves out a statement that needs no operand
+      switches = map (form: form.path) (builtins.filter switch forms);
       unset = path: value: value == null || value == false && builtins.elem path switches;
       writesTo = dest: path: value:
         !(unset path value) && (!isSequence path || lib.any (entry: (ordered (builtins.head path) entry).form.assigns == dest) value);
