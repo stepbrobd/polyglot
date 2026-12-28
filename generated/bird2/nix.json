@@ -374,7 +374,9 @@
       "declaration": { "inline": "value" }
     }
   },
-  "instruction": { "fields": { "command": { "inline": "value" } } },
+  "instruction": {
+    "fields": { "command": { "inline": "value" }, "var": {} }
+  },
   "kernel": {
     "fields": {
       "kernel-table": { "inline": "value" },

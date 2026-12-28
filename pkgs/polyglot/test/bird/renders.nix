@@ -162,6 +162,9 @@ let
     }];
   filters = import ./filters.nix { inherit lib schema; };
   conditional = root.eval filters;
+  boolean = { name = "true"; type.BOOL = [ ]; };
+  literal = { constant = [{ TRUE = [ ]; }]; };
+  readTrue.command."RETURN term ';'" = [ literal ];
   queries = import ./queries.nix { inherit lib root query copyAs upstream transit6 base session; };
   changes = [
     { hold-time = 31; }
@@ -303,6 +306,8 @@ assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
   }
 ];
 assert conditional.document == (root.eval (lib.reverseList filters)).document;
+assert rejects (evaluate root (filters ++ [{ settings.syntax.function.is_allowed.vars = [ boolean ]; }]));
+assert builtins.isString (root.render { syntax.filter.local.exec = [{ var = boolean // { value = literal; }; }]; });
 assert conditional.document == (root.eval [{ settings = conditional.declared; }]).document;
 assert conditional.resolved.membership == { state = "known"; value = [ "transit4" ]; };
 assert conditional.resolved.protocol.bgp.transit4.parsed.local.as.value == 64512;
@@ -310,7 +315,15 @@ assert lib.all (settings: rejects (root.render settings)) [
   { syntax.filter.policy.exec = [ ]; filter.policy.exec = [ "reject" ]; }
   { syntax.define.off.constant = [{ NUM = [ "1" ]; }]; protocol.bgp.transit4.disabled = false; }
   { syntax.define.LIMIT.constant = [{ NUM = [ "31" ]; }]; protocol.bgp.transit4.hold-time.symbol = "LIMIT"; }
-  { syntax.filter.example.exec = [{ cmd = [{ "RETURN term ';'" = [ ]; }]; }]; }
+  { syntax.filter.example.exec = [{ command."RETURN term ';'" = [ ]; }]; }
+  { syntax.function.test = { args = [ boolean ]; exec = [ readTrue ]; }; }
+  { syntax.function.test = { vars = [ boolean ]; exec = [ readTrue ]; }; }
+  { syntax.function.test.exec = [{ var = boolean; } readTrue]; }
+  { syntax.function.test.exec = [{ var = boolean; } { var = boolean; }]; }
+  { syntax.define.accept.constant = [{ NUM = [ "2" ]; }]; filter.test.exec = [ "accept" ]; }
+  { define.return = 23; function.test = { return = "int"; exec = [{ return = 1; }]; }; }
+  { define.int = 23; filter.test = { vars.metric = "int"; exec = [ "reject" ]; }; }
+  { filter.test = { vars.reject = "int"; exec = [ "reject" ]; }; }
   { syntax.function.route_class.exec = [ ]; protocol.bgp.transit4.ipv4.import.filter = "route_class"; }
   {
     syntax.filter.example.exec = [ ];

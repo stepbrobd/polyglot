@@ -44,29 +44,32 @@ let layout kind =
   , Literal (name kind ^ " ") :: Argument "name" :: emit )
 ;;
 
-let parameter =
-  ( "parameter"
-  , "binding"
-  , [ "type", Syntax "type"; "name", identifier () ]
+let binding =
+  ( [ "type", Syntax "type"; "name", identifier () ]
   , [ Argument "type"; Literal " "; Argument "name" ] )
 ;;
 
-let instruction =
-  "instruction", "command", [ "value", Syntax "cmd_var" ], [ Argument "value" ]
+let parameter = "binding", binding
+let command = "command", ([ "value", Syntax "cmd" ], [ Argument "value" ])
+
+let variable =
+  let args, emit = binding in
+  ( "var"
+  , ( args @ [ "value", optional ~prefix:" = " (Syntax "term") ]
+    , emit @ [ Argument "value"; Literal ";" ] ) )
 ;;
 
 let supports scopes =
-  let helper (id, name, args, emit) =
+  let helper id expected =
+    let matches (f : form) = List.assoc_opt f.name expected = Some (f.args, f.emit) in
     List.exists
       (fun s ->
          s.id = id
-         &&
-         match s.forms with
-         | [ f ] -> f.name = name && f.args = args && f.emit = emit
-         | _ -> false)
+         && List.compare_lengths s.forms expected = 0
+         && List.for_all matches s.forms)
       scopes
   in
-  helper parameter && helper instruction
+  helper "parameter" [ parameter ] && helper "instruction" [ command; variable ]
 ;;
 
 let derive build (evidence : Evidence.t) ~manual ~root =
@@ -101,7 +104,7 @@ let derive build (evidence : Evidence.t) ~manual ~root =
   in
   let define = named Define [ Scalars.definition build; rule "conf" "definition" ] in
   let argument = rule "function_argsn" "function_argsn type symbol ';'" in
-  let variable = rule "function_vars" "function_vars type symbol ';'" in
+  let local = rule "function_vars" "function_vars type symbol ';'" in
   let commands =
     [ rule "cmds" ""
     ; rule "cmds" "cmds_int"
@@ -111,10 +114,7 @@ let derive build (evidence : Evidence.t) ~manual ~root =
     ]
   in
   let body =
-    [ rule "function_body" "function_vars '{' cmds '}'"
-    ; rule "function_vars" ""
-    ; variable
-    ]
+    [ rule "function_body" "function_vars '{' cmds '}'"; rule "function_vars" ""; local ]
     @ commands
   in
   let fn =
@@ -143,14 +143,26 @@ let derive build (evidence : Evidence.t) ~manual ~root =
        ]
        @ body)
   in
-  let helper (id, name, args, emit) origins =
-    { id; forms = [ form name ~origins args emit ] }
+  let helper (name, (args, emit)) origins = form name ~origins args emit in
+  let alternatives lhs forms =
+    if List.compare_lengths (Build.branches build lhs) forms <> 0
+    then Source.fail "unexpected BIRD alternatives for %s" lhs;
+    List.map (rule lhs) forms
   in
+  let wrapper = alternatives "cmd_var" [ "cmd"; "var" ] in
+  let vars = alternatives "var" [ "type symbol ';'"; "type symbol '=' term ';'" ] in
   ( define
   , fn
   , filter
-  , [ helper parameter ([ argument; variable ] @ evidence.bounds)
-    ; helper instruction commands
+  , [ { id = "parameter"
+      ; forms = [ helper parameter ([ argument; local ] @ evidence.bounds) ]
+      }
+    ; { id = "instruction"
+      ; forms =
+          [ helper command (commands @ wrapper)
+          ; helper variable (commands @ wrapper @ vars @ evidence.bounds)
+          ]
+      }
     ] )
 ;;
 
@@ -168,6 +180,6 @@ let signature (entry : Document.occurrence) =
     | _ -> []
   in
   match entry.form.name with
-  | "syntax-function" | "syntax-filter" -> Some (names "args", names "vars")
+  | "syntax-function" | "syntax-filter" -> Some (names "args", names "vars" @ names "exec")
   | _ -> None
 ;;

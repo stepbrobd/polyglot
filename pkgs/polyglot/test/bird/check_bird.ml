@@ -508,10 +508,13 @@ let () =
     "prefer_customer"
     (lines [ "- F_ACCEPT -"; "0 F_ACCEPT 0"; "7 F_ACCEPT 7"; "8 F_ACCEPT 8" ])
     conditional;
-  observe
-    "reject_transit"
-    (lines [ "- F_REJECT -"; "0 F_REJECT 0"; "7 F_REJECT 7"; "8 F_REJECT 8" ])
-    conditional;
+  List.iter
+    (fun name ->
+       observe
+         name
+         (lines [ "- F_REJECT -"; "0 F_REJECT 0"; "7 F_REJECT 7"; "8 F_REJECT 8" ])
+         conditional)
+    [ "reject_transit"; "check_local" ];
   observe
     ~args:[ "--channel" ]
     "transit4"

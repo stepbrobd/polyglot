@@ -214,10 +214,20 @@ jq '(.scopes.policy[] | select(.name == "filter")).args[0].targets = ["root.func
 expectFailure 'unsupported BIRD symbol reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
 jq '.documents.conditional.document' "$renders" > conditional.json
 polyglot inspect --schema "$out/schema.json" --values conditional.json | jq -e '
-  [.programs[].identifiers.name] == ["is_customer","prefer_customer","reject_transit"] and
-  .programs[0].parameters == ["class_name"] and .programs[0].locals == ["selected"] and
+  INDEX(.programs[]; .identifiers.name) as $p |
+  ($p | keys) == ["check_local","is_allowed","is_customer","prefer_customer","reject_transit"] and
+  $p.is_customer.parameters == ["class_name"] and $p.is_customer.locals == ["selected"] and
+  $p.is_allowed.parameters == ["true"] and $p.check_local.locals == ["true"] and
   all(.programs[]; .effects == {state:"unknown", reason:"syntax"})
 '
+jq '(.items[] | select(.args.name == "is_allowed").args.exec[0].args.value[][0]) =
+  {constant:[{TRUE:[]}]}' conditional.json > shadowed.json
+expectFailure 'uses shadowed BIRD keyword true' polyglot render --schema "$out/schema.json" --values shadowed.json
+jq '(.items[] | select(.args.name == "is_allowed").args) |= (.vars = .args)' conditional.json > duplicate.json
+expectFailure 'repeats local true' polyglot render --schema "$out/schema.json" --values duplicate.json
+jq '.items = [{form:"root.define",args:{name:"accept",value:2}},
+              {form:"root.filter",args:{name:"check_exit",exec:["accept"]}}]' conditional.json > exit.json
+expectFailure 'uses shadowed BIRD keyword accept' polyglot render --schema "$out/schema.json" --values exit.json
 polyglot inspect --schema "$out/schema.json" --values "$medExample" > effects.json
 jq -e '
   .programs[0].effects.direct as $fn | .programs[1].effects.direct as $filter |

@@ -1,4 +1,4 @@
-{ lib, byId, items, explicit, syntax }:
+{ lib, byId, items, explicit, syntax, spec }:
 let
   named = builtins.filter (item: item.name != null) items;
   declared = builtins.listToAttrs (map (item: lib.nameValuePair item.name item) named);
@@ -28,13 +28,18 @@ let
     else if !builtins.isAttrs value then [ ]
     else if value ? attribute then
       assert builtins.isString value.attribute || throw "Invalid attribute at ${path}";
-      literal path value.attribute
+      literal true path value.attribute
     else
       lib.optional (value ? call) { inherit path; inherit (value) call; }
       ++ lib.concatMap (field: accesses "${path}.${field}" value.${field}) (builtins.attrNames value);
   program = item:
     let
       body = item.entry.args;
+      terminal = if body.exec == [ ] then null else lib.last body.exec;
+      finish =
+        if builtins.isString terminal then [ (spec.exits.${terminal} or "") ]
+        else if terminal ? return then builtins.filter builtins.isString spec.emit.return
+        else [ ];
       locals = map (p: p.name) (body.vars ++ (body.args or [ ]));
       check = access:
         if access ? word then [ access ] else
@@ -51,17 +56,18 @@ let
         # functions bind their own name before the body
         lib.optional (item.name != call.name) { inherit (call) name; path = "${path}.call"; };
     in
-    lib.concatMap check (accesses "${pathOf item}.exec" body.exec);
+    lib.concatMap check (accesses "${pathOf item}.exec" body.exec)
+    ++ lib.concatMap (literal true "${pathOf item}.exec") finish;
 
   # inspect the lowered document so path overrides and ordered writes agree
   constants = lib.filterAttrs (_: item: builtins.elem item.form.name [ "define" "syntax-define" ]) declared;
-  keyword = path: word:
-    lib.optional (builtins.isString word && constants ? ${word} && builtins.match "[A-Za-z_][A-Za-z_0-9]*" word != null)
+  keyword = scoped: path: word:
+    lib.optional (builtins.isString word && (scoped || constants ? ${word}) && builtins.match "[A-Za-z_][A-Za-z_0-9]*" word != null)
       { inherit word path; };
-  literal = path: text:
-    if constants == { } then [ ] else
-    lib.concatMap (keyword path) (builtins.split "[^a-zA-Z_0-9]+" text);
-  references = path: entry:
+  literal = scoped: path: text:
+    if !scoped && constants == { } then [ ] else
+    lib.concatMap (keyword scoped path) (builtins.split "[^a-zA-Z_0-9]+" text);
+  references = scoped: path: entry:
     let
       form = byId.${entry.form};
       table = x:
@@ -73,7 +79,7 @@ let
         kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
       child = x:
         assert !(builtins.elem x.form [ "channel.table" "bgp.channel.table" "bgp.flow.table" "bgp.flow.base-table" ]) || table x;
-        references "${path}.${byId.${x.form}.name}" x;
+        references scoped "${path}.${byId.${x.form}.name}" x;
       slot = arg:
         let
           value = entry.args.${arg.name} or null;
@@ -83,13 +89,13 @@ let
           inside = range: builtins.head range <= number && number <= builtins.elemAt range 1;
         in
         if value == null then [ ] else
-        literal at (arg.optional.prefix or "") ++ literal at (arg.optional.suffix or "") ++ (
+        literal scoped at (arg.optional.prefix or "") ++ literal scoped at (arg.optional.suffix or "") ++ (
           if arg.kind == "block" then lib.concatMap child value
-          else if builtins.elem value (arg.alternatives or [ ]) then literal at value
-          else if arg.kind == "syntax" && constants != { } then
-            lib.concatMap (keyword at) (syntax.fixed arg.start value)
-          else if arg.kind == "boolean" then literal at (if value then arg.yes else arg.no)
-          else if arg.kind == "enum" then literal at value
+          else if builtins.elem value (arg.alternatives or [ ]) then literal scoped at value
+          else if arg.kind == "syntax" && (scoped || constants != { }) then
+            lib.concatMap (keyword scoped at) (syntax.fixed arg.start value)
+          else if arg.kind == "boolean" then literal scoped at (if value then arg.yes else arg.no)
+          else if arg.kind == "enum" then literal scoped at value
           else if arg.kind == "symbol" then
             let
               # built-in tables exist before their optional configuration
@@ -103,16 +109,33 @@ let
             assert (lookup at value.symbol).form.id == "root.define" && lib.any inside arg.ranges
             || throw "Constant ${value.symbol} is invalid for ${at}";
             ref value.symbol
+          else if builtins.elem arg.kind [ "parameters" "locals" ] then
+            lib.concatMap (p: literal scoped at p.type ++ [{ bind = p.name; path = at; }]) value
           else if arg.kind == "variant" then child value
           else if arg.kind == "series" then lib.concatMap child value
           else [ ]
         );
     in
-    lib.concatMap (literal path) (builtins.filter builtins.isString form.emit)
-    ++ lib.concatMap slot form.args;
+    lib.concatMap (literal scoped path) (builtins.filter builtins.isString form.emit)
+    ++ lib.concatMap slot form.args
+    ++ lib.optional (builtins.elem entry.form [ "parameter.binding" "instruction.var" ]) { inherit path; bind = entry.args.name; };
   dependencies = item:
-    references (pathOf item) item.entry
-    ++ lib.optionals (builtins.elem item.form.name [ "function" "filter" ]) (program item);
+    let
+      typed = builtins.elem item.form.name [ "function" "filter" ];
+      scoped = typed || builtins.elem item.form.name [ "syntax-function" "syntax-filter" ];
+      events = references scoped (pathOf item) item.entry ++ lib.optionals typed (program item);
+      # an initializer precedes its binding in the event stream
+      visit = locals: use:
+        if use ? bind then
+          assert !(locals ? ${use.bind}) || throw "${use.path} repeats local ${use.bind}";
+          locals // { ${use.bind} = true; }
+        else
+          assert !(use ? word && locals ? ${use.word}) || throw "${use.path} uses shadowed BIRD keyword ${use.word}";
+          locals;
+    in
+    if !scoped then events else
+      assert builtins.seq (builtins.foldl' visit { } events) true;
+      builtins.filter (use: use ? name || (use ? word && constants ? ${use.word})) events;
   uses = map dependencies items;
   edges = map (builtins.filter (use: use ? name)) uses;
   before = i: j: lib.any (ref: ref.name == (builtins.elemAt items i).name) (builtins.elemAt edges j);

@@ -8116,7 +8116,7 @@
       {
         "name": "command",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "syntax", "start": "cmd_var" } ],
+        "args": [ { "name": "value", "kind": "syntax", "start": "cmd" } ],
         "emit": [ { "arg": "value" } ],
         "origins": [
           { "path": "filter/config.Y", "line": 607, "column": 19 },
@@ -8133,7 +8133,61 @@
             "line": 615,
             "last": 620,
             "column": 11
+          },
+          { "path": "filter/config.Y", "line": 613, "column": 16 },
+          { "path": "filter/config.Y", "line": 613, "column": 10 }
+        ]
+      },
+      {
+        "name": "var",
+        "cardinality": "optional",
+        "args": [
+          { "name": "type", "kind": "syntax", "start": "type" },
+          { "name": "name", "kind": "identifier" },
+          {
+            "name": "value",
+            "kind": "syntax",
+            "optional": { "prefix": " = " },
+            "start": "term"
           }
+        ],
+        "emit": [
+          { "arg": "type" }, " ", { "arg": "name" }, { "arg": "value" }, ";"
+        ],
+        "origins": [
+          { "path": "filter/config.Y", "line": 607, "column": 19 },
+          { "path": "filter/config.Y", "line": 608, "column": 4 },
+          { "path": "filter/config.Y", "line": 623, "column": 11 },
+          {
+            "path": "filter/config.Y",
+            "line": 624,
+            "last": 634,
+            "column": 4
+          },
+          {
+            "path": "filter/config.Y",
+            "line": 615,
+            "last": 620,
+            "column": 11
+          },
+          { "path": "filter/config.Y", "line": 613, "column": 16 },
+          { "path": "filter/config.Y", "line": 613, "column": 10 },
+          {
+            "path": "filter/config.Y",
+            "line": 1000,
+            "last": 1003,
+            "column": 4
+          },
+          {
+            "path": "filter/config.Y",
+            "line": 996,
+            "last": 999,
+            "column": 4
+          },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 }
         ]
       }
     ],

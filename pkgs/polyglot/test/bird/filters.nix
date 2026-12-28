@@ -6,7 +6,7 @@ let
   separate = schema.grammar.rules ? symbol_value;
   value = name: if separate then { symbol_value = [{ symbol_known = [ (known name) ]; }]; } else { lvalue = [ (known name) ]; };
   exit = action: { "break_command var_list_r ';'" = [{ ${action} = [ ]; } { "" = [ ]; }]; };
-  command = body: { cmd = [ body ]; };
+  command = body: { command = body; };
   customer = value "CUSTOMER_CLASS";
   predicate = {
     args = [{ name = "class_name"; type.STRING = [ ]; }];
@@ -17,15 +17,29 @@ let
       (command { "RETURN term ';'" = [ (value "selected") ]; })
     ];
   };
-  call = tag:
-    let params = { var_list_r = [{ term = [ (string tag) ]; }]; }; in
-    if separate then { "symbol_known '(' var_list ')'" = [ (known "is_customer") params ]; }
-    else { "CF_SYM_KNOWN '(' var_list ')'" = [ "is_customer" params ]; };
+  call = name: arg:
+    let params = { var_list_r = [{ term = [ arg ]; }]; }; in
+    if separate then { "symbol_known '(' var_list ')'" = [ (known name) params ]; }
+    else { "CF_SYM_KNOWN '(' var_list ')'" = [ name params ]; };
+  acceptIf = cond: command { "IF term THEN cmd" = [{ function_call = [ cond ]; } (exit "ACCEPT")]; };
+  # explicit symbol leaves remain references when a local shadows a keyword
+  shadow.settings.syntax = {
+    function.is_allowed = {
+      args = [{ name = "true"; type.BOOL = [ ]; }];
+      return.BOOL = [ ];
+      exec = [ (command { "RETURN term ';'" = [ (value "true") ]; }) ];
+    };
+    filter.check_local.exec = [
+      { var = { name = "true"; type.BOOL = [ ]; value.constant = [{ FALSE = [ ]; }]; }; }
+      (acceptIf (call "is_allowed" (value "true")))
+      (command (exit "REJECT"))
+    ];
+  };
   functions.settings.syntax = { define.CUSTOMER_CLASS = string "customer"; function.is_customer = predicate; };
   policies = { prefer_customer = "customer"; reject_transit = "transit"; };
   decisions.settings.syntax.filter = lib.mapAttrs
     (_: class: {
-      exec = [ (command { "IF term THEN cmd" = [{ function_call = [ (call class) ]; } (exit "ACCEPT")]; }) ];
+      exec = [ (acceptIf (call "is_customer" (string class))) ];
     })
     policies;
   fallback.settings.syntax.filter = lib.mapAttrs
@@ -41,4 +55,4 @@ let
     protocol.bgp.transit4 = { from = "base_peer"; neighbor = { address = "192.0.2.11"; as = 64513; }; };
   };
 in
-[ routes fallback decisions functions ]
+[ routes fallback decisions functions shadow ]

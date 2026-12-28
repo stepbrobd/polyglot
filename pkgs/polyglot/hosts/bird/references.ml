@@ -1,7 +1,7 @@
 open Polyglot
 open Document
 
-let program at lookup literal (body : Program.t) =
+let program at lookup literal { spec; body } =
   let place = function
     | Program.Local _ -> ()
     | Attribute name -> literal at name
@@ -28,8 +28,14 @@ let program at lookup literal (body : Program.t) =
       | Program.Assign (target, expr) ->
         place target;
         expression expr
-      | Return_value expr -> expression expr
-      | Exit _ -> ())
+      | Return_value expr ->
+        List.iter
+          (function
+            | Schema.Literal s -> literal at s
+            | Argument _ -> ())
+          spec.return_value;
+        expression expr
+      | Exit key -> literal at (List.assoc key spec.exits))
     body.commands
 ;;
 
@@ -81,7 +87,13 @@ let declarations doc =
   in
   (* BIRD accepts constants in place of some keywords, including switch values *)
   let word = Re.Perl.compile_pat "[A-Za-z_][A-Za-z_0-9]*" in
+  let locals = Hashtbl.create 8 in
+  let bind at name =
+    if Hashtbl.mem locals name then Source.fail "%s repeats local %s" at name;
+    Hashtbl.add locals name ()
+  in
   let keyword at name =
+    if Hashtbl.mem locals name then Source.fail "%s uses shadowed BIRD keyword %s" at name;
     match Hashtbl.find_opt names name with
     | Some { form = { name = "define" | "syntax-define"; _ }; _ } ->
       Source.fail "%s uses shadowed BIRD keyword %s" at name
@@ -118,12 +130,31 @@ let declarations doc =
            then Source.fail "%s constant %s is outside the permitted range" at name
          | _ -> Source.fail "%s requires an integer definition of %s" at name)
       | Variant choice, _ -> check_arguments choice
-      | Series { entries; _ }, _ -> List.iter check_arguments entries
+      | Series { entries; _ }, Series { scope; _ } ->
+        let visit entry =
+          check_arguments entry;
+          (* an initializer is scanned before the new variable is bound *)
+          match scope, List.assoc_opt "name" entry.args with
+          | ("parameter" | "instruction"), Some (Identifier name) -> bind entry.at name
+          | _ -> ()
+        in
+        List.iter visit entries
       | Block nested, _ ->
         if List.mem nested.scope.id [ "channel"; "bgp.channel"; "bgp.flow" ]
         then List.iter (check_table item.form.name) nested.items;
         List.iter check_arguments nested.items
-      | Commands { body; _ }, _ -> program at lookup literal body
+      | (Parameters p | Locals p), _ ->
+        let formals =
+          match value with
+          | Parameters _ -> p.body.parameters
+          | _ -> p.body.locals
+        in
+        List.iter
+          (fun name ->
+             keyword at p.spec.scalar;
+             bind at name)
+          formals
+      | Commands p, _ -> program at lookup literal p
       | _ -> ()
     in
     check (List.assoc slot item.form.args)
@@ -164,6 +195,7 @@ let declarations doc =
     if Hashtbl.mem names name then fresh prefix else name
   in
   let declaration item =
+    Hashtbl.clear locals;
     if String.ends_with ~suffix:"-device" item.form.name
     then (
       if !device then Source.fail "%s repeats a device declaration" item.at;
