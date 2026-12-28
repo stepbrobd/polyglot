@@ -8,14 +8,8 @@
   derivation.mli
   flow.ml
   flow.mli
-  grouping.ml
-  grouping.mli
-  observer.ml
-  observer.mli
   resolution.ml
   resolution.mli
-  schedule.ml
-  schedule.mli
   template.ml
   template.mli))
 

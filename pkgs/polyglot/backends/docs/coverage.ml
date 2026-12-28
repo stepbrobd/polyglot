@@ -6,31 +6,37 @@ let template = "Template.complete_spec"
 let syntax = "Derivation.render_spec"
 let pruning = "Pruning.trim_exact"
 
-let claims : Json.t =
-  `Assoc
-    [ "inventory", `String "open"
-    ; ( "access"
-      , `String "The schema records selected forms without native acceptance witnesses." )
-    ; "structure", `String "Ordered document occurrences within each scope."
-    ; "typedness", `String "Counts cover individual slots and omit joint constraints."
-    ; ( syntax
+let claims t : Json.t =
+  let grammar =
+    [ ( syntax
       , `String
-          "For a supplied grammar table and token predicates the extracted renderer \
-           succeeds exactly on finite derivations with the reported token yield. Grammar \
-           extraction, whitespace, the Nix evaluator and host acceptance are outside \
-           this theorem." )
+          "polyglot render uses the extracted renderer. For a supplied grammar table and \
+           token predicates it succeeds exactly on finite derivations with the reported \
+           token yield. Grammar extraction, whitespace and host acceptance are outside \
+           this theorem. The Nix runtime renders trees with its own evaluator, which \
+           tests compare with this renderer." )
     ; ( pruning
       , `String
           "Given the set laws, faithful lookup and inhabited lexical classes, the \
            extracted filter keeps exactly the productions used in finite derivations \
            from the selected roots and preserves their render results. Host parsing and \
            source discovery are outside this theorem." )
-    ; ( template
-      , `String
-          "Schema.check uses the extracted Template.complete with string equality. It \
-           checks that template slots permute declared arguments. Slot roles, host \
-           syntax and target lowering are outside the theorem." )
     ]
+  in
+  `Assoc
+    ([ "inventory", `String "open"
+     ; ( "access"
+       , `String "The schema records selected forms without native acceptance witnesses."
+       )
+     ; "structure", `String "Ordered document occurrences within each scope."
+     ; "typedness", `String "Counts cover individual slots and omit joint constraints."
+     ; ( template
+       , `String
+           "Schema.check uses the extracted Template.complete with string equality. It \
+            checks that template slots permute declared arguments. Slot roles, host \
+            syntax and target lowering are outside the theorem." )
+     ]
+     @ if Option.is_none t.grammar then [] else grammar)
 ;;
 
 let access f =
@@ -132,11 +138,11 @@ let counts scope =
   ; "typedness", count (fun (_, kind) -> typedness kind) args
   ; ( "verification"
     , `Assoc
-        ([ "template", `Int (List.length scope.forms) ]
+        ([ "schema", `Int (List.length scope.forms) ]
          @
          match List.length (List.filter tree scope.forms) with
          | 0 -> []
-         | n -> [ "syntax", `Int n ]) )
+         | n -> [ "cli", `Int n ]) )
   ]
 ;;
 
@@ -185,9 +191,8 @@ let facts plan scope f =
   ; "typedness", `Assoc (List.map slot f.args)
   ; ( "verification"
     , `Assoc
-        ([ "template", `String template ]
-         @ if tree f then [ "syntax", `String syntax; "pruning", `String pruning ] else []
-        ) )
+        ([ "schema", `String template ]
+         @ if tree f then [ "cli", `String syntax; "grammar", `String pruning ] else []) )
   ; ( "local"
     , `Assoc
         ([ "path", path field.path ]

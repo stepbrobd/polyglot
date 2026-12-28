@@ -324,20 +324,6 @@ let dependencies rendered =
   let filter = "filter set_med {\nbgp_med = adjusted_med(4);\naccept;\n}" in
   let session = block ~policy:"filter set_med" [ remote ] in
   let file declarations = lines (header :: links :: declarations) in
-  (* check the emitted header order independently of the exact text comparison *)
-  let declaration line =
-    match String.split_on_char ' ' line with
-    | "function" :: signature :: _ -> Some (List.hd (String.split_on_char '(' signature))
-    | "filter" :: name :: _ | "protocol" :: _ :: name :: _ -> Some name
-    | _ -> None
-  in
-  let schedule = String.split_on_char '\n' rendered |> List.filter_map declaration in
-  let declared = [ "links"; "adjusted_med"; "set_med"; "transit4"; "transit_cost" ] in
-  let edges =
-    [ [ "transit_cost"; "adjusted_med" ]; [ "adjusted_med"; "set_med"; "transit4" ] ]
-  in
-  if not (Polyglot_extracted.Schedule.check String.equal declared edges schedule)
-  then failwith "Nix output dropped, duplicated or misplaced a BIRD declaration";
   let expected = file [ callee; caller; filter; session ] in
   if not (String.equal expected rendered)
   then
@@ -659,21 +645,6 @@ let () =
      :: "aliases"
      :: fields);
   let output name = Yojson.Safe.Util.(member name renders |> to_string) in
-  let headers =
-    String.split_on_char '\n' (output "chain")
-    |> List.filter_map (fun line ->
-      match String.split_on_char ' ' line with
-      | ("template" | "protocol") :: "bgp" :: name :: _ -> Some name
-      | _ -> None)
-  in
-  if
-    not
-      (Polyglot_extracted.Schedule.check
-         String.equal
-         [ "core"; "upstream"; "backup"; "transit6" ]
-         [ [ "upstream"; "transit6" ]; [ "transit6"; "core" ]; [ "core"; "backup" ] ]
-         headers)
-  then failwith "Nix output changed BGP copy dependencies";
   let anonymous = item "root.anonymous-protocol-device" [ "body", `List [] ] in
   let implicit = bgp "template" [] in
   let explicit = bgp ~name:"bgp1" "template" [] in

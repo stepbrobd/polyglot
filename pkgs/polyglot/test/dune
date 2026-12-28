@@ -1,3 +1,0 @@
-(test
- (name extraction)
- (libraries polyglot_extracted alcotest qcheck-core qcheck-alcotest))

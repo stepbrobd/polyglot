@@ -13,7 +13,7 @@ let header plan schema =
   ; "source", Schema_json.Encode.source t
   ; "compiler", `String t.compiler
   ; "root", `String t.root
-  ; "claims", Coverage.claims
+  ; "claims", Coverage.claims t
   ]
   @ (if nix = [] then [] else [ "nix", `Assoc nix ])
   @ Schema_json.Encode.language_fields t

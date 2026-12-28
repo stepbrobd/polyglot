@@ -61,15 +61,4 @@ Proof.
       exfalso. apply H. rewrite P. apply in_eq.
 Qed.
 
-Corollary complete_unique args slots :
-  NoDup args →
-  (complete args slots = true ↔
-    NoDup slots ∧ (∀ arg, In arg args ↔ In arg slots)).
-Proof.
-  intro unique. rewrite complete_spec. split.
-  - intro P. split.
-    + now apply (Permutation_NoDup P).
-    + intro arg. now rewrite P.
-  - intros [once same]. now apply NoDup_Permutation.
-Qed.
 End Slots.

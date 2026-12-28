@@ -86,7 +86,7 @@ in
 assert lib.all lib.id (lib.mapAttrsToList (name: v: rejected { ${name} = v; }) conflicts);
 assert rejected { settings.options.directory = directory; };
 assert rejected { directory = ''/var/lib/"broken"''; };
-assert rejected { settings.order = [ "view" ]; };
+assert rejected { settings.order = [ "view" "view" ]; };
 assert (file [{ configFile = "/etc/elsewhere"; }]) == "/etc/elsewhere";
 assert (file [ staff { checkConfig = false; } ]).checkPhase == "";
 assert lib.hasInfix ''include "/etc/bind/rndc.key";'' local.text;

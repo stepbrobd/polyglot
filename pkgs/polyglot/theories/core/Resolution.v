@@ -88,37 +88,7 @@ Proof.
       split; [intros [v [_ [_ H]]]; assumption | intro H; exists None; auto].
 Qed.
 
-Corollary analyze_feasible parent changes :
-  (∃ f, analyze parent changes = Some f) ↔ ∃ output, accepted parent changes output.
-Proof.
-  split.
-  - intros [f E]. destruct (witness f) as [v H]. exists v. now rewrite analyze_spec, E.
-  - intros [v H]. rewrite analyze_spec in H.
-    destruct (analyze parent changes); [eauto | contradiction].
-Qed.
-
-Corollary analyze_rejected parent changes :
-  analyze parent changes = None ↔ ¬ (∃ output, accepted parent changes output).
-Proof.
-  rewrite <- analyze_feasible. destruct (analyze parent changes).
-  - split; [discriminate | intro H; exfalso; apply H; eauto].
-  - split; [intros _ [f E]; discriminate | reflexivity].
-Qed.
-
-Corollary analyze_known parent changes x :
-  analyze parent changes = Some (Known x) →
-  ∀ output, accepted parent changes output ↔ output = Some x.
-Proof.
-  intros E output. now rewrite analyze_spec, E.
-Qed.
-
-Corollary analyze_absent parent changes :
-  analyze parent changes = Some Absent →
-  ∀ output, accepted parent changes output ↔ output = None.
-Proof.
-  intros E output. now rewrite analyze_spec, E.
-Qed.
-
+(* a child continues from the state that its parent left *)
 Theorem analyze_copy ancestor parent child :
   analyze ancestor (parent ++ child) =
   match analyze ancestor parent with

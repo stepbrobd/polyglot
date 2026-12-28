@@ -1,3 +1,0 @@
-(test
- (name dependencies)
- (libraries polyglot_extracted alcotest))

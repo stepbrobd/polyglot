@@ -126,8 +126,8 @@ jq -e '
     + (if .options["bgp.restart-time"] then ["restart-time"] else [] end) + ["start-delay-time"]
 ' "$out/docs/options.json"
 jq -e '
-  .trace["root.declarations"].verification.syntax == "Derivation.render_spec" and
-  .trace["root.declarations"].verification.pruning == "Pruning.trim_exact" and
+  .trace["root.declarations"].verification.cli == "Derivation.render_spec" and
+  .trace["root.declarations"].verification.grammar == "Pruning.trim_exact" and
   all(.alternatives[] | select(.scope == "config" and (.facts.rhs | index("INVALID_TOKEN") == null));
     .facts.projection.status == "constructor" and
     (.facts.projection.forms | index("root.declarations") != null)) and
@@ -136,7 +136,7 @@ jq -e '
   (.trace["bgp.neighbor"].reason | contains("IPv4") and contains("Integer literals")) and
   .trace["bgp.hold-time"].access == "restricted" and
   .trace["bgp.hold-time"].typedness.value == "range_or_reference" and
-  .trace["root.function"].verification.template == "Template.complete_spec"
+  .trace["root.function"].verification.schema == "Template.complete_spec"
 ' "$out/inventory.json"
 # every protocol offers each setting of the shared grammar rule
 jq -e '
