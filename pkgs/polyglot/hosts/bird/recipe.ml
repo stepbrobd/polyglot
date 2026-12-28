@@ -135,8 +135,9 @@ let project source build docs (evidence : Evidence.t) grammar =
         name
         "bgp-channel-config"
         tokens
-        ([ bgp "bgp_proto_channel"
-         ; rule
+        ([ Build.plain build "bgp_proto" "bgp_proto bgp_proto_channel ';'"
+         ; Build.plain
+             build
              "bgp_proto_channel"
              "bgp_channel_start bgp_channel_opt_list bgp_channel_end"
          ; rule "bgp_channel_start" "bgp_afi"
@@ -378,6 +379,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let specific, bgp_rules =
     if bgp then channel "bgp_" [ "bgp.channel"; "bgp.flow" ] else [], []
   in
+  if bgp then Channels.check_peer_access build;
   let grammar =
     { grammar with
       rules = grammar.rules @ table_rules @ common_rules @ bgp_rules @ List.concat extra

@@ -165,6 +165,8 @@ withoutQuery spelling '(.scopes.bgp[] | select(.name == "disabled")).emit[0] = "
 withoutQuery neighbor '(.scopes.bgp[] | select(.name == "neighbor")).args[1].optional.prefix = " as "'
 withoutQuery unexpected '(.scopes.bgp[] | select(.name == "passive")).assigns = "disabled"'
 withoutQuery channel '(.scopes.bgp[] | select(.name == "ipv4")).emit[0] = "disabled on; ipv4 "'
+withoutQuery neutral '(.scopes.bgp[] | select(.name == "passive")).emit[0] = "disabled "'
+withoutQuery timer '(.scopes.bgp[] | select(.name == "error-wait-time")).emit[0] = "hold time "'
 withoutQuery remote '(.scopes.bgp[] | select(.name == "passive")).assigns = "remote_as"'
 withoutQuery template '(.scopes.root[] | select(.name == "protocol-bgp")).emit[0] = "template bgp"'
 withoutQuery parent '(.scopes.root[] | select(.name == "anonymous-template-bgp")).args[0].optional.prefix = " "'
@@ -228,13 +230,15 @@ rejectReplacement nest/iface.c 'strncpy(i->name, name, sizeof(i->name)-1);' \
   $'/*\nstrncpy(i->name, name, sizeof(i->name)-1);\n*/\nstrncpy(i->name, name, 12);' 'section strncpy'
 rejectAction() {
   local files=("$1" obj/conf/cf-parse.y)
-  substituteInPlace "${files[@]}" --replace-fail "$2" "unknown_assignment();"
+  local replacement=${4:-'unknown_assignment();'}
+  substituteInPlace "${files[@]}" --replace-fail "$2" "$replacement"
   expectRejection "$3"
-  substituteInPlace "${files[@]}" --replace-fail "unknown_assignment();" "$2"
+  substituteInPlace "${files[@]}" --replace-fail "$replacement" "$2"
 }
 rejectAction proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'unknown text assignment'
 rejectAction nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'unknown text assignment'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
+rejectAction proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'unexpected peer access' 'this_proto->disabled = !!$2;'
 rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l

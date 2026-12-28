@@ -2,7 +2,8 @@ open Polyglot
 open Document
 open Polyglot_extracted.Resolution
 
-(* the query relies on the spelling and destination of each modeled write *)
+(* a saved schema must still spell each write as declared, including writes
+   thought to leave the observed fields unchanged *)
 let supported schema =
   let open Schema in
   let data = data schema in
@@ -61,6 +62,7 @@ let supported schema =
     | [ ("value", Ip { family = Both; zone = false; prefix = None }) ] -> `Address
     | [ ("value", Boolean { yes = "on"; no = "off" }) ] -> `Switch
     | [ ("value", Integer_expr _) ] -> `Number
+    | [ ("value", Quoted _) ] -> `Text
     | _ -> `Other
   in
   let spelling name kind =
@@ -68,6 +70,7 @@ let supported schema =
       match name with
       | "local-address" -> "local"
       | "multihop-default" -> "multihop"
+      | "allow-local-as-default" -> "allow local as"
       | _ -> String.concat " " (String.split_on_char '-' name)
     in
     match kind with
@@ -100,36 +103,36 @@ let supported schema =
       | Some f -> f.assigns = Some dest && input f = kind && f.emit = spelling name kind
       | None -> false
     in
-    let other (f : form) =
+    let compatible (f : form) =
       match f.assigns with
       | Some ("remote_as" | "remote_ip" | "remote_port" | "peer_type") -> false
       | Some key when List.exists (fun (_, (dest, _)) -> key = dest) writes ->
         List.mem_assoc f.name writes
-      | _ ->
-        (match f.args with
-         | [ ("value", Block (("bgp.channel" | "bgp.flow") as id)) ] ->
+      | Some _ ->
+        let kind = input f in
+        kind <> `Other && f.emit = spelling f.name kind
+      | None ->
+        (match f.name, f.args with
+         | "neighbor", _ -> true
+         | "statements", [ ("value", Syntax _) ] -> f.emit = [ Argument "value" ]
+         | "error-wait-time", [ ("lower", Integer_expr _); ("upper", Integer_expr _) ] ->
+           f.emit
+           = [ Literal "error wait time "
+             ; Argument "lower"
+             ; Literal ", "
+             ; Argument "upper"
+             ; Literal ";"
+             ]
+         | _, [ ("value", Block (("bgp.channel" | "bgp.flow") as id)) ] ->
            let _, emit = Families.bgp_body id in
            let header = String.concat " " (String.split_on_char '-' f.name) ^ " " in
-           f.assigns = None && f.emit = Literal header :: emit
-         | _ ->
-           not
-             (List.exists
-                (function
-                  | _, Block _ -> true
-                  | _ -> false)
-                f.args))
+           f.emit = Literal header :: emit
+         | _ -> false)
     in
     scope.id = "bgp"
     && List.for_all matches writes
-    && List.for_all other scope.forms
     && Option.fold ~none:false ~some:neighbor (find "neighbor")
-    &&
-    match find "statements" with
-    | None
-    | Some
-        { assigns = None; args = [ ("value", Syntax _) ]; emit = [ Argument "value" ]; _ }
-      -> true
-    | _ -> false
+    && List.for_all compatible scope.forms
   in
   data.language = "bird"
   && data.root = "root"

@@ -2,6 +2,44 @@ open Polyglot
 open Polyglot_bison
 open Schema
 
+(* the peer query treats a channel as a local update. Check direct access
+   even in operand actions, and review new calls at the channel boundary *)
+let check_peer_access build =
+  let borrowed =
+    Re.Perl.compile_pat
+      {|channel_config_get\(&channel_bgp,desc->name,desc->net,this_proto\)|cf_warn\(,this_proto->name,this_channel->name\)|}
+  in
+  let peer =
+    Re.Perl.compile_pat
+      {|this_proto|BGP_CFG|->(?:proto|disabled|(?:local|remote)_(?:as|ip|port)|peer_type|hold_time|multihop|connect_delay_time)\b|}
+  in
+  let call = Re.Perl.compile_pat {|\b(\w+)\s*\(|} in
+  let check (rule : Grammar.rule) code =
+    let fail () = Source.fail "unexpected peer access in %s" (Grammar.describe rule) in
+    let code = Polyglot_c.active code in
+    if Re.execp peer (Re.replace_string borrowed ~by:"" (Build.compact code)) then fail ();
+    if
+      List.mem
+        rule.lhs
+        [ "bgp_channel_item"; "channel_item"; "channel_item_"; "bgp_channel_end" ]
+    then
+      List.iter
+        (fun m ->
+           if
+             not
+               (List.mem
+                  (Re.Group.get m 1)
+                  [ "if"; "cf_warn"; "cf_error"; "check_u16"; "BGP_AFI"; "BGP_SAFI" ])
+           then fail ())
+        (Re.all call code)
+  in
+  List.iter
+    (fun (r : Grammar.rule) ->
+       Option.iter (check r) r.action;
+       List.iter (check r) r.midrules)
+    (Build.below build "bgp_proto_channel")
+;;
+
 (* an alias can add alternatives from another section of the grammar
    group rules by the literal words preceding the last operand. *)
 let directives build start =

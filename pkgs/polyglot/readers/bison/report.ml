@@ -48,14 +48,11 @@ let reachable ?(keep = fun _ -> true) report =
   let rules = List.filter (fun p -> p.lhs <> "$accept" && keep p) report.productions in
   (* a declared nonterminal with no remaining rules cannot become a token *)
   let terminals = Names.of_list (List.map (fun s -> s.name) report.terminals) in
-  let module P = Polyglot_extracted.Derivation in
-  let symbol k = if Names.mem k terminals then P.Fixed k else P.Slot k in
-  let row (p : production) = P.{ lhs = p.lhs; tag = p; body = List.map symbol p.rhs } in
-  Polyglot.Derivable.trim
-    ~starts:[ report.start ]
-    ~lexical:(Fun.const false)
-    (List.map row rules)
-  |> List.map (fun p -> p.P.tag)
+  Polyglot.Derivable.select
+    ~start:report.start
+    ~terminal:(fun key -> Names.mem key terminals)
+    (fun p -> p.lhs, p.rhs)
+    rules
 ;;
 
 exception Invalid of string

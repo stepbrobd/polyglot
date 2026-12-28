@@ -177,6 +177,20 @@ let branches build name =
     build.rules
 ;;
 
+let below build start =
+  let active =
+    List.filter_map (fun (r, active) -> if active then Some r else None) build.rules
+  in
+  let heads =
+    List.map (fun (r : Grammar.rule) -> r.lhs) active |> Derivable.Names.of_list
+  in
+  Derivable.select
+    ~start
+    ~terminal:(fun k -> not (Derivable.Names.mem k heads))
+    (fun (r : Grammar.rule) -> r.lhs, r.rhs)
+    active
+;;
+
 let checked build rule =
   check build rule;
   rule.Grammar.origin
