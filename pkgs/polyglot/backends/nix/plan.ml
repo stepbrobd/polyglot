@@ -300,6 +300,7 @@ let document_key role name =
 ;;
 
 let option_key key =
+  if key = "" then Source.fail "empty Nix option name";
   if List.mem key [ "_type"; "_module" ] then Source.fail "reserved Nix option %S" key
 ;;
 

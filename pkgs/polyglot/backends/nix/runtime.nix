@@ -401,7 +401,7 @@ let
         supported f && validPath f.path && (f.delegated == null || validPath f.delegated)
         && (f.identity == null || lib.any (arg: arg.name == f.identity && builtins.elem arg.kind [ "identifier" "word" "escaped" ]) f.args)
         && (!(f ? notice) || builtins.isString f.notice)
-        && (!(f ? sequence) || (builtins.isString f.sequence && f.sequence != "" && f.cardinality == "many" && f ? assigns && f.identity == null))
+        && (!(f ? sequence) || (validPath [ f.sequence ] && f.cardinality == "many" && f ? assigns && f.identity == null))
         && (f.inline == null || (inline != null && !(inline ? optional) && (
           headers == [ ] || (inline.kind == "block" && !(builtins.elem (plan.${inline.scope}.order or null) headers) && lib.all distinct definitions.${inline.scope})
         )));

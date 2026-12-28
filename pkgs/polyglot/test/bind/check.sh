@@ -3,6 +3,8 @@
 
 digest=$(jq -er '.source.files["descriptors.json"]' "$out/schema.json")
 echo "$digest  $out/descriptors.json" | sha256sum --check
+jq '(.scopes.named[] | select(.name == "zone-primary")).name = "zone-"' "$out/schema.json" > incomplete.json
+expectFailure 'empty Nix option name' polyglot inspect --schema incomplete.json
 jq -e '
   def names($scope; $reason):
     [.entries[] | select(.scope == $scope and .facts.discrepancy == $reason) | .name] | sort;

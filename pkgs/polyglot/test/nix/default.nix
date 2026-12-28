@@ -26,7 +26,7 @@ let
     docs.anchor = "https://example.test/manual#switch";
     review = "Use on and off.";
   };
-  word = scalar "item" "many" { kind = "word"; };
+  word = scalar "item" "many" { kind = "word"; } // { assigns = "item"; };
   number = { kind = "integer"; ranges = [ [ 0 0 ] [ 3 65535 ] ]; };
   pair = form "pair" "many"
     [ (number // { name = "count"; }) { name = "policy"; kind = "enum"; tokens = [ "a" "b" ]; } ]
@@ -118,6 +118,7 @@ assert lib.all
   { file.order = "peer"; }
   { file.order = false; }
   { body.fields.item.key = "value"; }
+  { body.fields.item.sequence = "_module"; }
   { body.fields.item.identity = "value"; }
   { file.fields.accept.inline = "missing"; }
   { file.fields.peer.path = [ "via" "address" ]; }
