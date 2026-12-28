@@ -24,10 +24,7 @@
   "named": {
     "fields": {
       "acl": { "inline": "value" },
-      "controls": {
-        "inline": "value",
-        "delegated": [ "services", "bind", "configFile" ]
-      },
+      "controls": { "inline": "value" },
       "dlz": { "inline": "body" },
       "dnssec-policy": { "inline": "body" },
       "dyndb": {},
@@ -235,10 +232,7 @@
       "allow-proxy": { "inline": "value" },
       "allow-proxy-on": { "inline": "value" },
       "allow-query": { "inline": "value" },
-      "allow-query-cache": {
-        "inline": "value",
-        "delegated": [ "services", "bind", "cacheNetworks" ]
-      },
+      "allow-query-cache": { "inline": "value" },
       "allow-query-cache-on": { "inline": "value" },
       "allow-query-on": { "inline": "value" },
       "allow-recursion": { "inline": "value" },
@@ -254,10 +248,7 @@
       "avoid-v4-udp-ports": { "inline": "value" },
       "avoid-v6-udp-ports": { "inline": "value" },
       "bindkeys-file": { "inline": "value" },
-      "blackhole": {
-        "inline": "value",
-        "delegated": [ "services", "bind", "blockedNetworks" ]
-      },
+      "blackhole": { "inline": "value" },
       "catalog-zones": {},
       "check-dup-records": { "inline": "value" },
       "check-integrity": { "inline": "value" },
@@ -278,10 +269,7 @@
       "deny-answer-addresses": {},
       "deny-answer-aliases": {},
       "dialup": { "inline": "value" },
-      "directory": {
-        "inline": "value",
-        "delegated": [ "services", "bind", "directory" ]
-      },
+      "directory": { "inline": "value" },
       "disable-algorithms": {},
       "disable-ds-digests": {},
       "disable-empty-zone": { "inline": "value" },
@@ -311,11 +299,8 @@
       "fetches-per-server": {},
       "fetches-per-zone": {},
       "flush-zones-on-shutdown": { "inline": "value" },
-      "forward": {
-        "inline": "value",
-        "delegated": [ "services", "bind", "forward" ]
-      },
-      "forwarders": { "delegated": [ "services", "bind", "forwarders" ] },
+      "forward": { "inline": "value" },
+      "forwarders": {},
       "fstrm-set-buffer-hint": { "inline": "value" },
       "fstrm-set-flush-timeout": { "inline": "value" },
       "fstrm-set-input-queue-size": { "inline": "value" },
@@ -337,8 +322,8 @@
       "keep-response-order": { "inline": "value" },
       "key-directory": { "inline": "value" },
       "lame-ttl": { "inline": "value" },
-      "listen-on": { "delegated": [ "services", "bind", "listenOn" ] },
-      "listen-on-v6": { "delegated": [ "services", "bind", "listenOnIpv6" ] },
+      "listen-on": {},
+      "listen-on-v6": {},
       "managed-keys-directory": { "inline": "value" },
       "masterfile-format": { "inline": "value" },
       "masterfile-style": { "inline": "value" },
@@ -395,10 +380,7 @@
       "nxdomain-redirect": { "inline": "value" },
       "parental-source": { "inline": "value" },
       "parental-source-v6": { "inline": "value" },
-      "pid-file": {
-        "inline": "value",
-        "delegated": [ "services", "bind", "configFile" ]
-      },
+      "pid-file": { "inline": "value" },
       "port": { "inline": "value" },
       "preferred-glue": { "inline": "value" },
       "prefetch": {},

@@ -48,11 +48,13 @@ let coverage t =
   "coverage", `Assoc (List.map summarize t.scopes)
 ;;
 
-let entries plan t project =
+let entries plan schema project =
+  let t = data schema in
+  let service = Polyglot_nix.Plan.service schema in
   let of_scope s =
     let of_form f =
       let info = ("scope", `String s.id) :: Schema_json.Encode.form f in
-      let trace = Coverage.facts plan s f in
+      let trace = Coverage.facts ~service plan s f in
       form_id s f, `Assoc (project f info trace)
     in
     List.map of_form s.forms
@@ -62,13 +64,13 @@ let entries plan t project =
 
 let excluded schema =
   let t = data schema in
-  "excluded", `List (List.map (Coverage.exclusion schema) t.excluded)
+  "excluded", `List (List.map Coverage.exclusion t.excluded)
 ;;
 
 let inventory ?cases plan schema =
   let t = data schema in
   let inspect _ info trace = trace @ List.remove_assoc "docs" info in
-  let traces = entries plan t inspect in
+  let traces = entries plan schema inspect in
   `Assoc
     (header plan schema
      @ [ "inspection", `Int Schema_json.format
@@ -94,7 +96,7 @@ let options plan schema =
   let option f info trace = ("source", source f) :: ("trace", `Assoc trace) :: info in
   `Assoc
     (header plan schema
-     @ [ coverage t; excluded schema; "options", `Assoc (entries plan t option) ])
+     @ [ coverage t; excluded schema; "options", `Assoc (entries plan schema option) ])
 ;;
 
 (* compare the published target paths without replanning either input *)

@@ -149,28 +149,14 @@ let counts scope =
 
 let path xs = `List (List.map (fun x -> `String x) xs)
 
-let target paths delegated missing =
+let target paths missing =
   let status, detail =
-    match delegated, paths with
-    | Some ([ "services"; "bind"; "configFile" ] as owner), _ ->
-      ( "missing"
-      , [ "owner", path owner
-        ; "reason", `String "The stock service fixes this directive."
-        ] )
-    | Some owner, _ ->
-      ( "delegated"
-      , [ "delegated", path owner
-        ; ( "reason"
-          , `String "The service owns this option. Its accepted variants are unverified."
-          )
-        ] )
-    | None, [] -> "missing", [ "reason", `String missing ]
-    | None, _ -> "generated", []
+    if paths = [] then "missing", [ "reason", `String missing ] else "generated", []
   in
   `Assoc (("status", `String status) :: ("paths", `List (List.map path paths)) :: detail)
 ;;
 
-let facts plan scope f =
+let facts ~service plan scope f =
   let field = Plan.find plan (form_id scope f) in
   let status, reason = access f in
   let slot (name, kind) = name, `String (typedness kind) in
@@ -179,12 +165,13 @@ let facts plan scope f =
     | Some s -> [ name, `String s ]
   in
   let unreachable = "The selected root does not reach this scope." in
-  let standalone = target field.paths None unreachable in
+  let standalone = target field.paths unreachable in
   let nixos =
-    match field.paths with
-    | [] -> standalone
-    | _ ->
-      target field.service_paths field.delegated "No service binding exposes this form."
+    match service with
+    | None when field.paths <> [] -> target [] "No service binding exposes this form."
+    | base ->
+      let base = Option.value ~default:[] base in
+      target (List.map (fun path -> base @ path) field.paths) unreachable
   in
   [ "access", `String status
   ; "reason", `String reason
@@ -205,8 +192,7 @@ let facts plan scope f =
   ]
 ;;
 
-let exclusion schema (e : exclusion) =
-  let owner = Plan.service_owner schema (e.scope ^ "." ^ e.name) in
+let exclusion (e : exclusion) =
   let data = Json.fields "exclusion" (Schema_json.Encode.exclusion e) in
-  `Assoc (("nixos", target [] owner e.reason) :: data)
+  `Assoc (("nixos", target [] e.reason) :: data)
 ;;

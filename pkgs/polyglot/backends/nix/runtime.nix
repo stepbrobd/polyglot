@@ -231,12 +231,11 @@ let
           in
           assert known [ "name" "cardinality" "args" "emit" "origins" "identity" "assigns" "docs" "review" ] form
             || throw "Invalid schema form ${scope}.${form.name}";
-          assert known [ "path" "inline" "sequence" "delegated" "notice" ] field
+          assert known [ "path" "inline" "sequence" "notice" ] field
             || throw "Unknown Nix decision for ${scope}.${form.name}";
           {
             identity = null;
             inline = null;
-            delegated = null;
             path = [ form.name ];
           } // form // field // { id = "${scope}.${form.name}"; };
       in
@@ -249,7 +248,7 @@ let
 
   # reject unsupported operations even when the user omits the corresponding setting
   validVariant = form:
-    form.path == [ form.name ] && form.delegated == null && form.identity == null
+    form.path == [ form.name ] && form.identity == null
     && form.cardinality == "optional" && !(form ? sequence) && !(form ? assigns);
   validAlternatives = arg:
     let
@@ -451,7 +450,7 @@ let
           distinct = child:
             !builtins.elem (builtins.head child.path) headers && !builtins.elem (child.sequence or null) headers;
         in
-        supported f && validPath f.path && (f.delegated == null || validPath f.delegated)
+        supported f && validPath f.path
         && (f.identity == null || lib.any (arg: arg.name == f.identity && builtins.elem arg.kind [ "identifier" "word" "escaped" ]) f.args)
         && (!(f ? notice) || builtins.isString f.notice)
         && (!(f ? assigns) || f.identity == null)
@@ -506,7 +505,7 @@ let
       (map (row: let place = toString row.index; in (moved.${place} or row.item) // { listed = moved ? ${place}; }) rows);
 
   # lower once after module merging
-  makeScope = id: configured:
+  makeScope = id: forms:
     let
       key = plan.${id}.order or null;
       ordering = lib.optionalAttrs (key != null) {
@@ -518,7 +517,6 @@ let
           '';
         };
       };
-      forms = builtins.filter (form: !(service && form.delegated != null)) configured;
       groups = lib.groupBy (f: f.sequence) (builtins.filter (f: f ? sequence) forms);
       tags = lib.mapAttrs (_: indexBy writeTag lib.id) groups;
       ordered = name: entry:

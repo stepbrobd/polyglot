@@ -6,10 +6,8 @@ type field =
   { path : string list
   ; inline : string option
   ; sequence : string option
-  ; delegated : string list option
   ; notice : string option
   ; paths : string list list
-  ; service_paths : string list list
   }
 
 type t = field Fields.t
@@ -24,13 +22,13 @@ let presentation = function
   | _ -> Presentation.default
 ;;
 
-let service_owner schema id =
+let service schema =
   match Binding.select schema with
-  | Ok _ -> Binding.delegated (data schema).language id
+  | Ok binding -> Some binding.path
   | Error _ -> None
 ;;
 
-let local ~service language scope (form : form) =
+let local language scope (form : form) =
   let id = form_id scope form in
   let layout = presentation language in
   let path = layout.path scope form in
@@ -46,10 +44,9 @@ let local ~service language scope (form : form) =
            | _ -> false -> Some "body"
     | _ -> None
   in
-  let delegated = if service then Binding.delegated language id else None in
   let notice = layout.notice id in
   let sequence = layout.sequence scope form in
-  { path; inline; sequence; delegated; notice; paths = []; service_paths = [] }
+  { path; inline; sequence; notice; paths = [] }
 ;;
 
 let rec prefix xs ys =
@@ -97,11 +94,6 @@ let token_choices scopes =
 
 let make schema =
   let t = data schema in
-  let service =
-    match Binding.select schema with
-    | Ok binding -> Some binding.path
-    | Error _ -> None
-  in
   let public_fields plan s =
     let local (f : form) =
       let id = form_id s f in
@@ -120,7 +112,7 @@ let make schema =
   let mixed = token_choices t.scopes in
   let add_scope plan s =
     let add plan (f : form) =
-      let field = local ~service:(Option.is_some service) t.language s f in
+      let field = local t.language s f in
       let field =
         if List.mem s.id mixed && List.length s.forms = 1
         then { field with inline = None }
@@ -146,27 +138,18 @@ let make schema =
   in
   (* Follow actual occurrences of blocks. A reusable scope can have several
      public paths or no path from the selected root. *)
-  let rec walk ?owner ancestors plan parent exposed s =
+  let rec walk ?owner ancestors plan parent s =
     let ancestors = s.id :: ancestors in
     let visit plan (f : form) =
       let id = form_id s f in
       let field = Fields.find id plan in
       let path = Option.value owner ~default:(parent @ field.path) in
-      let exposed = exposed && Option.is_none field.delegated in
       let public =
         match field.sequence with
         | None -> [ path ]
         | Some name -> [ path; parent @ [ name; "*"; String.concat "-" field.path ] ]
       in
-      let service_paths =
-        match service with
-        | Some base when exposed ->
-          List.map (fun path -> base @ path) public @ field.service_paths
-        | _ -> field.service_paths
-      in
-      let plan =
-        Fields.add id { field with paths = public @ field.paths; service_paths } plan
-      in
+      let plan = Fields.add id { field with paths = public @ field.paths } plan in
       let rec child path payload plan = function
         | arg, (Optional_arg { item; _ } | Or_token { item; _ }) ->
           child path payload plan (arg, item)
@@ -187,7 +170,7 @@ let make schema =
               check_paths (headers @ public_fields plan nested);
               payload)
           in
-          walk ancestors plan prefix exposed nested
+          walk ancestors plan prefix nested
         | arg, ((Variant id | Series { scope = id; _ }) as kind) ->
           if List.mem id ancestors
           then plan
@@ -208,11 +191,11 @@ let make schema =
             List.iter
               (fun (variant : form) ->
                  let field = Fields.find (form_id nested variant) plan in
-                 if field.path <> [ variant.name ] || Option.is_some field.delegated
+                 if field.path <> [ variant.name ]
                  then
                    Source.fail "invalid Nix variant path for %s" (form_id nested variant))
               nested.forms;
-            walk ?owner ancestors plan prefix exposed nested)
+            walk ?owner ancestors plan prefix nested)
         | _ -> plan
       in
       let descend path plan =
@@ -240,7 +223,7 @@ let make schema =
            g.rules)
       t.grammar;
     let fields = List.fold_left add_scope Fields.empty t.scopes in
-    walk [] fields [] true (scope schema t.root))
+    walk [] fields [] (scope schema t.root))
 ;;
 
 let controls schema s =
@@ -261,7 +244,6 @@ let encode schema plan : Json.t =
           ((if f.path = [ form.name ] then [] else [ "path", path f.path ])
            @ optional "inline" text f.inline
            @ optional "sequence" text f.sequence
-           @ optional "delegated" path f.delegated
            @ optional "notice" text f.notice) )
     in
     s.id, `Assoc (("fields", `Assoc (List.map field s.forms)) :: controls schema s)

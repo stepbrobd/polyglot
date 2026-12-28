@@ -1,5 +1,8 @@
 { lib, eval, rejects, documents, ... }:
 let
+  inherit (import ../../../../lib/polyglot.nix { inherit lib; }) bind;
+  get = defs: (eval defs).config.services.bind;
+  text = defs: (get defs).configFile.text;
   common.settings.options = {
     check-mx = "warn";
     disable-empty-zone = [ "a.example" ];
@@ -10,13 +13,6 @@ let
     disable-empty-zone = lib.mkBefore [ "b.example" ];
   };
   sys = eval [ common local ];
-  cfg = sys.config.services.bind;
-  expected = lib.concatStringsSep "\n" [
-    "check-mx warn;"
-    "disable-empty-zone \"b.example\";"
-    "disable-empty-zone \"a.example\";"
-    "recursion no;"
-  ];
   staff.settings = import ../../../../examples/bind/staff.nix;
   nested = eval [ staff ];
   composed = nested.config.services.bind;
@@ -39,7 +35,6 @@ let
     name = ".";
     include = [ (builtins.toFile "redirect.conf" ''type redirect; file "${root}";'') ];
   }];
-  original.zones."public.test" = { master = true; file = "db.public"; };
   upstream.settings = import ../../../../examples/bind/secondary.nix;
   secondary.settings.view = lib.mkAfter [{
     name = "public";
@@ -54,68 +49,156 @@ let
     { name = "zebra"; database = "test-driver first"; }
     { name = "apple"; database = "test-driver second"; }
   ];
-  mutable.settings.zone.primary."example.test".file = "/var/lib/zones/db.test";
   prefix.settings.view = lib.mkBefore [{
     name = "blocked";
     zone-statistics = "full";
     match-clients = [{ network = "192.0.2.9"; }];
   }];
-  get = defs: (eval defs).config.services.bind;
-  handwritten = { extraOptions = "version none;"; };
-  custom = { configFile = "/etc/custom-named.conf"; };
+
+  directory = "/var/lib/named";
+  # the check runs on a copy, so its edits do not reach the published file
+  listeners = {
+    preCheckConfig = ''
+      grep -Fxq 'directory "work";' "$target"
+      grep -Fxq 'pid-file none;' "$target"
+      printf '\n// only for the check\n' >> "$target"
+    '';
+    settings.options = {
+      inherit directory;
+      order = [ "recursion" "directory" "listen-on" "listen-on" "rate-limit" "allow-query-cache" "pid-file" ];
+      pid-file.keyword = "none";
+      listen-on = [
+        { port = 5300; acl = [{ network = "127.0.0.1"; }]; }
+        { port = 5400; acl = [{ network = "127.0.0.2"; }]; }
+      ];
+      allow-query-cache = [{ acl = "none"; }];
+    };
+  };
+  custom = eval [
+    staff
+    listeners
+    {
+      settings = {
+        order = [{ acl = "branch"; } "include" "controls" "options" "view"];
+        include = [ "/etc/bind/rndc.key" ];
+        controls = [{
+          inet = [{
+            address = "127.0.0.1";
+            port = 9954;
+            allow = [{ acl = "localhost"; }];
+            keys = [ "rndc-key" ];
+            read-only = true;
+          }];
+        }];
+      };
+      preCheckConfig = ''
+        ${lib.getExe' sys.config.services.bind.package "rndc-confgen"} -a -c fixture.key -A hmac-sha256
+        substituteInPlace "$target" --replace-fail /etc/bind/rndc.key "$TMPDIR/fixture.key"
+      '';
+    }
+  ];
+  boundary = {
+    settings = {
+      order = [ "include" "options" "include" ];
+      include = [ "before.inc" "after.inc" ];
+      options.recursion = false;
+    };
+    preCheckConfig = "touch before.inc work/after.inc";
+  };
+  implicit.settings = { order = [ "include" ]; include = [ (builtins.toFile "empty.conf" "") ]; };
+  # structured endpoints, which the stock listener options cannot express
+  encrypted.settings = {
+    tls.local = { cert-file = "/run/named/cert.pem"; key-file = "/run/named/key.pem"; };
+    http.local.endpoints = [ "/dns-query" ];
+    options.listen-on = [{ port = 443; tls = "local"; http = "local"; acl = [{ acl = "any"; }]; }];
+  };
+
+  handwritten = { extraOptions = "version none;"; zones."public.test" = { master = true; file = "db.public"; }; };
+  stock = {
+    configFile = lib.mkForce "/other.conf";
+    extraOptions = "";
+    extraConfig = "";
+    zones = { };
+    listenOn = [ "any" ];
+    listenOnPort = 53;
+    listenOnIpv6 = [ "any" ];
+    listenOnIpv6Port = 53;
+    cacheNetworks = lib.mkDefault [ ];
+    blockedNetworks = [ ];
+    forward = "first";
+    forwarders = [ ];
+  };
+  unit = system: system.config.systemd.services.bind;
 in
-assert cfg.checkConfig;
-assert cfg.extraOptions == expected;
-assert lib.hasInfix "pid-file \"/run/named/named.pid\";\n  ${expected}\n};" cfg.configFile.text;
-assert lib.hasInfix "forward ${cfg.forward};" cfg.configFile.text;
-assert (get [ handwritten ]).extraOptions == handwritten.extraOptions;
-assert (get [ handwritten { settings = { }; } ]).extraOptions == handwritten.extraOptions;
-assert (get [ custom ]).configFile == custom.configFile;
-assert rejects (get [ common custom ]).configFile;
+# without settings the stock module keeps its file
+assert lib.hasInfix "version none;" (text [ handwritten ]) && lib.hasInfix "public.test" (text [ handwritten ]);
+assert (get [{ configFile = "/etc/custom-named.conf"; }]).configFile == "/etc/custom-named.conf";
 assert (get [{ extraArgs = [ "-c" "/etc/second.conf" ]; }]).extraArgs == [ "-c" "/etc/second.conf" ];
-assert (get [ common { extraArgs = [ "-n" "4" ]; } ]).extraArgs == [ "-n" "4" ];
-assert lib.all (extraArgs: rejects (get [ common { inherit extraArgs; } ]).extraArgs) [
+# an option of the stock file would have no effect
+assert lib.all (name: rejects (text [ staff { ${name} = stock.${name}; } ])) (builtins.attrNames stock);
+assert lib.all (extraArgs: rejects (text [ common { inherit extraArgs; } ])) [
   [ "-c" "/etc/second.conf" ]
   [ "-4c/etc/second.conf" ]
   [ "-n 4 -c /etc/second.conf" ]
   [ "'-c'" "/etc/second.conf" ]
 ];
-assert rejects (get [ common handwritten ]).extraOptions;
-assert rejects (get [{ settings.options.forward = "first"; }]).extraOptions;
-assert rejects (get [{ settings.options.pid-file.keyword = "none"; }]).extraOptions;
-assert rejects (get [{ settings.options.blackhole = [ ]; }]).extraOptions;
-assert rejects (get [{ settings.options.allow-query-cache = [ ]; }]).extraOptions;
-assert rejects (get [{ settings.options.forwarders.addresses = [ ]; }]).extraOptions;
-assert rejects (get [{ settings.zone.stub."example.test".primaries.addresses = [{ server = { address = "::1"; port = 65536; }; }]; }]).extraConfig;
-assert rejects (get [{ settings.zone.primary."example.test".allow-transfer = { port = 65536; aml = [ ]; }; }]).extraConfig;
-assert rejects (get [{ settings.zone.stub."example.test".primaries = { port = 70000; addresses = [ ]; }; }]).extraConfig;
-assert rejects (get [{ settings.options.transfer-source-v6.address = "192.0.2.1"; }]).extraOptions;
-assert rejects (get [ staff custom ]).configFile;
-assert rejects (get [ staff { extraConfig = "view \"other\" { };"; } ]).extraConfig;
-assert rejects (get [ staff zone ]).extraConfig;
-assert rejects (get [ staff hint ]).extraConfig;
-assert rejects (get [ original redirect ]).extraConfig;
-assert (get [ staff { settings.zone.block = [ ]; } ]).extraConfig == composed.extraConfig;
-assert (get [ redirect hint ]).extraConfig == (get [ hint redirect ]).extraConfig;
-assert rejects (get [ original staff ]).extraConfig;
-assert rejects (get [ original zone ]).extraConfig;
-assert rejects (get [{ settings.acl.CacheNetworks = [ ]; }]).extraConfig;
-assert rejects (get [{ settings.acl = { OFFICE = [ ]; office = [ ]; }; }]).extraConfig;
-assert (get [ original common ]).extraConfig == "";
-assert (get [ zone handwritten ]).extraOptions == handwritten.extraOptions;
-assert lib.hasPrefix "acl \"branch\"" composed.extraConfig;
-assert lib.hasInfix "view \"staff\"" composed.extraConfig;
-assert lib.hasInfix "zone \"example.test\"" composed.extraConfig;
-assert lib.hasInfix "responses-per-second 10;" composed.extraOptions;
-assert composed.checkConfig;
-assert builtins.hasContext composed.extraConfig;
-assert lib.hasInfix (builtins.unsafeDiscardStringContext composed.extraConfig) composed.configFile.text;
-assert lib.hasInfix composed.extraOptions composed.configFile.text;
-assert lib.hasInfix "view \"blocked\" {\nmatch-clients { 192.0.2.9; };\nzone-statistics full;\n};\nview \"staff\"" (get [ staff prefix ]).extraConfig;
-assert lib.hasPrefix "dlz \"zebra\"" (get [ dlz ]).extraConfig;
-assert !builtins.elem "-/var/lib/zones" (lib.flatten (eval [ mutable ]).config.systemd.services.bind.serviceConfig.ReadWritePaths);
+assert text [ common { extraArgs = [ "-n" "4" ]; } ] == text [ common ];
+assert text [ common local ] == lib.concatStringsSep "\n" [
+  "include \"/etc/bind/rndc.key\";"
+  "controls {"
+  "inet 127.0.0.1 allow { \"localhost\"; } keys { \"rndc-key\"; };"
+  "};"
+  "options {"
+  "allow-query-cache { 127.0.0.0/24; ::1/128; };"
+  "check-mx warn;"
+  "directory \"/run/named\";"
+  "disable-empty-zone \"b.example\";"
+  "disable-empty-zone \"a.example\";"
+  "pid-file \"/run/named/named.pid\";"
+  "recursion no;"
+  "};"
+];
+# the settings can replace each default
+assert custom.config.services.bind.configFile.text == (bind.eval [{ inherit (custom.config.services.bind) settings; }]).text;
+assert lib.hasInfix "port 9954" custom.config.services.bind.configFile.text;
+assert !lib.hasInfix "rndc.key" (text [{ settings.controls = [{ }]; }]);
+assert lib.hasInfix "rndc.key" (text [{ settings.controls = [ ]; }]);
+# one directory for the file and the service
+assert (get [ listeners ]).directory == directory;
+assert (unit custom).serviceConfig.ReadWritePaths == [ [ ] directory ];
+assert rejects (text [ listeners { directory = "/srv/named"; } ]);
+assert rejects (text [ staff { directory = ''/var/lib/"broken"''; } ]);
+assert lib.hasInfix "directory \"/srv/named\";" (text [ staff { directory = "/srv/named"; } ]);
+# the service still creates the key that the file includes
+assert lib.hasInfix "-c /etc/bind/rndc.key" (unit sys).preStart;
+assert lib.hasInfix (builtins.unsafeDiscardStringContext "-c ${composed.configFile}") (unit nested).serviceConfig.ExecStart;
+assert composed.checkConfig && (get [ staff { checkConfig = false; } ]).configFile.checkPhase == "";
+assert builtins.hasContext composed.configFile.text;
+assert lib.all (settings: rejects (text [{ inherit settings; }])) [
+  { zone.stub."example.test".primaries.addresses = [{ server = { address = "::1"; port = 65536; }; }]; }
+  { zone.primary."example.test".allow-transfer = { port = 65536; aml = [ ]; }; }
+  { zone.stub."example.test".primaries = { port = 70000; addresses = [ ]; }; }
+  { options.transfer-source-v6.address = "192.0.2.1"; }
+  { order = [ "view" "view" ]; }
+];
+assert text [ redirect hint ] == text [ hint redirect ];
+assert lib.hasInfix "view \"blocked\" {\nmatch-clients { 192.0.2.9; };\nzone-statistics full;\n};\nview \"staff\"" (text [ staff prefix ]);
+assert lib.hasInfix "dlz \"zebra\"" (text [ dlz ]);
+assert lib.hasInfix "listen-on port 443 tls \"local\" http \"local\" { \"any\"; };" (text [ encrypted ]);
 assert documents nested "acl.<name>.*.network" "match.network" "Match this IP address";
 assert !(documents nested "acl.<name>.*.network" "match.network" "Assigns a symbolic name");
 assert documents nested "view.*.zone.primary.<name>.file" "zone.primary.file" "doc/misc/primary.zoneopt";
 assert documents sys "options.check-names" "options.check-names" "doc/misc/options:98";
-[ cfg.configFile composed.configFile (get [ zone ]).configFile (get [ staff prefix ]).configFile (get [ staff secondary ]).configFile (get [ upstream ]).configFile (get [ hint redirect ]).configFile ]
+assert documents sys "options.listen-on" "options.listen-on" "doc/misc/options";
+map (defs: (get defs).configFile) [
+  [ common local ]
+  [ staff ]
+  [ zone ]
+  [ staff prefix ]
+  [ staff secondary ]
+  [ upstream ]
+  [ hint redirect ]
+  [ boundary ]
+  [ implicit ]
+  [ staff listeners ]
+] ++ [ custom.config.services.bind.configFile ]

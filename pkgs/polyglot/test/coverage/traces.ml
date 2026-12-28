@@ -83,9 +83,10 @@ let bind () =
     (`List [ strings [ "options"; "forward" ] ])
     (field "standalone" forward |> field "paths");
   let service = field "nixos" forward in
-  expect "delegated" (`String "delegated") (field "status" service);
-  expect "owner" (strings [ "services"; "bind"; "forward" ]) (field "delegated" service);
-  expect "no shadow setting" (`List []) (field "paths" service);
+  expect
+    "service path"
+    (`List [ strings [ "services"; "bind"; "settings"; "options"; "forward" ] ])
+    (field "paths" service);
   let standalone, _ = reports "bind" "options" scopes in
   expect
     "no service on an options fragment"
