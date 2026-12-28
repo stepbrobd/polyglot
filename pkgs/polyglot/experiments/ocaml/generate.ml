@@ -72,9 +72,14 @@ let rec codec program = function
     choice ~extra:(tag, "string", sprintf "`Assoc [%S, `String x]" tag) tokens
   | Or_token { tokens; item } ->
     let t, f = codec program item in
+    let f =
+      match item with
+      | Ip _ | Lexeme _ -> sprintf "Builder.scalar [%s]" (join "; " (sprintf "%S") tokens)
+      | _ -> f
+    in
     choice ~extra:("value", t, f ^ " x") tokens
-  | Variant id -> ty id, "Fun.id"
-  | Series { scope; _ } | Block scope -> ty scope ^ " list", "(fun x -> `List x)"
+  | Variant id -> ty id, "Builder.encode"
+  | Series { scope; _ } | Block scope -> ty scope ^ " list", "Builder.block"
   | Word | Lexeme _ | Quoted _ | Identifier | Symbol _ | Ip _ | Escaped _ | Braced ->
     "string", "(fun x -> `String x)"
   | Syntax _ -> "Builder.tree", "Builder.tree"
@@ -103,7 +108,7 @@ let generate schema =
   (* sealing the aliases prevents mixing scopes and profiles *)
   let declare scope =
     intf "type %s\n" (ty scope.id);
-    impl "type %s = Polyglot.Json.t\n" (ty scope.id)
+    impl "type %s = Builder.item\n" (ty scope.id)
   in
   let constructor scope (form : form) =
     let id = form_id scope form in
@@ -136,7 +141,7 @@ let generate schema =
       (join "" (fun (_, t, _, _) -> t ^ " -> ") args)
       (ty scope.id);
     impl
-      "let %s %s = Builder.item %S [%s]\n"
+      "let %s %s () = Builder.item %S [%s]\n"
       fname
       (join " " (fun (_, _, p, _) -> p) args)
       id

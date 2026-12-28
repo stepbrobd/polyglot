@@ -35,7 +35,15 @@ type primary;
 check-names fail;
 };|};
   let server = Forwarder.server ~port:65536L "192.0.2.1" in
-  assert (Result.is_error (build [ Named.options [ Options.forwarders [ server ] ] ]))
+  assert (Result.is_error (build [ Named.options [ Options.forwarders [ server ] ] ]));
+  let inet address = Named.controls [ Named_controls.inet address [] ] in
+  let cache size = Named.options [ Options.max_cache_size size ] in
+  List.iter
+    (fun entry -> assert (Result.is_error (build [ entry ])))
+    [ inet (`Value "*"); cache (`Value "default") ];
+  List.iter
+    (fun entry -> assert (Result.is_ok (build [ entry ])))
+    [ inet `Star; cache `Default; inet (`Value "192.0.2.1"); cache (`Value "1M") ]
 ;;
 
 let bird two three =

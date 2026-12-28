@@ -2,13 +2,27 @@ open Polyglot
 
 let fingerprint schema = Source.digest (Json.encode (Schema_json.encode schema))
 
+(* defer encoding until document can report errors through its result *)
+type item = unit -> Json.t
+
+let encode (item : item) = item ()
+let block items = `List (List.map encode items)
+
+let scalar tokens s =
+  if List.mem s tokens then Source.fail "%S requires its keyword constructor" s;
+  `String s
+;;
+
 let document expected schema =
   if fingerprint schema <> expected
   then fun _ -> Error "Generated constructors and schema differ"
   else (
     let scope = (Schema.data schema).root in
     fun items ->
-      Document.decode schema (`Assoc [ "scope", `String scope; "items", `List items ]))
+      Result.bind
+        (Source.protect (fun () -> block items))
+        (fun body ->
+           Document.decode schema (`Assoc [ "scope", `String scope; "items", body ])))
 ;;
 
 let item form args : Json.t =
