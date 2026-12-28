@@ -438,6 +438,11 @@ let check t =
     let data =
       { t with
         files = List.sort compare t.files
+      ; grammar =
+          Option.map
+            (fun g ->
+               { tokens = List.sort compare g.tokens; rules = List.sort compare g.rules })
+            t.grammar
       ; program =
           Option.map
             (fun p ->

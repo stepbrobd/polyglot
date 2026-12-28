@@ -61,7 +61,9 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     runHook preInstallCheck
     diff -u ${checked} "$out/schema.json"
     diff -u ${plan} "$out/nix.json"
-    polyglot generate --schema "$out/schema.json" --target nixos --out "$TMPDIR/reloaded"
+    # object key order has no meaning in the saved schema
+    jq -S . "$out/schema.json" > "$TMPDIR/sorted.json"
+    polyglot generate --schema "$TMPDIR/sorted.json" --target nixos --out "$TMPDIR/reloaded"
     polyglot generate ${source "."} --target docs --out "$TMPDIR/reloaded/docs"
     diff -r --exclude=evidence.json --exclude=inventory.json --exclude=descriptors.json "$out" "$TMPDIR/reloaded"
     polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$TMPDIR/selected"
@@ -91,7 +93,8 @@ pkgsFinal.stdenvNoCC.mkDerivation {
             (["scopes","fields","files","operators","exits","attributes","tokens","rules"] | index($k) != null))))
         elif type == "array" then all(.[]; fields(false))
         else . != null end;
-      fields(false) and ($plan[0] | fields(true))
+      fields(false) and ($plan[0] | fields(true)) and
+      all(.scopes[][]; (.origins | length) == (.origins | unique | length))
     ' "$out/schema.json"
 
     # the projection must account for the original occurrences, including duplicate shapes

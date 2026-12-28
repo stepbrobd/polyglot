@@ -63,8 +63,7 @@ let initial_state source build =
   then Source.fail "unexpected BGP initial state";
   let config = Evidence.excerpt source "proto/bgp/config.Y" in
   let bgp = Evidence.excerpt source "proto/bgp/bgp.c" in
-  [ start.origin
-  ; config "this_proto = proto_config_new(&proto_bgp, $1);"
+  [ config "this_proto = proto_config_new(&proto_bgp, $1);"
   ; Evidence.excerpt
       source
       "conf/conf.h"
@@ -232,9 +231,10 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
           let targets = [ "root.template-" ^ id; "root.protocol-" ^ id ] in
           let item = Symbol targets in
           let arg = optional ~prefix:(" " ^ from ^ " ") item in
+          let bounds = if named then [] else evidence.bounds in
           ( ("from", arg) :: args
           , Argument "from" :: body
-          , (parent () :: spelling :: hooks) @ evidence.bounds @ origins )
+          , (parent () :: spelling :: hooks) @ bounds @ origins )
       in
       let identity, args, body, origins =
         if named

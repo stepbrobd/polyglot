@@ -10177,10 +10177,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "nest/rt-dev.c", "line": 208, "last": 219 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "nest/config.Y", "line": 479, "column": 8 },
           { "path": "nest/config.Y", "line": 481, "last": 485, "column": 18 },
           { "path": "nest/config.Y", "line": 489, "column": 4 },
@@ -10236,10 +10232,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "nest/rt-dev.c", "line": 208, "last": 219 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "nest/config.Y", "line": 479, "column": 8 },
           { "path": "nest/config.Y", "line": 481, "last": 485, "column": 18 },
           { "path": "nest/config.Y", "line": 489, "column": 4 },
@@ -10397,10 +10389,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/bfd/bfd.c", "line": 1297, "last": 1307 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/bfd/config.Y", "line": 36, "column": 8 },
           {
             "path": "proto/bfd/config.Y",
@@ -10462,10 +10450,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/bfd/bfd.c", "line": 1297, "last": 1307 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/bfd/config.Y", "line": 36, "column": 8 },
           {
             "path": "proto/bfd/config.Y",
@@ -10729,10 +10713,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/bridge/bridge.c", "line": 1001, "last": 1013 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/bridge/config.Y", "line": 28, "column": 8 },
           {
             "path": "proto/bridge/config.Y",
@@ -10794,10 +10774,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/bridge/bridge.c", "line": 1001, "last": 1013 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/bridge/config.Y", "line": 28, "column": 8 },
           {
             "path": "proto/bridge/config.Y",
@@ -10859,10 +10835,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/evpn/evpn.c", "line": 1224, "last": 1236 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/evpn/config.Y", "line": 33, "column": 8 },
           {
             "path": "proto/evpn/config.Y",
@@ -10924,10 +10896,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/evpn/evpn.c", "line": 1224, "last": 1236 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/evpn/config.Y", "line": 33, "column": 8 },
           {
             "path": "proto/evpn/config.Y",
@@ -10989,10 +10957,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 481, "last": 493 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/l3vpn/config.Y", "line": 49, "column": 8 },
           {
             "path": "proto/l3vpn/config.Y",
@@ -11054,10 +11018,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/l3vpn/l3vpn.c", "line": 481, "last": 493 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/l3vpn/config.Y", "line": 49, "column": 8 },
           {
             "path": "proto/l3vpn/config.Y",
@@ -11119,10 +11079,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/mrt/mrt.c", "line": 910, "last": 920 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/mrt/config.Y", "line": 26, "column": 8 },
           {
             "path": "proto/mrt/config.Y",
@@ -11184,10 +11140,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/mrt/mrt.c", "line": 910, "last": 920 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/mrt/config.Y", "line": 26, "column": 8 },
           {
             "path": "proto/mrt/config.Y",
@@ -11559,10 +11511,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/perf/perf.c", "line": 305, "last": 315 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/perf/config.Y", "line": 24, "column": 8 },
           {
             "path": "proto/perf/config.Y",
@@ -11623,10 +11571,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/perf/perf.c", "line": 305, "last": 315 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/perf/config.Y", "line": 24, "column": 8 },
           {
             "path": "proto/perf/config.Y",
@@ -11687,10 +11631,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/pipe/pipe.c", "line": 282, "last": 291 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/pipe/config.Y", "line": 23, "column": 8 },
           {
             "path": "proto/pipe/config.Y",
@@ -11751,10 +11691,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/pipe/pipe.c", "line": 282, "last": 291 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/pipe/config.Y", "line": 23, "column": 8 },
           {
             "path": "proto/pipe/config.Y",
@@ -11815,10 +11751,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/radv/radv.c", "line": 922, "last": 934 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/radv/config.Y", "line": 54, "column": 8 },
           {
             "path": "proto/radv/config.Y",
@@ -11880,10 +11812,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/radv/radv.c", "line": 922, "last": 934 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/radv/config.Y", "line": 54, "column": 8 },
           {
             "path": "proto/radv/config.Y",
@@ -12155,10 +12083,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/rpki/rpki.c", "line": 1031, "last": 1044 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/rpki/config.Y", "line": 43, "column": 8 },
           {
             "path": "proto/rpki/config.Y",
@@ -12220,10 +12144,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/rpki/rpki.c", "line": 1031, "last": 1044 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/rpki/config.Y", "line": 43, "column": 8 },
           {
             "path": "proto/rpki/config.Y",
@@ -12285,10 +12205,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/static/static.c", "line": 865, "last": 880 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/static/config.Y", "line": 56, "column": 8 },
           {
             "path": "proto/static/config.Y",
@@ -12349,10 +12265,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "proto/static/static.c", "line": 865, "last": 880 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/static/config.Y", "line": 56, "column": 8 },
           {
             "path": "proto/static/config.Y",
@@ -12413,10 +12325,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "sysdep/unix/krt.c", "line": 1212, "last": 1226 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "sysdep/unix/krt.c", "line": 1164 },
           { "path": "sysdep/unix/krt.Y", "line": 43, "column": 8 },
           {
@@ -12478,10 +12386,6 @@
           { "path": "nest/config.Y", "line": 279, "last": 286, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 183 },
           { "path": "sysdep/unix/krt.c", "line": 1212, "last": 1226 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "sysdep/unix/krt.c", "line": 1164 },
           { "path": "sysdep/unix/krt.Y", "line": 43, "column": 8 },
           {
@@ -12546,12 +12450,6 @@
           { "path": "nest/proto.c", "line": 1223, "last": 1259 },
           { "path": "proto/bgp/bgp.c", "line": 3295, "last": 3307 },
           { "path": "proto/bgp/bgp.c", "line": 2834, "last": 2835 },
-          {
-            "path": "proto/bgp/config.Y",
-            "line": 57,
-            "last": 92,
-            "column": 18
-          },
           { "path": "proto/bgp/config.Y", "line": 58 },
           { "path": "conf/conf.h", "line": 109 },
           { "path": "nest/proto.c", "line": 1191, "last": 1203 },
@@ -12563,10 +12461,6 @@
           { "path": "proto/bgp/config.Y", "line": 183, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 184, "column": 4 },
           { "path": "proto/bgp/bgp.c", "line": 2839, "last": 2847 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/bgp/config.Y", "line": 55, "column": 8 },
           {
             "path": "proto/bgp/config.Y",
@@ -12630,12 +12524,6 @@
           { "path": "nest/proto.c", "line": 1223, "last": 1259 },
           { "path": "proto/bgp/bgp.c", "line": 3295, "last": 3307 },
           { "path": "proto/bgp/bgp.c", "line": 2834, "last": 2835 },
-          {
-            "path": "proto/bgp/config.Y",
-            "line": 57,
-            "last": 92,
-            "column": 18
-          },
           { "path": "proto/bgp/config.Y", "line": 58 },
           { "path": "conf/conf.h", "line": 109 },
           { "path": "nest/proto.c", "line": 1191, "last": 1203 },
@@ -12647,10 +12535,6 @@
           { "path": "proto/bgp/config.Y", "line": 183, "column": 4 },
           { "path": "proto/bgp/config.Y", "line": 184, "column": 4 },
           { "path": "proto/bgp/bgp.c", "line": 2839, "last": 2847 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
           { "path": "proto/bgp/config.Y", "line": 55, "column": 8 },
           {
             "path": "proto/bgp/config.Y",
@@ -12770,12 +12654,6 @@
           { "path": "nest/proto.c", "line": 1223, "last": 1259 },
           { "path": "proto/bgp/bgp.c", "line": 3295, "last": 3307 },
           { "path": "proto/bgp/bgp.c", "line": 2834, "last": 2835 },
-          {
-            "path": "proto/bgp/config.Y",
-            "line": 57,
-            "last": 92,
-            "column": 18
-          },
           { "path": "proto/bgp/config.Y", "line": 58 },
           { "path": "conf/conf.h", "line": 109 },
           { "path": "nest/proto.c", "line": 1191, "last": 1203 },
@@ -12843,12 +12721,6 @@
           { "path": "nest/proto.c", "line": 1223, "last": 1259 },
           { "path": "proto/bgp/bgp.c", "line": 3295, "last": 3307 },
           { "path": "proto/bgp/bgp.c", "line": 2834, "last": 2835 },
-          {
-            "path": "proto/bgp/config.Y",
-            "line": 57,
-            "last": 92,
-            "column": 18
-          },
           { "path": "proto/bgp/config.Y", "line": 58 },
           { "path": "conf/conf.h", "line": 109 },
           { "path": "nest/proto.c", "line": 1191, "last": 1203 },
@@ -23698,6 +23570,737 @@
           }
         }
       ],
+      "bgp_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 149,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "bgp_proto_channel", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 150,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "mpls_channel", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 151,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "nbrs_channel", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 152,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LOCAL", "bgp_loc_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 153,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LOCAL", "ipa", "ipa_scope", "bgp_loc_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 154,
+            "last": 157,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "NEIGHBOR", "bgp_nbr_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 158,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "NEIGHBOR", "ipa", "ipa_scope", "bgp_nbr_opts", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 159,
+            "last": 164,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "NEIGHBOR", "RANGE", "net_ip", "bgp_nbr_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 165,
+            "last": 171,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "INTERFACE", "text", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 172,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "INTERFACE", "RANGE", "iface_patt_init", "iface_patt_list_nopx",
+            "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 173,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ONLINK", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 174,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "RR", "CLUSTER", "ID", "idval", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 175,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "RR", "CLIENT", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 176,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "RS", "CLIENT", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 177,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONFEDERATION", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 178,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONFEDERATION", "MEMBER", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 179,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 180,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MIN", "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 181,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "STARTUP", "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 182,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DIRECT", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 183,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MULTIHOP", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 184,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MULTIHOP", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 185,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DYNAMIC", "NAME", "text", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 186,
+            "last": 190,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DYNAMIC", "NAME", "DIGITS", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 191,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "STRICT", "BIND", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 192,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "FREE", "BIND", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 193,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PATH", "METRIC", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 194,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MED", "METRIC", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 195,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "IGP", "METRIC", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 196,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PREFER", "OLDER", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 197,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DETERMINISTIC", "MED", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 198,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DEFAULT", "BGP_MED", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 199,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DEFAULT", "BGP_LOCAL_PREF", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 200,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SOURCE", "ADDRESS", "ipa", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 201,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "START", "DELAY", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 202,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONNECT", "DELAY", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 203,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONNECT", "RETRY", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 204,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "KEEPALIVE", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 205,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MIN", "KEEPALIVE", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 206,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SEND", "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 207,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ERROR", "FORGET", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 208,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "ERROR", "WAIT", "TIME", "expr", "','", "expr", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 209,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DISABLE", "AFTER", "ERROR", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 210,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DISABLE", "AFTER", "CEASE", "bgp_cease_mask", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 211,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENABLE", "ROUTE", "REFRESH", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 212,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "ENABLE", "ENHANCED", "ROUTE", "REFRESH", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 213,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENABLE", "AS4", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 214,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENABLE", "EXTENDED", "MESSAGES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 215,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ADVERTISE", "HOSTNAME", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 216,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "ROUTE", "REFRESH", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 217,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "REQUIRE", "ENHANCED", "ROUTE", "REFRESH", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 218,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "AS4", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 219,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "EXTENDED", "MESSAGES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 220,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "HOSTNAME", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 221,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "GRACEFUL", "RESTART", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 222,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "REQUIRE", "LONG", "LIVED", "GRACEFUL", "RESTART", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 223,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CAPABILITIES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 224,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "AUTHENTICATION", "bgp_auth_type", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 225,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "KEYS", "tcp_ao_key_list", "';'", "tcp_ao_end" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 226,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PASSWORD", "text", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 227,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SETKEY", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 228,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PASSIVE", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 229,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "INTERPRET", "COMMUNITIES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 230,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "LOCAL", "AS", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 231,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "LOCAL", "AS", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 232,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "BGP_LOCAL_PREF", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 233,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "BGP_MED", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 234,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "AS", "SETS", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 235,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "GRACEFUL", "RESTART", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 236,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "GRACEFUL", "RESTART", "AWARE", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 237,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 238,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MIN", "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 239,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MAX", "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 240,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "LONG", "LIVED", "GRACEFUL", "RESTART", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 241,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "LONG", "LIVED", "GRACEFUL", "RESTART", "AWARE", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 242,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LONG", "LIVED", "STALE", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 243,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MIN", "LONG", "LIVED", "STALE", "TIME", "expr", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 244,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MAX", "LONG", "LIVED", "STALE", "TIME", "expr", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 245,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "TTL", "SECURITY", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 246,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 247,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "BFD", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 248,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "BFD", "GRACEFUL", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 249,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "BFD", "$@", "bfd_opts", "$@", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 250,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENFORCE", "FIRST", "AS", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 251,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LOCAL", "ROLE", "bgp_role_name", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 252,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "ROLES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 253,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DISABLE", "RX", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 254,
+            "column": 4
+          }
+        }
+      ],
       "bgp_proto_channel": [
         {
           "symbols": [
@@ -23831,6 +24434,74 @@
         },
         {
           "symbols": [ "bmp_proto", "TX", "BUFFER", "LIMIT", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 75,
+            "last": 78,
+            "column": 4
+          }
+        }
+      ],
+      "bmp_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": { "path": "proto/bmp/config.Y", "line": 50, "column": 4 }
+        },
+        {
+          "symbols": [ "LOCAL", "ADDRESS", "ipa", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 51,
+            "last": 53,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "STATION", "ADDRESS", "bmp_station_address", "';'" ],
+          "origin": { "path": "proto/bmp/config.Y", "line": 54, "column": 4 }
+        },
+        {
+          "symbols": [ "SYSTEM", "DESCRIPTION", "text", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 55,
+            "last": 61,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SYSTEM", "NAME", "text", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 62,
+            "last": 68,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MONITORING", "RIB", "IN", "PRE_POLICY", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 69,
+            "last": 71,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MONITORING", "RIB", "IN", "POST_POLICY", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 72,
+            "last": 74,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "TX", "BUFFER", "LIMIT", "expr", "';'" ],
           "origin": {
             "path": "proto/bmp/config.Y",
             "line": 75,
@@ -24744,6 +25415,32 @@
         },
         {
           "symbols": [ "dev_proto", "PREFIX", "bool", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 495, "column": 4 }
+        }
+      ],
+      "dev_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 490, "column": 4 }
+        },
+        {
+          "symbols": [ "proto_channel", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 491, "column": 4 }
+        },
+        {
+          "symbols": [ "dev_iface_patt", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 492, "column": 4 }
+        },
+        {
+          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 493, "column": 4 }
+        },
+        {
+          "symbols": [ "HOST", "bool", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 494, "column": 4 }
+        },
+        {
+          "symbols": [ "PREFIX", "bool", "';'" ],
           "origin": { "path": "nest/config.Y", "line": 495, "column": 4 }
         }
       ],
@@ -26777,6 +27474,20 @@
         },
         {
           "symbols": [ "kern_proto", "kern_item", "';'" ],
+          "origin": { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 }
+        }
+      ],
+      "kern_proto.item": [
+        {
+          "symbols": [ "kern_sys_item", "';'" ],
+          "origin": {
+            "path": "sysdep/linux/netlink.Y",
+            "line": 31,
+            "column": 13
+          }
+        },
+        {
+          "symbols": [ "kern_item", "';'" ],
           "origin": { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 }
         }
       ],
@@ -29545,6 +30256,24 @@
           }
         }
       ],
+      "perf_proto.item": [
+        {
+          "symbols": [ "perf_proto_item", "';'" ],
+          "origin": {
+            "path": "proto/perf/config.Y",
+            "line": 41,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": {
+            "path": "proto/perf/config.Y",
+            "line": 42,
+            "column": 4
+          }
+        }
+      ],
       "perf_proto_item": [
         {
           "symbols": [ "proto_channel" ],
@@ -29665,6 +30394,32 @@
         },
         {
           "symbols": [ "pipe_proto", "PEER", "TABLE", "rtable", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 43,
+            "column": 4
+          }
+        }
+      ],
+      "pipe_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 41,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "channel_item_", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 42,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PEER", "TABLE", "rtable", "';'" ],
           "origin": {
             "path": "proto/pipe/config.Y",
             "line": 43,
@@ -32003,6 +32758,65 @@
           }
         }
       ],
+      "static_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 66,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "proto_channel", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 67,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "nbrs_channel", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 68,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "mpls_channel", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 69,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 70,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "IGP", "TABLE", "rtable", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 71,
+            "last": 78,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "stat_route", "stat_route_opt_list", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 79,
+            "column": 4
+          }
+        }
+      ],
       "static_proto_start": [
         {
           "symbols": [ "proto_start", "STATIC" ],
@@ -32828,948 +33642,6 @@
             "path": "filter/config.Y",
             "line": 559,
             "last": 562,
-            "column": 4
-          }
-        }
-      ],
-      "bgp_proto.item": [
-        {
-          "symbols": [ "proto_item", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 149,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "bgp_proto_channel", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 150,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "mpls_channel", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 151,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "nbrs_channel", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 152,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "LOCAL", "bgp_loc_opts", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 153,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "LOCAL", "ipa", "ipa_scope", "bgp_loc_opts", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 154,
-            "last": 157,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "NEIGHBOR", "bgp_nbr_opts", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 158,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "NEIGHBOR", "ipa", "ipa_scope", "bgp_nbr_opts", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 159,
-            "last": 164,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "NEIGHBOR", "RANGE", "net_ip", "bgp_nbr_opts", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 165,
-            "last": 171,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "INTERFACE", "text", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 172,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "INTERFACE", "RANGE", "iface_patt_init", "iface_patt_list_nopx",
-            "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 173,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ONLINK", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 174,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "RR", "CLUSTER", "ID", "idval", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 175,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "RR", "CLIENT", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 176,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "RS", "CLIENT", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 177,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "CONFEDERATION", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 178,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "CONFEDERATION", "MEMBER", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 179,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "HOLD", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 180,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "MIN", "HOLD", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 181,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "STARTUP", "HOLD", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 182,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DIRECT", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 183,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "MULTIHOP", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 184,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "MULTIHOP", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 185,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DYNAMIC", "NAME", "text", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 186,
-            "last": 190,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DYNAMIC", "NAME", "DIGITS", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 191,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "STRICT", "BIND", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 192,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "FREE", "BIND", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 193,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "PATH", "METRIC", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 194,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "MED", "METRIC", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 195,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "IGP", "METRIC", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 196,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "PREFER", "OLDER", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 197,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DETERMINISTIC", "MED", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 198,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DEFAULT", "BGP_MED", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 199,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DEFAULT", "BGP_LOCAL_PREF", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 200,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "SOURCE", "ADDRESS", "ipa", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 201,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "START", "DELAY", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 202,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "CONNECT", "DELAY", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 203,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "CONNECT", "RETRY", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 204,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "KEEPALIVE", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 205,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "MIN", "KEEPALIVE", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 206,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "SEND", "HOLD", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 207,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ERROR", "FORGET", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 208,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "ERROR", "WAIT", "TIME", "expr", "','", "expr", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 209,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DISABLE", "AFTER", "ERROR", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 210,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DISABLE", "AFTER", "CEASE", "bgp_cease_mask", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 211,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ENABLE", "ROUTE", "REFRESH", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 212,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "ENABLE", "ENHANCED", "ROUTE", "REFRESH", "bool", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 213,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ENABLE", "AS4", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 214,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ENABLE", "EXTENDED", "MESSAGES", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 215,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ADVERTISE", "HOSTNAME", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 216,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "REQUIRE", "ROUTE", "REFRESH", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 217,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "REQUIRE", "ENHANCED", "ROUTE", "REFRESH", "bool", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 218,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "REQUIRE", "AS4", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 219,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "REQUIRE", "EXTENDED", "MESSAGES", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 220,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "REQUIRE", "HOSTNAME", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 221,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "REQUIRE", "GRACEFUL", "RESTART", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 222,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "REQUIRE", "LONG", "LIVED", "GRACEFUL", "RESTART", "bool", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 223,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "CAPABILITIES", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 224,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "AUTHENTICATION", "bgp_auth_type", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 225,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "KEYS", "tcp_ao_key_list", "';'", "tcp_ao_end" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 226,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "PASSWORD", "text", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 227,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "SETKEY", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 228,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "PASSIVE", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 229,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "INTERPRET", "COMMUNITIES", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 230,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ALLOW", "LOCAL", "AS", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 231,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ALLOW", "LOCAL", "AS", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 232,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ALLOW", "BGP_LOCAL_PREF", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 233,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ALLOW", "BGP_MED", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 234,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ALLOW", "AS", "SETS", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 235,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "GRACEFUL", "RESTART", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 236,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "GRACEFUL", "RESTART", "AWARE", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 237,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 238,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "MIN", "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 239,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "MAX", "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 240,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "LONG", "LIVED", "GRACEFUL", "RESTART", "bool", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 241,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "LONG", "LIVED", "GRACEFUL", "RESTART", "AWARE", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 242,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "LONG", "LIVED", "STALE", "TIME", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 243,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "MIN", "LONG", "LIVED", "STALE", "TIME", "expr", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 244,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "MAX", "LONG", "LIVED", "STALE", "TIME", "expr", "';'"
-          ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 245,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "TTL", "SECURITY", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 246,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 247,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "BFD", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 248,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "BFD", "GRACEFUL", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 249,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "BFD", "$@", "bfd_opts", "$@", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 250,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "ENFORCE", "FIRST", "AS", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 251,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "LOCAL", "ROLE", "bgp_role_name", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 252,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "REQUIRE", "ROLES", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 253,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "DISABLE", "RX", "bool", "';'" ],
-          "origin": {
-            "path": "proto/bgp/config.Y",
-            "line": 254,
-            "column": 4
-          }
-        }
-      ],
-      "bmp_proto.item": [
-        {
-          "symbols": [ "proto_item", "';'" ],
-          "origin": { "path": "proto/bmp/config.Y", "line": 50, "column": 4 }
-        },
-        {
-          "symbols": [ "LOCAL", "ADDRESS", "ipa", "';'" ],
-          "origin": {
-            "path": "proto/bmp/config.Y",
-            "line": 51,
-            "last": 53,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "STATION", "ADDRESS", "bmp_station_address", "';'" ],
-          "origin": { "path": "proto/bmp/config.Y", "line": 54, "column": 4 }
-        },
-        {
-          "symbols": [ "SYSTEM", "DESCRIPTION", "text", "';'" ],
-          "origin": {
-            "path": "proto/bmp/config.Y",
-            "line": 55,
-            "last": 61,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "SYSTEM", "NAME", "text", "';'" ],
-          "origin": {
-            "path": "proto/bmp/config.Y",
-            "line": 62,
-            "last": 68,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "MONITORING", "RIB", "IN", "PRE_POLICY", "bool", "';'"
-          ],
-          "origin": {
-            "path": "proto/bmp/config.Y",
-            "line": 69,
-            "last": 71,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [
-            "MONITORING", "RIB", "IN", "POST_POLICY", "bool", "';'"
-          ],
-          "origin": {
-            "path": "proto/bmp/config.Y",
-            "line": 72,
-            "last": 74,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "TX", "BUFFER", "LIMIT", "expr", "';'" ],
-          "origin": {
-            "path": "proto/bmp/config.Y",
-            "line": 75,
-            "last": 78,
-            "column": 4
-          }
-        }
-      ],
-      "dev_proto.item": [
-        {
-          "symbols": [ "proto_item", "';'" ],
-          "origin": { "path": "nest/config.Y", "line": 490, "column": 4 }
-        },
-        {
-          "symbols": [ "proto_channel", "';'" ],
-          "origin": { "path": "nest/config.Y", "line": 491, "column": 4 }
-        },
-        {
-          "symbols": [ "dev_iface_patt", "';'" ],
-          "origin": { "path": "nest/config.Y", "line": 492, "column": 4 }
-        },
-        {
-          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
-          "origin": { "path": "nest/config.Y", "line": 493, "column": 4 }
-        },
-        {
-          "symbols": [ "HOST", "bool", "';'" ],
-          "origin": { "path": "nest/config.Y", "line": 494, "column": 4 }
-        },
-        {
-          "symbols": [ "PREFIX", "bool", "';'" ],
-          "origin": { "path": "nest/config.Y", "line": 495, "column": 4 }
-        }
-      ],
-      "kern_proto.item": [
-        {
-          "symbols": [ "kern_sys_item", "';'" ],
-          "origin": {
-            "path": "sysdep/linux/netlink.Y",
-            "line": 31,
-            "column": 13
-          }
-        },
-        {
-          "symbols": [ "kern_item", "';'" ],
-          "origin": { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 }
-        }
-      ],
-      "perf_proto.item": [
-        {
-          "symbols": [ "perf_proto_item", "';'" ],
-          "origin": {
-            "path": "proto/perf/config.Y",
-            "line": 41,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "proto_item", "';'" ],
-          "origin": {
-            "path": "proto/perf/config.Y",
-            "line": 42,
-            "column": 4
-          }
-        }
-      ],
-      "pipe_proto.item": [
-        {
-          "symbols": [ "proto_item", "';'" ],
-          "origin": {
-            "path": "proto/pipe/config.Y",
-            "line": 41,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "channel_item_", "';'" ],
-          "origin": {
-            "path": "proto/pipe/config.Y",
-            "line": 42,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "PEER", "TABLE", "rtable", "';'" ],
-          "origin": {
-            "path": "proto/pipe/config.Y",
-            "line": 43,
-            "column": 4
-          }
-        }
-      ],
-      "static_proto.item": [
-        {
-          "symbols": [ "proto_item", "';'" ],
-          "origin": {
-            "path": "proto/static/config.Y",
-            "line": 66,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "proto_channel", "';'" ],
-          "origin": {
-            "path": "proto/static/config.Y",
-            "line": 67,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "nbrs_channel", "';'" ],
-          "origin": {
-            "path": "proto/static/config.Y",
-            "line": 68,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "mpls_channel", "';'" ],
-          "origin": {
-            "path": "proto/static/config.Y",
-            "line": 69,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
-          "origin": {
-            "path": "proto/static/config.Y",
-            "line": 70,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "IGP", "TABLE", "rtable", "';'" ],
-          "origin": {
-            "path": "proto/static/config.Y",
-            "line": 71,
-            "last": 78,
-            "column": 4
-          }
-        },
-        {
-          "symbols": [ "stat_route", "stat_route_opt_list", "';'" ],
-          "origin": {
-            "path": "proto/static/config.Y",
-            "line": 79,
             "column": 4
           }
         }
