@@ -58,6 +58,20 @@ let lines source path =
   |> snd
 ;;
 
+(* net.h and bgp.h have a single enclosing include guard *)
+let macros source path names =
+  let pattern = Re.Perl.compile_pat ("^#\\s*(define|undef)\\s+(" ^ names ^ ")\\b(.*)$") in
+  lines source path
+  |> List.filter_map (fun (n, depth, line) ->
+    Option.map
+      (fun m ->
+         if depth <> 1 || Re.Group.get m 1 <> "define"
+         then Source.fail "conditional BIRD macro at %s:%d" path n;
+         Re.Group.get m 2, (String.trim (Re.Group.get m 3), Schema.origin path n))
+      (Re.exec_opt pattern line))
+  |> Build.lookup
+;;
+
 let read source word =
   let path, name = implementation word in
   let header = "struct protocol proto_" ^ name ^ " = {" in
@@ -127,17 +141,7 @@ if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) &
   cf_error("Different channel type");|}
     ]
   in
-  let definitions =
-    let define = Re.Perl.compile_pat {|^#define\s+(NB_\w+)\s+(.+)$|} in
-    lines source net
-    |> List.filter_map (fun (n, depth, line) ->
-      Option.map
-        (fun m ->
-           (* net.h is enclosed in its include guard *)
-           if depth <> 1 then Source.fail "conditional channel mask at %s:%d" net n;
-           Re.Group.get m 1, (String.trim (Re.Group.get m 2), Schema.origin net n))
-        (Re.exec_opt define line))
-  in
+  let definition = macros source net {|NB_\w+|} in
   let kernel =
     lazy
       (if not (List.mem_assoc "sysdep/linux/netlink.Y" build.sources)
@@ -185,12 +189,7 @@ if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) &
           (expand nested "NB_IP6_SADR")
       | "MAYBE_MPLS" -> [ "MAYBE_MPLS", Lazy.force kernel ]
       | _ ->
-        let expr, at =
-          List.filter_map
-            (fun (key, v) -> if key = macro then Some v else None)
-            definitions
-          |> Build.unique ("channel mask " ^ macro)
-        in
+        let expr, at = definition macro in
         (match Re.exec_opt shift expr with
          | Some m -> [ Re.Group.get m 1, [ at ] ]
          | None when expr = "0xffffffff" -> [ "*", [ at ] ]

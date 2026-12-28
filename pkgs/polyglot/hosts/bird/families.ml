@@ -70,18 +70,27 @@ let common build (start : Grammar.rule) =
 let bgp_profiles source =
   let path = "proto/bgp/bgp.h" in
   let text = Source.read source path |> Polyglot_c.active in
-  let limit = Evidence.limit path text in
-  let flow, flow_at = limit "BGP_SAFI_FLOW" in
-  let family = Re.Perl.compile_pat {|^#define\s+(\w+)\s+BGP_AF\(\s*\w+,\s*(\w+)\s*\)$|} in
-  let definitions =
-    Registration.lines source path
-    |> List.filter_map (fun (n, depth, line) ->
-      if depth <> 1
-      then None
-      else
-        Option.map
-          (fun m -> Re.Group.get m 1, (Re.Group.get m 2, Schema.origin path n))
-          (Re.exec_opt family line))
+  let macro = Registration.macros source path {|BGP_(?:AF|AFI|SAFI)_\w+|} in
+  let number key =
+    let _, at = macro key in
+    let value, line = Evidence.limit path text key in
+    if line <> at || value > 0xffff then Source.fail "invalid BGP family code %s" key;
+    value, at
+  in
+  let flow, flow_at = number "BGP_SAFI_FLOW" in
+  let family = Re.Perl.compile_pat {|^BGP_AF\(\s*(\w+),\s*(\w+)\s*\)$|} in
+  let identifiers = Hashtbl.create 16 in
+  let classify key =
+    let expr, at = macro key in
+    match Re.exec_opt family expr with
+    | None -> Source.fail "unknown BGP family %s" key
+    | Some m ->
+      let afi, a = number (Re.Group.get m 1)
+      and safi, b = number (Re.Group.get m 2) in
+      if Hashtbl.mem identifiers (afi, safi)
+      then Source.fail "duplicate BGP family code for %s" key;
+      Hashtbl.add identifiers (afi, safi) ();
+      safi = flow, [ at; a; b ]
   in
   let packets = "proto/bgp/packets.c" in
   let table =
@@ -94,27 +103,36 @@ let bgp_profiles source =
   in
   if List.exists (fun (_, depth, line) -> depth <> 0 || String.contains line '#') rows
   then Source.fail "conditional BGP channel descriptor in %s" packets;
+  let field = Re.Perl.compile_pat {|^\.(\w+)=(\w*),$|} in
   let rec descriptors entries = function
     | [] -> entries
     | (_, _, "") :: rest -> descriptors entries rest
-    | (_, _, "{") :: rest ->
+    | (line, _, "{") :: rest ->
       let fields = List.take_while (fun (_, _, line) -> line <> "},") rest in
-      let values =
-        List.filter_map
-          (fun (n, _, line) ->
-             let code = Build.compact line in
-             if
-               List.exists
-                 (fun affix -> String.includes ~affix code)
-                 [ ".afi"; ".net"; ".no_igp" ]
-             then Some (code, n)
-             else None)
-          fields
+      let read (n, _, line) =
+        match Re.exec_opt field (Build.compact line) with
+        | Some m -> Some (Re.Group.get m 1, Re.Group.get m 2)
+        | None when line = "" -> None
+        | None -> Source.fail "unknown BGP channel descriptor in %s:%d" packets n
       in
-      (match values, List.drop (List.length fields) rest with
-       | (afi, line) :: fields, _ :: rest ->
-         descriptors ((afi, (line, fields)) :: entries) rest
-       | _ -> Source.fail "invalid BGP channel descriptor in %s" packets)
+      let values = List.filter_map read fields in
+      let afi = Build.lookup values "afi"
+      and net = Build.lookup values "net" in
+      let flow, sources = classify afi in
+      let scope =
+        match
+          ( flow
+          , List.filter_map (fun (k, v) -> if k = "no_igp" then Some v else None) values )
+        with
+        | true, [ "1" ] -> "bgp.flow"
+        | false, [] -> "bgp.channel"
+        | _ -> Source.fail "unknown BGP channel capabilities for %s" afi
+      in
+      (match List.drop (List.length fields) rest with
+       | (last, _, _) :: rest ->
+         let entry = net, scope, Schema.origin packets line ~last :: sources in
+         descriptors ((afi, entry) :: entries) rest
+       | [] -> Source.fail "unterminated BGP channel descriptor in %s" packets)
     | _ -> Source.fail "unknown BGP channel table in %s" packets
   in
   let entries = descriptors [] rows in
@@ -135,31 +153,9 @@ let bgp_profiles source =
     ]
   in
   fun afi bit ->
-    let code, at =
-      List.filter_map
-        (fun (key, entry) -> if key = afi then Some entry else None)
-        definitions
-      |> Build.unique afi
-    in
-    let safi, value = limit code in
-    let stale () = Source.fail "unknown BGP channel capabilities for %s" afi in
-    if safi > 0xffff then stale ();
-    let field = ".afi=" ^ afi ^ "," in
-    let line, fields =
-      List.filter_map
-        (fun (key, entry) -> if key = field then Some entry else None)
-        entries
-      |> Build.unique afi
-    in
-    let scope, last =
-      let net = ".net=" ^ bit ^ "," in
-      match safi = flow, fields with
-      | true, [ (target, _); (".no_igp=1,", last) ] when target = net -> "bgp.flow", last
-      | false, [ (target, last) ] when target = net -> "bgp.channel", last
-      | _ -> stale ()
-    in
-    let row = Schema.origin packets line ~last in
-    scope, row :: at :: value :: mapping
+    let net, scope, evidence = Build.lookup entries afi in
+    if bit <> net then Source.fail "unknown BGP channel network for %s" afi;
+    scope, evidence @ mapping
 ;;
 
 let bgp_body id =
@@ -170,9 +166,15 @@ let channels source build allowed =
   let start = Build.find build "bgp_channel_start" "bgp_afi" in
   require_lookup
     start
-    "const struct bgp_af_desc *desc = bgp_get_af_desc($1); if (!desc) cf_error();\n\
-    \     this_channel = channel_config_get(&channel_bgp, desc->name, desc->net, \
-     this_proto);";
+    {|const struct bgp_af_desc *desc = bgp_get_af_desc($1);
+      if (!desc) cf_error();
+      this_channel = channel_config_get(&channel_bgp, desc->name, desc->net, this_proto);
+      if (!BGP_CC->desc) {
+        BGP_CC->c.in_filter = FILTER_UNDEF;
+        BGP_CC->c.out_filter = FILTER_UNDEF;
+        BGP_CC->c.ra_mode = RA_UNDEF;
+        BGP_CC->afi = $1;
+        BGP_CC->desc = desc;|};
   let symbol tokens =
     let token = function
       | "MULTICAST" -> "MC"

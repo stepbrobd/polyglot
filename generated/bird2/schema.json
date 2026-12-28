@@ -25,6 +25,7 @@
       "nest/iface.h": "34b99903d6a57644c771c975325663b0c6c11c1f4425357b937cd79de498a22f",
       "nest/mpls.Y": "732f1adabac611d50f38203e80efef803e51f09af8a1edf7ddfe270c81554ab1",
       "nest/proto.c": "b3f1c3dfe40ca07a64c5971cd31e610fcd929659cbd5f46888d7ef6a221f859c",
+      "nest/protocol.h": "a4d399a77769e5909efe950620162a95499d7e37fed0b5b5edf3c9f38e1506e8",
       "nest/rt-dev.c": "3ff491d27f25f4f9db33c696f3f2b7053eb3589fb60c8cba26fdffbbc4e15e17",
       "nest/rt-table.c": "bd9ba21d52e99271e93e741859e596b127dfab3ef95c707c06fcd02599e44a4a",
       "obj/conf/cf-parse.y": "f5fade91ed37b24e5029cfae823ba2d40b105d67c7fbbbb9e6dead5896c1cb36",
@@ -238,6 +239,11 @@
           { "path": "proto/aggregator/config.Y", "line": 84, "column": 38 },
           { "path": "obj/conf/keywords.h", "line": 353 },
           { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "nest/protocol.h", "line": 499, "last": 514 },
+          { "path": "nest/protocol.h", "line": 523, "last": 546 },
+          { "path": "sysdep/config.h", "line": 39 },
+          { "path": "nest/proto.c", "line": 178, "last": 180 },
+          { "path": "nest/proto.c", "line": 904, "last": 905 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -3421,8 +3427,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2716, "last": 2717 },
+          { "path": "proto/bgp/packets.c", "line": 2715, "last": 2724 },
           { "path": "proto/bgp/bgp.h", "line": 46 },
+          { "path": "proto/bgp/bgp.h", "line": 28 },
           { "path": "proto/bgp/bgp.h", "line": 32 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3474,8 +3481,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2747, "last": 2748 },
+          { "path": "proto/bgp/packets.c", "line": 2746, "last": 2755 },
           { "path": "proto/bgp/bgp.h", "line": 47 },
+          { "path": "proto/bgp/bgp.h", "line": 29 },
           { "path": "proto/bgp/bgp.h", "line": 32 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3527,8 +3535,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2726, "last": 2727 },
+          { "path": "proto/bgp/packets.c", "line": 2725, "last": 2734 },
           { "path": "proto/bgp/bgp.h", "line": 48 },
+          { "path": "proto/bgp/bgp.h", "line": 28 },
           { "path": "proto/bgp/bgp.h", "line": 33 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3581,8 +3590,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2757, "last": 2758 },
+          { "path": "proto/bgp/packets.c", "line": 2756, "last": 2765 },
           { "path": "proto/bgp/bgp.h", "line": 49 },
+          { "path": "proto/bgp/bgp.h", "line": 29 },
           { "path": "proto/bgp/bgp.h", "line": 33 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3635,8 +3645,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2736, "last": 2737 },
+          { "path": "proto/bgp/packets.c", "line": 2735, "last": 2745 },
           { "path": "proto/bgp/bgp.h", "line": 50 },
+          { "path": "proto/bgp/bgp.h", "line": 28 },
           { "path": "proto/bgp/bgp.h", "line": 34 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3689,8 +3700,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2767, "last": 2768 },
+          { "path": "proto/bgp/packets.c", "line": 2766, "last": 2776 },
           { "path": "proto/bgp/bgp.h", "line": 51 },
+          { "path": "proto/bgp/bgp.h", "line": 29 },
           { "path": "proto/bgp/bgp.h", "line": 34 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3743,8 +3755,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2778, "last": 2779 },
+          { "path": "proto/bgp/packets.c", "line": 2777, "last": 2787 },
           { "path": "proto/bgp/bgp.h", "line": 52 },
+          { "path": "proto/bgp/bgp.h", "line": 28 },
           { "path": "proto/bgp/bgp.h", "line": 36 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3797,8 +3810,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2789, "last": 2790 },
+          { "path": "proto/bgp/packets.c", "line": 2788, "last": 2798 },
           { "path": "proto/bgp/bgp.h", "line": 53 },
+          { "path": "proto/bgp/bgp.h", "line": 29 },
           { "path": "proto/bgp/bgp.h", "line": 36 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3851,8 +3865,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2800, "last": 2801 },
+          { "path": "proto/bgp/packets.c", "line": 2799, "last": 2808 },
           { "path": "proto/bgp/bgp.h", "line": 54 },
+          { "path": "proto/bgp/bgp.h", "line": 28 },
           { "path": "proto/bgp/bgp.h", "line": 37 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3905,8 +3920,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2810, "last": 2811 },
+          { "path": "proto/bgp/packets.c", "line": 2809, "last": 2818 },
           { "path": "proto/bgp/bgp.h", "line": 55 },
+          { "path": "proto/bgp/bgp.h", "line": 29 },
           { "path": "proto/bgp/bgp.h", "line": 37 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -3957,8 +3973,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2820, "last": 2822 },
+          { "path": "proto/bgp/packets.c", "line": 2819, "last": 2829 },
           { "path": "proto/bgp/bgp.h", "line": 56 },
+          { "path": "proto/bgp/bgp.h", "line": 28 },
           { "path": "proto/bgp/bgp.h", "line": 38 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -4007,8 +4024,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2831, "last": 2833 },
+          { "path": "proto/bgp/packets.c", "line": 2830, "last": 2840 },
           { "path": "proto/bgp/bgp.h", "line": 57 },
+          { "path": "proto/bgp/bgp.h", "line": 29 },
           { "path": "proto/bgp/bgp.h", "line": 38 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -4059,8 +4077,9 @@
             "column": 1
           },
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
-          { "path": "proto/bgp/packets.c", "line": 2842, "last": 2843 },
+          { "path": "proto/bgp/packets.c", "line": 2841, "last": 2851 },
           { "path": "proto/bgp/bgp.h", "line": 58 },
+          { "path": "proto/bgp/bgp.h", "line": 30 },
           { "path": "proto/bgp/bgp.h", "line": 35 },
           { "path": "proto/bgp/bgp.h", "line": 42 },
           { "path": "proto/bgp/bgp.h", "line": 44 },
@@ -4275,10 +4294,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table.",
+          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table. all is for keeping all routes, none is for dropping all routes. Default: all (except for EBGP).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1136 }
+          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1138 }
         }
       },
       {
@@ -4306,10 +4325,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol.",
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. Default: none (except for EBGP and L3VPN).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
+          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1143 }
         }
       },
       {
@@ -4330,10 +4349,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered).",
+          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered). It works almost identically to import limit option, the only difference is that if import keep filtered option is active, filtered routes are counted towards the limit and blocked routes are forgotten, as the main purpose of the receive limit is to protect routing tables from overflow. Import limit, on the contrary, counts accepted routes only and routes blocked by the limit are handled like filtered routes. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-receive-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1177 }
+          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1183 }
         }
       },
       {
@@ -4354,10 +4373,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit.",
+          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit. Warn action just prints warning log message. Block action discards new routes coming from the protocol. Restart and disable actions shut the protocol down like appropriate commands. Disable is the default action if an action is not explicitly specified. Note that limits are reset during protocol reconfigure, reload or restart. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1169 }
+          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1173 }
         }
       },
       {
@@ -4378,10 +4397,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol.",
+          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol. This option is experimental, there are some problems in details of its behavior -- the number of exported routes can temporarily exceed the limit without triggering it during protocol reload, exported routes counter ignores route blocking and block action also blocks route updates of already accepted routes -- and these details will probably change in the future. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1187 }
+          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1193 }
         }
       },
       {
@@ -4401,6 +4420,11 @@
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 353 },
           { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "nest/protocol.h", "line": 499, "last": 514 },
+          { "path": "nest/protocol.h", "line": 523, "last": 546 },
+          { "path": "sysdep/config.h", "line": 39 },
+          { "path": "nest/proto.c", "line": 178, "last": 180 },
+          { "path": "nest/proto.c", "line": 904, "last": 905 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -4420,7 +4444,7 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Sets the preference of routes generated by the protocol and imported through this channel.",
+          "text": "Sets the preference of routes generated by the protocol and imported through this channel. Default: protocol dependent.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-preference",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1130, "last": 1132 }
@@ -4449,10 +4473,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Usually, if an import filter rejects a route, the route is forgotten.",
+          "text": "Usually, if an import filter rejects a route, the route is forgotten. When this option is active, these routes are kept in the routing table, but they are hidden and not propagated to other protocols. But it is possible to show them using show route filtered. Note that this option does not work for the pipe protocol. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-keep-filtered",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1146 }
+          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1150 }
         }
       },
       {
@@ -4477,10 +4501,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators).",
+          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators). In contrast to other filter operators, this status for the same route may change as the content of ROA and ASPA tables changes. When this option is active, BIRD activates automatic reload of affected channels whenever ROA and ASPA tables are updated (after a short settle time). When disabled, route reloads have to be requested manually. The option is ignored if neither roa_check() nor aspa_check() is used in channel filters. Note that for BGP channels, automatic reload requires import table or export table (for respective direction). Default: on.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-rpki-reload",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1154 }
+          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1164 }
         }
       },
       {
@@ -4499,10 +4523,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Set channel debugging options.",
+          "text": "Set channel debugging options. Like in protocol debugging, channels are capable of writing trace messages about its work to the log (with category trace). You can either request printing of all trace messages or only of the selected types: states for channel state changes (channel going up, down, feeding, reloading etc.), routes for routes propagated through the channel, filters for details on route filtering, remaining debug flags are not used in channel debug. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#channel-debug",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1117 }
+          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1124 }
         }
       },
       {
@@ -4525,10 +4549,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify which address to use when our own local address should be announced in the Next Hop attribute.",
+          "text": "Specify which address to use when our own local address should be announced in the Next Hop attribute. Default: the source address of the BGP session (if acceptable), or the preferred address of an associated interface.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-address",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3905, "last": 3907 }
+          "origin": { "path": "doc/bird.sgml", "line": 3905, "last": 3909 }
         }
       },
       {
@@ -4563,10 +4587,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Always advertise our own local address as a next hop, even in cases where the current Next Hop attribute should be used unchanged.",
+          "text": "Always advertise our own local address as a next hop, even in cases where the current Next Hop attribute should be used unchanged. This is sometimes used for routes propagated from EBGP to IBGP when IGP routing does not cover inter-AS links, therefore IP addreses of EBGP neighbors are not resolvable through IGP. Can be enabled for all routes, or just for routes received from IBGP / EBGP neighbors. Default: disabled.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-self",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3897, "last": 3899 }
+          "origin": { "path": "doc/bird.sgml", "line": 3897, "last": 3903 }
         }
       },
       {
@@ -4601,10 +4625,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Do not modify the Next Hop attribute and advertise the current one unchanged even in cases where our own local address should be used instead.",
+          "text": "Do not modify the Next Hop attribute and advertise the current one unchanged even in cases where our own local address should be used instead. This is necessary when the BGP speaker does not forward network traffic (route servers and some route reflectors) and also can be useful in some other cases (e.g. multihop EBGP sessions). Can be enabled for all routes, or just for routes received from IBGP / EBGP neighbors. Default: disabled for regular BGP, enabled for route servers, ibgp for route reflectors.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-keep",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3887, "last": 3890 }
+          "origin": { "path": "doc/bird.sgml", "line": 3887, "last": 3895 }
         }
       },
       {
@@ -4631,10 +4655,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "For IPv6 routes, the Next Hop attribute may contain both a global IP address and a link-local IP address.",
+          "text": "For IPv6 routes, the Next Hop attribute may contain both a global IP address and a link-local IP address. For IBGP sessions, the global IP address is resolved (gateway recursive) through an IGP routing table (igp table) to get an immediate next hop. If the resulting IGP route is a direct route (i.e., the next hop is a direct neighbor), then the link-local IP address from the Next Hop attribute is used as the immediate next hop. This option changes it to prefer global or link-local IP address, respectively. Note that even with this option set to global, route may end with a link-local immediate next hop when the IGP route has one.\n\nWhen set to local, prefer link-local IPv6 addresses over global addresses for immediate next hops of received routes. When set to global, prefer global IPv6 address to link-local IPv6 address for immediate next hops of received routes. Default: global in direct mode (EBGP), local in recursive mode (IBGP).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-prefer",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3911, "last": 3913 }
+          "origin": { "path": "doc/bird.sgml", "line": 3911, "last": 3927 }
         }
       },
       {
@@ -4666,10 +4690,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "For IPv6 routes, BGP assumes that the Next Hop attribute contains a global IPv6 address (in the first position) and an optional link-local IPv6 address (in the second position): [global, link-local].",
+          "text": "For IPv6 routes, BGP assumes that the Next Hop attribute contains a global IPv6 address (in the first position) and an optional link-local IPv6 address (in the second position): [global, link-local]. When a BGP session is established using just link-local addresses, there may be no global IPv6 address for the next hop. BGP implementations differ on how to encode such next hops. BIRD native format is to send [zero, link-local], single format is [link-local], double format is [link-local, link-local]. BIRD accepts all these variants when decoding received routes, but this option controls which one it uses to encode such next hops. Default: native.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-link-local-next-hop-format",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3929, "last": 3932 }
+          "origin": { "path": "doc/bird.sgml", "line": 3929, "last": 3939 }
         }
       },
       {
@@ -4691,10 +4715,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "When local and neighbor sets of configured AFI/SAFI pairs differ, capability negotiation ensures that a common subset is used.",
+          "text": "When local and neighbor sets of configured AFI/SAFI pairs differ, capability negotiation ensures that a common subset is used. For mandatory channels their associated AFI/SAFI must be negotiated (i.e., also announced by the neighbor), otherwise BGP session negotiation fails with 'Required capability missing' error. Regardless, at least one AFI/SAFI must be negotiated in order to BGP session be successfully established. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-mandatory",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3878, "last": 3880 }
+          "origin": { "path": "doc/bird.sgml", "line": 3878, "last": 3885 }
         }
       },
       {
@@ -4746,10 +4770,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "For received routes, their gw (immediate next hop) attribute is computed from received bgp_next_hop attribute.",
+          "text": "For received routes, their gw (immediate next hop) attribute is computed from received bgp_next_hop attribute. This option specifies how it is computed. Direct mode means that the IP address from bgp_next_hop is used and must be directly reachable. Recursive mode means that the gateway is computed by an IGP routing table lookup for the IP address from bgp_next_hop. Note that there is just one level of indirection in recursive mode - the route obtained by the lookup must not be recursive itself, to prevent mutually recursive routes.\n\nRecursive mode is the behavior specified by the BGP standard. Direct mode is simpler, does not require any routes in a routing table, and was used in older versions of BIRD, but does not handle well nontrivial iBGP setups and multihop. Recursive mode is incompatible with sorted tables. Default: direct for direct sessions, recursive for multihop sessions.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-gateway",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3941, "last": 3943 }
+          "origin": { "path": "doc/bird.sgml", "line": 3941, "last": 3956 }
         }
       },
       {
@@ -4771,10 +4795,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Usually, if an export filter rejects a selected route, no other route is propagated for that network.",
+          "text": "Usually, if an export filter rejects a selected route, no other route is propagated for that network. This option allows to try the next route in order until one that is accepted is found or all routes for that network are rejected. This can be used for route servers that need to propagate different tables to each client but do not want to have these tables explicitly (to conserve memory). This option requires that the connected routing table is sorted. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-secondary",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3991, "last": 3993 }
+          "origin": { "path": "doc/bird.sgml", "line": 3991, "last": 3998 }
         }
       },
       {
@@ -4797,10 +4821,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Although BGP graceful restart is configured mainly by protocol-wide options, it is possible to configure restarting role per AFI/SAFI pair by this channel option.",
+          "text": "Although BGP graceful restart is configured mainly by protocol-wide options, it is possible to configure restarting role per AFI/SAFI pair by this channel option. The option is ignored if graceful restart is disabled by protocol-wide option. Default: off in aware mode, on in full mode.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-graceful-restart-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4103, "last": 4106 }
+          "origin": { "path": "doc/bird.sgml", "line": 4103, "last": 4108 }
         }
       },
       {
@@ -4825,10 +4849,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "BGP long-lived graceful restart is configured mainly by protocol-wide options, but the restarting role can be set per AFI/SAFI pair by this channel option.",
+          "text": "BGP long-lived graceful restart is configured mainly by protocol-wide options, but the restarting role can be set per AFI/SAFI pair by this channel option. The option is ignored if long-lived graceful restart is disabled by protocol-wide option. Default: off in aware mode, on in full mode.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-graceful-restart-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4110, "last": 4113 }
+          "origin": { "path": "doc/bird.sgml", "line": 4110, "last": 4115 }
         }
       },
       {
@@ -4848,6 +4872,9 @@
           { "path": "obj/conf/keywords.h", "line": 989 },
           { "path": "obj/conf/keywords.h", "line": 991 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 185 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -4867,10 +4894,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Like previous graceful restart channel options, this option allows to set long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "text": "Like previous graceful restart channel options, this option allows to set long lived stale time per AFI/SAFI pair instead of per protocol. Default: set by protocol-wide option.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-stale-time-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4117, "last": 4120 }
+          "origin": { "path": "doc/bird.sgml", "line": 4117, "last": 4121 }
         }
       },
       {
@@ -4891,6 +4918,9 @@
           { "path": "obj/conf/keywords.h", "line": 989 },
           { "path": "obj/conf/keywords.h", "line": 991 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 186 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -4910,10 +4940,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Like previous graceful restart channel options, this option allows to set min long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "text": "Like previous graceful restart channel options, this option allows to set min long lived stale time per AFI/SAFI pair instead of per protocol. Default: set by protocol-wide option.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-long-lived-stale-time-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4123, "last": 4126 }
+          "origin": { "path": "doc/bird.sgml", "line": 4123, "last": 4127 }
         }
       },
       {
@@ -4934,6 +4964,9 @@
           { "path": "obj/conf/keywords.h", "line": 989 },
           { "path": "obj/conf/keywords.h", "line": 991 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 187 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -4953,10 +4986,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Like previous graceful restart channel options, this option allows to set max long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "text": "Like previous graceful restart channel options, this option allows to set max long lived stale time per AFI/SAFI pair instead of per protocol. Default: set by protocol-wide option.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-max-long-lived-stale-time-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4129, "last": 4132 }
+          "origin": { "path": "doc/bird.sgml", "line": 4129, "last": 4133 }
         }
       },
       {
@@ -4980,10 +5013,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "BGP expects that announced next hops have the same address family as associated network prefixes.",
+          "text": "BGP expects that announced next hops have the same address family as associated network prefixes. This option provides an extension to use IPv4 next hops with IPv6 prefixes and vice versa. For IPv4 / VPNv4 channels, the behavior is controlled by the Extended Next Hop Encoding capability, as described in RFC 8950. For IPv6 / VPNv6 channels, just IPv4-mapped IPv6 addresses are used, as described in RFC 4798 and RFC 4659. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-extended-next-hop",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4025, "last": 4027 }
+          "origin": { "path": "doc/bird.sgml", "line": 4025, "last": 4032 }
         }
       },
       {
@@ -5008,10 +5041,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "If enabled, the BGP Extended Next Hop Encoding capability (RFC 8950) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "text": "If enabled, the BGP Extended Next Hop Encoding capability (RFC 8950) must be announced by the BGP neighbor, otherwise the BGP session will not be established. Note that this option is relevant just for IPv4 / VPNv4 channels, as IPv6 / VPNv6 channels use a different mechanism not signalled by a capability. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-extended-next-hop",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4034, "last": 4037 }
+          "origin": { "path": "doc/bird.sgml", "line": 4034, "last": 4039 }
         }
       },
       {
@@ -5044,10 +5077,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Standard BGP can propagate only one path (route) per destination network (usually the selected one).",
+          "text": "Standard BGP can propagate only one path (route) per destination network (usually the selected one). This option controls the ADD-PATH protocol extension, which allows to advertise any number of paths to a destination. Note that to be active, ADD-PATH has to be enabled on both sides of the BGP session, but it could be enabled separately for RX and TX direction. When active, all available routes accepted by the export filter are advertised to the neighbor. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-add-paths",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4041, "last": 4043 }
+          "origin": { "path": "doc/bird.sgml", "line": 4041, "last": 4048 }
         }
       },
       {
@@ -5071,10 +5104,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "If enabled, the BGP ADD-PATH capability (RFC 7911) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "text": "If enabled, the BGP ADD-PATH capability (RFC 7911) must be announced by the BGP neighbor, otherwise the BGP session will not be established. Announced directions in the capability must be compatible with locally configured directions. E.g., If add path tx is configured locally, then the neighbor capability must announce RX. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-add-paths",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4050, "last": 4053 }
+          "origin": { "path": "doc/bird.sgml", "line": 4050, "last": 4056 }
         }
       },
       {
@@ -5097,10 +5130,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "When BGP roles are set, BIRD automatically drops leaked routes, as mandated by RFC 9234.",
+          "text": "When BGP roles are set, BIRD automatically drops leaked routes, as mandated by RFC 9234. This option allows the channel to accept routes with offending bgp_otc attribute, so that the user may do additional processing by the filter engine before rejecting. Specifically, this option may be useful when accompanied with keeping the filtered routes for inspection.\n\nThe sole existence of this option knowingly violates the requirements stipulated in RFC 9234, Section 5, last sentence. Do not set this option unless you really know what you are doing. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-ignore-otc",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4058, "last": 4060 }
+          "origin": { "path": "doc/bird.sgml", "line": 4058, "last": 4071 }
         }
       },
       {
@@ -5123,10 +5156,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters.",
+          "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters. It is also called Adj-RIB-In in BGP terminology. BIRD BGP by default operates without import tables, in which case received routes are just processed by import filters, accepted ones are stored in the master table, and the rest is forgotten. Enabling import table allows to store unprocessed routes, which can be examined later by show route, and can be used to reconfigure import filters without full route refresh. Default: off.\n\nNote that currently the import table breaks routes with recursive nexthops (e.g. ones from IBGP, see gateway recursive), they are not properly updated after next hop change. For the same reason, it also breaks re-evaluation of flowspec routes with flowspec validation option enabled on flowspec channels.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-import-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3964, "last": 3966 }
+          "origin": { "path": "doc/bird.sgml", "line": 3964, "last": 3979 }
         }
       },
       {
@@ -5149,10 +5182,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "A BGP export table contains all routes sent to given BGP neighbor, after application of export filters.",
+          "text": "A BGP export table contains all routes sent to given BGP neighbor, after application of export filters. It is also called Adj-RIB-Out in BGP terminology. BIRD BGP by default operates without export tables, in which case routes from master table are just processed by export filters and then announced by BGP. Enabling export table allows to store routes after export filter processing, so they can be examined later by show route, and can be used to eliminate unnecessary updates or withdraws. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-export-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3981, "last": 3983 }
+          "origin": { "path": "doc/bird.sgml", "line": 3981, "last": 3989 }
         }
       },
       {
@@ -5182,10 +5215,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "The BGP protocol does not use a common metric like other routing protocols, instead it uses a set of criteria for route selection consisting both overall AS path length and a distance to the nearest AS boundary router.",
+          "text": "The BGP protocol does not use a common metric like other routing protocols, instead it uses a set of criteria for route selection consisting both overall AS path length and a distance to the nearest AS boundary router. Assuming that metrics of different autonomous systems are incomparable, once a route is propagated from an AS to a next one, the distance in the old AS does not matter.\n\nThe AIGP extension (RFC 7311) allows to propagate accumulated IGP metric (in the AIGP attribute) through both IBGP and EBGP links, computing total distance through multiple autonomous systems (assuming they use comparable IGP metric). The total AIGP metric is compared in the route selection process just after Local Preference comparison (and before AS path length comparison).\n\nThis option controls whether AIGP attribute propagation is allowed on the session. Optionally, it can be set to originate, which not only allows AIGP attribute propagation, but also new AIGP attributes are automatically attached to non-BGP routes with valid IGP metric (e.g. ospf_metric1) as they are exported to the BGP session. Default: enabled for IBGP (and intra-confederation EBGP), disabled for regular EBGP.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-aigp",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4073, "last": 4077 }
+          "origin": { "path": "doc/bird.sgml", "line": 4073, "last": 4094 }
         }
       },
       {
@@ -5202,6 +5235,9 @@
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 460, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 875 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 195 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 41 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -5221,10 +5257,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "When BGP gateway mode is recursive (mainly multihop IBGP sessions), then the distance to BGP next hop is based on underlying IGP metric.",
+          "text": "When BGP gateway mode is recursive (mainly multihop IBGP sessions), then the distance to BGP next hop is based on underlying IGP metric. This option specifies the distance to BGP next hop for BGP sessions in direct gateway mode (mainly direct EBGP sessions).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-cost",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4099 }
+          "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4101 }
         }
       },
       {
@@ -5258,10 +5294,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specifies a table that is used as an IGP routing table.",
+          "text": "Specifies a table that is used as an IGP routing table. The type of this table must be as allowed in the table above. This option is allowed once for every allowed table type. Default: the same as the main table the channel is connected to (if eligible).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-igp-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3958, "last": 3959 }
+          "origin": { "path": "doc/bird.sgml", "line": 3958, "last": 3962 }
         },
         "review": "Select one IGP table per address family."
       },
@@ -5343,10 +5379,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table.",
+          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table. all is for keeping all routes, none is for dropping all routes. Default: all (except for EBGP).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1136 }
+          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1138 }
         }
       },
       {
@@ -5374,10 +5410,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol.",
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. Default: none (except for EBGP and L3VPN).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
+          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1143 }
         }
       },
       {
@@ -5398,10 +5434,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered).",
+          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered). It works almost identically to import limit option, the only difference is that if import keep filtered option is active, filtered routes are counted towards the limit and blocked routes are forgotten, as the main purpose of the receive limit is to protect routing tables from overflow. Import limit, on the contrary, counts accepted routes only and routes blocked by the limit are handled like filtered routes. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-receive-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1177 }
+          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1183 }
         }
       },
       {
@@ -5422,10 +5458,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit.",
+          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit. Warn action just prints warning log message. Block action discards new routes coming from the protocol. Restart and disable actions shut the protocol down like appropriate commands. Disable is the default action if an action is not explicitly specified. Note that limits are reset during protocol reconfigure, reload or restart. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1169 }
+          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1173 }
         }
       },
       {
@@ -5446,10 +5482,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol.",
+          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol. This option is experimental, there are some problems in details of its behavior -- the number of exported routes can temporarily exceed the limit without triggering it during protocol reload, exported routes counter ignores route blocking and block action also blocks route updates of already accepted routes -- and these details will probably change in the future. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1187 }
+          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1193 }
         }
       },
       {
@@ -5469,6 +5505,11 @@
           { "path": "proto/bgp/config.Y", "line": 427, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 353 },
           { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "nest/protocol.h", "line": 499, "last": 514 },
+          { "path": "nest/protocol.h", "line": 523, "last": 546 },
+          { "path": "sysdep/config.h", "line": 39 },
+          { "path": "nest/proto.c", "line": 178, "last": 180 },
+          { "path": "nest/proto.c", "line": 904, "last": 905 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -5488,7 +5529,7 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Sets the preference of routes generated by the protocol and imported through this channel.",
+          "text": "Sets the preference of routes generated by the protocol and imported through this channel. Default: protocol dependent.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-preference",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1130, "last": 1132 }
@@ -5517,10 +5558,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Usually, if an import filter rejects a route, the route is forgotten.",
+          "text": "Usually, if an import filter rejects a route, the route is forgotten. When this option is active, these routes are kept in the routing table, but they are hidden and not propagated to other protocols. But it is possible to show them using show route filtered. Note that this option does not work for the pipe protocol. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-keep-filtered",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1146 }
+          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1150 }
         }
       },
       {
@@ -5545,10 +5586,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators).",
+          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators). In contrast to other filter operators, this status for the same route may change as the content of ROA and ASPA tables changes. When this option is active, BIRD activates automatic reload of affected channels whenever ROA and ASPA tables are updated (after a short settle time). When disabled, route reloads have to be requested manually. The option is ignored if neither roa_check() nor aspa_check() is used in channel filters. Note that for BGP channels, automatic reload requires import table or export table (for respective direction). Default: on.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-rpki-reload",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1154 }
+          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1164 }
         }
       },
       {
@@ -5567,10 +5608,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Set channel debugging options.",
+          "text": "Set channel debugging options. Like in protocol debugging, channels are capable of writing trace messages about its work to the log (with category trace). You can either request printing of all trace messages or only of the selected types: states for channel state changes (channel going up, down, feeding, reloading etc.), routes for routes propagated through the channel, filters for details on route filtering, remaining debug flags are not used in channel debug. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#channel-debug",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1117 }
+          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1124 }
         }
       },
       {
@@ -5593,10 +5634,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify which address to use when our own local address should be announced in the Next Hop attribute.",
+          "text": "Specify which address to use when our own local address should be announced in the Next Hop attribute. Default: the source address of the BGP session (if acceptable), or the preferred address of an associated interface.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-address",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3905, "last": 3907 }
+          "origin": { "path": "doc/bird.sgml", "line": 3905, "last": 3909 }
         }
       },
       {
@@ -5631,10 +5672,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Always advertise our own local address as a next hop, even in cases where the current Next Hop attribute should be used unchanged.",
+          "text": "Always advertise our own local address as a next hop, even in cases where the current Next Hop attribute should be used unchanged. This is sometimes used for routes propagated from EBGP to IBGP when IGP routing does not cover inter-AS links, therefore IP addreses of EBGP neighbors are not resolvable through IGP. Can be enabled for all routes, or just for routes received from IBGP / EBGP neighbors. Default: disabled.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-self",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3897, "last": 3899 }
+          "origin": { "path": "doc/bird.sgml", "line": 3897, "last": 3903 }
         }
       },
       {
@@ -5669,10 +5710,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Do not modify the Next Hop attribute and advertise the current one unchanged even in cases where our own local address should be used instead.",
+          "text": "Do not modify the Next Hop attribute and advertise the current one unchanged even in cases where our own local address should be used instead. This is necessary when the BGP speaker does not forward network traffic (route servers and some route reflectors) and also can be useful in some other cases (e.g. multihop EBGP sessions). Can be enabled for all routes, or just for routes received from IBGP / EBGP neighbors. Default: disabled for regular BGP, enabled for route servers, ibgp for route reflectors.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-keep",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3887, "last": 3890 }
+          "origin": { "path": "doc/bird.sgml", "line": 3887, "last": 3895 }
         }
       },
       {
@@ -5699,10 +5740,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "For IPv6 routes, the Next Hop attribute may contain both a global IP address and a link-local IP address.",
+          "text": "For IPv6 routes, the Next Hop attribute may contain both a global IP address and a link-local IP address. For IBGP sessions, the global IP address is resolved (gateway recursive) through an IGP routing table (igp table) to get an immediate next hop. If the resulting IGP route is a direct route (i.e., the next hop is a direct neighbor), then the link-local IP address from the Next Hop attribute is used as the immediate next hop. This option changes it to prefer global or link-local IP address, respectively. Note that even with this option set to global, route may end with a link-local immediate next hop when the IGP route has one.\n\nWhen set to local, prefer link-local IPv6 addresses over global addresses for immediate next hops of received routes. When set to global, prefer global IPv6 address to link-local IPv6 address for immediate next hops of received routes. Default: global in direct mode (EBGP), local in recursive mode (IBGP).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-next-hop-prefer",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3911, "last": 3913 }
+          "origin": { "path": "doc/bird.sgml", "line": 3911, "last": 3927 }
         }
       },
       {
@@ -5734,10 +5775,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "For IPv6 routes, BGP assumes that the Next Hop attribute contains a global IPv6 address (in the first position) and an optional link-local IPv6 address (in the second position): [global, link-local].",
+          "text": "For IPv6 routes, BGP assumes that the Next Hop attribute contains a global IPv6 address (in the first position) and an optional link-local IPv6 address (in the second position): [global, link-local]. When a BGP session is established using just link-local addresses, there may be no global IPv6 address for the next hop. BGP implementations differ on how to encode such next hops. BIRD native format is to send [zero, link-local], single format is [link-local], double format is [link-local, link-local]. BIRD accepts all these variants when decoding received routes, but this option controls which one it uses to encode such next hops. Default: native.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-link-local-next-hop-format",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3929, "last": 3932 }
+          "origin": { "path": "doc/bird.sgml", "line": 3929, "last": 3939 }
         }
       },
       {
@@ -5759,10 +5800,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "When local and neighbor sets of configured AFI/SAFI pairs differ, capability negotiation ensures that a common subset is used.",
+          "text": "When local and neighbor sets of configured AFI/SAFI pairs differ, capability negotiation ensures that a common subset is used. For mandatory channels their associated AFI/SAFI must be negotiated (i.e., also announced by the neighbor), otherwise BGP session negotiation fails with 'Required capability missing' error. Regardless, at least one AFI/SAFI must be negotiated in order to BGP session be successfully established. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-mandatory",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3878, "last": 3880 }
+          "origin": { "path": "doc/bird.sgml", "line": 3878, "last": 3885 }
         }
       },
       {
@@ -5814,10 +5855,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "For received routes, their gw (immediate next hop) attribute is computed from received bgp_next_hop attribute.",
+          "text": "For received routes, their gw (immediate next hop) attribute is computed from received bgp_next_hop attribute. This option specifies how it is computed. Direct mode means that the IP address from bgp_next_hop is used and must be directly reachable. Recursive mode means that the gateway is computed by an IGP routing table lookup for the IP address from bgp_next_hop. Note that there is just one level of indirection in recursive mode - the route obtained by the lookup must not be recursive itself, to prevent mutually recursive routes.\n\nRecursive mode is the behavior specified by the BGP standard. Direct mode is simpler, does not require any routes in a routing table, and was used in older versions of BIRD, but does not handle well nontrivial iBGP setups and multihop. Recursive mode is incompatible with sorted tables. Default: direct for direct sessions, recursive for multihop sessions.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-gateway",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3941, "last": 3943 }
+          "origin": { "path": "doc/bird.sgml", "line": 3941, "last": 3956 }
         }
       },
       {
@@ -5839,10 +5880,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Usually, if an export filter rejects a selected route, no other route is propagated for that network.",
+          "text": "Usually, if an export filter rejects a selected route, no other route is propagated for that network. This option allows to try the next route in order until one that is accepted is found or all routes for that network are rejected. This can be used for route servers that need to propagate different tables to each client but do not want to have these tables explicitly (to conserve memory). This option requires that the connected routing table is sorted. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-secondary",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3991, "last": 3993 }
+          "origin": { "path": "doc/bird.sgml", "line": 3991, "last": 3998 }
         }
       },
       {
@@ -5869,10 +5910,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Apply flowspec validation procedure as described in RFC 8955 section 6 and RFC 9117.",
+          "text": "Apply flowspec validation procedure as described in RFC 8955 section 6 and RFC 9117. The Validation procedure enforces that only routers in the forwarding path for a network can originate flowspec rules for that network. The validation procedure should be used for EBGP to prevent injection of malicious flowspec rules from outside, but it should also be used for IBGP to ensure that selected flowspec rules are consistent with selected IP routes. The validation procedure uses an IP routing table (base table, see below) against which flowspec rules are validated. This option is limited to flowspec channels. Default: off (for compatibility reasons).\n\nNote that currently the flowspec validation does not work reliably together with import table option enabled on flowspec channels.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-validate",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4000, "last": 4002 }
+          "origin": { "path": "doc/bird.sgml", "line": 4000, "last": 4014 }
         }
       },
       {
@@ -5895,10 +5936,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Although BGP graceful restart is configured mainly by protocol-wide options, it is possible to configure restarting role per AFI/SAFI pair by this channel option.",
+          "text": "Although BGP graceful restart is configured mainly by protocol-wide options, it is possible to configure restarting role per AFI/SAFI pair by this channel option. The option is ignored if graceful restart is disabled by protocol-wide option. Default: off in aware mode, on in full mode.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-graceful-restart-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4103, "last": 4106 }
+          "origin": { "path": "doc/bird.sgml", "line": 4103, "last": 4108 }
         }
       },
       {
@@ -5923,10 +5964,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "BGP long-lived graceful restart is configured mainly by protocol-wide options, but the restarting role can be set per AFI/SAFI pair by this channel option.",
+          "text": "BGP long-lived graceful restart is configured mainly by protocol-wide options, but the restarting role can be set per AFI/SAFI pair by this channel option. The option is ignored if long-lived graceful restart is disabled by protocol-wide option. Default: off in aware mode, on in full mode.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-graceful-restart-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4110, "last": 4113 }
+          "origin": { "path": "doc/bird.sgml", "line": 4110, "last": 4115 }
         }
       },
       {
@@ -5946,6 +5987,9 @@
           { "path": "obj/conf/keywords.h", "line": 989 },
           { "path": "obj/conf/keywords.h", "line": 991 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 185 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -5965,10 +6009,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Like previous graceful restart channel options, this option allows to set long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "text": "Like previous graceful restart channel options, this option allows to set long lived stale time per AFI/SAFI pair instead of per protocol. Default: set by protocol-wide option.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-long-lived-stale-time-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4117, "last": 4120 }
+          "origin": { "path": "doc/bird.sgml", "line": 4117, "last": 4121 }
         }
       },
       {
@@ -5989,6 +6033,9 @@
           { "path": "obj/conf/keywords.h", "line": 989 },
           { "path": "obj/conf/keywords.h", "line": 991 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 186 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -6008,10 +6055,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Like previous graceful restart channel options, this option allows to set min long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "text": "Like previous graceful restart channel options, this option allows to set min long lived stale time per AFI/SAFI pair instead of per protocol. Default: set by protocol-wide option.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-min-long-lived-stale-time-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4123, "last": 4126 }
+          "origin": { "path": "doc/bird.sgml", "line": 4123, "last": 4127 }
         }
       },
       {
@@ -6032,6 +6079,9 @@
           { "path": "obj/conf/keywords.h", "line": 989 },
           { "path": "obj/conf/keywords.h", "line": 991 },
           { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 187 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 46 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -6051,10 +6101,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Like previous graceful restart channel options, this option allows to set max long lived stale time per AFI/SAFI pair instead of per protocol.",
+          "text": "Like previous graceful restart channel options, this option allows to set max long lived stale time per AFI/SAFI pair instead of per protocol. Default: set by protocol-wide option.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-max-long-lived-stale-time-c",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4129, "last": 4132 }
+          "origin": { "path": "doc/bird.sgml", "line": 4129, "last": 4133 }
         }
       },
       {
@@ -6078,10 +6128,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "BGP expects that announced next hops have the same address family as associated network prefixes.",
+          "text": "BGP expects that announced next hops have the same address family as associated network prefixes. This option provides an extension to use IPv4 next hops with IPv6 prefixes and vice versa. For IPv4 / VPNv4 channels, the behavior is controlled by the Extended Next Hop Encoding capability, as described in RFC 8950. For IPv6 / VPNv6 channels, just IPv4-mapped IPv6 addresses are used, as described in RFC 4798 and RFC 4659. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-extended-next-hop",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4025, "last": 4027 }
+          "origin": { "path": "doc/bird.sgml", "line": 4025, "last": 4032 }
         }
       },
       {
@@ -6106,10 +6156,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "If enabled, the BGP Extended Next Hop Encoding capability (RFC 8950) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "text": "If enabled, the BGP Extended Next Hop Encoding capability (RFC 8950) must be announced by the BGP neighbor, otherwise the BGP session will not be established. Note that this option is relevant just for IPv4 / VPNv4 channels, as IPv6 / VPNv6 channels use a different mechanism not signalled by a capability. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-extended-next-hop",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4034, "last": 4037 }
+          "origin": { "path": "doc/bird.sgml", "line": 4034, "last": 4039 }
         }
       },
       {
@@ -6142,10 +6192,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Standard BGP can propagate only one path (route) per destination network (usually the selected one).",
+          "text": "Standard BGP can propagate only one path (route) per destination network (usually the selected one). This option controls the ADD-PATH protocol extension, which allows to advertise any number of paths to a destination. Note that to be active, ADD-PATH has to be enabled on both sides of the BGP session, but it could be enabled separately for RX and TX direction. When active, all available routes accepted by the export filter are advertised to the neighbor. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-add-paths",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4041, "last": 4043 }
+          "origin": { "path": "doc/bird.sgml", "line": 4041, "last": 4048 }
         }
       },
       {
@@ -6169,10 +6219,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "If enabled, the BGP ADD-PATH capability (RFC 7911) must be announced by the BGP neighbor, otherwise the BGP session will not be established.",
+          "text": "If enabled, the BGP ADD-PATH capability (RFC 7911) must be announced by the BGP neighbor, otherwise the BGP session will not be established. Announced directions in the capability must be compatible with locally configured directions. E.g., If add path tx is configured locally, then the neighbor capability must announce RX. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-require-add-paths",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4050, "last": 4053 }
+          "origin": { "path": "doc/bird.sgml", "line": 4050, "last": 4056 }
         }
       },
       {
@@ -6195,10 +6245,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "When BGP roles are set, BIRD automatically drops leaked routes, as mandated by RFC 9234.",
+          "text": "When BGP roles are set, BIRD automatically drops leaked routes, as mandated by RFC 9234. This option allows the channel to accept routes with offending bgp_otc attribute, so that the user may do additional processing by the filter engine before rejecting. Specifically, this option may be useful when accompanied with keeping the filtered routes for inspection.\n\nThe sole existence of this option knowingly violates the requirements stipulated in RFC 9234, Section 5, last sentence. Do not set this option unless you really know what you are doing. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-ignore-otc",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4058, "last": 4060 }
+          "origin": { "path": "doc/bird.sgml", "line": 4058, "last": 4071 }
         }
       },
       {
@@ -6221,10 +6271,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters.",
+          "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters. It is also called Adj-RIB-In in BGP terminology. BIRD BGP by default operates without import tables, in which case received routes are just processed by import filters, accepted ones are stored in the master table, and the rest is forgotten. Enabling import table allows to store unprocessed routes, which can be examined later by show route, and can be used to reconfigure import filters without full route refresh. Default: off.\n\nNote that currently the import table breaks routes with recursive nexthops (e.g. ones from IBGP, see gateway recursive), they are not properly updated after next hop change. For the same reason, it also breaks re-evaluation of flowspec routes with flowspec validation option enabled on flowspec channels.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-import-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3964, "last": 3966 }
+          "origin": { "path": "doc/bird.sgml", "line": 3964, "last": 3979 }
         }
       },
       {
@@ -6247,10 +6297,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "A BGP export table contains all routes sent to given BGP neighbor, after application of export filters.",
+          "text": "A BGP export table contains all routes sent to given BGP neighbor, after application of export filters. It is also called Adj-RIB-Out in BGP terminology. BIRD BGP by default operates without export tables, in which case routes from master table are just processed by export filters and then announced by BGP. Enabling export table allows to store routes after export filter processing, so they can be examined later by show route, and can be used to eliminate unnecessary updates or withdraws. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-export-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 3981, "last": 3983 }
+          "origin": { "path": "doc/bird.sgml", "line": 3981, "last": 3989 }
         }
       },
       {
@@ -6280,10 +6330,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "The BGP protocol does not use a common metric like other routing protocols, instead it uses a set of criteria for route selection consisting both overall AS path length and a distance to the nearest AS boundary router.",
+          "text": "The BGP protocol does not use a common metric like other routing protocols, instead it uses a set of criteria for route selection consisting both overall AS path length and a distance to the nearest AS boundary router. Assuming that metrics of different autonomous systems are incomparable, once a route is propagated from an AS to a next one, the distance in the old AS does not matter.\n\nThe AIGP extension (RFC 7311) allows to propagate accumulated IGP metric (in the AIGP attribute) through both IBGP and EBGP links, computing total distance through multiple autonomous systems (assuming they use comparable IGP metric). The total AIGP metric is compared in the route selection process just after Local Preference comparison (and before AS path length comparison).\n\nThis option controls whether AIGP attribute propagation is allowed on the session. Optionally, it can be set to originate, which not only allows AIGP attribute propagation, but also new AIGP attributes are automatically attached to non-BGP routes with valid IGP metric (e.g. ospf_metric1) as they are exported to the BGP session. Default: enabled for IBGP (and intra-confederation EBGP), disabled for regular EBGP.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-aigp",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4073, "last": 4077 }
+          "origin": { "path": "doc/bird.sgml", "line": 4073, "last": 4094 }
         }
       },
       {
@@ -6300,6 +6350,9 @@
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 460, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 875 },
+          { "path": "proto/bgp/bgp.h", "line": 168, "last": 195 },
+          { "path": "proto/bgp/config.Y", "line": 16 },
+          { "path": "sysdep/config.h", "line": 41 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -6319,10 +6372,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "When BGP gateway mode is recursive (mainly multihop IBGP sessions), then the distance to BGP next hop is based on underlying IGP metric.",
+          "text": "When BGP gateway mode is recursive (mainly multihop IBGP sessions), then the distance to BGP next hop is based on underlying IGP metric. This option specifies the distance to BGP next hop for BGP sessions in direct gateway mode (mainly direct EBGP sessions).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-cost",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4099 }
+          "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4101 }
         }
       },
       {
@@ -6356,10 +6409,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specifies an IP table used for the flowspec validation procedure.",
+          "text": "Specifies an IP table used for the flowspec validation procedure. The table must have enabled trie option, otherwise the validation procedure would not work. The type of the table must be ipv4 for flow4 channels and ipv6 for flow6 channels. This option is limited to flowspec channels. Default: the main table of the ipv4 / ipv6 channel of the same BGP instance, or the master4 / master6 table if there is no such channel.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#bgp-base-table",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 4016, "last": 4017 }
+          "origin": { "path": "doc/bird.sgml", "line": 4016, "last": 4023 }
         }
       },
       {
@@ -7013,10 +7066,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table.",
+          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table. all is for keeping all routes, none is for dropping all routes. Default: all (except for EBGP).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1136 }
+          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1138 }
         }
       },
       {
@@ -7044,10 +7097,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol.",
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol. Default: none (except for EBGP and L3VPN).",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
+          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1143 }
         }
       },
       {
@@ -7067,10 +7120,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered).",
+          "text": "Specify an receive route limit (a maximum number of routes received from the protocol and remembered). It works almost identically to import limit option, the only difference is that if import keep filtered option is active, filtered routes are counted towards the limit and blocked routes are forgotten, as the main purpose of the receive limit is to protect routing tables from overflow. Import limit, on the contrary, counts accepted routes only and routes blocked by the limit are handled like filtered routes. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-receive-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1177 }
+          "origin": { "path": "doc/bird.sgml", "line": 1175, "last": 1183 }
         }
       },
       {
@@ -7090,10 +7143,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit.",
+          "text": "Specify an import route limit (a maximum number of routes imported from the protocol) and optionally the action to be taken when the limit is hit. Warn action just prints warning log message. Block action discards new routes coming from the protocol. Restart and disable actions shut the protocol down like appropriate commands. Disable is the default action if an action is not explicitly specified. Note that limits are reset during protocol reconfigure, reload or restart. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1169 }
+          "origin": { "path": "doc/bird.sgml", "line": 1166, "last": 1173 }
         }
       },
       {
@@ -7113,10 +7166,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol.",
+          "text": "Specify an export route limit, works similarly to the import limit option, but for the routes exported to the protocol. This option is experimental, there are some problems in details of its behavior -- the number of exported routes can temporarily exceed the limit without triggering it during protocol reload, exported routes counter ignores route blocking and block action also blocks route updates of already accepted routes -- and these details will probably change in the future. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export-limit",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1187 }
+          "origin": { "path": "doc/bird.sgml", "line": 1185, "last": 1193 }
         }
       },
       {
@@ -7135,6 +7188,11 @@
           { "path": "nest/config.Y", "line": 325, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 353 },
           { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "nest/protocol.h", "line": 499, "last": 514 },
+          { "path": "nest/protocol.h", "line": 523, "last": 546 },
+          { "path": "sysdep/config.h", "line": 39 },
+          { "path": "nest/proto.c", "line": 178, "last": 180 },
+          { "path": "nest/proto.c", "line": 904, "last": 905 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -7154,7 +7212,7 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Sets the preference of routes generated by the protocol and imported through this channel.",
+          "text": "Sets the preference of routes generated by the protocol and imported through this channel. Default: protocol dependent.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-preference",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1130, "last": 1132 }
@@ -7182,10 +7240,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Usually, if an import filter rejects a route, the route is forgotten.",
+          "text": "Usually, if an import filter rejects a route, the route is forgotten. When this option is active, these routes are kept in the routing table, but they are hidden and not propagated to other protocols. But it is possible to show them using show route filtered. Note that this option does not work for the pipe protocol. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import-keep-filtered",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1146 }
+          "origin": { "path": "doc/bird.sgml", "line": 1145, "last": 1150 }
         }
       },
       {
@@ -7209,10 +7267,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators).",
+          "text": "Import or export filters may depend on route RPKI status (using roa_check() or aspa_check() operators). In contrast to other filter operators, this status for the same route may change as the content of ROA and ASPA tables changes. When this option is active, BIRD activates automatic reload of affected channels whenever ROA and ASPA tables are updated (after a short settle time). When disabled, route reloads have to be requested manually. The option is ignored if neither roa_check() nor aspa_check() is used in channel filters. Note that for BGP channels, automatic reload requires import table or export table (for respective direction). Default: on.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-rpki-reload",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1154 }
+          "origin": { "path": "doc/bird.sgml", "line": 1152, "last": 1164 }
         }
       },
       {
@@ -7230,10 +7288,10 @@
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
         "docs": {
-          "text": "Set channel debugging options.",
+          "text": "Set channel debugging options. Like in protocol debugging, channels are capable of writing trace messages about its work to the log (with category trace). You can either request printing of all trace messages or only of the selected types: states for channel state changes (channel going up, down, feeding, reloading etc.), routes for routes propagated through the channel, filters for details on route filtering, remaining debug flags are not used in channel debug. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#channel-debug",
           "relation": "direct",
-          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1117 }
+          "origin": { "path": "doc/bird.sgml", "line": 1116, "last": 1124 }
         }
       },
       {
@@ -10657,6 +10715,11 @@
           { "path": "proto/pipe/config.Y", "line": 42, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 353 },
           { "path": "conf/confbase.Y", "line": 32, "last": 36 },
+          { "path": "nest/protocol.h", "line": 499, "last": 514 },
+          { "path": "nest/protocol.h", "line": 523, "last": 546 },
+          { "path": "sysdep/config.h", "line": 39 },
+          { "path": "nest/proto.c", "line": 178, "last": 180 },
+          { "path": "nest/proto.c", "line": 904, "last": 905 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },

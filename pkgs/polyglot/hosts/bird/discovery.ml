@@ -144,12 +144,11 @@ let read ?major dir =
         ; "nest/iface.c"
         ; "nest/iface.h"
         ; "nest/proto.c"
+        ; "nest/protocol.h"
+        ; "sysdep/config.h"
         ; "nest/rt-table.c"
         ; "conf/conf.h"
         ]
-        @ (if List.exists (fun f -> List.mem f features) [ "rip"; "ospf"; "bmp" ]
-           then [ "sysdep/config.h" ]
-           else [])
         @ (if List.mem "rip" features then [ "proto/rip/rip.h" ] else [])
         @ (if List.mem "ospf" features then [ "proto/ospf/ospf.h" ] else [])
         @ (if List.mem "bmp" features

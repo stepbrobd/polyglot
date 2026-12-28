@@ -47,12 +47,13 @@ let plain text =
   let content groups = Re.Group.get groups 1 in
   text
   |> Re.replace_string (Re.Perl.compile_pat "</?(p|cf)>") ~by:""
-  |> replace {|<(?:cf|m)/([^/]+)/|} content
+  |> Re.replace_string (Re.Perl.compile_pat "&nbsp;") ~by:" "
+  |> replace {|<(?:cf|m|it|em)/([^/]+)/|} content
   |> replace {|<ref id="[^"]+" name="([^"]+)">|} content
   |> replace {|<rfc id="([0-9]+)">|} (fun m -> "RFC " ^ content m)
 ;;
 
-let lookup ?at { version; lines; _ } anchor =
+let lookup ?at ?(whole = false) { version; lines; _ } anchor =
   let label = Re.compile (Re.str (Printf.sprintf {|<label id="%s">|} anchor)) in
   let matches = List.filter (fun (_, line) -> Re.execp label line) lines in
   let first, link =
@@ -91,7 +92,36 @@ let lookup ?at { version; lines; _ } anchor =
          in
          { Schema.text; anchor = link; relation; origin = Schema.origin path first ~last })
   in
-  lines |> List.drop first |> List.drop_while (fun (_, line) -> line = "") |> excerpt []
+  let body = lines |> List.drop first |> List.drop_while (fun (_, line) -> line = "") in
+  if not whole
+  then excerpt [] body
+  else (
+    let paragraph (_, line) =
+      not
+        (List.exists
+           (fun prefix -> String.starts_with ~prefix line)
+           [ "<tag>"; "</descrip>"; "<sect"; "<label " ])
+    in
+    let parts =
+      List.take_while paragraph body |> List.rev |> List.drop_while (fun (_, s) -> s = "")
+    in
+    match parts with
+    | [] -> Source.fail "missing BIRD manual text for %s" anchor
+    | (last, _) :: _ ->
+      let text =
+        List.rev_map
+          (fun (_, line) ->
+             Re.replace_string (Re.Perl.compile_pat {|[ \t]+|}) ~by:" " line)
+          parts
+        |> String.concat " "
+        |> Re.replace_string (Re.Perl.compile_pat "  +") ~by:"\n\n"
+        |> plain
+      in
+      { Schema.text
+      ; anchor = link
+      ; relation = Direct
+      ; origin = Schema.origin path first ~last
+      })
 ;;
 
 let protocol manual word =
@@ -103,18 +133,18 @@ let protocol manual word =
   { doc with relation = Schema.Enclosing }
 ;;
 
-let entry manual labels words =
+let entry ?whole manual labels words =
   match
     List.filter_map (fun (title, id) -> if title = words then Some id else None) labels
   with
   | [] -> None
   | ids ->
     let id, at = Build.unique ("manual entry for " ^ words) ids in
-    Some (lookup ~at manual id)
+    Some (lookup ~at ?whole manual id)
 ;;
 
 let channel manual ~bgp words =
-  entry manual (if bgp then manual.channel else manual.common) words
+  entry ~whole:true manual (if bgp then manual.channel else manual.common) words
 ;;
 
 let bgp manual words =

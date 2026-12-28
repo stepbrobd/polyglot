@@ -61,6 +61,7 @@ jq -e --argjson rules "$rules" '
 ' "$out/schema.json"
 jq -e '
   (.options["bgp.password"].trace.local.notice | contains("Nix store")) and
+  (.options["bgp.channel.ignore-otc"].docs.text | contains("accept routes with offending") and contains("Do not set this option")) and
   .options["bgp.channel.next-hop-self"].args[0].alternatives == ["ibgp","ebgp"] and
   .options["bgp.channel.long-lived-stale-time"].args[0].ranges == [[0,16777215]] and
   .options["bgp.flow.validate"].args[0].kind == "boolean" and
@@ -187,7 +188,9 @@ rejectReplacement proto/ospf/ospf.c 'p->ecmp = c->ecmp;' 'p->ecmp = 1;' 'ospf.c 
 rejectReplacement sysdep/unix/alloc.c 'page_size >= (1 << 10)' 'page_size >= (1 << 9)' 'alloc.c section'
 rejectReplacement proto/bgp/packets.c '.no_igp = 1,' '.no_igp = 0,' 'unknown BGP channel capabilities'
 rejectReplacement proto/bgp/bgp.h 'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_FLOW )' \
-  'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_UNICAST )' 'unknown BGP channel capabilities'
+  'BGP_AF( BGP_AFI_IPV4, BGP_SAFI_UNICAST )' 'duplicate BGP family code'
+rejectReplacement nest/protocol.h 'u16 preference;' 'u8 preference;' 'nest/protocol.h struct channel'
+rejectReplacement proto/bgp/bgp.h 'u32 cost;' 'u16 cost;' 'bgp_channel_config u32 cost;'
 rejectReplacement proto/bgp/bgp.c '.copy_config =' '.no_copy_config =' \
   "missing BGP configuration copy callback"
 rejectReplacement proto/bgp/bgp.c 'bgp_copy_config,' 'other_copy_config,' \
@@ -214,16 +217,16 @@ rejectReplacement obj/filter/inst-gen.c 'f_register_method(T_NET, "type", method
 rejectReplacement proto/bmp/bmp.h '#define MIB_II_STR_LEN 255' '#define MIB_II_STR_LEN 0100' 'MIB_II_STR_LEN'
 rejectReplacement nest/iface.c 'strncpy(i->name, name, sizeof(i->name)-1);' \
   $'/*\nstrncpy(i->name, name, sizeof(i->name)-1);\n*/\nstrncpy(i->name, name, 12);' 'section strncpy'
-for rule in 'BMP_CFG->sys_name = $4;' 'this_proto->vrf = if_get_by_name($2);'; do
-  case $rule in
-    BMP*) grammar=proto/bmp/config.Y ;;
-    *) grammar=nest/config.Y ;;
-  esac
-  files=("$grammar" obj/conf/cf-parse.y)
-  substituteInPlace "${files[@]}" --replace-fail "$rule" "unknown_assignment();"
-  expectRejection 'unknown text assignment'
-  substituteInPlace "${files[@]}" --replace-fail "unknown_assignment();" "$rule"
-done
+rejectAction() {
+  local files=("$1" obj/conf/cf-parse.y)
+  substituteInPlace "${files[@]}" --replace-fail "$2" "unknown_assignment();"
+  expectRejection "$3"
+  substituteInPlace "${files[@]}" --replace-fail "unknown_assignment();" "$2"
+}
+rejectAction proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'unknown text assignment'
+rejectAction nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'unknown text assignment'
+rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
+rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
 polyglot inspect --host "$profile" --source . | jq -e '

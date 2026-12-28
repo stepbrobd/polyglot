@@ -104,6 +104,11 @@ let unique label = function
   | _ -> Source.fail "ambiguous BIRD evidence for %s" label
 ;;
 
+let lookup entries key =
+  List.filter_map (fun (name, value) -> if name = key then Some value else None) entries
+  |> unique key
+;;
+
 let is_keyword build token = List.exists (fun (t, _, _) -> token = t) build.keywords
 
 let keyword build token =

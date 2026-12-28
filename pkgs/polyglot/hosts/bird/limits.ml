@@ -128,7 +128,58 @@ let integer source (rule : Grammar.rule) slot =
     ( [ 0L, 255L ]
     , Evidence.excerpt source "sysdep/config.h" "typedef uint8_t u8;" :: origins )
   in
+  let bounded target ~fits storage =
+    let prefix = Printf.sprintf "%s=$%d;" target slot in
+    if not (String.starts_with ~prefix (Build.compact code))
+    then Source.fail "stale channel assignment in %s" (Grammar.describe rule);
+    let ranges, at = restrict source (string_of_int slot) (straight_line code) in
+    if not (List.for_all fits ranges)
+    then Source.fail "unrecognized channel bound in %s" (Grammar.describe rule);
+    ranges, at @ storage
+  in
+  let channel declaration typename =
+    [ Evidence.member source "proto/bgp/bgp.h" "bgp_channel_config" declaration
+    ; Evidence.excerpt
+        source
+        rule.origin.path
+        "#define BGP_CC ((struct bgp_channel_config *) this_channel)"
+    ; Evidence.excerpt source "sysdep/config.h" typename
+    ]
+  in
   match rule.lhs, rule.rhs with
+  | "channel_item_", [ "PREFERENCE"; "expr" ] ->
+    let member name = Evidence.member source "nest/protocol.h" name "u16 preference;" in
+    let copy = Evidence.excerpt source "nest/proto.c" in
+    bounded
+      "this_channel->preference"
+      ~fits:(fun (_, hi) -> hi <= 65535L)
+      [ member "channel_config"
+      ; member "channel"
+      ; Evidence.excerpt source "sysdep/config.h" "typedef uint16_t u16;"
+      ; copy
+          "c->preference = cf->preference;\n\
+           c->debug = cf->debug;\n\
+           c->merge_limit = cf->merge_limit;"
+      ; copy "c->merge_limit = cf->merge_limit;\nc->preference = cf->preference;"
+      ]
+  | "bgp_channel_item", [ "COST"; "expr" ] ->
+    bounded
+      "BGP_CC->cost"
+      ~fits:(fun (lo, _) -> lo >= 1L)
+      (channel "u32 cost;" "typedef uint32_t u32;")
+  | ( "bgp_channel_item"
+    , ( [ "LONG"; "LIVED"; "STALE"; "TIME"; "expr" ]
+      | ("MIN" | "MAX") :: [ "LONG"; "LIVED"; "STALE"; "TIME"; "expr" ] ) ) ->
+    let field =
+      match rule.rhs with
+      | "MIN" :: _ -> "min_llgr_time"
+      | "MAX" :: _ -> "max_llgr_time"
+      | _ -> "llgr_time"
+    in
+    bounded
+      ("BGP_CC->" ^ field)
+      ~fits:(fun (_, hi) -> hi < 16777216L)
+      (channel ("uint " ^ field ^ ";") "typedef unsigned int uint;")
   | "evpn_proto_item", [ "VNI"; "expr" ] ->
     check "EVPN_CFG->vni=$2;";
     let limit, origin = Evidence.bound source "lib/evpn.h" "EVPN_VNI_MAX" in

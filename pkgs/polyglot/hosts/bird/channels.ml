@@ -100,8 +100,13 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
         in
         let ip = Symbol [ "root.table-ipv4"; "root.table-ipv6" ] in
         let only_flow = "if (BGP_SAFI(BGP_CC->afi) != BGP_SAFI_FLOW) cf_error();" in
-        match name, kind with
-        | "igp-table", Symbol _ ->
+        let canonical () =
+          if name <> String.lowercase_ascii (String.concat "-" tokens)
+          then Source.fail "unexpected channel keyword for %s" (Grammar.describe rule)
+        in
+        match tokens, kind with
+        | [ "IGP"; "TABLE" ], Symbol _ ->
+          canonical ();
           require
             {|if (BGP_CC->desc->no_igp) cf_error();
                  if ($3->addr_type == NET_IP4) BGP_CC->igp_table_ip4 = $3;
@@ -111,7 +116,8 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
           then None
           else
             make ~cardinality:Many ~review:"Select one IGP table per address family." ip
-        | "base-table", Symbol _ ->
+        | [ "BASE"; "TABLE" ], Symbol _ ->
+          canonical ();
           require
             (only_flow
              ^ {|if (((BGP_CC->afi == BGP_AF_FLOW4) && ($3->addr_type == NET_IP4)) ||
@@ -120,11 +126,14 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
                  else cf_error();|}
             );
           if flow then make ip else None
-        | "validate", Boolean _ ->
+        | [ "VALIDATE" ], Boolean _ ->
           require ("BGP_CC->validate = $2;" ^ only_flow);
           if flow then make kind else None
-        | "missing-lladdr", _ ->
+        | [ "MISSING"; "LLADDR" ], _ ->
+          require "cf_warn(, this_proto->name, this_channel->name);";
           make ~review:"BIRD deprecates and ignores this option." kind
+        | ([ "IGP"; "TABLE" ] | [ "BASE"; "TABLE" ] | [ "VALIDATE" ]), _ ->
+          Source.fail "unknown channel operand for %s" (Grammar.describe rule)
         | _ -> make kind)
   in
   List.filter_map project (directives build start)
@@ -194,7 +203,7 @@ let policies build (evidence : Evidence.t) manual =
       @ spellings
       @ operators
     in
-    let docs = Manual.lookup manual ("proto-" ^ List.hd words) in
+    let docs = Manual.lookup ~whole:true manual ("proto-" ^ List.hd words) in
     let head = Literal (String.concat " " words ^ " ") in
     form ?assigns ~origins ~docs name args ((head :: tail) @ [ Literal ";" ])
   in
