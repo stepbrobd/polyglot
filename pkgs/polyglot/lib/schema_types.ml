@@ -5,10 +5,6 @@ type origin =
   ; column : int option
   }
 
-type finish =
-  | Return
-  | Decision
-
 type family =
   | V4
   | V6

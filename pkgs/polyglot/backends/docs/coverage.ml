@@ -20,8 +20,9 @@ let claims t : Json.t =
       , `String
           "Given the set laws, faithful lookup and inhabited lexical classes, the \
            extracted filter keeps exactly the productions used in finite derivations \
-           from the selected roots and preserves their render results. Host parsing and \
-           source discovery are outside this theorem." )
+           from the selected roots, with tokens and no native text as leaves. The \
+           compiler rejects a grammar with any other production. Host parsing and source \
+           discovery are outside this theorem." )
     ]
   in
   `Assoc

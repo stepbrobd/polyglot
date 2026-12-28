@@ -213,7 +213,7 @@ Proof.
     intros z [<-|[]]. assumption.
 Qed.
 
-Theorem trim_spec kept :
+Local Lemma trim_spec kept :
   trim rows roots = Some kept →
   ∀ p, In p kept ↔ used p.
 Proof.
@@ -228,7 +228,8 @@ Proof.
     exact (below _ _ _ _ A C k t U ws D (R _ M)).
 Qed.
 
-Local Lemma trim_total :
+(* each retained occurrence has a rooted witness *)
+Theorem trim_exact :
   ∃ kept, trim rows roots = Some kept ∧ (∀ p, In p kept ↔ used p).
 Proof.
   enough (∃ kept, trim rows roots = Some kept) as [kept E].
@@ -242,74 +243,3 @@ Proof.
 Qed.
 
 End Pruning.
-
-Section Replay.
-Context {K T Raw W : Type} (get put : K → T → option (list (part K W)))
-        (scan : K → Raw → option W).
-
-Local Definition kept_tree k (t : tree T Raw) :=
-  ∀ p, uses get p k t → put (lhs p) (tag p) = Some (body p).
-
-Local Lemma replay :
-  (∀ k t ws, derives get scan k t ws →
-    kept_tree k t → derives put scan k t ws) ∧
-  (∀ rhs ts ws, expands get scan rhs ts ws →
-    (∀ k t, In (k,t) (combine (slots rhs) ts) → kept_tree k t) →
-    expands put scan rhs ts ws).
-Proof.
-  apply both_mut.
-  - intros k r w A _. now constructor.
-  - intros k name ts rhs ws L D IH M.
-    apply (rule _ _ k name ts rhs).
-    + exact (M (Row k name rhs) (here get (Row k name rhs) ts L)).
-    + apply IH. intros z u I p U. now apply M, (there _ _ _ _ _ rhs z u).
-  - intros _. constructor.
-  - intros w rhs ts ws D IH M. constructor. now apply IH.
-  - intros k rhs t ts xs ys D IH E J M. apply slot.
-    + apply IH. apply M. now left.
-    + apply J. intros z u I. apply M. now right.
-  - intros rhs ts ws D IH M. constructor. now apply IH.
-Qed.
-
-Local Lemma uses_row p k (t : tree T Raw) :
-  uses get p k t → get (lhs p) (tag p) = Some (body p).
-Proof.
-  induction 1; assumption.
-Qed.
-
-End Replay.
-
-Section Exact.
-Context {K T Raw W Container : Type} (index : sets K Container) (lex : K → bool)
-        (rows : list (@row K T W)) (roots : list K)
-        (lookup : K → T → option (list (part K W))) (scan : K → Raw → option W).
-Hypothesis laws : set_laws index.
-Hypothesis table : ∀ k t xs, lookup k t = Some xs ↔ In (Row k t xs) rows.
-Hypothesis inhabited : ∀ k, lex k = true ↔ ∃ r w, scan k r = Some w.
-
-(* each retained occurrence has a rooted witness and every tree keeps its result *)
-Theorem trim_exact :
-  ∃ kept, trim index lex rows roots = Some kept ∧
-    (∀ p, In p kept ↔ used roots lookup scan p) ∧
-    (∀ put, (∀ k name rhs, put k name = Some rhs ↔ In (Row k name rhs) kept) →
-      ∀ k t, In k roots → render put scan k t = render lookup scan k t).
-Proof.
-  destruct (trim_total index lex rows roots lookup scan laws table inhabited)
-    as [kept [E S]].
-  exists kept. split; [assumption|]. split; [assumption|].
-  intros put L k t R.
-  assert (M : ∀ ws, render put scan k t = Some ws ↔
-                         render lookup scan k t = Some ws).
-  { intro ws. rewrite !render_spec. split.
-    - intro D. apply (proj1 (replay put lookup scan) _ _ _ D).
-      intros p U. destruct p as [a name rhs].
-      apply uses_row in U. apply L in U. apply S in U.
-      destruct U as [x [u [ys [_ [_ U]]]]]. exact (uses_row _ _ _ _ U).
-    - intro D. apply (proj1 (replay lookup put scan) _ _ _ D).
-      intros [a name rhs] U. apply L, S. exists k, t, ws.
-      rewrite render_spec. auto. }
-  destruct (render put scan k t) as [xs|].
-  - symmetry. now apply M.
-  - destruct (render lookup scan k t) as [ys|]; [now apply M|reflexivity].
-Qed.
-End Exact.
