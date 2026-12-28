@@ -44,19 +44,12 @@ let check_peer_access build =
    group single operands by prefix and retain other sequences as products *)
 let directives build start =
   let keyword = Build.is_keyword build in
-  let rec visit seen parents lhs =
-    if List.mem lhs seen
-    then []
-    else
-      Build.branches build lhs
-      |> List.concat_map (fun rule ->
-        let origins = Build.checked build rule :: parents in
-        match List.rev rule.rhs with
-        | [ child ] when not (keyword child) -> visit (lhs :: seen) origins child
-        | value :: (_ :: _ as words) when List.for_all keyword words ->
-          [ Either.Left (List.rev words, (rule, value, origins)) ]
-        | _ when List.exists keyword rule.rhs -> [ Either.Right (rule, origins) ]
-        | _ -> [])
+  let classify ((rule : Grammar.rule), origins) =
+    match List.rev rule.rhs with
+    | value :: (_ :: _ as words) when List.for_all keyword words ->
+      Some (Either.Left (List.rev words, (rule, value, origins)))
+    | _ when List.exists keyword rule.rhs -> Some (Either.Right (rule, origins))
+    | _ -> None
   in
   let rec groups = function
     | [] -> []
@@ -64,7 +57,11 @@ let directives build start =
       let same, other = List.partition (fun (key, _) -> key = words) rest in
       (words, first :: List.map snd same) :: groups other
   in
-  let singles, products = List.partition_map Fun.id (visit [] [] start) in
+  let singles, products =
+    Directive.alternatives build start
+    |> List.filter_map classify
+    |> List.partition_map Fun.id
+  in
   groups singles, products
 ;;
 
