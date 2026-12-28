@@ -38,3 +38,88 @@ let balanced s =
   in
   check 0 0
 ;;
+
+let word s =
+  s <> ""
+  && String.for_all
+       (function
+         | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '-' | '.' -> true
+         | _ -> false)
+       s
+;;
+
+(* some system parsers accept extra leading zeroes in IPv6 groups *)
+let address ~family ~zone ~prefix text =
+  let exception Invalid in
+  let require b = if not b then raise Invalid in
+  let decimal s max =
+    match int_of_string_opt s with
+    | Some n when n >= 0 && n <= max && string_of_int n = s -> n
+    | _ -> raise Invalid
+  in
+  let octets s =
+    let fields = String.split_on_char '.' s in
+    require (List.length fields = 4);
+    List.map (fun field -> decimal field 255) fields
+  in
+  let words s =
+    let hex field =
+      require
+        (field <> ""
+         && String.length field <= 4
+         && String.for_all Char.Ascii.is_hex_digit field);
+      int_of_string ("0x" ^ field)
+    in
+    let groups s = if s = "" then [] else List.map hex (String.split_on_char ':' s) in
+    let mixed =
+      match String.split_last ~sep:":" s with
+      | Some (left, tail) when String.contains tail '.' ->
+        (match octets tail with
+         | [ a; b; c; d ] ->
+           Printf.sprintf "%s:%x:%x" left ((a lsl 8) lor b) ((c lsl 8) lor d)
+         | _ -> raise Invalid)
+      | _ -> s
+    in
+    match String.split_first ~sep:"::" mixed with
+    | None ->
+      let xs = groups mixed in
+      require (List.length xs = 8);
+      xs
+    | Some (l, r) ->
+      let left = groups l
+      and right = groups r in
+      let missing = 8 - List.length left - List.length right in
+      require (missing > 0);
+      left @ List.init missing (fun _ -> 0) @ right
+  in
+  try
+    let host, length =
+      match String.split_first ~sep:"/" text with
+      | None -> text, None
+      | Some (host, n) ->
+        require prefix;
+        host, Some (decimal n 128)
+    in
+    let v6 = String.contains host ':' in
+    let address =
+      match String.split_first ~sep:"%" host with
+      | None -> host
+      | Some (s, id) ->
+        require (zone && v6 && word id);
+        s
+    in
+    require
+      (family = Schema_types.Both
+       || family = if v6 then Schema_types.V6 else Schema_types.V4);
+    let width, values = if v6 then 16, words address else 8, octets address in
+    (* all host bits of a prefix must be zero *)
+    let rec aligned bits = function
+      | [] -> bits <= 0
+      | n :: rest ->
+        let host = Int.min width (Int.max 0 (width - bits)) in
+        n land ((1 lsl host) - 1) = 0 && aligned (bits - width) rest
+    in
+    Option.fold ~none:true ~some:(fun bits -> aligned bits values) length
+  with
+  | Invalid -> false
+;;

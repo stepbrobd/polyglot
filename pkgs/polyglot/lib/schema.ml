@@ -58,14 +58,7 @@ let text what s =
   then fail "invalid %s %S" what s
 ;;
 
-let word s =
-  s <> ""
-  && String.for_all
-       (function
-         | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '-' | '.' -> true
-         | _ -> false)
-       s
-;;
+let word = Lexical.word
 
 let identifier ~max_length s =
   let letter = function

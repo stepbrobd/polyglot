@@ -42,85 +42,6 @@ and value =
   | Commands of program
   | Omitted
 
-let ipv4 s =
-  let octet s =
-    match int_of_string_opt s with
-    | Some n -> n >= 0 && n <= 255 && string_of_int n = s
-    | None -> false
-  in
-  let parts = String.split_on_char '.' s in
-  List.length parts = 4 && List.for_all octet parts
-;;
-
-let ip s =
-  if not (String.contains s ':')
-  then ipv4 s
-  else (
-    let pos = String.rindex s ':' + 1 in
-    let tail = String.sub s pos (String.length s - pos) in
-    (* system parsers may accept an interface suffix that needs its own slot *)
-    String.for_all (fun c -> Char.Ascii.is_hex_digit c || c = ':' || c = '.') s
-    && ((not (String.contains tail '.')) || ipv4 tail)
-    &&
-    try
-      ignore (Unix.inet_addr_of_string s);
-      true
-    with
-    | Failure _ -> false)
-;;
-
-(* All host bits of a prefix must be zero. Split an IPv4 tail into two words. *)
-let aligned address prefix =
-  let octets s = String.split_on_char '.' s |> List.map int_of_string in
-  let v6 () =
-    let words = function
-      | "" -> []
-      | s when String.contains s '.' ->
-        (match octets s with
-         | [ a; b; c; d ] -> [ (a lsl 8) lor b; (c lsl 8) lor d ]
-         | _ -> assert false)
-      | s -> [ int_of_string ("0x" ^ s) ]
-    in
-    let fields = String.split_on_char ':' address in
-    let n = Option.value ~default:8 (List.find_index (( = ) "") fields) in
-    let left = List.concat_map words (List.take n fields) in
-    let right = List.concat_map words (List.drop n fields) in
-    left @ List.init (8 - List.length left - List.length right) (fun _ -> 0) @ right
-  in
-  let width, words =
-    if String.contains address ':' then 16, v6 () else 8, octets address
-  in
-  let rec check bits = function
-    | [] -> bits <= 0
-    | value :: rest ->
-      let host = Int.min width (Int.max 0 (width - bits)) in
-      value land ((1 lsl host) - 1) = 0 && check (bits - width) rest
-  in
-  check prefix words
-;;
-
-let address ~family ~zone ~prefix s =
-  let parts = String.split_on_char '/' s in
-  let host = List.hd parts in
-  let zones = String.split_on_char '%' host in
-  let addr = List.hd zones in
-  let v6 = String.contains addr ':' in
-  (family = Schema.Both || family = if v6 then Schema.V6 else Schema.V4)
-  && ip addr
-  && (match zones with
-      | [ _ ] -> true
-      | [ _; id ] -> zone && v6 && Schema.word id
-      | _ -> false)
-  &&
-  match parts with
-  | [ _ ] -> true
-  | [ _; length ] when prefix ->
-    (match int_of_string_opt length with
-     | Some n -> string_of_int n = length && n >= 0 && n <= 128 && aligned addr n
-     | None -> false)
-  | _ -> false
-;;
-
 let token at expected valid value =
   let s = Json.string at value in
   if not (valid s) then Json.mismatch at expected value;
@@ -210,7 +131,7 @@ let rec argument schema program at (kind : Schema.kind) value =
       | V6, _ -> "an IPv6 address"
       | Both, _ -> "an IPv4 or IPv6 address"
     in
-    Token (token at expected (address ~family ~prefix ~zone) value)
+    Token (token at expected (Lexical.address ~family ~prefix ~zone) value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
   | Series { scope; separator; terminator } ->
     let scope = Schema.scope schema scope in

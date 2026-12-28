@@ -232,7 +232,7 @@ assert rejects (body.render { pair = [{ count = 3; policy = "c"; }]; });
 assert lib.all (ip: file.render { peer = ip; } == "peer ${ip};")
   [ "192.0.2.1" "::" "::1" "2001:DB8::" "1:2:3:4:5:6:7:8" "::ffff:192.0.2.1" ];
 assert lib.all (ip: rejects (file.render { peer = ip; }))
-  [ "001.2.3.4" "1:2:3" "1::2::3" ":::1" "1:2:3:4:5:6:7::8" "1::12345" "fe80::1%eth0" "::ffff:192.0.2.300" "::1/128" "2001:db8::1;" ];
+  [ "02001:db8::" "0:00000::" "001.2.3.4" "1:2:3" "1::2::3" ":::1" "1:2:3:4:5:6:7::8" "1::12345" "fe80::1%eth0" "::ffff:192.0.2.300" "::1/128" "2001:db8::1;" ];
 assert file.render { listen.address = "::1"; } == "listen ::1;";
 assert evaluate file [{ settings.listen.address = "::1"; } { settings.listen.port = 0; }] == "listen ::1 port 0;";
 assert file.render { listen = { address = "::1"; allow = [ ]; }; } == "listen ::1 allow {  };";
