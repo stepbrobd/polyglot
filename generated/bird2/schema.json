@@ -12822,7 +12822,6 @@
           { "path": "filter/config.Y", "line": 572, "column": 7 },
           { "path": "obj/conf/keywords.h", "line": 255 },
           { "path": "obj/conf/keywords.h", "line": 263 },
-          { "path": "filter/config.Y", "line": 574, "last": 603 },
           { "path": "filter/config.Y", "line": 518, "column": 4 },
           {
             "path": "filter/config.Y",
@@ -13108,7 +13107,6 @@
           { "path": "obj/conf/keywords.h", "line": 373 },
           { "path": "obj/conf/keywords.h", "line": 265 },
           { "path": "obj/conf/keywords.h", "line": 267 },
-          { "path": "filter/config.Y", "line": 411, "last": 423 },
           { "path": "filter/config.Y", "line": 539, "column": 14 },
           {
             "path": "filter/config.Y",

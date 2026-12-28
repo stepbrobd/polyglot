@@ -29,28 +29,17 @@ let literal source = function
    A conjunction or a condition on another argument needs a different model. *)
 let guard = Re.Perl.compile_pat {|^if\(([\$0-9A-Z_()=<>|]+)\)cf_error\([^;]*\)$|}
 
-(* The helper lives in the prelude, outside the joined Bison productions. *)
 let check_u16 source =
-  let check path sep =
-    let header =
-      match String.split_first ~sep (Source.read source path) with
-      | None -> Source.fail "missing BIRD prelude in %s" path
-      | Some (text, _) -> Polyglot_c.active text
-    in
-    let branch = Re.Perl.compile_pat {|^\s*#\s*(?:if|(?:define|undef)\s+check_u16\b)|} in
-    if List.exists (Re.execp branch) (Build.lines header)
-    then Source.fail "conditional BIRD check_u16 in %s" path;
-    Evidence.fragment
-      path
-      header
-      {|check_u16(uint val)
+  Evidence.prelude
+    source
+    ~path:"conf/confbase.Y"
+    ~name:"check_u16"
+    {|check_u16(uint val)
 {
   if (val > 0xFFFF)
     cf_error( , val);
 }|}
-  in
-  ignore (check Build.grammar_path "\n%}");
-  check "conf/confbase.Y" "\nCF_DECLS"
+  |> fst
 ;;
 
 let comparison =

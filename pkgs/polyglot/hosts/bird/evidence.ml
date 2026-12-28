@@ -69,6 +69,32 @@ let fragment path text expected =
 
 let excerpt source path = fragment path (uncomment path (Source.read source path))
 
+(* parser helpers are in the C prelude, outside the joined productions *)
+let prelude source ~path ~name expected =
+  let branch =
+    Re.Perl.compile_pat ({|^\s*#\s*(?:if|(?:define|undef)\s+|} ^ name ^ {|\b)|})
+  in
+  let check path sep =
+    let header =
+      match String.split_first ~sep (Source.read source path) with
+      | None -> Source.fail "missing BIRD prelude in %s" path
+      | Some (text, _) -> Polyglot_c.active ~path text
+    in
+    List.iteri
+      (fun i line ->
+         if Re.execp branch line
+         then
+           Source.fail
+             "%s:%d: conditional BIRD prelude prevents checking %s"
+             path
+             (i + 1)
+             name)
+      (Build.lines header);
+    fragment path header expected
+  in
+  check path "\nCF_DECLS", check Build.grammar_path "\n%}"
+;;
+
 let lexer_section (lexer : Lexer.t) =
   section ~active:lexer.source.active Build.lexer_path lexer.source.text
 ;;
