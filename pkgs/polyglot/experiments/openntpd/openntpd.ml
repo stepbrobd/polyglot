@@ -14,18 +14,37 @@ let spell (report : Report.t) epilogue =
     |> List.map (fun line -> Re.replace_string spacing ~by:" " (String.trim line))
     |> List.filter (( <> ) "")
   in
+  let code = String.concat " " lines in
   let count s = List.length (List.filter (String.equal s) lines) in
+  (* check the dispatch sites in order, including both returns of STRING *)
   let scanner =
-    [ {|case '"':|}
+    [ "return (STRING);"
+    ; "return (ERROR);"
+    ; "yylex(void)"
+    ; {|case '"':|}
+    ; "yylval.v.string = strdup(buf);"
+    ; "return (STRING);"
+    ; {|#define allowed_to_end_number(x) \|}
+    ; "(isspace(x) || x == ')' || x ==',' || x == '/' || x == '}' || x == '=')"
     ; "if (c == '-' || isdigit(c)) {"
     ; "} while ((c = lgetc(0)) != EOF && isdigit(c));"
+    ; "if (c == EOF || allowed_to_end_number(c)) {"
+    ; "yylval.v.number = strtonum(buf, LLONG_MIN,"
+    ; "LLONG_MAX, &errstr);"
+    ; "return (NUMBER);"
+    ; "if ((token = lookup(buf)) == STRING)"
+    ; "return (token);"
     ]
   in
   let size = Re.Perl.compile_pat {|^(?:u_)?char buf\[([1-9][0-9]*)\];$|} in
   (match List.filter_map (Re.exec_opt size) lines with
    | [ m ]
      when Option.value ~default:0 (int_of_string_opt (Re.Group.get m 1)) >= 257
-          && List.for_all (fun line -> count line = 1) scanner -> ()
+          && List.filter (fun line -> List.mem line scanner) lines = scanner
+          && String.includes
+               ~affix:
+                 {|if (c == '\n') { yylval.lineno = file->lineno; file->lineno++; } if (c == EOF) return (0); return (c); }|}
+               code -> ()
    | _ -> Source.fail "unexpected OpenNTPD scanner");
   let lookup =
     "p = bsearch(s, keywords, sizeof(keywords)/sizeof(keywords[0]), sizeof(keywords[0]), \
@@ -33,9 +52,7 @@ let spell (report : Report.t) epilogue =
   in
   if
     count "return (strcmp(k, ((const struct keywords *)e)->k_name));" <> 1
-    || (not (String.includes ~affix:lookup (String.concat " " lines)))
-    || count "if ((token = lookup(buf)) == STRING)" <> 1
-    || count "return (token);" <> 1
+    || not (String.includes ~affix:lookup code)
   then Source.fail "unexpected OpenNTPD keyword lookup";
   let marker = "static const struct keywords keywords[] = {" in
   let row =
@@ -61,20 +78,19 @@ let spell (report : Report.t) epilogue =
     | _ :: body when count marker = 1 -> table [] body
     | _ -> Source.fail "expected one OpenNTPD keyword table"
   in
-  let check (s : Report.symbol) =
-    match s.name, s.tag with
-    | ("$end" | "error" | "'\\n'"), None -> None
-    | "ERROR", None | "NUMBER", Some "v.number" | "STRING", Some "v.string" ->
-      (* both lookup and the quoted string scanner return STRING *)
-      let expected = if s.name = "STRING" then 2 else 1 in
-      if count ("return (" ^ s.name ^ ");") <> expected
-      then Source.fail "unexpected lexer returns for %s" s.name;
-      None
-    | name, None when List.mem_assoc name words -> Some name
-    | _ -> Source.fail "unrecognized OpenNTPD terminal %s" s.name
+  let expected =
+    [ "$end", None
+    ; "error", None
+    ; "'\\n'", None
+    ; "ERROR", None
+    ; "NUMBER", Some "v.number"
+    ; "STRING", Some "v.string"
+    ]
+    @ List.map (fun (name, _) -> name, None) words
   in
-  if List.length (List.filter_map check report.terminals) <> List.length words
-  then Source.fail "unexpected OpenNTPD keyword";
+  let terminals = List.map (fun (s : Report.symbol) -> s.name, s.tag) report.terminals in
+  if List.sort compare terminals <> List.sort compare expected
+  then Source.fail "OpenNTPD lexer and Bison terminals disagree";
   function
   | "$@" -> Schema.Fixed ""
   | "'\\n'" -> Fixed "\n"

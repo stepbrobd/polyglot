@@ -46,7 +46,6 @@ let () =
       (fun ch -> output_string ch value)
   in
   let plan = Polyglot_nix.Plan.make schema |> ok in
-  List.iter write (Polyglot_nix.Emit.files plan schema);
   let sample tree =
     let doc = document tree in
     let text = Document.decode schema doc |> ok |> Polyglot_native.Render.document in
@@ -63,5 +62,6 @@ let () =
       ]
   in
   check_coverage (Option.get data.grammar);
+  List.iter write (Polyglot_nix.Emit.files plan schema);
   write ("cases.json", Json.encode rows)
 ;;
