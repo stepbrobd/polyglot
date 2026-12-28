@@ -2,7 +2,7 @@
 
 let
   profiles = import ../../lib/polyglot.nix { inherit lib; };
-  names = { bind = "BIND"; bird = "BIRD"; caddy = "Caddy"; openntpd = "OpenNTPD"; };
+  names = { bind = "BIND"; bird = "BIRD"; caddy = "Caddy"; nginx = "nginx"; openntpd = "OpenNTPD"; };
   title = { schema, ... }: "${names.${schema.host.name}} ${schema.host.version}";
 in
 {

@@ -7,4 +7,5 @@
   (file bind/binding.nix)
   (file bird/binding.nix)
   (file caddy/binding.nix)
+  (file nginx/binding.nix)
   (file openntpd/binding.nix)))

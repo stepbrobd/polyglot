@@ -9,6 +9,7 @@ let select schema =
   match t.language, t.root with
   | "caddy", "root" -> at [%blob "caddy/binding.nix"]
   | "bind", "named" -> at [%blob "bind/binding.nix"]
+  | "nginx", "main" -> at [%blob "nginx/binding.nix"]
   | "openntpd", "root" -> at [%blob "openntpd/binding.nix"]
   | "bird", "root"
     when List.exists (fun prefix -> String.starts_with ~prefix t.version) [ "2."; "3." ]

@@ -1,0 +1,3 @@
+(executable
+ (name check_nginx)
+ (libraries polyglot polyglot_native probe yojson))
