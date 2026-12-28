@@ -1,0 +1,85 @@
+{
+open Lexing
+
+type region = Prologue | Braces of int
+
+let fail lexbuf message =
+  let p = lexbuf.lex_curr_p in
+  Polyglot.Source.fail "%s:%d: %s" p.pos_fname p.pos_lnum message
+
+(* an escaped newline can occur inside a single C token *)
+let advance lexbuf =
+  let start = lexeme_start lexbuf in
+  String.iteri (fun i c ->
+    if c = '\n' then
+      let p = lexbuf.lex_curr_p in
+      lexbuf.lex_curr_p <- {p with pos_bol = start + i + 1; pos_lnum = p.pos_lnum + 1})
+    (lexeme lexbuf)
+let hide buffer first last =
+  for i = first to last - 1 do
+    if Bytes.get buffer i <> '\n' then Bytes.set buffer i ' '
+  done
+}
+
+let quoted = '\'' ([^ '\\' '\'' '\n'] | '\\' _) + '\''
+let string_literal = '"' ([^ '\\' '"' '\n'] | '\\' _)* '"'
+
+let line_comment = "//" ([^ '\n' '\\'] | '\\' _)*
+let literal = quoted | string_literal
+
+rule comment = parse
+  | "*/" { () }
+  | '\n' { new_line lexbuf; comment lexbuf }
+  | eof { fail lexbuf "unfinished comment" }
+  | _ { comment lexbuf }
+
+and code region = parse
+  | "/*" { comment lexbuf; code region lexbuf }
+  | line_comment | literal { advance lexbuf; code region lexbuf }
+  | '\n' { new_line lexbuf; code region lexbuf }
+  | '{' { code (match region with Braces n -> Braces (n+1) | Prologue -> region) lexbuf }
+  | '}' {
+      match region with
+      | Braces 0 -> lexeme_start lexbuf
+      | Braces n -> code (Braces (n-1)) lexbuf
+      | Prologue -> code region lexbuf
+    }
+  | "%}" {
+      if region = Prologue then lexeme_start lexbuf
+      else fail lexbuf "unexpected end of prologue"
+    }
+  | eof | ['\'' '"'] { fail lexbuf "unfinished C code or string" }
+  | _ { code region lexbuf }
+
+and mask keep_literals buffer = parse
+  | "/*" {
+      let start = lexeme_start lexbuf in
+      comment lexbuf;
+      hide buffer start (lexeme_end lexbuf);
+      mask keep_literals buffer lexbuf
+    }
+  | line_comment {
+      hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
+      advance lexbuf;
+      mask keep_literals buffer lexbuf
+    }
+  | literal {
+      if not keep_literals then hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
+      advance lexbuf;
+      mask keep_literals buffer lexbuf
+    }
+  | '\n' { new_line lexbuf; mask keep_literals buffer lexbuf }
+  | ['\'' '"'] { fail lexbuf "unfinished C literal" }
+  | eof { () }
+  | _ { mask keep_literals buffer lexbuf }
+
+{
+(* keep offsets and line numbers when matching C outside literals and comments *)
+let active ?(keep_literals = false) ?(path = "") text =
+  let input = from_string text in
+  set_filename input path;
+  let buffer = Bytes.of_string text in
+  mask keep_literals buffer input;
+  Bytes.to_string buffer
+
+}

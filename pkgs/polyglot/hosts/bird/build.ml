@@ -150,7 +150,7 @@ let verify_source sources (rule : Grammar.rule) expectation =
 let compact = Re.replace_string (Re.Perl.compile_pat {|\s+|}) ~by:""
 
 let code (r : Grammar.rule) =
-  Option.value ~default:"" r.action |> Grammar.c_code |> compact
+  Option.value ~default:"" r.action |> Polyglot_c.active |> compact
 ;;
 
 let check build ?action selected =

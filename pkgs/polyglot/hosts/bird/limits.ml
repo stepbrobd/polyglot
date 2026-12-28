@@ -9,7 +9,7 @@ let literal source = function
     in
     let name, source_line =
       Source.read source path
-      |> Grammar.c_code
+      |> Polyglot_c.active
       |> Build.lines
       |> List.filter_mapi (fun n line ->
         Option.map
@@ -115,7 +115,7 @@ let storage source (rule : Grammar.rule) family declaration =
 ;;
 
 let integer source (rule : Grammar.rule) slot =
-  let code = Option.value ~default:"" rule.action |> Grammar.c_code in
+  let code = Option.value ~default:"" rule.action |> Polyglot_c.active in
   let check expected =
     if Build.compact code <> expected
     then Source.fail "stale field assignment for %s" (Grammar.describe rule)

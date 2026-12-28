@@ -1,3 +1,9 @@
 (executable
  (name check_openntpd)
- (libraries polyglot polyglot_bison polyglot_native polyglot_nix re))
+ (libraries
+  polyglot
+  polyglot_c
+  polyglot_bison
+  polyglot_native
+  polyglot_nix
+  re))

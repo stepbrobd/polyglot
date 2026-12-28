@@ -7,23 +7,23 @@ let ok = function
 ;;
 
 let spell (report : Report.t) epilogue =
+  let spacing = Re.Perl.compile_pat {|[ \t]+|} in
   let lines =
-    Grammar.c_code ~keep_literals:true epilogue
+    Polyglot_c.active ~keep_literals:true epilogue
     |> String.split_on_char '\n'
-    |> List.map String.trim
+    |> List.map (fun line -> Re.replace_string spacing ~by:" " (String.trim line))
     |> List.filter (( <> ) "")
   in
   let count s = List.length (List.filter (String.equal s) lines) in
-  let dispatch =
-    [ "return (strcmp(k, ((const struct keywords *)e)->k_name));"
-    ; "p = bsearch(s, keywords, sizeof(keywords)/sizeof(keywords[0]),"
-    ; "sizeof(keywords[0]), kw_cmp);"
-    ; "return (p->k_val);"
-    ; "if ((token = lookup(buf)) == STRING)"
-    ; "return (token);"
-    ]
+  let lookup =
+    "p = bsearch(s, keywords, sizeof(keywords)/sizeof(keywords[0]), sizeof(keywords[0]), \
+     kw_cmp); if (p) return (p->k_val); else return (STRING); }"
   in
-  if not (List.for_all (fun line -> count line = 1) dispatch)
+  if
+    count "return (strcmp(k, ((const struct keywords *)e)->k_name));" <> 1
+    || (not (String.includes ~affix:lookup (String.concat " " lines)))
+    || count "if ((token = lookup(buf)) == STRING)" <> 1
+    || count "return (token);" <> 1
   then Source.fail "unexpected OpenNTPD keyword lookup";
   let marker = "static const struct keywords keywords[] = {" in
   let row =

@@ -2,4 +2,4 @@
 
 (library
  (name polyglot_bison)
- (libraries polyglot polyglot_extracted xmlm))
+ (libraries polyglot polyglot_c polyglot_extracted xmlm))

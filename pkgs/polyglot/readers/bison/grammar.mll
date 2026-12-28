@@ -1,6 +1,7 @@
 {
 open Polyglot
 open Lexing
+open Polyglot_c
 
 type token =
   | Head of string
@@ -11,8 +12,6 @@ type token =
   | Bar
   | Stop
   | End
-
-type region = Prologue | Braces of int
 
 type rule =
   { lhs : string
@@ -32,10 +31,6 @@ type t =
   ; epilogue : string
   }
 
-let fail lexbuf message =
-  let p = lexbuf.lex_curr_p in
-  Source.fail "%s:%d: %s" p.pos_fname p.pos_lnum message
-
 let set_line lexbuf number file =
   match int_of_string_opt number with
   | Some pos_lnum when pos_lnum > 0 ->
@@ -44,18 +39,6 @@ let set_line lexbuf number file =
     lexbuf.lex_curr_p <- {p with pos_lnum; pos_fname = Option.value file ~default:p.pos_fname}
   | _ -> fail lexbuf "bad line directive"
 
-(* an escaped newline can occur inside a single C token *)
-let advance lexbuf =
-  let start = lexeme_start lexbuf in
-  String.iteri (fun i c ->
-    if c = '\n' then
-      let p = lexbuf.lex_curr_p in
-      lexbuf.lex_curr_p <- {p with pos_bol = start + i + 1; pos_lnum = p.pos_lnum + 1})
-    (lexeme lexbuf)
-let hide buffer first last =
-  for i = first to last - 1 do
-    if Bytes.get buffer i <> '\n' then Bytes.set buffer i ' '
-  done
 }
 
 let space = [' ' '\t' '\r']
@@ -106,52 +89,6 @@ and next text = parse
     }
   | _ { fail lexbuf ("unexpected grammar token " ^ lexeme lexbuf) }
 
-and comment = parse
-  | "*/" { () }
-  | '\n' { new_line lexbuf; comment lexbuf }
-  | eof { fail lexbuf "unfinished comment" }
-  | _ { comment lexbuf }
-
-and code region = parse
-  | "/*" { comment lexbuf; code region lexbuf }
-  | line_comment | literal { advance lexbuf; code region lexbuf }
-  | '\n' { new_line lexbuf; code region lexbuf }
-  | '{' { code (match region with Braces n -> Braces (n+1) | Prologue -> region) lexbuf }
-  | '}' {
-      match region with
-      | Braces 0 -> lexeme_start lexbuf
-      | Braces n -> code (Braces (n-1)) lexbuf
-      | Prologue -> code region lexbuf
-    }
-  | "%}" {
-      if region = Prologue then lexeme_start lexbuf
-      else fail lexbuf "unexpected end of prologue"
-    }
-  | eof | ['\'' '"'] { fail lexbuf "unfinished C code or string" }
-  | _ { code region lexbuf }
-
-and mask keep_literals buffer = parse
-  | "/*" {
-      let start = lexeme_start lexbuf in
-      comment lexbuf;
-      hide buffer start (lexeme_end lexbuf);
-      mask keep_literals buffer lexbuf
-    }
-  | line_comment {
-      hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
-      advance lexbuf;
-      mask keep_literals buffer lexbuf
-    }
-  | literal {
-      if not keep_literals then hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
-      advance lexbuf;
-      mask keep_literals buffer lexbuf
-    }
-  | '\n' { new_line lexbuf; mask keep_literals buffer lexbuf }
-  | ['\'' '"'] { fail lexbuf "unfinished C literal" }
-  | eof { () }
-  | _ { mask keep_literals buffer lexbuf }
-
 and initial text = parse
   | "/*" { comment lexbuf; initial text lexbuf }
   | line_comment | literal { advance lexbuf; initial text lexbuf }
@@ -176,12 +113,6 @@ and initial_body text = parse
   | eof | _ { fail lexbuf "expected a body for %initial-action" }
 
 {
-(* keep offsets and line numbers when matching C outside literals and comments *)
-let c_code ?(keep_literals = false) text =
-  let buffer = Bytes.of_string text in
-  mask keep_literals buffer (from_string text);
-  Bytes.to_string buffer
-
 let initial_actions text = initial text (from_string text)
 
 let read ?(require_epilogue = false) ~filename text =

@@ -15,7 +15,7 @@ let detect_version ?major source =
 
 let uncomment path text =
   match Filename.extension path with
-  | ".c" | ".h" -> Polyglot_bison.Grammar.c_code ~keep_literals:true text
+  | ".c" | ".h" -> Polyglot_c.active ~keep_literals:true text
   | _ -> text
 ;;
 
@@ -64,10 +64,7 @@ let excerpt source path expected =
 
 let member source path structure declaration =
   let lines =
-    Source.read source path
-    |> Polyglot_bison.Grammar.c_code
-    |> Build.lines
-    |> List.map String.trim
+    Source.read source path |> Polyglot_c.active |> Build.lines |> List.map String.trim
   in
   let name = "struct " ^ structure in
   let start =

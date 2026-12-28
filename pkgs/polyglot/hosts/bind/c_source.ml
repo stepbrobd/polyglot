@@ -6,7 +6,12 @@ type t =
   }
 
 let read source path =
-  let lines = Source.read source path |> String.split_on_char '\n' |> Array.of_list in
+  let lines =
+    Source.read source path
+    |> Polyglot_c.active ~keep_literals:true ~path
+    |> String.split_on_char '\n'
+    |> Array.of_list
+  in
   { path; lines }
 ;;
 

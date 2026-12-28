@@ -26,7 +26,7 @@ let allocation source word (r : Grammar.rule) =
   let initial =
     match r.midrules with
     | [] -> Build.code r
-    | first :: _ -> Build.compact (Grammar.c_code first)
+    | first :: _ -> Build.compact (Polyglot_c.active first)
   in
   if not (String.starts_with ~prefix:("this_proto=" ^ call ^ ";") initial)
   then Source.fail "unknown BIRD protocol allocation in %s" (Grammar.describe r);
@@ -51,7 +51,7 @@ let lines source path =
     depth, (n, depth, line)
   in
   Source.read source path
-  |> Grammar.c_code
+  |> Polyglot_c.active
   |> Build.lines
   |> List.mapi (fun n line -> n + 1, String.trim line)
   |> List.fold_left_map classify 0

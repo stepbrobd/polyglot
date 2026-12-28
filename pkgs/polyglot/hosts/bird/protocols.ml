@@ -124,7 +124,7 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
         let name = String.concat "-" (List.rev names) in
         let assigns =
           Option.bind rule.Grammar.action (fun code ->
-            Re.exec_opt assignment (String.trim (Grammar.c_code code)))
+            Re.exec_opt assignment (String.trim (Polyglot_c.active code)))
           |> Option.map (fun m -> Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
         in
         let emit = List.rev (Literal ";" :: emit) in

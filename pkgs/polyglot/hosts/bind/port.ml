@@ -47,13 +47,13 @@ let read source ~parser ~descriptors =
     sections
       path
       checker.lines
-      "f1dccd290506c5587d75fb39a8412bba0814d5b6529ad0dc8321a8951bfc8d4c"
+      "8bd675257bed90fa450b59d1060c20b971016b1b01186dbeecb88119cc5a0209"
   and lex = C_source.read source "lib/isc/lex.c"
   and parseint = C_source.read source "lib/isc/parseint.c" in
   let options, body =
     check
       "check_options"
-      "0137a7555733bd5be10a9a928984a0e0d7730751422baca28b5321b15a877fdd"
+      "c8825fe8668087d99d00f5a34d07d234f71ba987a29fa25e4faa46e7587aa4c6"
   in
   let call line =
     match String.split_on_char '"' (String.trim line) with
@@ -73,7 +73,7 @@ let read source ~parser ~descriptors =
     ; fst
         (check
            "isccfg_check_namedconf"
-           "866c793aff0e5f14318ca202a24715cec9a7d006b211f7343958f28479b298ea")
+           "5b3160a14af111b5eea891b285b64739d7feda66dabd531995eecac72c016fa2")
     ; parser "cfg_parse_uint32" ~last:(fun line ->
         String.starts_with ~prefix:"&cfg_rep_uint32," (String.trim line))
     ; parser "cfg_map_get"
@@ -89,7 +89,7 @@ let read source ~parser ~descriptors =
    run only when the daemon installs the list. *)
 let header_limits source =
   let read path =
-    let lines = String.split_on_char '\n' (Source.read source path) |> Array.of_list in
+    let lines = (C_source.read source path).lines in
     fun key test bound ->
       let invalid () = Source.fail "%s: stale port check after %s" path key in
       let starts =

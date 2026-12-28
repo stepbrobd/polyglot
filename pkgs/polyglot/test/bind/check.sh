@@ -168,6 +168,8 @@ rejectReplacement lib/isccfg/namedconf.c 'strcasecmp(TOKEN_STRING(pctx), "zonesu
   'strcasecmp(TOKEN_STRING(pctx), "self") == 0' 'in parse_matchtype'
 rejectReplacement lib/isccfg/namedconf.c 'strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) != 0' \
   'strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) == 0' 'in cfg_parse_rpz_policy'
+rejectReplacement lib/isccfg/namedconf.c 'strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) != 0' \
+  $'/*\nif (strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) != 0) {\n*/ strcasecmp("cname", cfg_obj_asstring(obj->value.tuple[0])) == 0' 'in cfg_parse_rpz_policy'
 rejectReplacement lib/isccfg/namedconf.c 'if (!has_none)' 'if (has_none)' 'in parse_querysource'
 rejectReplacement lib/isccfg/namedconf.c 'if (obj->value.tuple[fn] == NULL &&' \
   'if (f->flags == 0 && obj->value.tuple[fn] == NULL &&' 'in cfg_parse_kv_tuple'
@@ -189,3 +191,5 @@ rejectProbeEdit lib/isc/include/isc/lex.h 'unsigned long' 'unsigned char'
 rejectProbeEdit lib/isccfg/include/isccfg/grammar.h $'uint32_t\t uint32;' $'uint8_t\t uint32;'
 rejectReplacement bin/named/server.c 'if (val > UINT16_MAX)' 'if (val >= UINT16_MAX)' \
   'bin/named/server.c: stale port check'
+rejectReplacement bin/named/server.c 'if (val > UINT16_MAX)' \
+  $'/*\nif (val > UINT16_MAX) {\n*/\nif (val >= UINT16_MAX)' 'bin/named/server.c: stale port check'
