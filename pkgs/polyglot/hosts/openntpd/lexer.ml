@@ -63,22 +63,6 @@ let keyword t token =
   | None -> Source.fail "missing OpenNTPD spelling for %s" token
 ;;
 
-(* the XML join checks productions but cannot see a stale declaration *)
-let declarations prelude directive =
-  let spaces = Re.Perl.compile_pat {|[ \t]+|} in
-  let parse line =
-    match Re.split spaces (String.trim line) with
-    | key :: names when key = directive ->
-      (match names with
-       | tag :: rest
-         when String.starts_with ~prefix:"<" tag && String.ends_with ~suffix:">" tag ->
-         List.map (fun k -> k, Some (String.sub tag 1 (String.length tag - 2))) rest
-       | _ -> List.map (fun k -> k, None) names)
-    | _ -> []
-  in
-  Polyglot_c.active prelude |> String.split_on_char '\n' |> List.concat_map parse
-;;
-
 let check (build : Build.t) t =
   (* the lookup, pushback and token dispatch code differs in byte signedness *)
   if
@@ -97,7 +81,7 @@ let check (build : Build.t) t =
   let expected = [ "$end", None; "error", None; "'\\n'", None ] @ declared in
   let symbols = List.map (fun (s : Report.symbol) -> s.name, s.tag) in
   let typed = List.filter (fun (_, tag) -> Option.is_some tag) in
-  let declarations = declarations build.parser.prelude in
+  let declarations = Grammar.declarations build.parser.prelude in
   let start =
     match declarations "%start", build.parser.rules with
     | [], r :: _ -> r.lhs = build.report.start

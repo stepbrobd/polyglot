@@ -18,6 +18,10 @@ type t =
   ; epilogue : string
   }
 
+(** Single-line directives with one optional tag followed by names.
+    The report records the assembled types but cannot establish source agreement. *)
+val declarations : string -> string -> (string * string option) list
+
 val initial_actions : string -> (int * string) list
 
 (** Yacc permits an omitted epilogue. Some assemblers always emit its delimiter. *)

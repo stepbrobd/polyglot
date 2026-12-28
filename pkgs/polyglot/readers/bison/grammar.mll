@@ -113,6 +113,21 @@ and initial_body text = parse
   | eof | _ { fail lexbuf "expected a body for %initial-action" }
 
 {
+let declarations prelude =
+  let spaces = Re.Perl.compile_pat {|[ \t]+|} in
+  let rows = active prelude |> String.split_on_char '\n'
+    |> List.map (fun line -> Re.split spaces (String.trim line)) in
+  fun directive ->
+    let parse = function
+      | key :: names when key = directive ->
+        (match names with
+         | tag :: rest when String.starts_with ~prefix:"<" tag && String.ends_with ~suffix:">" tag ->
+           List.map (fun k -> k, Some (String.sub tag 1 (String.length tag - 2))) rest
+         | _ -> List.map (fun k -> k, None) names)
+      | _ -> []
+    in
+    List.concat_map parse rows
+
 let initial_actions text = initial text (from_string text)
 
 let read ?(require_epilogue = false) ~filename text =

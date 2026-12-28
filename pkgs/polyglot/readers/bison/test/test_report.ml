@@ -94,6 +94,10 @@ let () =
   let text = In_channel.with_open_bin report.filename In_channel.input_all in
   check_source report.filename text;
   let source = Grammar.read ~filename:report.filename text in
+  let declarations = Grammar.declarations source.prelude in
+  assert (declarations "%token" = [ "CLI", None; "SHOW", None; "NUM", Some "n" ]);
+  assert (declarations "%type" = [ "sum", Some "n" ]);
+  assert (declarations "%start" = [ "config", None ]);
   let joined = Grammar.join ~keep report source.rules in
   assert (List.map snd joined = [ true; false; false; true; true; true; true; true ]);
   let first = List.hd source.rules in
