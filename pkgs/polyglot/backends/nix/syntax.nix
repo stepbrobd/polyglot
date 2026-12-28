@@ -62,12 +62,13 @@ let
     startSet = [{ key = 0; word = ""; next = expand name tree null; }];
     operator = item: lib.optional (item.next != null) (item.next // { key = item.key + 1; });
   };
-  words = name: tree: select:
-    map (step: step.word) (builtins.filter (step: step.word != "" && select step) (steps name tree));
-  render = name: tree: lib.concatStringsSep " " (words name tree (_: true));
+  words = name: tree: builtins.filter (step: step.word != "") (steps name tree);
+  render = name: tree: lib.concatStringsSep " " (map (step: step.word) (words name tree));
 in
 {
   inherit render;
+  literals = builtins.listToAttrs (map (s: lib.nameValuePair s true)
+    (builtins.filter isString (builtins.attrValues tokens)));
   reserved = lib.mapAttrs
     (id: alternatives:
       let
@@ -79,7 +80,7 @@ in
       in
       builtins.listToAttrs (map word alternatives))
     grammar.rules;
-  fixed = name: tree: words name tree (step: step.fixed);
+  fixed = name: tree: map (step: if step.fixed then step.word else null) (words name tree);
   valid = lib.all validToken (builtins.attrValues tokens) && lib.all
     (name:
       let tags = rules.${name}; in

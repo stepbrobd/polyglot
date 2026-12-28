@@ -212,6 +212,11 @@ expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema inv
 
 jq '(.scopes.policy[] | select(.name == "filter")).args[0].targets = ["root.function"]' "$out/schema.json" > wrong-reference.json
 expectFailure 'unsupported BIRD symbol reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
+jq -r '.documents.lexical.text' "$renders" > lexical.conf
+bird -p -c "$PWD/lexical.conf"
+bird-observe "$PWD/lexical.conf" check_present | grep -Fx -- '- F_ACCEPT -'
+jq '.documents.lexical.document | .items |= (.[0:3] + (.[3:] | reverse))' "$renders" > reordered.json
+expectFailure 'uses shadowed BIRD keyword defined' polyglot render --schema "$out/schema.json" --values reordered.json
 jq '.documents.conditional.document' "$renders" > conditional.json
 polyglot inspect --schema "$out/schema.json" --values conditional.json | jq -e '
   INDEX(.programs[]; .identifiers.name) as $p |

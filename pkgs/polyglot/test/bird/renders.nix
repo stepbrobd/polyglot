@@ -435,6 +435,7 @@ assert lib.all invalid [
   documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // {
     inherit splice placed;
     conditional = { inherit (conditional) text document resolved; };
+    lexical = import ./lexical.nix { inherit base schema root inspect rejects; };
     inherit (queries) forwarding directives tables;
     special =
       let

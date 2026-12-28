@@ -60,13 +60,18 @@ let
     ++ lib.concatMap (literal true "${pathOf item}.exec") finish;
 
   # inspect the lowered document so path overrides and ordered writes agree
-  constants = lib.filterAttrs (_: item: builtins.elem item.form.name [ "define" "syntax-define" ]) declared;
   keyword = scoped: path: word:
-    lib.optional (builtins.isString word && (scoped || constants ? ${word}) && builtins.match "[A-Za-z_][A-Za-z_0-9]*" word != null)
+    lib.optional (builtins.isString word && (scoped || declared ? ${word}) && builtins.match "[A-Za-z_][A-Za-z_0-9]*" word != null)
       { inherit word path; };
   literal = scoped: path: text:
-    if !scoped && constants == { } then [ ] else
+    if !scoped && declared == { } then [ ] else
     lib.concatMap (keyword scoped path) (builtins.split "[^a-zA-Z_0-9]+" text);
+  shadowed = builtins.intersectAttrs declared syntax.literals != { };
+  # the first word after a dot belongs to the method scope
+  phrase = scoped: at: words:
+    lib.concatLists (lib.imap0
+      (i: word: if i > 0 && builtins.elemAt words (i - 1) == "." then [ ] else keyword scoped at word)
+      words);
   references = scoped: path: entry:
     let
       form = byId.${entry.form};
@@ -92,8 +97,8 @@ let
         literal scoped at (arg.optional.prefix or "") ++ literal scoped at (arg.optional.suffix or "") ++ (
           if arg.kind == "block" then lib.concatMap child value
           else if builtins.elem value (arg.alternatives or [ ]) then literal scoped at value
-          else if arg.kind == "syntax" && (scoped || constants != { }) then
-            lib.concatMap (keyword scoped at) (syntax.fixed arg.start value)
+          else if arg.kind == "syntax" && (scoped || shadowed) then
+            phrase scoped at (syntax.fixed arg.start value)
           else if arg.kind == "boolean" then literal scoped at (if value then arg.yes else arg.no)
           else if arg.kind == "enum" then literal scoped at value
           else if arg.kind == "symbol" then
@@ -130,12 +135,13 @@ let
           assert !(locals ? ${use.bind}) || throw "${use.path} repeats local ${use.bind}";
           locals // { ${use.bind} = true; }
         else
-          assert !(use ? word && locals ? ${use.word}) || throw "${use.path} uses shadowed BIRD keyword ${use.word}";
+          assert !(use ? word && (locals ? ${use.word} || (item.name == use.word && use.path != pathOf item)))
+            || throw "${use.path} uses shadowed BIRD keyword ${use.word}";
           locals;
     in
     if !scoped then events else
       assert builtins.seq (builtins.foldl' visit { } events) true;
-      builtins.filter (use: use ? name || (use ? word && constants ? ${use.word})) events;
+      builtins.filter (use: use ? name || (use ? word && declared ? ${use.word})) events;
   uses = map dependencies items;
   edges = map (builtins.filter (use: use ? name)) uses;
   before = i: j: lib.any (ref: ref.name == (builtins.elemAt items i).name) (builtins.elemAt edges j);

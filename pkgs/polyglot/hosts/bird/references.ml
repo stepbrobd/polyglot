@@ -85,21 +85,27 @@ let declarations doc =
       then Source.fail "%s requires a %s table, got %s" item.at network name
     | _ -> ()
   in
-  (* BIRD accepts constants in place of some keywords, including switch values *)
+  (* a symbol defined earlier changes the token returned by the scanner *)
   let word = Re.Perl.compile_pat "[A-Za-z_][A-Za-z_0-9]*" in
+  let identifier = Re.Perl.compile_pat "^[A-Za-z_][A-Za-z_0-9]*$" in
   let locals = Hashtbl.create 8 in
   let bind at name =
     if Hashtbl.mem locals name then Source.fail "%s repeats local %s" at name;
     Hashtbl.add locals name ()
   in
   let keyword at name =
-    if Hashtbl.mem locals name then Source.fail "%s uses shadowed BIRD keyword %s" at name;
-    match Hashtbl.find_opt names name with
-    | Some { form = { name = "define" | "syntax-define"; _ }; _ } ->
-      Source.fail "%s uses shadowed BIRD keyword %s" at name
-    | _ -> ()
+    if Hashtbl.mem locals name || Hashtbl.mem names name
+    then Source.fail "%s uses shadowed BIRD keyword %s" at name
   in
   let literal at text = List.iter (keyword at) (Re.matches word text) in
+  (* the first word after a dot belongs to the method scope *)
+  let rec phrase at = function
+    | [] -> ()
+    | { Schema.fixed = true; spelling = "." } :: _ :: tail -> phrase at tail
+    | { fixed; spelling } :: tail ->
+      if fixed && Re.execp identifier spelling then keyword at spelling;
+      phrase at tail
+  in
   let rec check_argument item (slot, value) =
     let at = item.at ^ "." ^ slot in
     let rec check (kind : Schema.kind) =
@@ -110,11 +116,7 @@ let declarations doc =
         literal at suffix;
         check item
       | Boolean { value; yes; no }, _ -> literal at (if value then yes else no)
-      | Phrase words, _ ->
-        List.iter
-          (fun (word : Schema.lexeme) ->
-             if word.fixed && Schema.word word.spelling then keyword at word.spelling)
-          words
+      | Phrase words, _ -> phrase at words
       | Token name, Enum _ -> literal at name
       | Token name, Or_token { tokens; _ } when List.mem name tokens -> literal at name
       | _, Or_token { item; _ } -> check item
@@ -159,12 +161,14 @@ let declarations doc =
     in
     check (List.assoc slot item.form.args)
   and check_arguments item =
+    check_header item;
+    List.iter (check_argument item) item.args
+  and check_header item =
     List.iter
       (function
         | Schema.Literal s -> literal item.at s
         | Argument _ -> ())
-      item.form.emit;
-    List.iter (check_argument item) item.args
+      item.form.emit
   in
   let check_copy assigned_name item =
     let inherited =
@@ -222,10 +226,13 @@ let declarations doc =
            Hashtbl.add names name item)
         assigned_name
     in
-    (* the function is in scope within its own body, a parent must already exist *)
-    let recursive = item.form.name = "function" in
+    (* named programs enter scope between their header keyword and parameters *)
+    let recursive =
+      List.mem item.form.name [ "function"; "syntax-function"; "filter"; "syntax-filter" ]
+    in
+    check_header item;
     if recursive then bind ();
-    check_arguments item;
+    List.iter (check_argument item) item.args;
     if String.ends_with ~suffix:"-bgp" item.form.name then check_copy assigned_name item;
     if not recursive then bind ();
     assigned_name, item
