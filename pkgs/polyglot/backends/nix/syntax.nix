@@ -22,13 +22,15 @@ let
         let
           token = tokens.${symbol} or null;
           fixed = isString token;
-          read = if grammar.rules ? ${symbol} then render symbol else lexeme symbol token;
-          part = children: if fixed then token else read (builtins.elemAt children state.arity);
+          part = children: next:
+            let value = builtins.elemAt children state.arity; in
+            if grammar.rules ? ${symbol} then { word = ""; next = expand symbol value next; }
+            else { word = if fixed then token else lexeme symbol token value; inherit next; };
         in
         assert (tokens ? ${symbol}) != (grammar.rules ? ${symbol}) || throw "Invalid grammar symbol ${symbol}";
         {
           arity = state.arity + (if fixed then 0 else 1);
-          parts = state.parts ++ [ part ];
+          parts = [ part ] ++ state.parts;
         };
     in
     builtins.foldl' step { arity = 0; parts = [ ]; } symbols;
@@ -42,18 +44,28 @@ let
       assert length (attrNames tags) == length alternatives || throw "Duplicate production tag for ${name}";
       tags)
     grammar.rules;
-  render = name: tree:
+  expand = name: tree: next:
     let
       keys = attrNames tree;
       tag = builtins.head keys;
       children = tree.${tag};
       rule = rules.${name}.${tag};
-      words = map (part: part children) rule.parts;
     in
     assert isAttrs tree && length keys == 1 || throw "Expected one production tag for ${name}";
     assert rules.${name} ? ${tag} || throw "Unknown production '${tag}' for ${name}";
     assert isList children && length children == rule.arity
       || throw "Expected ${toString rule.arity} children for ${name} production '${tag}'";
+    builtins.foldl' (rest: part: part children rest) next rule.parts;
+
+  # a single pending suffix visits left-recursive lists without nesting Nix calls
+  render = name: tree:
+    let
+      steps = builtins.genericClosure {
+        startSet = [{ key = 0; word = ""; next = expand name tree null; }];
+        operator = item: lib.optional (item.next != null) (item.next // { key = item.key + 1; });
+      };
+      words = map (step: step.word) steps;
+    in
     lib.concatStringsSep " " (builtins.filter (word: word != "") words);
 in
 {

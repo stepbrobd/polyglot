@@ -34,6 +34,7 @@ let
   first = entry "x" empty;
   second = entry "y" { MODE = [ "on" ]; };
   nested = { pair = [ first second ]; };
+  deep = builtins.foldl' (tree: leaf: { pair = [ tree leaf ]; }) second (lib.replicate 2048 first);
   merged = api.eval [
     { settings.declarations = lib.mkAfter [ second ]; }
     { settings.declarations = [ nested ]; }
@@ -52,6 +53,7 @@ assert merged.document == {
   items = map (value: { form = "file.declarations"; args = { inherit value; }; }) declarations;
 };
 assert merged.text == "let x ; let y on ;\nlet y on ;";
+assert api.render { declarations = [ deep ]; } == "let y on ;" + lib.concatStrings (lib.replicate 2048 " let x ;");
 assert api.render { inherit declarations; } == merged.text;
 assert api.render { declarations = [ ]; } == "";
 assert invalid { grammar = null; };
