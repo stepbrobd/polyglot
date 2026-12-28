@@ -25,19 +25,25 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
     let local, spelling = keyword "LOCAL" in
     let port, asn, trailing = options "bgp_loc_opts" in
     let fields = [ Build.plain build "bgp_proto" (statement "LOCAL bgp_loc_opts") ] in
-    let field name (kind, assigns) body origins =
+    (* the excerpt describes the AS only *)
+    let field ?(relation = Enclosing) name (kind, assigns) body origins =
       form
         ?assigns
         ~cardinality:Many
         ~origins:(origins @ trailing @ (spelling :: evidence.word))
-        ~docs:(manual "bgp-local")
+        ~docs:{ (manual "bgp-local") with relation }
         ("local-" ^ name)
         [ "value", kind ]
         [ Literal (local ^ body ^ " "); Argument "value"; Literal ";" ]
     in
-    let number token write =
+    let number ?relation token write =
       let word, origin = keyword token in
-      field (String.lowercase_ascii token) write (" " ^ word) (fields @ [ origin ])
+      field
+        ?relation
+        (String.lowercase_ascii token)
+        write
+        (" " ^ word)
+        (fields @ [ origin ])
     in
     let address =
       rule
@@ -49,7 +55,7 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
     in
     [ field "address" (Schema.address (), Some "local_ip") "" (address :: addresses)
     ; number "PORT" port
-    ; number "AS" asn
+    ; number ~relation:Direct "AS" asn
     ]
   in
   let neighbor =

@@ -1702,7 +1702,7 @@
         "docs": {
           "text": "Define which AS we are part of.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-local",
-          "relation": "direct",
+          "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3319, "last": 3320 }
         }
       },
@@ -1753,7 +1753,7 @@
         "docs": {
           "text": "Define which AS we are part of.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-local",
-          "relation": "direct",
+          "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3319, "last": 3320 }
         }
       },
