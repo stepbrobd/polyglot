@@ -101,7 +101,7 @@ let generate schema =
   distinct
     ~encode:cap
     "scope names"
-    ([ "Builder"; "Option"; "Fun"; "Polyglot" ] @ List.map (fun s -> s.id) scopes);
+    ([ "Builder"; "Option" ] @ List.map (fun s -> s.id) scopes);
   let signature, implementation = Buffer.create 4096, Buffer.create 4096 in
   let intf fmt = bprintf signature fmt
   and impl fmt = bprintf implementation fmt in
