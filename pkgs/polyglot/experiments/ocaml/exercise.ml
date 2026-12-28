@@ -57,7 +57,7 @@ let bird two three =
       [ Bgp.neighbor ~address:"2001:db8::1" ~as_:(`Number 64513L) ()
       ; Bgp.hold_time (`Number 60L)
       ; Bgp.hold_time (`Symbol "session_hold")
-      ; Bgp.ipv6 [ Channel.import `None; Channel.export `None ]
+      ; Bgp.ipv6 [ Bgp_channel.import `None; Bgp_channel.export `None ]
       ]
   in
   render

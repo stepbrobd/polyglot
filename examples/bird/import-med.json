@@ -41,8 +41,8 @@
             "form": "bgp.ipv4",
             "args": {
               "value": [
-                { "form": "channel.import", "args": { "value": { "filter": "set_med" } } },
-                { "form": "channel.export", "args": { "value": "none" } }
+                { "form": "bgp.channel.import", "args": { "value": { "filter": "set_med" } } },
+                { "form": "bgp.channel.export", "args": { "value": "none" } }
               ]
             }
           }

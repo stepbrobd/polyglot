@@ -115,7 +115,7 @@ let declarations doc =
         if (lookup at name).form.name <> "filter"
         then Source.fail "%s requires a filter named %s" at name
       | Block nested, _ ->
-        if nested.scope.id = "channel"
+        if List.mem nested.scope.id [ "channel"; "bgp.channel" ]
         then List.iter (check_table item.form.name) nested.items;
         List.iter check_arguments nested.items
       | Commands { body; _ }, _ -> program at lookup literal body

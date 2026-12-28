@@ -115,6 +115,7 @@ invalidPlan '(.scopes.static[] | select(.name == "ipv4")).cardinality = "many"' 
 invalidPlan '.scopes.root += [(.scopes.root[] | select(.name == "anonymous-protocol-device") | .name = "anonymous-protocol-bgp")]' \
   'missing BIRD scheduler input root.protocol-bgp' static-module/schema.json
 invalidPlan '.scopes.root |= sort_by(.name != "protocol-bgp")' 'invalid BIRD declaration order'
+invalidPlan '(.scopes.bgp[] | select(.name == "ipv6")).args[0].scope = "channel"' 'unexpected BIRD channel bgp.ipv6'
 invalidPlan 'del(.scopes.channel[] | select(.name == "table"))' 'missing BIRD scheduler input channel.table'
 invalidPlan '(.scopes.root[] | select(.name | endswith("-ospfv2")).args[] | select(.name == "body")).scope = "rip"' \
   'unexpected BIRD protocol body for ospfv2'
@@ -149,6 +150,7 @@ withoutQuery switch '(.scopes.bgp[] | select(.name == "disabled")).args[0] += {y
 withoutQuery spelling '(.scopes.bgp[] | select(.name == "disabled")).emit[0] = "passive "'
 withoutQuery neighbor '(.scopes.bgp[] | select(.name == "neighbor")).args[1].optional.prefix = " as "'
 withoutQuery unexpected '(.scopes.bgp[] | select(.name == "passive")).assigns = "disabled"'
+withoutQuery channel '(.scopes.bgp[] | select(.name == "ipv4")).emit[0] = "disabled on; ipv4 "'
 withoutQuery remote '(.scopes.bgp[] | select(.name == "passive")).assigns = "remote_as"'
 withoutQuery template '(.scopes.root[] | select(.name == "protocol-bgp")).emit[0] = "template bgp"'
 withoutQuery parent '(.scopes.root[] | select(.name == "anonymous-template-bgp")).args[0].optional.prefix = " "'

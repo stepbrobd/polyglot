@@ -71,7 +71,7 @@ let
     else if builtins.elem key [ "remote_ip" "remote_as" "remote_port" "peer_type" ] then
       throw "Unsupported peer assignment in ${form}"
     else if key != null then lib.optionalAttrs (empty ? ${key}) { ${key} = read "value"; }
-    else if form == "bgp.error-wait-time" || lib.any (arg: (arg.scope or null) == "channel") spec.args
+    else if form == "bgp.error-wait-time" || lib.any (arg: (arg.scope or null) == "bgp.channel") spec.args
     then { }
     else throw "Unsupported BGP effect in ${form}";
 

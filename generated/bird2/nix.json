@@ -188,6 +188,15 @@
     },
     "order": "order"
   },
+  "bgp.channel": {
+    "fields": {
+      "table": { "inline": "value" },
+      "import": { "inline": "value" },
+      "export": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
+  },
   "bmp": {
     "fields": {
       "disabled": { "inline": "value" },

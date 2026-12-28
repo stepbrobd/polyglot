@@ -17,7 +17,7 @@ let timers passive =
 ;;
 
 let peer ?(import = "all") fields =
-  let policy name mode = value ("channel." ^ name) (`String mode) in
+  let policy name mode = value ("bgp.channel." ^ name) (`String mode) in
   let channel =
     value "bgp.ipv4" (`List [ policy "import" import; policy "export" "none" ])
   in
@@ -70,7 +70,7 @@ let channels schema cases =
     (fun (family, nix) ->
        let words = String.split_on_char '-' family in
        let table = List.hd words in
-       let policy tag content = value ("channel." ^ tag) (`String content) in
+       let policy tag content = value ("bgp.channel." ^ tag) (`String content) in
        let channel =
          value
            ("bgp." ^ family)
@@ -361,8 +361,8 @@ let () =
     value
       ("bgp." ^ family)
       (`List
-          [ value "channel.import" (`String import)
-          ; value "channel.export" (`String "none")
+          [ value "bgp.channel.import" (`String import)
+          ; value "bgp.channel.export" (`String "none")
           ])
   in
   let upstream = bgp ~name:"upstream" "template" [ local; hold 30 ] in
@@ -609,7 +609,7 @@ let () =
     ; [ device "backup"; report "backup" ]
     ; [ bgp
           "template"
-          [ value "bgp.ipv6" (`List [ value "channel.table" (`String "master4") ]) ]
+          [ value "bgp.ipv6" (`List [ value "bgp.channel.table" (`String "master4") ]) ]
       ]
     ; [ transit ]
     ; [ transit; upstream ]
@@ -618,7 +618,7 @@ let () =
     ; [ bgp ~name:"edge" ~parent:"edge" "protocol" [] ]
     ; [ peer
           ~import:"none"
-          [ value "bgp.ipv6" (`List [ value "channel.table" (`String "missing") ]) ]
+          [ value "bgp.ipv6" (`List [ value "bgp.channel.table" (`String "missing") ]) ]
       ]
     ];
   let root fields = doc "root" [ router; device "links"; peer fields ] in

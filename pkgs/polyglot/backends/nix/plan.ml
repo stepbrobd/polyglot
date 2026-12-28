@@ -145,6 +145,9 @@ let check_scheduler schema =
   in
   let protocols = List.filter_map body root |> List.sort_uniq String.compare in
   let bgp = List.exists (fun scope -> scope.id = "bgp") (data schema).scopes in
+  let channel id = if id = "bgp" then "bgp.channel" else "channel" in
+  let channels = if bgp then [ "channel"; "bgp.channel" ] else [ "channel" ] in
+  let blocks = channels @ protocols in
   let tables =
     List.filter_map
       (fun (f : form) ->
@@ -203,7 +206,7 @@ let check_scheduler schema =
               (function
                 | _, Symbol targets
                   when List.for_all (fun target -> List.mem target tables) targets
-                       && (scope.id = "channel" || List.mem scope.id protocols) -> ()
+                       && List.mem scope.id blocks -> ()
                 | key, (Symbol _ | Optional_arg { item = Symbol _; _ })
                   when scope.id <> "root" || key <> "from" || Option.is_none (body f) ->
                   Source.fail
@@ -212,7 +215,7 @@ let check_scheduler schema =
                     key
                 | _ -> ())
               f.args;
-            if uses_constant f && not (List.mem scope.id protocols)
+            if uses_constant f && not (List.mem scope.id blocks)
             then Source.fail "unsupported BIRD integer reference in %s" (form_id scope f))
          scope.forms)
     (data schema).scopes;
@@ -235,7 +238,7 @@ let check_scheduler schema =
        0
        root);
   if
-    List.exists (fun id -> List.exists uses_constant (scope schema id).forms) protocols
+    List.exists (fun id -> List.exists uses_constant (scope schema id).forms) blocks
     || List.exists (fun (f : form) -> f.name = "define") root
   then (
     let define = declaration "define" in
@@ -248,11 +251,10 @@ let check_scheduler schema =
     then Source.fail "expected a single BIRD setting at %s.%s" scope name;
     f.args
   in
-  let channel = "channel" in
   if bgp
   then (
     ignore (single "bgp" "neighbor");
-    slot (require "bgp" "ipv4") "value" (Block channel));
+    slot (require "bgp" "ipv4") "value" (Block (channel "bgp")));
   let check_channel id (f : form) =
     if
       List.exists
@@ -262,13 +264,10 @@ let check_scheduler schema =
         f.args
     then (
       match single id f.name with
-      | [ ("value", Block target) ] when target = channel -> ()
+      | [ ("value", Block target) ] when target = channel id -> ()
       | _ -> Source.fail "unexpected BIRD channel %s.%s" id f.name)
   in
   List.iter (fun id -> List.iter (check_channel id) (scope schema id).forms) protocols;
-  (match single channel "table" with
-   | [ ("value", Symbol targets) ] when targets = tables -> ()
-   | _ -> Source.fail "expected a BIRD table reference in %s.table" channel);
   let fn = declaration "function" in
   slot fn "args" Parameters;
   slot fn "vars" Locals;
@@ -276,12 +275,18 @@ let check_scheduler schema =
   let filter = declaration "filter" in
   slot filter "vars" Locals;
   slot filter "exec" (Commands Decision);
-  List.iter
-    (fun name ->
-       match single channel name with
-       | [ ("value", Named_choice { tag = "filter"; prefix = "filter "; _ }) ] -> ()
-       | _ -> Source.fail "expected a filter reference in %s.%s" channel name)
-    [ "import"; "export" ]
+  let check_references channel =
+    (match single channel "table" with
+     | [ ("value", Symbol targets) ] when targets = tables -> ()
+     | _ -> Source.fail "expected a BIRD table reference in %s.table" channel);
+    List.iter
+      (fun name ->
+         match single channel name with
+         | [ ("value", Named_choice { tag = "filter"; prefix = "filter "; _ }) ] -> ()
+         | _ -> Source.fail "expected a filter reference in %s.%s" channel name)
+      [ "import"; "export" ]
+  in
+  List.iter check_references channels
 ;;
 
 (* an include or a statement tree can depend on previous declarations *)

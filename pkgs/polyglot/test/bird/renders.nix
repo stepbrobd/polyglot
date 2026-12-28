@@ -173,7 +173,7 @@ let
   plan = lib.importJSON (../../../../generated + "/bird${lib.versions.major schema.host.version}/nix.json");
   relocated = import ../../backends/nix {
     inherit lib schema;
-    plan = lib.recursiveUpdate plan { channel.fields.import.path = [ "policy" ]; };
+    plan = lib.recursiveUpdate plan { "bgp.channel".fields.import.path = [ "policy" ]; };
   };
   relocatedPolicy = value: relocated.render { protocol.bgp.transit4 = session // { ipv4 = { inherit (session.ipv4) export; policy = value; }; }; };
   malformed = change:
@@ -191,6 +191,7 @@ assert lib.all (n: rejects (bgp.render { hold-time = n; })) [ 1 2 65536 ];
 assert rejects (bgp.render { error-wait-time = { lower = 5; }; });
 assert rejects (bgp.render { neighbor = { address = "192.0.2.256"; as = 64513; }; });
 assert rejects (root.render [{ router-id = "192.0.2.10"; }]);
+assert rejects (root.render { protocol.static.backup.ipv4.statements = [{ "NEXT HOP SELF bgp_nh" = [{ IBGP = [ ]; }]; }]; });
 assert !malformed { };
 assert malformed { plan = lib.recursiveUpdate plan { channel.fields.export.path = [ "import" ]; }; };
 assert malformed { plan = lib.recursiveUpdate plan { bgp.fields.direct.sequence = "extra"; }; };
@@ -401,6 +402,7 @@ assert lib.all invalid [
   ];
   documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
     inherit splice placed;
+    forwarding = queries.forwarding;
     special =
       let
         result = query [{ settings = base; }

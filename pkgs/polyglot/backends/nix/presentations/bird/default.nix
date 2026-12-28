@@ -70,7 +70,7 @@ let
         in
         kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
       child = x:
-        assert x.form != "channel.table" || table x.args.value;
+        assert !(builtins.elem x.form [ "channel.table" "bgp.channel.table" ]) || table x.args.value;
         references "${path}.${byId.${x.form}.name}" x;
       slot = arg:
         let

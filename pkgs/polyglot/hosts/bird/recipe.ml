@@ -147,8 +147,8 @@ let project source build docs (evidence : Evidence.t) grammar =
          ; Build.plain build "bgp_channel_item" "channel_item"
          ]
          @ mapping)
-        [ "value", Block "channel" ]
-        [ Literal "{\n"; Argument "value"; Literal "\n};" ]
+        (fst Families.bgp_body)
+        (snd Families.bgp_body)
     in
     let channels = List.map channel (Families.channels source build allowed) in
     session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
@@ -362,13 +362,24 @@ let project source build docs (evidence : Evidence.t) grammar =
     { id; forms = fields @ [ statements ] }, extra
   in
   let bodies, extra = List.split (List.map protocol bodies) in
-  let statements, common = Language.statements grammar "channel_opts" in
-  let grammar = { grammar with rules = grammar.rules @ common @ List.concat extra } in
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
   let import = policy "import" "IMPORT" "this_channel->in_filter = $2;" in
   let export = policy "export" "EXPORT" "this_channel->out_filter = $2;" in
+  let channel (id, sequence) =
+    let statements, extra = Language.statements grammar sequence in
+    { id; forms = [ table_ref; import; export; statements ] }, extra
+  in
+  let channels, additions =
+    ("channel", "channel_opts")
+    :: (if bgp then [ "bgp.channel", "bgp_channel_opts" ] else [])
+    |> List.map channel
+    |> List.split
+  in
+  let grammar =
+    { grammar with rules = grammar.rules @ List.concat (additions @ extra) }
+  in
   let functions, filters = Functions.read source build ~evidence ~manual in
   let definition name origins review fields header finish =
     form
@@ -418,8 +429,8 @@ let project source build docs (evidence : Evidence.t) grammar =
           @ device_defaults
           @ peer_defaults
       }
-    ; { id = "channel"; forms = [ table_ref; import; export; statements ] }
     ; fragment
     ]
+    @ channels
     @ bodies )
 ;;

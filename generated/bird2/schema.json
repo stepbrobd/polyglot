@@ -3397,7 +3397,9 @@
       {
         "name": "ipv4",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "ipv4 ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3441,7 +3443,9 @@
       {
         "name": "ipv6",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "ipv6 ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3485,7 +3489,9 @@
       {
         "name": "ipv4-multicast",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "ipv4 multicast ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3530,7 +3536,9 @@
       {
         "name": "ipv6-multicast",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "ipv6 multicast ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3575,7 +3583,9 @@
       {
         "name": "ipv4-mpls",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "ipv4 mpls ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3620,7 +3630,9 @@
       {
         "name": "ipv6-mpls",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "ipv6 mpls ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3665,7 +3677,9 @@
       {
         "name": "vpn4-mpls",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "vpn4 mpls ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3710,7 +3724,9 @@
       {
         "name": "vpn6-mpls",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "vpn6 mpls ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3755,7 +3771,9 @@
       {
         "name": "vpn4-multicast",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "vpn4 multicast ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3800,7 +3818,9 @@
       {
         "name": "vpn6-multicast",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "vpn6 multicast ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3845,7 +3865,9 @@
       {
         "name": "flow4",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "flow4 ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3889,7 +3911,9 @@
       {
         "name": "flow6",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "flow6 ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -3933,7 +3957,9 @@
       {
         "name": "evpn",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
+        "args": [
+          { "name": "value", "kind": "block", "scope": "bgp.channel" }
+        ],
         "emit": [ "evpn ", "{\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "proto/bgp/config.Y", "line": 150, "column": 4 },
@@ -4096,6 +4122,149 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 2960, "last": 2963 }
         },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
+      }
+    ],
+    "bgp.channel": [
+      {
+        "name": "table",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "symbol",
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
+        ],
+        "emit": [ "table ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 308, "last": 312, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "nest/config.Y", "line": 356, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 2529, "last": 2530 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "obj/conf/keywords.h", "line": 423 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify a table to which the channel is connected.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1126, "last": 1127 }
+        },
+        "review": "BIRD checks the table type against the channel."
+      },
+      {
+        "name": "import",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "named_choice",
+            "tokens": [ "all", "none" ],
+            "tag": "filter",
+            "prefix": "filter "
+          }
+        ],
+        "emit": [ "import ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 313, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "nest/config.Y", "line": 361, "column": 4 },
+          { "path": "nest/config.Y", "line": 362, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 407 },
+          { "path": "obj/conf/keywords.h", "line": 417 },
+          { "path": "nest/config.Y", "line": 359, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 542,
+            "last": 545,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 373 },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "Specify a filter to be used for filtering routes coming from the protocol to the routing table.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-import",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1134, "last": 1136 }
+        }
+      },
+      {
+        "name": "export",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "named_choice",
+            "tokens": [ "all", "none" ],
+            "tag": "filter",
+            "prefix": "filter "
+          }
+        ],
+        "emit": [ "export ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 314, "column": 4 },
+          { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "nest/config.Y", "line": 361, "column": 4 },
+          { "path": "nest/config.Y", "line": 362, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 407 },
+          { "path": "obj/conf/keywords.h", "line": 417 },
+          { "path": "nest/config.Y", "line": 359, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 542,
+            "last": 545,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 373 },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "docs": {
+          "text": "This is similar to the import keyword, except that it works in the direction from the routing table to the protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#proto-export",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1140, "last": 1142 }
+        }
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "bgp_channel_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 486, "column": 4 }
+        ],
         "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],

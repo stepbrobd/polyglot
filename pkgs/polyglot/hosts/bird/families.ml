@@ -67,6 +67,11 @@ let common build (start : Grammar.rule) =
   | _ -> []
 ;;
 
+let bgp_body =
+  Schema.(
+    [ "value", Block "bgp.channel" ], [ Literal "{\n"; Argument "value"; Literal "\n};" ])
+;;
+
 let channels source build allowed =
   let start = Build.find build "bgp_channel_start" "bgp_afi" in
   require_lookup
