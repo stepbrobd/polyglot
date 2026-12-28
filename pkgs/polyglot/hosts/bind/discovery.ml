@@ -476,6 +476,14 @@ let read ?configured dir =
       let hash = Source.digest (Source.read source path) in
       Inventory.entry ~kind:"source" ~scope path [ "sha256", `String hash ]
     in
-    let files = dependencies file in
+    let probe input =
+      let facts =
+        Json.fields "BIND descriptors" input
+        |> List.remove_assoc "version"
+        |> List.remove_assoc "clauses"
+      in
+      Inventory.entry ~kind:"probe" ~scope:"isccfg" "descriptors" facts
+    in
+    let files = dependencies file @ List.map probe (Option.to_list configured) in
     Inventory.make ~host:"bind" ~version ~features (files @ clauses))
 ;;

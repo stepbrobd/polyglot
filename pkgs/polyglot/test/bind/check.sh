@@ -70,9 +70,12 @@ expectFailure recursion polyglot inventory --host bind --source . --descriptors 
 # raw inventory remains available when a port check needs review
 rejectPortEvidence() {
   jq "$1" "$out/descriptors.json" > "$TMPDIR/ports.json"
-  polyglot inventory --host bind --source . --descriptors "$TMPDIR/ports.json" > /dev/null
+  polyglot inventory --host bind --source . --descriptors "$TMPDIR/ports.json" > "$TMPDIR/inventory.json"
+  polyglot diff "$out/evidence.json" "$TMPDIR/inventory.json" > "$TMPDIR/delta.json"
+  jq -e '(.changed | map(.kind)) == ["probe"]' "$TMPDIR/delta.json"
   expectFailure "$2" polyglot inspect --host bind --source . --descriptors "$TMPDIR/ports.json"
 }
+rejectPortEvidence '.source.files["lib/isc/parseint.c"] = ("0" * 64)' 'lib/isc/parseint.c: stale BIND probe'
 rejectPortEvidence 'del(.ports)' 'BIND descriptors is missing field "ports"'
 rejectPortEvidence 'del(.ports["tls-port"])' 'options.port tests is missing field "tls-port"'
 rejectPortEvidence '.ports.port.exact -= 1' 'unexpected native port results for options.port'
