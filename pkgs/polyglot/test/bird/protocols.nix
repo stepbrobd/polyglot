@@ -88,6 +88,11 @@ let
 in
 assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links.scan-time = false; }
+  { template.ripng.distance_v6.ipv4 = { }; }
+  { template.rip.distance_v4.ipv6 = { }; }
+  { template.bridge.fabric.ipv6 = { }; }
+  { template.ospf.backbone.rfc5838 = true; }
+  { template.ospfv2.core_v4.rfc5838 = false; }
   { template.static.defaults.statements = [{ "HOLD TIME expr ';'" = [{ NUM = [ "45" ]; }]; }]; }
   { template.bgp.test_peer.statements = [{ "HOLD TIME expr ';'" = [ ]; }]; }
   { protocol.device.links = { scan-time = 10; order = [ "statements" ]; }; }

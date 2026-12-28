@@ -144,6 +144,8 @@ let read ?major dir =
           ; "lib/strtoul.c"
           ; "lib/ip.c"
           ; "lib/ip.h"
+          ; "lib/net.h"
+          ; "sysdep/cf/linux.h"
           ; "nest/proto.c"
           ; "nest/rt-attr.c"
           ; "nest/rt-table.c"

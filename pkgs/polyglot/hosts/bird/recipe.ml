@@ -330,18 +330,31 @@ let project source build docs (evidence : Evidence.t) grammar =
        @ root)
       (Schema.address ~family:V4 ())
   in
-  let devices, peers, protocols, bodies =
+  let devices, peers, protocols, bodies, registration =
     Headers.derive source build evidence ~manual:docs ~root
   in
-  let body = Protocols.body build evidence ~integer ~table:(reference, lookup) in
-  let protocol (sequence, id) =
+  let allowed = Registration.channels source build in
+  let body =
+    Protocols.body
+      source
+      build
+      evidence
+      ~integer
+      ~table:(reference, lookup)
+      ~channels:(fun word -> allowed (registration word))
+  in
+  let protocol (h : Protocols.t) =
+    let id = h.id in
     let statements, extra =
-      Language.statements ~docs:(Manual.protocol docs id) grammar sequence
+      Language.statements
+        ~docs:(Manual.protocol docs (List.hd h.words))
+        grammar
+        h.sequence
     in
     let fields =
       if id = "bgp"
       then session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
-      else body sequence
+      else body h
     in
     { id; forms = fields @ [ statements ] }, extra
   in

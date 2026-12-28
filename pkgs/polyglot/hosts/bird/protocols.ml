@@ -6,6 +6,7 @@ type t =
   { words : string list
   ; id : string
   ; sequence : string
+  ; network : string option
   ; origins : origin list
   }
 
@@ -18,6 +19,31 @@ let rules build name =
 let checked build rule =
   Build.check build rule;
   rule.Grammar.origin
+;;
+
+let initial_network (start : Grammar.rule) variant =
+  let action = Option.value ~default:"" start.action |> Grammar.without_comments in
+  let assign = Re.Perl.compile_pat {|this_proto->net_type\s*=\s*([^;]+);|} in
+  let fail () = Source.fail "unknown initial network in %s" (Grammar.describe start) in
+  match Re.all assign action with
+  | [] -> None
+  | [ m ] ->
+    let symbol code =
+      if code = "0"
+      then None
+      else if String.starts_with ~prefix:"NET_" code
+      then Some code
+      else fail ()
+    in
+    (match Re.split (Re.Perl.compile_pat {|\s+|}) (Re.Group.get m 1) with
+     | [ net ] -> symbol net
+     | [ "$2"; "?"; yes; ":"; no ] ->
+       (match variant with
+        | Some "$$ = 1;" -> symbol yes
+        | Some "$$ = 0;" -> symbol no
+        | _ -> fail ())
+     | _ -> fail ())
+  | _ -> fail ()
 ;;
 
 let headers build =
@@ -44,19 +70,24 @@ let headers build =
     in
     let start = rules build start |> Build.unique start in
     let origins = checked build proto :: checked build start :: origins in
-    let variant origins tokens =
+    let variant action origins tokens =
       if tokens = [] then Source.fail "empty BIRD protocol variant in %s" start.lhs;
       let words, spellings = List.split (List.map (Build.keyword build) tokens) in
-      { words; id = String.concat "" words; sequence; origins = origins @ spellings }
+      { words
+      ; id = String.concat "" words
+      ; sequence
+      ; network = initial_network start action
+      ; origins = origins @ spellings
+      }
     in
     match start.rhs, inner_name with
     | [ "proto_start"; token ], false | [ "proto_start"; token; "$@"; "proto_name" ], true
       ->
       (match rules build token with
-       | [] -> [ variant origins [ token ] ]
+       | [] -> [ variant None origins [ token ] ]
        | choices ->
          List.map
-           (fun (r : Grammar.rule) -> variant (checked build r :: origins) r.rhs)
+           (fun (r : Grammar.rule) -> variant r.action (checked build r :: origins) r.rhs)
            choices)
     | _ -> Source.fail "unknown BIRD protocol header %s" (Grammar.describe start)
   in
@@ -75,7 +106,8 @@ let features rules =
   |> List.sort_uniq String.compare
 ;;
 
-let body build (evidence : Evidence.t) ~integer ~table =
+let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto : t) =
+  let channel = lazy (channels (List.hd proto.words)) in
   let boolean = lazy (Scalars.switch build) in
   let ip = lazy (Evidence.addresses build evidence) in
   let text = lazy [ Build.plain build "text" "TEXT"; evidence.quoted ] in
@@ -136,6 +168,22 @@ let body build (evidence : Evidence.t) ~integer ~table =
       rules build child
       |> List.concat_map (fun (r : Grammar.rule) ->
         expand (child :: seen) origins r r.rhs)
+    | [ "RFC5838"; "bool" ] when rule.lhs = "ospf_proto_item" ->
+      Build.check
+        build
+        rule
+        ~action:
+          {|OSPF_CFG->af_ext = $2; if (!ospf_cfg_is_v3()) cf_error("RFC5838 option requires OSPFv3");|};
+      let check = Evidence.excerpt source rule.origin.path in
+      let guard =
+        [ check "static inline int ospf_cfg_is_v3(void) { return ! OSPF_CFG->ospf2; }"
+        ; check "OSPF_CFG->ospf2 = $2;"
+        ; check "this_proto->net_type = $2 ? NET_IP4 : 0;"
+        ]
+      in
+      if proto.network = None
+      then Option.to_list (field rule (guard @ origins) tokens)
+      else []
     | [ start; "channel_opt_list"; "channel_end" ]
       when List.exists
              (fun (r : Grammar.rule) -> r.rhs = [ "net_type_base" ])
@@ -151,14 +199,26 @@ let body build (evidence : Evidence.t) ~integer ~table =
         @ evidence.word
       in
       rules build "net_type_base"
-      |> List.map (fun (r : Grammar.rule) ->
-        let words, spellings = List.split (List.map (Build.keyword build) r.rhs) in
-        form
-          ~origins:((checked build r :: spellings) @ origins)
-          ~review:"BIRD checks the channel family against the protocol and its table."
-          (String.concat "-" words)
-          [ "value", Block "channel" ]
-          [ Literal (String.concat " " words ^ " {\n"); Argument "value"; Literal "\n};" ])
+      |> List.filter_map (fun (r : Grammar.rule) ->
+        let bit = Families.network r.rhs in
+        if Option.fold ~none:false ~some:(( <> ) bit) proto.network
+        then None
+        else
+          Option.map
+            (fun evidence ->
+               let words, spellings = List.split (List.map (Build.keyword build) r.rhs) in
+               form
+                 ~origins:((checked build r :: spellings) @ origins @ evidence)
+                 ~review:
+                   "The protocol mask admits this family. BIRD checks the table and \
+                    channel combination."
+                 (String.concat "-" words)
+                 [ "value", Block "channel" ]
+                 [ Literal (String.concat " " words ^ " {\n")
+                 ; Argument "value"
+                 ; Literal "\n};"
+                 ])
+            (Lazy.force channel bit))
     | [ start; "'{'"; options; "'}'" ] ->
       rules build start
       |> List.filter_map (fun (r : Grammar.rule) ->
@@ -186,29 +246,29 @@ let body build (evidence : Evidence.t) ~integer ~table =
         | _ -> None)
     | _ -> Option.to_list (field rule origins tokens)
   in
-  fun sequence ->
-    let statement (r : Grammar.rule) =
-      match r.rhs with
-      | left :: tail when left = sequence ->
-        (match List.rev tail with
-         | "';'" :: rest -> expand [ sequence ] [] r (List.rev rest)
-         | _ -> [])
-      | _ -> []
-    in
-    let forms = List.concat_map statement (rules build sequence) in
-    List.map
-      (fun (f : form) ->
-         let shorter (g : form) =
-           f.name = g.name
-           && g.args <> []
-           && (f.args = [] || List.compare_lengths g.args f.args < 0)
+  let sequence = proto.sequence in
+  let statement (r : Grammar.rule) =
+    match r.rhs with
+    | left :: tail when left = sequence ->
+      (match List.rev tail with
+       | "';'" :: rest -> expand [ sequence ] [] r (List.rev rest)
+       | _ -> [])
+    | _ -> []
+  in
+  let forms = List.concat_map statement (rules build sequence) in
+  List.map
+    (fun (f : form) ->
+       let shorter (g : form) =
+         f.name = g.name
+         && g.args <> []
+         && (f.args = [] || List.compare_lengths g.args f.args < 0)
+       in
+       if List.exists shorter forms
+       then (
+         let suffix =
+           if f.args = [] then "default" else string_of_int (List.length f.args)
          in
-         if List.exists shorter forms
-         then (
-           let suffix =
-             if f.args = [] then "default" else string_of_int (List.length f.args)
-           in
-           { f with name = f.name ^ "-" ^ suffix })
-         else f)
-      forms
+         { f with name = f.name ^ "-" ^ suffix })
+       else f)
+    forms
 ;;

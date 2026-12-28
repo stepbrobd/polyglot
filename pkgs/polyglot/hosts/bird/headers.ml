@@ -164,12 +164,20 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       "312d44027b7c46a9e42ed4a8d965aa7426e8be1e3bc80d0ff582e5faaf1eaa3c"
   in
   let headers = Protocols.headers build in
-  (* variants with the same grammar share one body in the schema *)
+  (* choose a stable representative for variants with the same body and network *)
+  let key (p : Protocols.t) = p.sequence, p.network in
+  let rank (p : Protocols.t) = String.length p.id, p.id in
   let bodies =
-    List.map (fun (p : Protocols.t) -> p.sequence, p.id) headers
-    |> List.sort (fun (_, a) (_, b) -> compare (String.length a, a) (String.length b, b))
-    |> List.sort_uniq (fun (a, _) (b, _) -> String.compare a b)
+    List.sort (fun a b -> compare (rank a) (rank b)) headers
+    |> List.sort_uniq (fun a b -> compare (key a) (key b))
   in
+  let registrations =
+    headers
+    |> List.map (fun (p : Protocols.t) -> List.hd p.words)
+    |> List.sort_uniq String.compare
+    |> List.map (fun name -> name, Registration.read source name)
+  in
+  let registration name = List.assoc name registrations in
   let declarations (proto : Protocols.t) =
     let id = proto.id in
     let word = List.hd proto.words in
@@ -184,7 +192,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       | "bgp" ->
         ( Many
         , []
-        , (match (Registration.read source word).copy with
+        , (match (registration word).copy with
            | Some at -> Some (at :: copy)
            | None -> Source.fail "missing BGP configuration copy callback")
         , "Copy a named BGP protocol or template before applying the body. Protocols \
@@ -192,7 +200,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       | _ ->
         ( Many
         , []
-        , Option.map (fun at -> [ at ]) (Registration.read source word).copy
+        , Option.map (fun at -> [ at ]) (registration word).copy
         , "Selected protocol options are printed in grammar order. BIRD checks the \
            required companions, ranges and protocol context." )
     in
@@ -217,7 +225,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
         @ root
       in
       let args, body, origins =
-        let args = [ "body", Block (List.assoc proto.sequence bodies) ] in
+        let args = [ "body", Block (List.find (fun b -> key b = key proto) bodies).id ] in
         let body = [ Literal " {\n"; Argument "body"; Literal "\n}" ] in
         match inherited with
         | None -> args, body, origins
@@ -268,5 +276,5 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
     |> List.filter (fun (p : Protocols.t) -> p.id <> "bgp" && p.id <> "device")
     |> List.concat_map declarations
   in
-  selected "device", selected "bgp", other, bodies
+  selected "device", selected "bgp", other, bodies, registration
 ;;

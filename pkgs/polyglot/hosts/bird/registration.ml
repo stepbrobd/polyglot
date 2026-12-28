@@ -69,3 +69,105 @@ let read source word =
   in
   { copy; mask = List.assoc_opt "channel_mask" fields }
 ;;
+
+(* net.h defines a bit per network and aliases for unions of those bits *)
+let channels source (build : Build.t) =
+  let net = "lib/net.h" in
+  let guards =
+    [ Evidence.excerpt
+        source
+        net
+        {|static inline int net_val_match(u8 type, u32 mask)
+{ return !!((1 << type) & mask); }|}
+    ; Evidence.excerpt
+        source
+        "nest/proto.c"
+        {|if (!net_val_match(net_type, proto->protocol->channel_mask))
+  cf_error("Unsupported channel type");
+
+if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) && (net_type != NET_NEIGHBOR))
+  cf_error("Different channel type");|}
+    ]
+  in
+  let definitions =
+    let define = Re.Perl.compile_pat {|^#define\s+(NB_\w+)\s+(.+)$|} in
+    Source.read source net
+    |> Grammar.without_comments
+    |> Build.lines
+    |> List.filter_mapi (fun n line ->
+      Option.map
+        (fun m ->
+           Re.Group.get m 1, (String.trim (Re.Group.get m 2), Schema.origin net (n + 1)))
+        (Re.exec_opt define line))
+  in
+  let kernel =
+    lazy
+      (if not (List.mem_assoc "sysdep/linux/netlink.Y" build.sources)
+       then Source.fail "unknown kernel channel capabilities";
+       [ Evidence.excerpt source "sysdep/cf/linux.h" "#define CONFIG_IP6_SADR_KERNEL"
+       ; Evidence.excerpt
+           source
+           "sysdep/unix/krt.c"
+           {|#ifdef CONFIG_IP6_SADR_KERNEL
+#define MAYBE_IP6_SADR NB_IP6_SADR
+#else
+#define MAYBE_IP6_SADR 0
+#endif
+
+#ifdef HAVE_MPLS_KERNEL
+#define MAYBE_MPLS NB_MPLS
+#else
+#define MAYBE_MPLS 0
+#endif|}
+       ])
+  in
+  let shift = Re.Perl.compile_pat {|^\(1 << (NET_\w+)\)$|} in
+  let rec expand stack text =
+    let member macro =
+      if List.mem macro stack then Source.fail "recursive channel mask %s" macro;
+      let nested = macro :: stack in
+      match macro with
+      | "MAYBE_IP6_SADR" ->
+        List.map
+          (fun (bit, at) -> bit, Lazy.force kernel @ at)
+          (expand nested "NB_IP6_SADR")
+      | "MAYBE_MPLS" -> [ "MAYBE_MPLS", Lazy.force kernel ]
+      | _ ->
+        let expr, at =
+          List.filter_map
+            (fun (key, v) -> if key = macro then Some v else None)
+            definitions
+          |> Build.unique ("channel mask " ^ macro)
+        in
+        (match Re.exec_opt shift expr with
+         | Some m -> [ Re.Group.get m 1, [ at ] ]
+         | None when expr = "0xffffffff" -> [ "*", [ at ] ]
+         | None ->
+           List.map (fun (bit, origins) -> bit, at :: origins) (expand nested expr))
+    in
+    let trim s = String.trim s in
+    let s = trim text in
+    let s =
+      if String.starts_with ~prefix:"(" s && String.ends_with ~suffix:")" s
+      then String.sub s 1 (String.length s - 2)
+      else s
+    in
+    String.split_on_char '|' s |> List.concat_map (fun v -> member (trim v))
+  in
+  fun registration ->
+    let text, at =
+      match registration.mask with
+      | Some mask -> mask
+      | None -> Source.fail "missing protocol channel mask"
+    in
+    let choices = expand [] text in
+    fun bit ->
+      if bit = "NET_MPLS" && List.mem_assoc "MAYBE_MPLS" choices
+      then Source.fail "conditional kernel MPLS channel needs configured evidence";
+      List.find_map
+        (fun (network, evidence) ->
+           if network = "*" || network = bit
+           then Some ((at :: guards) @ evidence)
+           else None)
+        choices
+;;

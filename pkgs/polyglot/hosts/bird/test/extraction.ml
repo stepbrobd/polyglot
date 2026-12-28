@@ -350,10 +350,18 @@ channel_end: ;|}
     (List.map (fun (h : Protocols.t) -> h.id) headers);
   let integer ranges = Schema.Integer ranges, [] in
   let table = Schema.Symbol { max_length = 64; targets = [ "root.table-ipv8" ] }, [] in
-  let fields = Protocols.body build test_lexer ~integer ~table in
+  let fields =
+    Protocols.body
+      (Source.create "fixture")
+      build
+      test_lexer
+      ~integer
+      ~table
+      ~channels:(fun _ _ -> Some [])
+  in
   List.iter
     (fun (h : Protocols.t) ->
-       match fields h.sequence with
+       match fields h with
        | [ flag; pair; channel; timer ] ->
          assert (timer.name = "retry" && timer.assigns = Some "SAMPLE_timer");
          Alcotest.(check string) "channel family" "ipv8" channel.name;

@@ -15,15 +15,17 @@ let alternatives build lhs ~symbol =
   List.filter_map read build.Build.rules
 ;;
 
-let tables build =
-  let symbol tokens =
-    let token = function
-      | "IPV4" -> "IP4"
-      | "IPV6" -> "IP6"
-      | other -> other
-    in
-    "NET_" ^ String.concat "_" (List.map token tokens)
+let network tokens =
+  let token = function
+    | "IPV4" -> "IP4"
+    | "IPV6" -> "IP6"
+    | other -> other
   in
+  "NET_" ^ String.concat "_" (List.map token tokens)
+;;
+
+let tables build =
+  let symbol = network in
   let base = Build.plain build "net_type" "net_type_base" in
   let base_types =
     List.map

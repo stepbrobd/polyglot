@@ -17,6 +17,7 @@
       "filter/f-inst.c": "05fef54c8dd740b9c2fbd998ace1d4bd2012861affbe0eba0231be8ed2ae625b",
       "lib/ip.c": "ec4c701cc656ed2956c7b70fbb05d99c22a280ce7fcf766974ff690798bed5d7",
       "lib/ip.h": "1e8e47793655a76dd2fa7674e8144d29e15f250d2a3886b6b62d9b219e3f44f2",
+      "lib/net.h": "0a1099de4b07e185f69bd65d0d05fbf1e6509d25951171e660838461b5eba914",
       "lib/strtoul.c": "99c6d45ec398b6d0938fed74e11465bfa0f5722270462e3bee886323bb0d8898",
       "nest/config.Y": "264e5ecb3057c172267403ff11852695e8b7da637ad7c493f47a7594eecf1f43",
       "nest/mpls.Y": "732f1adabac611d50f38203e80efef803e51f09af8a1edf7ddfe270c81554ab1",
@@ -61,6 +62,7 @@
       "proto/rpki/rpki.c": "31494e7483a922d01071eebcb99074ffd20573bc95227d9063c3349ee233ca79",
       "proto/static/config.Y": "f7090ed1593f9bcd7c0dfac65afd96d867bd0ae6c228da399e17fd635e8c8333",
       "proto/static/static.c": "343c9c838a13049ea73624813c35aba98a920a27c2bbc205cfdaccadfc59cb0d",
+      "sysdep/cf/linux.h": "51a013df63b643f121884b390ca9b409dad0d1d89bdf8284a148cca91ae70f29",
       "sysdep/linux/netlink.Y": "505e8051017b3fd0ab42dcd54d9922d9cf862edc7da21110e2074ffe4e79b606",
       "sysdep/unix/config.Y": "6939e78ebd12dfbd63355ec7243cebd7c83dc9cc62c4cfd513893848aeb10d70",
       "sysdep/unix/krt.Y": "592e2d735dbd32bd1e9d417c02e5c62bdeeaf0cabb5eb5855c0f2204307f2c05",
@@ -489,9 +491,14 @@
           { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/babel/babel.c", "line": 2650, "last": 2655 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6",
@@ -511,9 +518,14 @@
           { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/babel/babel.c", "line": 2650, "last": 2655 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6-sadr",
@@ -534,207 +546,13 @@
           { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/babel/babel.c", "line": 2650, "last": 2655 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 42 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/babel/config.Y", "line": 45, "column": 4 },
-          { "path": "proto/babel/config.Y", "line": 52, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "randomize-router-id",
@@ -4637,205 +4455,6 @@
         "assigns": "this_proto_vrf"
       },
       {
-        "name": "ipv4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 187, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 433 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 188, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6-sadr",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 189, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "obj/conf/keywords.h", "line": 445 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
         "name": "eth",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
@@ -4853,53 +4472,13 @@
           { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/bridge/bridge.c", "line": 1001, "last": 1005 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 43 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/bridge/config.Y", "line": 41, "column": 4 },
-          { "path": "proto/bridge/config.Y", "line": 49, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "bridge-device",
@@ -5402,9 +4981,14 @@
           { "path": "nest/config.Y", "line": 491, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "nest/rt-dev.c", "line": 208, "last": 213 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6",
@@ -5423,9 +5007,14 @@
           { "path": "nest/config.Y", "line": 491, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "nest/rt-dev.c", "line": 208, "last": 213 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6-sadr",
@@ -5445,198 +5034,13 @@
           { "path": "nest/config.Y", "line": 491, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "nest/rt-dev.c", "line": 208, "last": 213 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 42 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "nest/config.Y", "line": 491, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "check-link",
@@ -5836,250 +5240,6 @@
         "assigns": "this_proto_vrf"
       },
       {
-        "name": "ipv4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 187, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 433 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 188, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6-sadr",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 189, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "obj/conf/keywords.h", "line": 445 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
         "name": "eth",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
@@ -6102,36 +5262,13 @@
           { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/evpn/evpn.c", "line": 1224, "last": 1228 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 43 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          {
-            "path": "proto/evpn/config.Y",
-            "line": 36,
-            "last": 47,
-            "column": 21
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/evpn/config.Y", "line": 49, "column": 15 },
-          { "path": "proto/evpn/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "evpn",
@@ -6156,9 +5293,13 @@
           { "path": "proto/evpn/config.Y", "line": 79, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/evpn/evpn.c", "line": 1224, "last": 1228 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 46 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "vni",
@@ -6546,9 +5687,14 @@
           { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "sysdep/unix/krt.c", "line": 1212, "last": 1217 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6",
@@ -6569,9 +5715,14 @@
           { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "sysdep/unix/krt.c", "line": 1212, "last": 1217 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6-sadr",
@@ -6593,216 +5744,15 @@
           { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "sysdep/unix/krt.c", "line": 1212, "last": 1217 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "sysdep/cf/linux.h", "line": 12 },
+          { "path": "sysdep/unix/krt.c", "line": 1200, "last": 1210 },
+          { "path": "lib/net.h", "line": 42 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "sysdep/unix/krt.Y", "line": 65, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 71, "column": 4 },
-          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "persist",
@@ -7042,9 +5992,14 @@
           { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/l3vpn/l3vpn.c", "line": 481, "last": 485 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6",
@@ -7069,37 +6024,14 @@
           { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/l3vpn/l3vpn.c", "line": 481, "last": 485 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6-sadr",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 189, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "obj/conf/keywords.h", "line": 445 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "vpn4",
@@ -7124,9 +6056,14 @@
           { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/l3vpn/l3vpn.c", "line": 481, "last": 485 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 36 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "vpn6",
@@ -7151,198 +6088,14 @@
           { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/l3vpn/l3vpn.c", "line": 481, "last": 485 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 50 },
+          { "path": "lib/net.h", "line": 37 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          {
-            "path": "proto/l3vpn/config.Y",
-            "line": 52,
-            "last": 63,
-            "column": 22
-          },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "proto/l3vpn/config.Y", "line": 65, "column": 16 },
-          { "path": "proto/l3vpn/config.Y", "line": 78, "column": 4 },
-          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "import-target-all",
@@ -7759,6 +6512,478 @@
         "assigns": "OSPF_CFG_rfc1583"
       },
       {
+        "name": "vpn-pe",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "vpn", " ", "pe", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 262, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 175 },
+          { "path": "obj/conf/keywords.h", "line": 1237 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_vpn_pe"
+      },
+      {
+        "name": "stub-router",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "stub", " ", "router", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 263, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1163 },
+          { "path": "obj/conf/keywords.h", "line": 393 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_stub_router"
+      },
+      {
+        "name": "graceful-restart",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "graceful", " ", "restart", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 264, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 565 },
+          { "path": "obj/conf/keywords.h", "line": 461 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_gr_mode"
+      },
+      {
+        "name": "graceful-restart-aware",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "graceful", " ", "restart", " ", "aware", ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 265, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 565 },
+          { "path": "obj/conf/keywords.h", "line": 461 },
+          { "path": "obj/conf/keywords.h", "line": 979 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_gr_mode"
+      },
+      {
+        "name": "graceful-restart-time",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ],
+            "length": { "max": 64 }
+          }
+        ],
+        "emit": [
+          "graceful",
+          " ",
+          "restart",
+          " ",
+          "time",
+          " ",
+          { "arg": "value" },
+          ";"
+        ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 266, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 565 },
+          { "path": "obj/conf/keywords.h", "line": 461 },
+          { "path": "obj/conf/keywords.h", "line": 583 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_gr_time"
+      },
+      {
+        "name": "ecmp",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "ecmp", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 267, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1215 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_ecmp"
+      },
+      {
+        "name": "ecmp-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "enabled", "kind": "boolean", "yes": "on", "no": "off" },
+          {
+            "name": "limit",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ],
+            "length": { "max": 64 }
+          }
+        ],
+        "emit": [
+          "ecmp",
+          " ",
+          { "arg": "enabled" },
+          " ",
+          "limit",
+          " ",
+          { "arg": "limit" },
+          ";"
+        ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 268, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1215 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_ecmp"
+      },
+      {
+        "name": "merge-external",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "merge", " ", "external", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 269, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 793 },
+          { "path": "obj/conf/keywords.h", "line": 1001 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_merge_external"
+      },
+      {
+        "name": "tick",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ],
+            "length": { "max": 64 }
+          }
+        ],
+        "emit": [ "tick", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 270, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1165 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_tick"
+      },
+      {
+        "name": "instance-id",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ],
+            "length": { "max": 64 }
+          }
+        ],
+        "emit": [ "instance", " ", "id", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 271, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1225 },
+          { "path": "obj/conf/keywords.h", "line": 395 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_instance_id"
+      },
+      {
+        "name": "area",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "area ", { "arg": "value" }, " { };" ],
+        "origins": [
+          {
+            "path": "proto/ospf/config.Y",
+            "line": 275,
+            "last": 287,
+            "column": 18
+          },
+          { "path": "proto/ospf/config.Y", "line": 293, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 558, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1159 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "proto/ospf/config.Y", "line": 290, "column": 12 },
+          { "path": "proto/ospf/config.Y", "line": 272, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "review": "Numeric IDs with empty option blocks."
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "ospf_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 }
+        ],
+        "docs": {
+          "text": "Open Shortest Path First (OSPF) is a quite complex interior gateway protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#ospf-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 5304, "last": 5307 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
+      }
+    ],
+    "ospfv3": [
+      {
+        "name": "disabled",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "disabled", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 291, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 258, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 403 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_disabled"
+      },
+      {
+        "name": "hostname",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "allow": { "backslash": true, "empty": true }
+          }
+        ],
+        "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 295, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 258, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 397 },
+          { "path": "conf/confbase.Y", "line": 523, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_hostname"
+      },
+      {
+        "name": "description",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "allow": { "backslash": true, "empty": true }
+          }
+        ],
+        "emit": [ "description", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 296, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 258, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 533 },
+          { "path": "conf/confbase.Y", "line": 523, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_dsc"
+      },
+      {
+        "name": "vrf",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "allow": { "backslash": true, "empty": true }
+          }
+        ],
+        "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 297, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 258, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 419 },
+          { "path": "conf/confbase.Y", "line": 523, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_vrf"
+      },
+      {
+        "name": "vrf-default",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "vrf", " ", "default", ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 298, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 258, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 419 },
+          { "path": "obj/conf/keywords.h", "line": 421 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_vrf"
+      },
+      {
+        "name": "rfc1583compat",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "rfc1583compat", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 260, "column": 4 },
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1161 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "OSPF_CFG_rfc1583"
+      },
+      {
         "name": "rfc5838",
         "cardinality": "optional",
         "args": [
@@ -7766,6 +6991,9 @@
         ],
         "emit": [ "rfc5838", " ", { "arg": "value" }, ";" ],
         "origins": [
+          { "path": "proto/ospf/config.Y", "line": 25 },
+          { "path": "proto/ospf/config.Y", "line": 229 },
+          { "path": "proto/ospf/config.Y", "line": 223 },
           { "path": "proto/ospf/config.Y", "line": 261, "column": 4 },
           { "path": "proto/ospf/config.Y", "line": 237, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1235 },
@@ -8137,9 +7365,14 @@
           { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/perf/perf.c", "line": 305, "last": 309 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6",
@@ -8159,230 +7392,14 @@
           { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/perf/perf.c", "line": 305, "last": 309 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6-sadr",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 189, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "obj/conf/keywords.h", "line": 445 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/perf/config.Y", "line": 46, "column": 4 },
-          { "path": "proto/perf/config.Y", "line": 41, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "exp-from",
@@ -9093,28 +8110,6 @@
         "assigns": "this_proto_vrf"
       },
       {
-        "name": "ipv4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 187, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 433 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
         "name": "ipv6",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
@@ -9132,230 +8127,13 @@
           { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/radv/radv.c", "line": 922, "last": 926 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 35 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6-sadr",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 189, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "obj/conf/keywords.h", "line": 445 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/radv/config.Y", "line": 70, "column": 4 },
-          { "path": "proto/radv/config.Y", "line": 83, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "propagate-routes",
@@ -9528,9 +8306,249 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/rip/rip.c", "line": 1347, "last": 1352 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 34 }
+        ],
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
+      },
+      {
+        "name": "ecmp",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "ecmp", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/rip/config.Y", "line": 70, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1215 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "assigns": "RIP_CFG_ecmp"
+      },
+      {
+        "name": "ecmp-limit",
+        "cardinality": "optional",
+        "args": [
+          { "name": "enabled", "kind": "boolean", "yes": "on", "no": "off" },
+          {
+            "name": "limit",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ],
+            "length": { "max": 64 }
+          }
+        ],
+        "emit": [
+          "ecmp",
+          " ",
+          { "arg": "enabled" },
+          " ",
+          "limit",
+          " ",
+          { "arg": "limit" },
+          ";"
+        ],
+        "origins": [
+          { "path": "proto/rip/config.Y", "line": 71, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1215 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "RIP_CFG_ecmp"
+      },
+      {
+        "name": "infinity",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ],
+            "length": { "max": 64 }
+          }
+        ],
+        "emit": [ "infinity", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/rip/config.Y", "line": 72, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1331 },
+          { "path": "conf/confbase.Y", "line": 249, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
+          { "path": "conf/confbase.Y", "line": 250, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 235,
+            "last": 238,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "RIP_CFG_infinity"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "rip_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 }
+        ],
+        "docs": {
+          "text": "The RIP protocol (also sometimes called Rest In Pieces) is a simple protocol, where each router broadcasts (to all its neighbors) distances to all networks it can reach.",
+          "anchor": "https://bird.nic.cz/doc/bird-2.20.1.html#rip-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 6467, "last": 6471 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
+      }
+    ],
+    "ripng": [
+      {
+        "name": "disabled",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "boolean", "yes": "on", "no": "off" }
+        ],
+        "emit": [ "disabled", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 291, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 68, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 403 },
+          { "path": "conf/confbase.Y", "line": 263, "column": 4 },
+          { "path": "conf/confbase.Y", "line": 266, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 159 },
+          { "path": "obj/conf/keywords.h", "line": 161 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_disabled"
+      },
+      {
+        "name": "hostname",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "allow": { "backslash": true, "empty": true }
+          }
+        ],
+        "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 295, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 68, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 397 },
+          { "path": "conf/confbase.Y", "line": 523, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_hostname"
+      },
+      {
+        "name": "description",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "allow": { "backslash": true, "empty": true }
+          }
+        ],
+        "emit": [ "description", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 296, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 68, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 533 },
+          { "path": "conf/confbase.Y", "line": 523, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_dsc"
+      },
+      {
+        "name": "vrf",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "allow": { "backslash": true, "empty": true }
+          }
+        ],
+        "emit": [ "vrf", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 297, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 68, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 419 },
+          { "path": "conf/confbase.Y", "line": 523, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 346, "last": 360 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_vrf"
+      },
+      {
+        "name": "vrf-default",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "vrf", " ", "default", ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 298, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 68, "column": 4 },
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 419 },
+          { "path": "obj/conf/keywords.h", "line": 421 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ],
+        "assigns": "this_proto_vrf"
       },
       {
         "name": "ipv6",
@@ -9550,230 +8568,14 @@
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/rip/rip.c", "line": 1347, "last": 1352 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 49 },
+          { "path": "lib/net.h", "line": 35 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6-sadr",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 189, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "obj/conf/keywords.h", "line": 445 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 192, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 441 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "roa6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "roa6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 193, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 443 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "aspa",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "aspa {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 197, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 447 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rip/config.Y", "line": 69, "column": 4 },
-          { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ecmp",
@@ -12194,7 +10996,7 @@
         "cardinality": "many",
         "args": [
           { "name": "name", "kind": "identifier", "length": { "max": 64 } },
-          { "name": "body", "kind": "block", "scope": "ospf" }
+          { "name": "body", "kind": "block", "scope": "ospfv3" }
         ],
         "emit": [
           "template ospf v3",
@@ -12244,7 +11046,7 @@
         "cardinality": "many",
         "args": [
           { "name": "name", "kind": "identifier", "length": { "max": 64 } },
-          { "name": "body", "kind": "block", "scope": "ospf" }
+          { "name": "body", "kind": "block", "scope": "ospfv3" }
         ],
         "emit": [
           "protocol ospf v3",
@@ -12762,7 +11564,7 @@
         "cardinality": "many",
         "args": [
           { "name": "name", "kind": "identifier", "length": { "max": 64 } },
-          { "name": "body", "kind": "block", "scope": "rip" }
+          { "name": "body", "kind": "block", "scope": "ripng" }
         ],
         "emit": [
           "template rip ng",
@@ -12813,7 +11615,7 @@
         "cardinality": "many",
         "args": [
           { "name": "name", "kind": "identifier", "length": { "max": 64 } },
-          { "name": "body", "kind": "block", "scope": "rip" }
+          { "name": "body", "kind": "block", "scope": "ripng" }
         ],
         "emit": [
           "protocol rip ng",
@@ -13711,117 +12513,6 @@
         "assigns": "this_proto_vrf"
       },
       {
-        "name": "ipv4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 187, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 433 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 188, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "ipv6-sadr",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "ipv6 sadr {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 189, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 435 },
-          { "path": "obj/conf/keywords.h", "line": 445 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 190, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 437 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "vpn6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "vpn6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 191, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 439 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
         "name": "roa4",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
@@ -13839,9 +12530,13 @@
           { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/rpki/rpki.c", "line": 1031, "last": 1041 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 38 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "roa6",
@@ -13861,75 +12556,13 @@
           { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/rpki/rpki.c", "line": 1031, "last": 1041 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 39 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow4",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow4 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 194, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 201 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "flow6",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "flow6 {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 195, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 203 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "eth",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "eth {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 196, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 177 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "aspa",
@@ -13949,31 +12582,13 @@
           { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/rpki/rpki.c", "line": 1031, "last": 1041 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 45 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
-      },
-      {
-        "name": "evpn",
-        "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "block", "scope": "channel" } ],
-        "emit": [ "evpn {\n", { "arg": "value" }, "\n};" ],
-        "origins": [
-          { "path": "nest/config.Y", "line": 198, "column": 4 },
-          { "path": "obj/conf/keywords.h", "line": 191 },
-          { "path": "nest/config.Y", "line": 302, "last": 305, "column": 16 },
-          { "path": "nest/config.Y", "line": 336, "column": 4 },
-          { "path": "nest/config.Y", "line": 329, "column": 1 },
-          { "path": "nest/config.Y", "line": 331, "column": 4 },
-          { "path": "nest/config.Y", "line": 340, "last": 345, "column": 1 },
-          { "path": "nest/config.Y", "line": 347, "column": 16 },
-          { "path": "proto/rpki/config.Y", "line": 63, "column": 4 },
-          { "path": "proto/rpki/config.Y", "line": 58, "column": 4 },
-          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
-          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
-        ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "port",
@@ -14276,9 +12891,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6",
@@ -14297,9 +12916,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "ipv6-sadr",
@@ -14319,9 +12942,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "vpn4",
@@ -14340,9 +12967,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "vpn6",
@@ -14361,9 +12992,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "roa4",
@@ -14382,9 +13017,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "roa6",
@@ -14403,9 +13042,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "flow4",
@@ -14424,9 +13067,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "flow6",
@@ -14445,9 +13092,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "eth",
@@ -14466,9 +13117,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "aspa",
@@ -14487,9 +13142,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "evpn",
@@ -14508,9 +13167,13 @@
           { "path": "proto/static/config.Y", "line": 67, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
-          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 },
+          { "path": "proto/static/static.c", "line": 865, "last": 870 },
+          { "path": "lib/net.h", "line": 426, "last": 427 },
+          { "path": "nest/proto.c", "line": 808, "last": 812 },
+          { "path": "lib/net.h", "line": 54 }
         ],
-        "review": "BIRD checks the channel family against the protocol and its table."
+        "review": "The protocol mask admits this family. BIRD checks the table and channel combination."
       },
       {
         "name": "check-link",
