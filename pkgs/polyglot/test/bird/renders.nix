@@ -40,6 +40,14 @@ let
     { settings.declarations = [ (routeId { IP4 = [ "192.0.2.10" ]; }) ]; }
     { settings.protocol.device.links = { }; }
   ];
+  fragment = map (token: { inherit token; });
+  splice = query [{
+    settings.splice = [{
+      before = [{ declaration = routeId { IP4 = [ "192.0.2.10" ]; }; }] ++ fragment [ "ipv6" "table" ];
+      file = "middle.conf";
+      after = fragment [ "8" ";" "}" ];
+    }];
+  }];
   invalid = exec: rejects (root.render { function.adjusted_med = adjusted_med // { inherit exec; }; });
   base = {
     router-id = "192.0.2.10";
@@ -206,6 +214,13 @@ assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_
   == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
 assert root.render { protocol.device.links = { }; } == "protocol device links { }";
 assert root.render { } == "";
+assert splice.resolved.membership.state == "unknown";
+assert lib.all (v: rejects (root.render { splice = [ v ]; })) [
+  { before = fragment [ "two tokens" ]; file = "middle.conf"; }
+  { before = fragment [ "ipv6" "table" ]; }
+  { file = "bad\";"; }
+  { file = ""; }
+];
 assert derivation.resolved.membership.state == "unknown";
 assert lib.all (v: rejects (root.render { declarations = [ v ]; })) [
   { rtrid = [ ]; }
@@ -288,6 +303,7 @@ assert lib.all invalid [
     { settings.include = lib.mkBefore [ "templates.conf" ]; }
   ];
   documents = {
+    inherit splice;
     program = inspect [ example ];
     copy = inspect [ transit6 upstream ];
     calls = inspect [{ settings = base; } policy functions];

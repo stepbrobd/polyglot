@@ -58,7 +58,7 @@ let program max_length =
   }
 ;;
 
-let project source build docs (evidence : Evidence.t) =
+let project source build docs (evidence : Evidence.t) grammar =
   let manual = Manual.lookup docs in
   let max_length = evidence.max_length in
   let identifier = Identifier { max_length } in
@@ -239,6 +239,7 @@ let project source build docs (evidence : Evidence.t) =
       [ "name", identifier; "value", uint32 ]
       [ Argument "name"; Literal " = "; Argument "value"; Literal ";" ]
   in
+  let path = Lexeme "[^\"\n]+" in
   let include_file =
     let lexer = Evidence.excerpt source Build.lexer_path in
     let origins =
@@ -276,8 +277,42 @@ let project source build docs (evidence : Evidence.t) =
         "Include at this position on its own line. Relative paths start at the including \
          file. Included declarations may change the peer set."
       "include"
-      [ "value", Quoted { allow_backslash = true; nonempty = true } ]
-      [ Literal "include "; Argument "value"; Literal ";" ]
+      [ "value", path ]
+      [ Literal "include \""; Argument "value"; Literal "\";" ]
+  in
+  let fragment =
+    let token =
+      form
+        ~origins:include_file.origins
+        "token"
+        [ "value", Terminals.fragment grammar ]
+        [ Argument "value" ]
+    in
+    { id = "fragment"
+    ; forms =
+        [ token; { declarations with name = "declaration"; cardinality = Optional } ]
+    }
+  in
+  let splice =
+    let tokens = Series { scope = fragment.id; separator = " "; terminator = "" } in
+    form
+      ~origins:include_file.origins
+      ~docs:(manual "opt-include")
+      ~cardinality:Many
+      ~review:
+        "Place individual tokens and declaration trees before and after the included \
+         file. BIRD parses the combined stream."
+      "splice"
+      [ "before", optional ~suffix:"\n" tokens
+      ; "file", path
+      ; "after", optional ~prefix:"\n" tokens
+      ]
+      [ Argument "before"
+      ; Literal "include \""
+      ; Argument "file"
+      ; Literal "\";"
+      ; Argument "after"
+      ]
   in
   let router =
     scalar
@@ -335,7 +370,7 @@ let project source build docs (evidence : Evidence.t) =
   ( program
   , [ { id = "root"
       ; forms =
-          [ include_file; router; define; declarations ]
+          [ include_file; router; define; declarations; splice ]
           @ tables
           @ devices
           @ [ fn; filter ]
@@ -347,5 +382,6 @@ let project source build docs (evidence : Evidence.t) =
       ; forms = session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
       }
     ; { id = "channel"; forms = [ table_ref; import; export ] }
+    ; fragment
     ] )
 ;;

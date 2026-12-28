@@ -67,6 +67,25 @@ let operators source =
 ;;
 
 let alt xs = "(" ^ String.concat "|" xs ^ ")"
+
+(* file boundaries lie between lexer tokens, including within a production *)
+let fragment (grammar : Schema.grammar) =
+  let classify = function
+    | _, Schema.Fixed s -> Either.Right [ s ]
+    | _, Choices xs -> Right xs
+    | _, Pattern p -> Left p
+  in
+  let patterns, literals = List.partition_map classify grammar.tokens in
+  let patterns = List.sort_uniq String.compare patterns in
+  let covered = Lexical.compile (alt patterns) in
+  let literal s =
+    if s = "" || covered s
+    then None
+    else Some (String.fold_left (fun s c -> s ^ Printf.sprintf "[%c]" c) "" s)
+  in
+  Schema.Lexeme (alt (patterns @ List.filter_map literal (List.concat literals)))
+;;
+
 let hex = "[0-9A-Fa-f]"
 let byte = hex ^ "{2}"
 let raw = "(" ^ byte ^ "){10,}"

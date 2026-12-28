@@ -210,6 +210,17 @@ let includes schema renders =
     (fun () ->
        write "templates.conf" parent;
        write "peers.conf" child;
+       write "middle.conf" "exchanges; protocol device links { scan time";
+       let splice =
+         Yojson.Safe.Util.(
+           renders |> member "documents" |> member "splice" |> member "text" |> to_string)
+       in
+       if
+         splice
+         <> lines
+              [ "router id 192.0.2.10 ; ipv6 table"; "include \"middle.conf\";"; "8 ; }" ]
+       then failwith ("unexpected BIRD include boundary: " ^ splice);
+       check true splice;
        check true prelude;
        check true (lines [ header; links; parent; peers ]);
        check false (lines [ peers; header; links; parent ]))
