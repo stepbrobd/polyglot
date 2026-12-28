@@ -5,6 +5,8 @@ let read ?major dir =
     let source = Source.create dir in
     let version = Evidence.detect_version ?major source in
     let prepared = Build.read dir source in
+    if not (Build.has_bgp prepared.rules)
+    then Source.fail "BGP is unavailable in this BIRD build";
     let manual = Manual.read ~version source in
     let program, scopes = Recipe.project source prepared manual (Evidence.read source) in
     Schema.

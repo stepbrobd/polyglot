@@ -1,3 +1,5 @@
+(ocamllex grammar)
+
 (library
  (name polyglot_bison)
- (libraries xmlm))
+ (libraries polyglot xmlm))

@@ -1,4 +1,5 @@
 open Polyglot
+open Polyglot_bison
 
 let keyword build token =
   let spelling, at = Build.keyword build token in

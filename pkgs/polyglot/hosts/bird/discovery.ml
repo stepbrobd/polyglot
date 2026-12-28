@@ -18,7 +18,7 @@ let digest text =
 ;;
 
 let signature (r : Grammar.rule) =
-  let name = String.trim (Build.describe r) in
+  let name = String.trim (Grammar.describe r) in
   match r.precedence with
   | None -> name
   | Some token -> name ^ " %prec " ^ token

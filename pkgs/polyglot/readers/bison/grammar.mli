@@ -1,0 +1,33 @@
+(** Source rules for the supported Yacc fragment with C actions. *)
+
+type rule =
+  { lhs : string
+  ; rhs : string list
+  ; precedence : string option
+  ; midrules : string list
+  ; action : string option
+  ; origin : Polyglot.Schema.origin
+  ; lines : string
+  }
+
+type t =
+  { prelude : string
+  ; rules : rule list
+  ; epilogue : string
+  }
+
+val initial_actions : string -> (int * string) list
+
+(** Yacc permits an omitted epilogue. Some assemblers always emit its delimiter. *)
+val read : ?require_epilogue:bool -> filename:string -> string -> t
+
+val describe : rule -> string
+
+(** Match one source occurrence per named production, preserving source order.
+    Reachability uses [Report.reachable] with the supplied root selection.
+    Equal rule shapes must agree on reachability. *)
+val join
+  :  ?keep:(Report.production -> bool)
+  -> Report.t
+  -> rule list
+  -> (rule * bool) list

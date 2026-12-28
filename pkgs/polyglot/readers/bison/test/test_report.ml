@@ -1,4 +1,5 @@
 open Polyglot_bison.Report
+module Grammar = Polyglot_bison.Grammar
 
 let get = function
   | Ok x -> x
@@ -25,6 +26,40 @@ let renumber xml =
       (List.assoc (number matched) reversed))
 ;;
 
+let rejects f = assert (Result.is_error (Polyglot.Source.protect f))
+
+let check_source filename text =
+  let read_source = Grammar.read ~filename in
+  let mapped = read_source ("#line 81 \"grammar.y\"\n" ^ text) in
+  let mapped = (List.hd mapped.rules).origin in
+  assert (mapped.path = "grammar.y" && mapped.line = 89);
+  let check_region (opening, closing) =
+    let prelude = [ opening; "#line 200 \"not.y\""; closing; "%%"; "command: SHOW;" ] in
+    let source = read_source (String.concat "\n" prelude) in
+    let origin = (List.hd source.rules).origin in
+    assert (origin.path = filename && origin.line = 5)
+  in
+  List.iter
+    check_region
+    [ "/*", "%% */"; "%{", "const char *s = \"%%\"; %}"; "%initial-action {", "}" ];
+  let continued =
+    {|command: SHOW { trace("first\
+second"); };|}
+  in
+  let source = read_source ("%%\n\n" ^ continued ^ "\nnext: command;\n") in
+  let command_rule = List.hd source.rules in
+  assert (command_rule.origin.line = 3 && command_rule.origin.last = 4);
+  assert (command_rule.lines = continued && (List.nth source.rules 1).origin.line = 5);
+  let empty = read_source "%%\ncommand: { emit(); } %empty; ;" in
+  assert (
+    match empty.rules with
+    | [ { action = Some "emit();"; rhs = []; _ } ] -> true
+    | _ -> false);
+  rejects (fun () -> read_source ~require_epilogue:true text);
+  rejects (fun () -> read_source "%%\ncommand: 'x'; NO_SUCH_TOKEN { bogus(); }\n");
+  rejects (fun () -> read_source "%%\ninput: %empty NUM;\n")
+;;
+
 let () =
   let report = get (read "example.xml") in
   let symbol name = List.find (fun s -> s.name = name) in
@@ -44,6 +79,27 @@ let () =
   assert (List.mem command (reachable report));
   let keep p = not (List.mem "CLI" p.rhs) in
   let config = reachable ~keep report in
+  let text = In_channel.with_open_bin report.filename In_channel.input_all in
+  check_source report.filename text;
+  let source = Grammar.read ~filename:report.filename text in
+  let joined = Grammar.join ~keep report source.rules in
+  assert (List.map snd joined = [ true; false; false; true; true; true; true; true ]);
+  let first = List.hd source.rules in
+  assert (first.origin.path = report.filename && first.origin.line = 9);
+  assert ((List.nth source.rules 2).rhs = command.rhs);
+  let empty = List.nth source.rules 3 in
+  assert (empty.origin.line = 12 && empty.rhs = []);
+  let actions = List.nth source.rules 4 in
+  assert (actions.rhs = [ "entries"; "';'"; "$@"; "NUM"; "$@"; "sum" ]);
+  assert (actions.midrules = [ "trace();"; "$<n>$ = $4;" ]);
+  let duplicate_first = List.mapi (fun i r -> if i = 1 then first else r) source.rules in
+  rejects (fun () -> Grammar.join report duplicate_first);
+  let duplicate = { command with number = List.length report.productions } in
+  rejects (fun () ->
+    Grammar.join
+      ~keep:(fun p -> p.number <> duplicate.number)
+      { report with productions = report.productions @ [ duplicate ] }
+      (List.nth source.rules 2 :: source.rules));
   assert (
     config
     = List.filter

@@ -14,7 +14,10 @@ let rejects words f =
 ;;
 
 let parse lines =
-  (Grammar.read ("%%\n#line 1 \"proto/bgp/config.Y\"\n" ^ lines ^ "\n%%")).rules
+  (Grammar.read
+     ~filename:"fixture.y"
+     ("%%\n#line 1 \"proto/bgp/config.Y\"\n" ^ lines ^ "\n%%"))
+    .rules
 ;;
 
 let table rows =
@@ -92,7 +95,7 @@ let configured () =
     "configuration only"
     [ true; false; true; true ]
     (List.map snd rules);
-  rejects [ "cf-parse.xml"; "bgp_proto" ] (fun () -> Build.join (build "OSPF") grammar);
+  rejects [ "Bison report"; "bgp_proto" ] (fun () -> Build.join (build "OSPF") grammar);
   let reordered =
     parse
       "config: conf_entries END | CLI_MARKER cli_cmd;\n\
@@ -118,7 +121,7 @@ let configured () =
          ; "bgp_proto", [ "BGP" ]
          ])
   in
-  rejects [ "cf-parse.xml"; "unused" ] (fun () -> Build.join duplicate reordered);
+  rejects [ "Bison report"; "unused" ] (fun () -> Build.join duplicate reordered);
   let static = report (root @ [ "conf_entries", [ "STATIC" ] ]) in
   let static_rules =
     Build.join
@@ -336,6 +339,12 @@ let inventory () =
   assert (field "type" (facts "NET_IP4") = `String "T_ENUM_NET_TYPE");
   assert (field "count" (facts production) = `Int 2);
   let grammar = Source.read (Source.create "fixture") Build.grammar_path in
+  let trimmed = String.trim grammar in
+  assert (String.ends_with ~suffix:"%%" trimmed);
+  write Build.grammar_path (String.sub trimmed 0 (String.length trimmed - 2));
+  rejects [ "missing epilogue delimiter" ] (fun () ->
+    Build.discover "fixture" (Source.create "fixture"));
+  write Build.grammar_path grammar;
   let replace old by text = Re.replace_string (Re.compile (Re.str old)) ~by text in
   let changed old by =
     write Build.grammar_path (replace old by grammar);

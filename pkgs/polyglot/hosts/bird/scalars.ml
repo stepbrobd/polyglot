@@ -1,4 +1,5 @@
 open Polyglot
+open Polyglot_bison
 open Schema
 
 let uint32 = [ 0L, 4294967295L ]
@@ -13,7 +14,7 @@ let definition build =
       | {|struct f_val *val = cf_eval($4, T_VOID);
      cf_define_symbol(new_config, $2, SYM_CONSTANT | val->type, val, val);|}
         ) -> rule.origin
-  | _ -> Source.fail "stale BIRD action for %s" (Build.describe rule)
+  | _ -> Source.fail "stale BIRD action for %s" (Grammar.describe rule)
 ;;
 
 let expression build (evidence : Evidence.t) =
@@ -53,7 +54,7 @@ let destination = Re.Perl.compile_pat {|BGP_CFG->([A-Za-z_][A-Za-z0-9_]*)[ \t]*=
 let assigns (rule : Grammar.rule) =
   match Re.all destination (Option.value ~default:"" rule.action) with
   | [ group ] -> Re.Group.get group 1
-  | _ -> Source.fail "expected one BIRD assignment for %s" (Build.describe rule)
+  | _ -> Source.fail "expected one BIRD assignment for %s" (Grammar.describe rule)
 ;;
 
 let direct build (rule : Grammar.rule) tokens =
@@ -65,7 +66,7 @@ let direct build (rule : Grammar.rule) tokens =
   | _ ->
     Source.fail
       "stale BIRD action for %s, expected a direct assignment of $%d to a BGP_CFG field"
-      (Build.describe rule)
+      (Grammar.describe rule)
       slot
 ;;
 
@@ -298,7 +299,7 @@ let flags build (evidence : Evidence.t) manual scalars =
         let field = Re.Group.get groups 1
         and value = Re.Group.get groups 2 in
         field, Printf.sprintf "Assign %s to %s." value field
-      | _ -> Source.fail "unknown BIRD keyword action for %s" (Build.describe rule)
+      | _ -> Source.fail "unknown BIRD keyword action for %s" (Grammar.describe rule)
     in
     form
       ~assigns

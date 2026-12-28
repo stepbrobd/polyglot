@@ -1,4 +1,5 @@
 open Polyglot
+open Polyglot_bison
 
 (* qualified keywords map to underscores in the upstream enum names *)
 let alternatives build lhs ~symbol =
@@ -73,7 +74,7 @@ rt_new_table(cf_get_symbol(c, "master6"), NET_IP6);|}
       check
         {|c->def_tables[NET_IP4] = cf_implicit_symbol(c, "master4", SYM_TABLE, table, NULL);
 c->def_tables[NET_IP6] = cf_implicit_symbol(c, "master6", SYM_TABLE, table, NULL);|}
-    | _ -> Source.fail "unreviewed table lookup in %s" (Build.describe ref_rule)
+    | _ -> Source.fail "unreviewed table lookup in %s" (Grammar.describe ref_rule)
   in
   [ Build.rule
       build

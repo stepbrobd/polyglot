@@ -1,4 +1,5 @@
 open Polyglot
+open Polyglot_bison
 open Schema
 
 let uint32 = Integer Scalars.uint32
@@ -323,7 +324,7 @@ let exclusions (build : Build.t) scopes =
   let add (entries, counts) ((r : Grammar.rule), active) =
     let origin = r.origin in
     let exclude scope reason =
-      { scope; name = Build.describe r; reason; origin; count = 1 } :: entries, counts
+      { scope; name = Grammar.describe r; reason; origin; count = 1 } :: entries, counts
     in
     let count reason =
       let key = reason ^ " in " ^ origin.path in

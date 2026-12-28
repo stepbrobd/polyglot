@@ -6,5 +6,5 @@
 
 (test
  (name test_report)
- (libraries polyglot_bison re)
- (deps example.xml))
+ (libraries polyglot polyglot_bison re)
+ (deps example.xml example.y))
