@@ -61,7 +61,9 @@ let compile ~check ~starts grammar : renderer =
     | Fixed s ->
       if not (valid s) then Source.fail "invalid fixed token %S" name;
       None
-    | Pattern pattern -> Some (Lexical.compile ~witness:true pattern)
+    | Pattern pattern ->
+      if not (valid pattern) then Source.fail "invalid token pattern %S" name;
+      Some (Lexical.compile ~witness:true pattern)
     | Choices choices ->
       let words = Names.of_list choices in
       if

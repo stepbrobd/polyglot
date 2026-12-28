@@ -94,6 +94,8 @@ let invalid () =
     ; { grammar with tokens = List.remove_assoc "UNIT" tokens }
     ; { grammar with tokens = ("OTHER", Pattern ".*") :: tokens }
     ; pattern "$a"
+    ; pattern "x|\000"
+    ; pattern "x|\255"
     ; { grammar with tokens = ("OTHER", Fixed "unused") :: tokens }
     ; { grammar with rules = [ "stmts", [] ] }
     ; { grammar with rules = [ "stmts", [ statement; statement; production [] ] ] }
