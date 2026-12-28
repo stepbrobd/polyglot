@@ -20764,7 +20764,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4738, "last": 4742 }
         },
-        "review": "BIRD accepts at most one device declaration, including templates."
+        "review": "BIRD accepts this declaration without a name and allocates one such as `device1`. Named declarations use their name as the key, so this one is kept apart. Prefer a name, which takes the same settings and does not change when another declaration is added. BIRD accepts at most one device declaration, including templates."
       },
       {
         "name": "anonymous-protocol-device",
@@ -20797,7 +20797,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 4738, "last": 4742 }
         },
-        "review": "BIRD accepts at most one device declaration, including templates."
+        "review": "BIRD accepts this declaration without a name and allocates one such as `device1`. Named declarations use their name as the key, so this one is kept apart. Prefer a name, which takes the same settings and does not change when another declaration is added. BIRD accepts at most one device declaration, including templates."
       },
       {
         "name": "anonymous-template-bgp",
@@ -20864,7 +20864,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
         },
-        "review": "Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
+        "review": "BIRD accepts this declaration without a name and allocates one such as `bgp1`. Named declarations use their name as the key, so this one is kept apart. Prefer a name, which takes the same settings and does not change when another declaration is added. Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
       },
       {
         "name": "anonymous-protocol-bgp",
@@ -20931,7 +20931,7 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
         },
-        "review": "Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
+        "review": "BIRD accepts this declaration without a name and allocates one such as `bgp1`. Named declarations use their name as the key, so this one is kept apart. Prefer a name, which takes the same settings and does not change when another declaration is added. Copy a BGP protocol or template before applying the body. References to generated names need an explicit declaration order. Protocols include the results of BIRD postconfiguration."
       }
     ],
     "rpki": [

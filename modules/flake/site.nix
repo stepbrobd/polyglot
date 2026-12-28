@@ -37,10 +37,14 @@ in
           releases = builtins.filter (other: other.name == profile.name && other.title != profile.title)
             (builtins.attrValues documented);
           missing = builtins.filter (other: !other.types ? ${option.name}) releases;
+          # an option below a declaration without a name
+          unnamed = builtins.match "(.*[.]settings)[.]anonymous[.]([a-z]+[.][a-z]+)([.][*])?([.].*)" option.name;
+          named = "${builtins.elemAt unnamed 0}.${builtins.elemAt unnamed 1}.<name>${builtins.elemAt unnamed 3}";
           changed = builtins.filter (other: other.types.${option.name} or option.type != option.type) releases;
         in
         option // {
           description = lib.concatMapStrings (other: "**Not in ${other.title}.**\n\n") missing
+          + lib.optionalString (unnamed != null) "For a declaration without a name. Otherwise use `${named}`.\n\n"
           + option.description
           + lib.concatMapStrings (other: "\n\nType in ${other.title}: `${other.types.${option.name}}`") changed;
           # the description links to the source of the host

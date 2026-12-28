@@ -231,6 +231,18 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       let class_, class_word = keyword token in
       let name = (if named then "" else "anonymous-") ^ class_ ^ "-" ^ id in
       let binding, parent = name_rule build named in
+      let review =
+        if named
+        then review
+        else
+          Printf.sprintf
+            "BIRD accepts this declaration without a name and allocates one such as \
+             `%s1`. Named declarations use their name as the key, so this one is kept \
+             apart. Prefer a name, which takes the same settings and does not change \
+             when another declaration is added. %s"
+            word
+            review
+      in
       let origins =
         [ rule "conf" "proto" ~action:"proto_postconfig();"
         ; rule "proto_start" token ~action
