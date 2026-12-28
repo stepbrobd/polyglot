@@ -5,67 +5,50 @@ let
   stock = options.services.caddy;
   api = scope: runtime { inherit lib schema scope; service = true; };
   root = api "root";
+  global = api "global";
   input = cfg.caddyfile;
-  globals = (api "global").fromMerged (input.global or null);
+  globals = global.fromMerged (input.global or null);
   sites = root.fromMerged (if input == null then null else input // { global = null; });
-  active = cfg.enable && (sites.text != "" || globals.text != "");
-  global = globals.declared;
-  portConflict = key: option:
-    global ? ${key} && cfg.${option} != null &&
-    (cfg.${option} != stock.${option}.default || (cfg.openFirewall && global.${key} != cfg.${option}));
-  overlaps =
-    (cfg.email != null && global ? email)
-    || (cfg.acmeCA != null && global ? acme_ca)
-    || portConflict "http_port" "httpPort"
-    || portConflict "https_port" "httpsPort";
-  first = field:
-    let args = field.args or [ ]; in
-    if args == [ ] then "" else lib.removeSuffix "\"" (lib.removePrefix "\"" (builtins.head args));
-  defaultLog = lib.any (log: builtins.elem (first log) [ "" "default" ]) (global.log or [ ]);
+  declared = lib.defaultTo { } globals.declared;
+
+  # the ports of the service also open the firewall
+  ports = { http_port = "httpPort"; https_port = "httpsPort"; };
+  changed = lib.filterAttrs (_: name: !builtins.elem cfg.${name} [ null stock.${name}.default ]) ports;
+  opened = if cfg.openFirewall then lib.filterAttrs (_: name: cfg.${name} != null) ports else changed;
+  mismatched = builtins.attrNames (lib.filterAttrs (key: name: declared ? ${key} && declared.${key} != cfg.${name}) opened);
+  missing = lib.filterAttrs (key: _: !declared ? ${key}) changed;
+
+  # the stock module defines globalConfig itself
+  extended = builtins.length stock.globalConfig.definitions != 1
+    || stock.globalConfig.highestPrio < lib.modules.defaultOverridePriority;
   addresses = lib.concatMap (host: [ host.hostName ] ++ host.serverAliases) (builtins.attrValues cfg.virtualHosts);
-  duplicate = lib.any (name: sites.declared ? site.${name}) addresses;
+  repeated = builtins.filter (name: sites.declared ? site.${name}) addresses;
+  check =
+    assert !extended || throw "services.caddy.caddyfile.global replaces services.caddy.globalConfig";
+    assert mismatched == [ ]
+      || throw "services.caddy.caddyfile.global.${builtins.head mismatched} differs from services.caddy.${ports.${builtins.head mismatched}}";
+    assert repeated == [ ] || throw "services.caddy.caddyfile.site repeats the virtual host ${builtins.head repeated}";
+    assert !cfg.resume || throw "services.caddy.resume can bypass the settings";
+    assert !cfg.enableReload || !builtins.elem (declared.admin.args or null) [ [ "off" ] [ ''"off"'' ] ]
+      || throw "Set services.caddy.enableReload to false when disabling the admin API";
+    root.owns stock [ "settings" "configFile" "extraConfig" "email" "acmeCA" "logFormat" ];
+  replace = change: lib.mkOption { apply = value: if input == null then value else change value; };
 in
 assert schema.host.name == "caddy" && schema.root == "root";
 {
   options.services.caddy = {
     caddyfile = root.settings // {
-      description = root.settings.description + ''
+      description = root.settings.description + "\n\n" + ''
+        These settings are the Caddyfile, apart from the `virtualHosts` of the service, which follow them because other modules declare their sites there. The options for JSON settings, another file, global or extra text, the email address, the ACME CA and the default logger cannot be set as well.
 
-        Configure Caddyfile globals and named sites. The stock module supplies the
-        default logger and appends its virtual hosts. Caddy sorts handlers outside routes.
-        Global options follow raw globalConfig. Use the stock httpPort and httpsPort
-        when openFirewall manages those ports. Use logFormat for the default logger.
-        Keep secrets outside the Nix store.
+        The stock module limits the default logger to errors. With these settings it keeps the level of Caddy unless `global.log` changes it. The file contains `httpPort` and `httpsPort` when they differ from their defaults and `global` does not set them.
+
+        Caddy sorts handlers outside routes. Keep secrets out of the Nix store.
       '';
     };
-    globalConfig = lib.mkOption {
-      apply = raw:
-        if !active || globals.text == "" then raw
-        else if overlaps then throw "Use the services.caddy option for stock email, ACME or managed ports"
-        else if defaultLog then throw "Use services.caddy.logFormat to configure the default logger"
-        else if cfg.enableReload && first (global.admin or { }) == "off"
-        then throw "Set services.caddy.enableReload to false when disabling the admin API"
-        else raw + "\n" + globals.text;
-    };
-    extraConfig = lib.mkOption {
-      apply = raw:
-        if !active || sites.text == "" then raw
-        else if raw != "" then throw "services.caddy.extraConfig conflicts with caddyfile.site"
-        else if duplicate then throw "services.caddy.caddyfile.site repeats a virtual host address"
-        else sites.text;
-    };
-    configFile = lib.mkOption {
-      apply = file:
-        if !active then file
-        else if cfg.settings != { } then throw "services.caddy.settings selects JSON instead of the Caddyfile"
-        else if cfg.resume then throw "services.caddy.resume can bypass the generated Caddyfile"
-        else if file != stock.configFile.default then throw "services.caddy.configFile would discard the generated Caddyfile"
-        else file;
-    };
-    adapter = lib.mkOption {
-      apply = adapter:
-        if active && adapter != "caddyfile" then throw "services.caddy.caddyfile requires the Caddyfile adapter"
-        else adapter;
-    };
+    globalConfig = replace (_: global.render (lib.mapAttrs (_: name: cfg.${name}) missing) + "\n" + globals.text);
+    extraConfig = replace (_: sites.text);
+    configFile = replace check;
+    adapter = replace (name: if name == "caddyfile" then name else throw "services.caddy.caddyfile requires the Caddyfile adapter");
   };
 }

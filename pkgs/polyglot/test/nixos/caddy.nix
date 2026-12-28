@@ -1,4 +1,4 @@
-{ lib, eval, rejects, documents, ... }:
+{ lib, eval, evalOnly, rejects, documents, ... }:
 let
   edge = (import ../../../../examples/caddy/edge.nix).services.caddy;
   early.caddyfile.site."http://edge.example.test" = lib.mkBefore [
@@ -7,55 +7,53 @@ let
   traditional.virtualHosts."http://static.example.test".extraConfig = "respond 204";
   sys = eval [ edge traditional early ];
   cfg = sys.config.services.caddy;
-  settings = defs: (eval defs).config.services.caddy;
-  site = [{ respond.args = [ "200" ]; }];
+  settings = defs: (evalOnly "services/web-servers/caddy" defs).config.services.caddy;
+  file = defs: let s = settings defs; in [ (toString s.configFile) s.globalConfig s.extraConfig s.adapter ];
   conflicts = [
     { settings.apps.http = { }; }
     { configFile = "/etc/caddy/alternate"; }
-    { extraConfig = "http://localhost"; }
+    { extraConfig = ""; }
+    { globalConfig = "debug"; }
+    { globalConfig = lib.mkForce ""; }
+    { logFormat = "level INFO"; }
+    { email = "a@example.test"; }
+    { acmeCA = null; }
     { adapter = null; }
     { adapter = "json"; }
     { resume = true; }
-    { email = "a@example.test"; caddyfile.global.email = "b@example.test"; }
     { httpPort = 8081; caddyfile.global.http_port = 8080; }
     { httpsPort = 444; caddyfile.global.https_port = 8443; }
     { openFirewall = true; caddyfile.global.https_port = 8443; }
     { openFirewall = true; caddyfile.global.http_port = 8080; }
-    { caddyfile.global.log = [{ block = [ ]; }]; }
-    { caddyfile.global.log = [{ args = [ "\"default\"" ]; }]; }
     { caddyfile.global.admin.args = [ "\"off\"" ]; }
     { caddyfile.global.admin.args = [ "off" ]; }
     { virtualHosts."http://edge.example.test" = { }; }
     { virtualHosts.alt.hostName = "http://edge.example.test"; }
     { virtualHosts.alt.serverAliases = [ "http://edge.example.test" ]; }
   ];
-  rejectsOverride = other:
-    let s = settings [ edge other ]; in
-    rejects [ (toString s.configFile) s.globalConfig s.extraConfig s.adapter ];
-  raw = settings [{ extraConfig = "localhost"; }];
-  json = settings [{ settings.apps.http = { }; }];
-  off = settings [ edge { enable = lib.mkForce false; extraConfig = "localhost"; } ];
-  custom = settings [
-    edge
-    {
-      enableReload = false;
-      openFirewall = true;
-      httpPort = null;
-      caddyfile.global = {
-        http_port = 8080;
-        log = [{ args = [ "events" ]; }];
-        admin.args = [ "off" ];
-      };
-    }
+  accepted = [
+    { }
+    { adapter = "caddyfile"; resume = false; }
+    { openFirewall = true; caddyfile.global.http_port = 80; }
+    { openFirewall = true; httpPort = null; caddyfile.global.http_port = 8080; }
+    { openFirewall = true; httpPort = 8080; caddyfile.global.http_port = 8080; }
+    { enableReload = false; caddyfile.global.admin.args = [ "off" ]; }
   ];
-  mixed = settings [{ caddyfile.site."http://static.example.test" = site; email = "a@example.test"; }];
+  # the stock module writes these lines only from its own options
+  raw = settings [{ extraConfig = "localhost"; email = "a@example.test"; }];
+  json = settings [{ settings.apps.http = { }; }];
+  global = defs: lib.trim (settings defs).globalConfig;
 in
-assert lib.all rejectsOverride conflicts;
-assert off.extraConfig == "localhost" && raw.extraConfig == "localhost";
+assert lib.all (other: rejects (file [ edge other ])) conflicts;
+assert lib.all (other: !rejects (file [ edge other ])) accepted;
+# without settings the stock module keeps its file
+assert raw.extraConfig == "localhost" && lib.hasInfix "email a@example.test" raw.globalConfig;
 assert json.adapter == null && lib.hasSuffix "caddy.json" (toString json.configFile);
-assert lib.hasInfix "log events" custom.globalConfig && lib.hasInfix "admin off" custom.globalConfig;
+# the settings own the global options, and the ports of the service reach the file
+assert global [{ caddyfile = { }; }] == "" && global [{ caddyfile.global.email = "a@example.test"; }] == "email a@example.test";
+assert global [{ httpPort = 8080; httpsPort = 8443; caddyfile.global.https_port = 8443; }] == "http_port 8080\nhttps_port 8443";
+assert global [{ caddyfile.global.log = [{ block = [{ name = "level"; args = [ "INFO" ]; }]; }]; }] == "log {\nlevel INFO\n}";
 assert cfg.adapter == "caddyfile";
-assert lib.hasInfix "email a@example.test" mixed.globalConfig;
 assert cfg.extraConfig == (settings [ early edge ]).extraConfig;
 assert documents sys "global.grace_period" "global.grace_period" "httpcaddyfile/options.go";
 assert documents sys "site.<name>.*.route" "directive.route" "httpcaddyfile/builtins.go";
@@ -65,6 +63,7 @@ assert documents sys "site.<name>.*.route" "directive.route" "httpcaddyfile/buil
     caddy adapt --config ${cfg.configFile} --adapter caddyfile > "$out"
     jq -e '
       .apps.http.grace_period == 10000000000 and
+      (.logging.logs.default | has("level") | not) and
       .apps.http.servers.srv0.protocols == ["h1","h2"] and
       ([.. | objects | .host? // empty | .[]] | sort == ["edge.example.test","static.example.test"]) and
       any(.. | objects; .body? == "service ready") and
