@@ -66,6 +66,9 @@ jq -e '
   .options["bgp.allow-local-as"].args[0].ranges == [[0,2147483646]] and
   .options["bgp.error-wait-time"].origins[0].path == "proto/bgp/config.Y" and
   .options["root.function"].origins[0].path == "filter/config.Y" and
+  .options["root.template-bgp"].origins[0].path == "proto/bgp/config.Y" and
+  all(.options[] | select(.scope == "root" and (.name | test("^(anonymous-)?(template|protocol)-")));
+    (.origins[0].path | endswith(".Y"))) and
   .program.attributes.bgp_med == {optional:true, writable:true} and
   .options["bgp.disabled"].assigns == "disabled" and
   .options["bgp.disabled"].docs.relation == "direct" and
@@ -146,6 +149,13 @@ withoutQuery switch '(.scopes.bgp[] | select(.name == "disabled")).args[0] += {y
 withoutQuery spelling '(.scopes.bgp[] | select(.name == "disabled")).emit[0] = "passive "'
 withoutQuery neighbor '(.scopes.bgp[] | select(.name == "neighbor")).args[1].optional.prefix = " as "'
 withoutQuery unexpected '(.scopes.bgp[] | select(.name == "passive")).assigns = "disabled"'
+withoutQuery remote '(.scopes.bgp[] | select(.name == "passive")).assigns = "remote_as"'
+withoutQuery template '(.scopes.root[] | select(.name == "protocol-bgp")).emit[0] = "template bgp"'
+withoutQuery parent '(.scopes.root[] | select(.name == "anonymous-template-bgp")).args[0].optional.prefix = " "'
+withoutQuery constant '(.scopes.root[] | select(.name == "define")).emit[4] = " + 1;"'
+invalidPlan '(.scopes.bgp[] | select(.name == "neighbor")).cardinality = "many"' \
+  'expected a single BIRD setting at bgp.neighbor'
+expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema invalid.json --values empty.json
 
 jq '.scopes.channel[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
 expectFailure 'filter reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"

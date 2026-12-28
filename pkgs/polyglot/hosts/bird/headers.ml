@@ -148,6 +148,25 @@ let copy_evidence source =
   ]
 ;;
 
+let layout ~named ~from ~id ~prefix ~scope =
+  let args = [ "body", Block scope ] in
+  let body = [ Literal " {\n"; Argument "body"; Literal "\n}" ] in
+  let args, body =
+    match from with
+    | None -> args, body
+    | Some word ->
+      let targets = [ "root.template-" ^ id; "root.protocol-" ^ id ] in
+      let arg = optional ~prefix:(" " ^ word ^ " ") (Symbol targets) in
+      ("from", arg) :: args, Argument "from" :: body
+  in
+  if named
+  then
+    ( Some "name"
+    , ("name", Identifier) :: args
+    , Literal prefix :: Literal " " :: Argument "name" :: body )
+  else None, args, Literal prefix :: body
+;;
+
 let derive source build (evidence : Evidence.t) ~manual ~root =
   let rule = Build.rule build in
   let keyword = Build.keyword build in
@@ -212,53 +231,49 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       let name = (if named then "" else "anonymous-") ^ class_ ^ "-" ^ id in
       let binding, parent = name_rule build named in
       let origins =
-        proto.origins
-        @ [ rule "conf" "proto" ~action:"proto_postconfig();"
-          ; rule "proto_start" token ~action
-          ; binding
-          ; class_word
-          ]
+        [ rule "conf" "proto" ~action:"proto_postconfig();"
+        ; rule "proto_start" token ~action
+        ; binding
+        ; class_word
+        ]
         @ extra
         @ evidence.word
         @ root
       in
-      let args, body, origins =
-        let args = [ "body", Block (List.find (fun b -> key b = key proto) bodies).id ] in
-        let body = [ Literal " {\n"; Argument "body"; Literal "\n}" ] in
+      let origins =
         match inherited with
-        | None -> args, body, origins
+        | None -> origins
         | Some hooks ->
-          let targets = [ "root.template-" ^ id; "root.protocol-" ^ id ] in
-          let item = Symbol targets in
-          let arg = optional ~prefix:(" " ^ from ^ " ") item in
           let bounds = if named then [] else evidence.bounds in
-          ( ("from", arg) :: args
-          , Argument "from" :: body
-          , (parent () :: spelling :: hooks) @ bounds @ origins )
+          (parent () :: spelling :: hooks) @ bounds @ origins
       in
-      let identity, args, body, origins =
+      let origins =
         if named
-        then
-          ( Some "name"
-          , ("name", Identifier) :: args
-          , Literal " " :: Argument "name" :: body
-          , (rule "symbol" "CF_SYM_UNDEFINED" :: evidence.bounds) @ origins )
+        then (rule "symbol" "CF_SYM_UNDEFINED" :: evidence.bounds) @ origins
         else (
           let file = if id = "device" then "sysdep/unix/krt.c" else "proto/bgp/bgp.c" in
           let pattern =
             Evidence.excerpt source file (Printf.sprintf {|.template = "%s%%d",|} word)
           in
-          None, args, body, generated_name :: pattern :: origins)
+          generated_name :: pattern :: origins)
+      in
+      let identity, args, emit =
+        layout
+          ~named
+          ~id
+          ~from:(Option.map (Fun.const from) inherited)
+          ~prefix:(String.concat " " (class_ :: proto.words))
+          ~scope:(List.find (fun b -> key b = key proto) bodies).id
       in
       form
         ?identity
         ~cardinality
-        ~origins
+        ~origins:(proto.origins @ origins)
         ~review
         ~docs
         name
         args
-        (Literal (String.concat " " (class_ :: proto.words)) :: body)
+        emit
     in
     let variants named = List.map (header named) [ Template; Protocol ] in
     match id with

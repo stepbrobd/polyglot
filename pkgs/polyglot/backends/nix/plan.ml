@@ -249,7 +249,10 @@ let check_scheduler schema =
     f.args
   in
   let channel = "channel" in
-  if bgp then slot (require "bgp" "ipv4") "value" (Block channel);
+  if bgp
+  then (
+    ignore (single "bgp" "neighbor");
+    slot (require "bgp" "ipv4") "value" (Block channel));
   let check_channel id (f : form) =
     if
       List.exists

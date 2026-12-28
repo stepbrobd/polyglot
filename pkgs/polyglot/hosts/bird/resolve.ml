@@ -6,6 +6,44 @@ open Polyglot_extracted.Resolution
 let supported schema =
   let open Schema in
   let data = data schema in
+  let find (scope : scope) name =
+    List.find_opt (fun (f : form) -> f.name = name) scope.forms
+  in
+  let declarations (scope : scope) =
+    let matches name (identity, args, emit) =
+      match find scope name with
+      | None -> false
+      | Some f ->
+        f.cardinality = Many
+        && f.assigns = None
+        && (f.identity, f.args, f.emit) = (identity, args, emit)
+    in
+    let header named kind =
+      let name = (if named then "" else "anonymous-") ^ kind ^ "-bgp" in
+      matches
+        name
+        (Headers.layout
+           ~named
+           ~from:(Some "from")
+           ~id:"bgp"
+           ~prefix:(kind ^ " bgp")
+           ~scope:"bgp")
+    in
+    scope.id = "root"
+    && List.for_all
+         (fun kind -> header true kind && header false kind)
+         [ "template"; "protocol" ]
+    && matches
+         "define"
+         ( Some "name"
+         , [ "name", Identifier; "value", Integer Scalars.uint32 ]
+         , [ Literal "define "
+           ; Argument "name"
+           ; Literal " = "
+           ; Argument "value"
+           ; Literal ";"
+           ] )
+  in
   let slot kind field names = List.map (fun name -> name, (field, kind)) names in
   let writes =
     slot `Address "local_ip" [ "source-address"; "local-address" ]
@@ -43,7 +81,9 @@ let supported schema =
     in
     match f.args with
     | [ ("address", addr); ("port", port); ("as", asn); ("peer-type", mode) ] ->
-      addr = optional ~prefix:" " (address ())
+      f.cardinality = Optional
+      && f.identity = None
+      && addr = optional ~prefix:" " (address ())
       && number " port " port
       && number " as " asn
       && mode = optional ~prefix:" " (Enum [ "internal"; "external" ])
@@ -54,7 +94,7 @@ let supported schema =
     | _ -> false
   in
   let accepts (scope : scope) =
-    let find name = List.find_opt (fun (f : form) -> f.name = name) scope.forms in
+    let find = find scope in
     let matches (name, (dest, kind)) =
       match find name with
       | Some f -> f.assigns = Some dest && input f = kind && f.emit = spelling name kind
@@ -62,6 +102,7 @@ let supported schema =
     in
     let other (f : form) =
       match f.assigns with
+      | Some ("remote_as" | "remote_ip" | "remote_port" | "peer_type") -> false
       | Some key when List.exists (fun (_, (dest, _)) -> key = dest) writes ->
         List.mem_assoc f.name writes
       | _ -> true
@@ -78,7 +119,10 @@ let supported schema =
       -> true
     | _ -> false
   in
-  data.language = "bird" && data.root = "root" && List.exists accepts data.scopes
+  data.language = "bird"
+  && data.root = "root"
+  && List.exists declarations data.scopes
+  && List.exists accepts data.scopes
 ;;
 
 type origin =

@@ -68,7 +68,7 @@ let headers source build =
       rules build block |> List.filter_map opening |> Build.unique (block ^ " opening")
     in
     let start = rules build start |> Build.unique start in
-    let origins = checked build proto :: checked build start :: origins in
+    let origins = checked build start :: checked build proto :: origins in
     let variant action origins tokens =
       if tokens = [] then Source.fail "empty BIRD protocol variant in %s" start.lhs;
       let words, spellings = List.split (List.map (Build.keyword build) tokens) in
@@ -77,7 +77,7 @@ let headers source build =
       ; sequence
       ; network = initial_network start action
       ; origins =
-          Registration.allocation source (List.hd words) start @ origins @ spellings
+          origins @ Registration.allocation source (List.hd words) start @ spellings
       }
     in
     match start.rhs, inner_name with
