@@ -19,12 +19,14 @@ type descriptor =
   ; codec : codec
   }
 
+val unavailable : descriptor -> string option
+
 type configured =
   { version : string
   ; scopes : Export.scope list
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
-  ; registrations : ((string * string) * Inventory.entry) list Lazy.t
+  ; registrations : ((string * string) * descriptor * Inventory.entry) list Lazy.t
   ; unexported : (string * string * string) list
   }
 

@@ -22,6 +22,15 @@ jq -e '
   names("options"; "build-disabled") == ["geoip-directory", "lmdb-mapsize"]
 ' "$out/evidence.json"
 
+jq -e '
+  def forms($scope; $name):
+    .alternatives[] | select(.scope == $scope and .name == $name) | .facts.projection.forms;
+  def zones($scope):
+    [.trace[] | select(.scope == $scope and .identity == "name" and (.name | startswith("zone-"))) | .id] | sort;
+  forms("named";"zone") == zones("named") and forms("view";"zone") == zones("view") and
+  forms("view";"zone-statistics") == ["view.zone-statistics"]
+' "$out/inventory.json"
+
 # exercise both directions of the build discrepancy and one hidden top-level form
 echo 'primaries upstreams { 192.0.2.1; }; options { dnstap-identity "edge"; };' > "$TMPDIR/enabled.conf"
 named-checkconf -p "$TMPDIR/enabled.conf" > "$TMPDIR/normalized"

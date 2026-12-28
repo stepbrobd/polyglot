@@ -104,7 +104,8 @@ let snapshot value =
         name
         (List.remove_assoc "origins" fields)
     in
-    let entries = List.map row (Json.fields "trace" (get "trace")) in
+    let traces = Json.fields "trace" (get "trace") in
+    let entries = List.map row traces in
     let exclusion value =
       let fields = Json.fields "exclusion" value in
       let arg = Json.get "exclusion" fields in
@@ -119,7 +120,9 @@ let snapshot value =
     let cases =
       match List.assoc_opt "alternatives" fields with
       | None -> []
-      | Some values -> List.map Inventory.decode_entry (Json.list "alternatives" values)
+      | Some values ->
+        let known id = List.mem_assoc id traces in
+        List.map (Inventory.decode_projection ~known) (Json.list "alternatives" values)
     in
     let header =
       let metadata =

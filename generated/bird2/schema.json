@@ -8317,7 +8317,7 @@
     },
     {
       "scope": "bgp",
-      "name": "bool -> ",
+      "name": "bool ->",
       "reason": "outside supported scalar alternatives",
       "origin": {
         "path": "conf/confbase.Y",
@@ -8449,7 +8449,7 @@
     },
     {
       "scope": "bgp",
-      "name": "proto_item -> ",
+      "name": "proto_item ->",
       "reason": "outside recipe",
       "origin": {
         "path": "nest/config.Y",

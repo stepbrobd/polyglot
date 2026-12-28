@@ -34,35 +34,32 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
      @ [ Literal "\n};" ])
 ;;
 
-let alternatives scopes excluded registrations =
+let alternatives zones scopes excluded registrations =
   let open Schema in
   let forms scope =
     let s = List.find (fun s -> s.id = scope) scopes in
     List.map (fun (f : form) -> f.name, form_id s f) s.forms
   in
-  let account ((scope, name), entry) =
+  let account ((scope, name), desc, entry) =
     let declarations label =
       [ "named"; "view" ] |> List.filter_map (fun s -> List.assoc_opt label (forms s))
     in
-    let ids =
-      match scope, name with
-      | ("named" | "view"), "zone" ->
-        forms scope
-        |> List.filter_map (fun (k, v) ->
-          if String.starts_with ~prefix:"zone-" k then Some v else None)
-      | "zone.in-view", "in-view" -> declarations "zone-in-view"
-      | _, "type" when String.starts_with ~prefix:"zone." scope ->
-        declarations ("zone-" ^ String.sub scope 5 (String.length scope - 5))
-      | _ -> Option.to_list (List.assoc_opt name (forms scope))
-    in
-    let state =
-      if ids <> []
-      then Inventory.Constructor ids
-      else (
-        match List.find_opt (fun e -> (e.scope, e.name) = (scope, name)) excluded with
-        | None -> Source.fail "unaccounted BIND registration %s.%s" scope name
-        | Some { reason = ("ancient" | "not configured") as why; _ } -> Outside why
-        | Some e -> Gap e.reason)
+    let local = forms scope in
+    let state : Inventory.projection =
+      match Discovery.unavailable desc, List.assoc_opt name local with
+      | Some _, Some _ -> Source.fail "unavailable BIND constructor %s.%s" scope name
+      | Some why, None -> Outside why
+      | None, Some id -> Constructor [ id ]
+      | None, None when name = "zone" && List.mem scope [ "named"; "view" ] ->
+        Constructor
+          (List.filter_map (fun (f : form) -> List.assoc_opt f.name local) zones)
+      | None, None ->
+        (match List.find_opt (fun e -> (e.scope, e.name) = (scope, name)) excluded with
+         | None -> Source.fail "unaccounted BIND registration %s.%s" scope name
+         | Some { reason = "scope discriminator"; _ } ->
+           Constructor
+             (declarations ("zone-" ^ String.sub scope 5 (String.length scope - 5)))
+         | Some e -> Gap e.reason)
     in
     Inventory.project entry state
   in
@@ -143,5 +140,5 @@ let read ~descriptors root =
         ; scopes
         ; excluded
         }
-    , lazy (alternatives scopes excluded registrations) ))
+    , lazy (alternatives zones scopes excluded registrations) ))
 ;;

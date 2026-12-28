@@ -113,6 +113,11 @@ let alternatives () =
     let cases = lazy [ Inventory.project branch state ] in
     Index.inventory ~cases plan s |> Index.snapshot |> ok
   in
+  let cases = lazy [ Inventory.project branch (Constructor [ "root.removed" ]) ] in
+  Alcotest.(check bool)
+    "dangling constructor"
+    true
+    (Result.is_error (Index.snapshot (Index.inventory ~cases plan s)));
   let before = inspect (Gap "unknown shape") in
   let after = inspect (Cited [ "root.router-id" ]) in
   let diff = ok (Inventory.diff before after) in

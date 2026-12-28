@@ -318,12 +318,20 @@ let entry
     [ "export", export; "descriptor", native; "discrepancy", discrepancy ]
 ;;
 
+let unavailable descriptor =
+  if List.mem "ancient" descriptor.flags
+  then Some "ancient"
+  else if List.mem "notconfigured" descriptor.flags
+  then Some "not configured"
+  else None
+;;
+
 type configured =
   { version : string
   ; scopes : Export.scope list
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
-  ; registrations : ((string * string) * Inventory.entry) list Lazy.t
+  ; registrations : ((string * string) * descriptor * Inventory.entry) list Lazy.t
   ; unexported : (string * string * string) list
   }
 
@@ -355,15 +363,18 @@ let configured source json =
       (function
         | (id, name), (None, Some d, _) ->
           let reason =
-            if List.mem "ancient" d.descriptor.flags
-            then "ancient"
-            else "hidden registration"
+            Option.value ~default:"hidden registration" (unavailable d.descriptor)
           in
           Some (id, name, reason)
         | _ -> None)
       clauses
   in
-  let registrations = lazy (List.map (fun ((id, _) as row) -> id, entry row) clauses) in
+  let register ((id, (_, native, _)) as row) =
+    match native with
+    | Some d -> id, d.descriptor, entry row
+    | None -> Source.fail "missing configured descriptor for %s.%s" (fst id) (snd id)
+  in
+  let registrations = lazy (List.map register clauses) in
   { version; scopes; rows; headers; unexported; registrations }
 ;;
 

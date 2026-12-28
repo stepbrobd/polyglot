@@ -322,10 +322,11 @@ let exclusions (build : Build.t) scopes =
   in
   (* cited rules may still have unsupported alternatives *)
   let module Counts = Map.Make (String) in
-  let add (entries, counts) ((r : Grammar.rule), active) =
+  let add (entries, counts) ({ Grammar.rule = r; active; _ } as alt) =
     let origin = Build.production_origin build.sources r in
     let exclude scope reason =
-      { scope; name = Grammar.describe r; reason; origin; count = 1 } :: entries, counts
+      ( { scope; name = Grammar.signature alt; reason; origin; count = 1 } :: entries
+      , counts )
     in
     let count reason =
       let key = reason ^ " in " ^ origin.path in
@@ -354,7 +355,9 @@ let exclusions (build : Build.t) scopes =
         exclude "channel" "outside recipe"
       | _ -> count "grammar awaiting classification")
   in
-  let entries, counts = List.fold_left add ([], Counts.empty) build.rules in
+  let entries, counts =
+    List.fold_left add ([], Counts.empty) (Grammar.alternatives build.rules)
+  in
   let summaries =
     Counts.bindings counts
     |> List.map (fun (name, (count, origin, reason)) ->

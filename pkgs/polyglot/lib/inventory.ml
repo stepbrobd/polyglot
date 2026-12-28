@@ -187,6 +187,29 @@ let decode_entry v =
     (Json.fields "facts" (f "facts"))
 ;;
 
+let decode_projection ~known v =
+  let e = decode_entry v in
+  let fields = Json.fields e.name e.facts in
+  let projection = Json.get e.name fields "projection" |> Json.fields e.name in
+  let get = Json.get e.name projection in
+  let forms = Json.list e.name (get "forms") |> List.map (Json.string e.name) in
+  List.iter
+    (fun id -> if not (known id) then Source.fail "%s cites missing form %s" e.name id)
+    forms;
+  let reason () = label "reason" (Json.string e.name (get "reason")) in
+  let status =
+    match get "status" with
+    | `String "constructor" -> Constructor forms
+    | `String "cited" -> Cited forms
+    | `String "gap" -> Gap (reason ())
+    | `String "outside" -> Outside (reason ())
+    | _ -> Source.fail "unknown projection status for %s" e.name
+  in
+  let raw = { e with facts = `Assoc (List.remove_assoc "projection" fields) } in
+  if e <> project raw status then Source.fail "inconsistent projection for %s" e.name;
+  e
+;;
+
 let decode value =
   Source.protect (fun () ->
     let f =

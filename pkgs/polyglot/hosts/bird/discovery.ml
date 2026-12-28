@@ -55,6 +55,8 @@ let alternatives (build : Build.t) scopes =
     let state =
       if not a.active
       then Inventory.Outside "Outside the configuration entry point."
+      else if List.mem "INVALID_TOKEN" a.rule.rhs
+      then Outside "Dummy production with no lexer token."
       else if links = []
       then Gap "No projected form cites this production."
       else Cited links

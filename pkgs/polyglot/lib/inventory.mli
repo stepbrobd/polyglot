@@ -23,7 +23,7 @@ type projection =
 
 val project : entry -> projection -> entry
 val encode_entry : entry -> Json.t
-val decode_entry : Json.t -> entry
+val decode_projection : known:(string -> bool) -> Json.t -> entry
 val make : host:string -> version:string -> features:string list -> entry list -> t
 val of_schema : Schema.t -> (t, string) result
 val encode : t -> Json.t

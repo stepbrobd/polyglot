@@ -323,6 +323,14 @@ let initializer_action () =
 ;;
 
 let alternatives () =
+  let duplicated = fixture "expr: NUM | SYMBOL | NUM | NUM %prec LOW;" in
+  let exclusions =
+    Recipe.exclusions duplicated [] |> List.map (fun entry -> entry.Schema.name)
+  in
+  Alcotest.(check (list string))
+    "unselected alternatives"
+    [ "expr -> NUM"; "expr -> SYMBOL"; "expr -> NUM #2"; "expr -> NUM %prec LOW" ]
+    exclusions;
   let read text =
     let build = fixture text in
     let entries = Discovery.alternatives build [] in
