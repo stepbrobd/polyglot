@@ -50,6 +50,9 @@ let
       (form "match" "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
     ];
     scopes.file.forms = [
+      (scalar "size" "optional" { kind = "lexeme"; pattern = "[0-9]+[KMG]?"; } // { id = "file.size"; })
+      (scalar "label" "optional" { kind = "escaped"; } // { id = "file.label"; })
+      (scalar "plugin" "optional" { kind = "braced"; } // { id = "file.plugin"; })
       (form "file" "accept" "optional" [ matches ] [ "accept { " (slot "value") " };" ])
       (form "file" "source" "optional" [{ name = "value"; kind = "quoted"; allow_backslash = false; nonempty = true; }] [ (slot "value") ])
       (form "file" "listen" "optional" [
@@ -166,6 +169,19 @@ assert (file.eval [{ settings.listen.address = "::1"; }]).document == {
   items = [{ form = "file.listen"; args.address = "::1"; }];
 };
 assert evaluate body [ ] == "";
+assert file.render { label = "text \"value\"\n"; } == "label \"text \\\"value\\\"\n\";";
+assert file.render { label = "\\\\"; } == "label \"\\\\\";";
+assert file.render { plugin = " x{body}\\} "; } == "plugin { x{body}\\} };";
+assert file.render { size = "130M"; } == "size 130M;";
+assert lib.all (v: rejects (file.render v)) [
+  { label = "\\"; }
+  { label = "\\\""; }
+  { plugin = "}{"; }
+  { plugin = "\\"; }
+  { plugin = "{"; }
+  { size = "20M;"; }
+  { size = "ten"; }
+];
 assert body.render null == "";
 assert evaluate body [ common local extra ] == "switch on;\nitem b;\nitem a;\nitem a;";
 assert evaluate body [ common { settings.item = lib.mkForce [ ]; } ] == "switch off;";

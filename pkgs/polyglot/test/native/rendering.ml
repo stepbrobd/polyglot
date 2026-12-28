@@ -50,6 +50,9 @@ let schema =
         ]
         [ Literal "listen "; Argument "address"; Argument "port"; Literal ";" ]
     ; field "word" Word
+    ; field "label" Escaped
+    ; field "plugin" Braced
+    ; field "size" (Lexeme "[0-9]+[KMG]?")
     ; field "address" Ipv4
     ; field "peer" Ip
     ; field "via" (Or_token { item = Ipv6; tokens = [ "*"; "none" ] })
@@ -257,6 +260,30 @@ let invalid () =
   bad "root" [ member "x" [ member "y" [] ] ]
 ;;
 
+let lexical () =
+  let print name value = render "fields" [ field name (`String value) ] in
+  let check name arg expected =
+    Alcotest.(check string) name (name ^ " " ^ expected ^ ";") (ok (print name arg))
+  in
+  check "label" "text \"value\"\n" "\"text \\\"value\\\"\n\"";
+  check "label" {|\\|} {|"\\"|};
+  check "plugin" {| x{body}\} |} {|{ x{body}\} }|};
+  check "size" "130M" "130M";
+  let reject (name, value) =
+    Alcotest.(check bool) name true (Result.is_error (print name value))
+  in
+  List.iter
+    reject
+    [ "label", {|\|}
+    ; "label", {|\"|}
+    ; "plugin", "}{"
+    ; "plugin", {|\|}
+    ; "plugin", "{"
+    ; "size", "20M;"
+    ; "size", "ten"
+    ]
+;;
+
 let ranges =
   let open QCheck2 in
   Test.make
@@ -279,6 +306,7 @@ let () =
         ; Alcotest.test_case "structured references and presence" `Quick structure
         ; Alcotest.test_case "recursive variants" `Quick variants
         ; Alcotest.test_case "optional scalar slots" `Quick optional
+        ; Alcotest.test_case "token boundaries" `Quick lexical
         ; Alcotest.test_case "invalid data" `Quick invalid
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) ranges
         ] )

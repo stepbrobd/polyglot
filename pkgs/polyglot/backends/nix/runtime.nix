@@ -85,6 +85,21 @@ let
       (!arg.nonempty || s != "") &&
         builtins.match "[^\"\n\r]*" s != null && (arg.allow_backslash || !lib.hasInfix "\\" s));
     enum = arg: types.enum arg.tokens;
+    lexeme = arg: types.strMatching arg.pattern;
+    escaped = _: types.strMatching "([^\\\\]|\\\\[^\"])*";
+    braced = _: types.addCheck types.str (s:
+      let
+        # only count unescaped braces, even inside quotes
+        step = depth: part:
+          if depth < 0 || builtins.isString part then depth
+          else
+            let token = builtins.head part; in
+            if token == "{" then depth + 1
+            else if token == "}" then depth - 1
+            else if token == "\\" then -1
+            else depth;
+      in
+      builtins.foldl' step 0 (builtins.split "(\\\\.|[{}\\\\])" s) == 0);
     word = _: types.strMatching "[a-zA-Z0-9._-]+";
     named_choice = arg: types.either (types.enum arg.tokens) (types.attrTag {
       ${arg.tag} = mkOption {
@@ -252,6 +267,8 @@ let
     else if arg.kind == "block" then emitItems value
     else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
     else if arg.kind == "integer_expr" && builtins.isAttrs value then value.symbol
+    else if arg.kind == "braced" then "{${value}}"
+    else if arg.kind == "escaped" then "\"" + builtins.replaceStrings [ "\"" ] [ "\\\"" ] value + "\""
     else if arg.kind == "quoted" then "\"${value}\""
     else toString value;
   emit = item:

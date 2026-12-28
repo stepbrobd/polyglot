@@ -66,6 +66,9 @@ module Encode = struct
                | Decision -> "decision")
           ] )
       | Word -> "word", []
+      | Escaped -> "escaped", []
+      | Braced -> "braced", []
+      | Lexeme pattern -> "lexeme", [ token "pattern" pattern ]
       | Identifier { max_length } -> "identifier", [ "max_length", `Int max_length ]
       | Symbol { max_length; targets } ->
         "symbol", [ "max_length", `Int max_length; "targets", list string targets ]
@@ -261,6 +264,9 @@ module Decode = struct
         in
         [ "finish" ], Commands finish
       | "word" -> [], Word
+      | "escaped" -> [], Escaped
+      | "braced" -> [], Braced
+      | "lexeme" -> [ "pattern" ], Lexeme (text r "pattern")
       | "identifier" ->
         [ "max_length" ], Identifier { max_length = int at (r "max_length") }
       | "symbol" ->

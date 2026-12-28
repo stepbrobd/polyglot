@@ -175,6 +175,11 @@ let rec argument schema program at (kind : Schema.kind) value =
          ("one of " ^ String.concat ", " tokens)
          (fun s -> List.mem s tokens)
          value)
+  | Lexeme pattern ->
+    Token (token at ("a token matching " ^ pattern) (Lexical.compile pattern) value)
+  | Escaped -> Quoted (token at "escapable text" Lexical.escaped value |> Lexical.quote)
+  | Braced ->
+    Token ("{" ^ token at "text with balanced braces" Lexical.balanced value ^ "}")
   | Word -> Token (token at "an unquoted word" Schema.word value)
   | Identifier { max_length } | Symbol { max_length; _ } ->
     Identifier (identifier at max_length value)

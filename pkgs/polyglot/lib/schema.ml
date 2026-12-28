@@ -111,6 +111,7 @@ let rec check_kind at = function
       match item with
       | Boolean { yes; no } -> yes :: no :: tokens
       | Ipv4 | Ipv6 | Ip | Integer _ -> tokens
+      | Lexeme pattern when not (List.exists (Lexical.compile pattern) tokens) -> tokens
       | _ -> fail "%s requires a Boolean, address or integer with token alternatives" at
     in
     distinct (at ^ " alternative") disjoint;
@@ -143,7 +144,13 @@ let rec check_kind at = function
     let valid s = (not (String.contains s '\000')) && String.is_valid_utf_8 s in
     if (not (valid separator && valid terminator)) || (separator = "" && terminator = "")
     then fail "%s has invalid list punctuation" at
+  | Lexeme pattern ->
+    text "lexeme pattern" pattern;
+    let (_ : string -> bool) = Lexical.compile pattern in
+    ()
   | Word
+  | Escaped
+  | Braced
   | Quoted _
   | Ipv4
   | Ipv6
@@ -246,8 +253,8 @@ let check_form t scope (f : form) =
   Option.iter
     (fun key ->
        match List.assoc_opt key f.args with
-       | Some (Identifier _ | Word) -> ()
-       | _ -> fail "%s identity %s must name an identifier or word argument" id key)
+       | Some (Identifier _ | Word | Escaped) -> ()
+       | _ -> fail "%s identity %s must name an identifier, word or escaped string" id key)
     f.identity;
   let roles =
     List.filter_map

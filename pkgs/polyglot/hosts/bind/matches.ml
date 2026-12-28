@@ -3,7 +3,7 @@ open Schema
 
 let series scope = Series { scope; separator = " "; terminator = ";" }
 let list = series "match"
-let quoted = Quoted { allow_backslash = false; nonempty = false }
+let quoted = Escaped
 
 (* The configured list descriptor ends at a handwritten element parser.
    Its branches choose an address, a name, a key, a nested list or negation. *)
@@ -33,9 +33,9 @@ let scopes ~docs ~parser =
         ; tag
             ~extra:[ origin "cfg_parse_astring" ]
             "acl"
-            Word
-            "\""
-            "\""
+            quoted
+            ""
+            ""
             "Match a named or built-in ACL."
         ; tag "key" quoted "key " "" "Match the name of the signing key."
         ; tag "group" list "{ " " }" "Match an ordered group of address match elements."

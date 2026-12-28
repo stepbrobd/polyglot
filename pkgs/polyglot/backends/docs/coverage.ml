@@ -34,6 +34,8 @@ let access f =
     | _, Ip -> Some "Only literal IPv4 and IPv6 addresses are represented."
     | _, Ipv6 -> Some "Only literal IPv6 addresses are represented."
     | _, Ipv4 -> Some "Only dotted decimal IPv4 literals are represented."
+    | _, Braced -> Some "The host or plugin interprets the text inside balanced braces."
+    | _, Lexeme _ -> Some "Only spellings matching the lexical pattern are represented."
     | _, Word ->
       Some "Word values use ASCII letters, digits, underscores, dots and hyphens."
     | _, Commands _ -> Some "Only straight-line integer programs are represented."
@@ -60,7 +62,8 @@ let rec typedness = function
   | Network -> "address_or_prefix"
   | Variant _ -> "tagged_choice"
   | Series _ -> "ordered_choices"
-  | Word | Quoted _ | Identifier _ -> "lexical"
+  | Braced -> "balanced_text"
+  | Lexeme _ | Escaped | Word | Quoted _ | Identifier _ -> "lexical"
   | Symbol _ -> "reference"
   | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"

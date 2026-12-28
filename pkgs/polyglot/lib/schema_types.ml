@@ -39,6 +39,9 @@ type kind =
       ; max_length : int
       }
   | Word
+  | Lexeme of string
+  | Escaped
+  | Braced
   | Identifier of { max_length : int }
   | Symbol of
       { max_length : int

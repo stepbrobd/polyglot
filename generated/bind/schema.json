@@ -74,12 +74,7 @@
           "identity": null,
           "cardinality": "optional",
           "args": [
-            {
-              "name": "name",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "port",
               "kind": "integer",
@@ -122,13 +117,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            }
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " }
           ],
           "emit": [
             { "arg": "address" }, { "arg": "port" }, { "arg": "tls" }
@@ -184,8 +173,8 @@
           "id": "match.acl",
           "identity": null,
           "cardinality": "optional",
-          "args": [ { "name": "value", "kind": "word" } ],
-          "emit": [ "\"", { "arg": "value" }, "\"" ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
+          "emit": [ "", { "arg": "value" }, "" ],
           "docs": {
             "text": "Assigns a symbolic name to an address match list.",
             "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-acl",
@@ -208,14 +197,7 @@
           "id": "match.key",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "key ", { "arg": "value" }, "" ],
           "docs": {
             "text": "Assigns a symbolic name to an address match list.",
@@ -300,7 +282,7 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "value",
               "kind": "series",
@@ -310,13 +292,7 @@
             }
           ],
           "emit": [
-            "acl ",
-            "\"",
-            { "arg": "name" },
-            "\" { ",
-            { "arg": "value" },
-            " }",
-            ";"
+            "acl ", { "arg": "name" }, " { ", { "arg": "value" }, " }", ";"
           ],
           "docs": {
             "text": "Assigns a symbolic name to an address match list.",
@@ -337,14 +313,13 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "body", "kind": "block", "scope": "named.dlz" }
           ],
           "emit": [
             "dlz ",
-            "\"",
             { "arg": "name" },
-            "\" ",
+            " ",
             "{\n",
             { "arg": "body" },
             "\n}",
@@ -371,7 +346,7 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "body",
               "kind": "block",
@@ -380,9 +355,8 @@
           ],
           "emit": [
             "dnssec-policy ",
-            "\"",
             { "arg": "name" },
-            "\" ",
+            " ",
             "{\n",
             { "arg": "body" },
             "\n}",
@@ -409,14 +383,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "body", "kind": "block", "scope": "named.http" }
           ],
           "emit": [
             "http ",
-            "\"",
             { "arg": "name" },
-            "\" ",
+            " ",
             "{\n",
             { "arg": "body" },
             "\n}",
@@ -443,14 +416,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "body", "kind": "block", "scope": "named.key-store" }
           ],
           "emit": [
             "key-store ",
-            "\"",
             { "arg": "name" },
-            "\" ",
+            " ",
             "{\n",
             { "arg": "body" },
             "\n}",
@@ -525,7 +497,7 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "port",
               "kind": "integer",
@@ -554,9 +526,8 @@
           ],
           "emit": [
             "remote-servers",
-            " \"",
+            " ",
             { "arg": "name" },
-            "\"",
             { "arg": "port" },
             { "arg": "source" },
             { "arg": "source-v6" },
@@ -620,14 +591,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "body", "kind": "block", "scope": "named.tls" }
           ],
           "emit": [
             "tls ",
-            "\"",
             { "arg": "name" },
-            "\" ",
+            " ",
             "{\n",
             { "arg": "body" },
             "\n}",
@@ -654,15 +624,13 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "view" }
           ],
           "emit": [
             "view ",
-            "\"",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " ",
             "{\n",
@@ -691,14 +659,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.primary" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type primary;\n",
@@ -727,14 +694,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.secondary" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type secondary;\n",
@@ -763,14 +729,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.mirror" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type mirror;\n",
@@ -799,14 +764,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.forward" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type forward;\n",
@@ -835,14 +799,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.hint" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type hint;\n",
@@ -871,14 +834,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.stub" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type stub;\n",
@@ -907,14 +869,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.static-stub" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type static-stub;\n",
@@ -943,14 +904,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.redirect" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type redirect;\n",
@@ -983,14 +943,7 @@
           "id": "named.dlz.database",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Configures a Dynamically Loadable Zone (DLZ) database in `named.conf`.",
@@ -1572,14 +1525,7 @@
           "id": "named.key.algorithm",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "algorithm ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Defines the algorithm to be used in a key clause.",
@@ -1605,14 +1551,7 @@
           "id": "named.key-store.directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Configures a DNSSEC key store.",
@@ -1634,14 +1573,7 @@
           "id": "named.key-store.pkcs11-uri",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "pkcs11-uri ", { "arg": "value" }, ";" ],
           "docs": null,
           "review": null,
@@ -1659,12 +1591,7 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            {
-              "name": "name",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "destinations",
               "kind": "series",
@@ -1703,7 +1630,7 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "body",
               "kind": "block",
@@ -1712,9 +1639,8 @@
           ],
           "emit": [
             "channel ",
-            "\"",
             { "arg": "name" },
-            "\" ",
+            " ",
             "{\n",
             { "arg": "body" },
             "\n}",
@@ -2473,14 +2399,7 @@
           "id": "named.tls.ca-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "ca-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the path to a file containing TLS certificates for trusted CA authorities, used to verify remote peer certificates.",
@@ -2502,14 +2421,7 @@
           "id": "named.tls.cert-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "cert-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the path to a file containing the TLS certificate for a connection.",
@@ -2531,14 +2443,7 @@
           "id": "named.tls.cipher-suites",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "cipher-suites ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies a list of allowed cipher suites in the order of preference for TLSv1.3 only.",
@@ -2560,14 +2465,7 @@
           "id": "named.tls.ciphers",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "ciphers ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies a list of allowed ciphers in the order of preference for TLSv1.2 only.",
@@ -2589,14 +2487,7 @@
           "id": "named.tls.dhparam-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dhparam-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the path to a file containing Diffie-Hellman parameters, for enabling cipher suites.",
@@ -2618,14 +2509,7 @@
           "id": "named.tls.key-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "key-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the path to a file containing the private TLS key for a connection.",
@@ -2701,14 +2585,7 @@
           "id": "named.tls.remote-hostname",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "remote-hostname ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the expected hostname in the TLS certificate of the remote server.",
@@ -3033,10 +2910,8 @@
             },
             {
               "name": "transport",
-              "kind": "quoted",
-              "optional_prefix": " transport ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " transport "
             },
             {
               "name": "aml",
@@ -3219,14 +3094,7 @@
           "id": "options.attach-cache",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "attach-cache ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Allows multiple views to share a single cache database.",
@@ -3652,12 +3520,7 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            {
-              "name": "name",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "algorithms",
               "kind": "series",
@@ -3696,12 +3559,7 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            {
-              "name": "name",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "digests",
               "kind": "series",
@@ -3739,14 +3597,7 @@
           "id": "options.disable-empty-zone",
           "identity": null,
           "cardinality": "many",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "disable-empty-zone ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Disables individual empty zones.",
@@ -3801,14 +3652,7 @@
           "id": "options.dns64-contact",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dns64-contact ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the name of the contact for `dns64` zones.",
@@ -3830,14 +3674,7 @@
           "id": "options.dns64-server",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dns64-server ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the name of the server for `dns64` zones.",
@@ -3911,14 +3748,7 @@
           "id": "options.dnssec-policy",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Defines a key and signing policy (KASP) for zones.",
@@ -4066,14 +3896,7 @@
           "id": "options.dump-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dump-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Indicates the pathname of the file where the server dumps the database after `rndc dumpdb`.",
@@ -4123,14 +3946,7 @@
           "id": "options.empty-contact",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "empty-contact ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the contact name in the returned SOA record for empty zones.",
@@ -4152,14 +3968,7 @@
           "id": "options.empty-server",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "empty-server ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the server name in the returned SOA record for empty zones.",
@@ -4344,13 +4153,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "addresses",
               "kind": "series",
@@ -4753,14 +4556,7 @@
           "id": "options.ipv4only-contact",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "ipv4only-contact ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the contact for the IPV4ONLY.ARPA zone created by `dns64`.",
@@ -4806,14 +4602,7 @@
           "id": "options.ipv4only-server",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "ipv4only-server ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the name of the server for the IPV4ONLY.ARPA zone created by `dns64`.",
@@ -4865,14 +4654,7 @@
           "id": "options.key-directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "key-directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Indicates the directory where public and private DNSSEC key files are found.",
@@ -4925,24 +4707,14 @@
             },
             {
               "name": "proxy",
-              "kind": "quoted",
-              "optional_prefix": " proxy ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " proxy "
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "http",
-              "kind": "quoted",
-              "optional_prefix": " http ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " http "
             },
             {
               "name": "acl",
@@ -4993,24 +4765,14 @@
             },
             {
               "name": "proxy",
-              "kind": "quoted",
-              "optional_prefix": " proxy ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " proxy "
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "http",
-              "kind": "quoted",
-              "optional_prefix": " http ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " http "
             },
             {
               "name": "acl",
@@ -5052,14 +4814,7 @@
           "id": "options.managed-keys-directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "managed-keys-directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the directory in which to store the files that track managed DNSSEC keys.",
@@ -5695,14 +5450,7 @@
           "id": "options.memstatistics-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "memstatistics-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Sets the pathname of the file where the server writes memory usage statistics on exit.",
@@ -5966,14 +5714,7 @@
           "id": "options.new-zones-directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "new-zones-directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the directory where configuration parameters are stored for zones added by `rndc addzone`.",
@@ -6393,14 +6134,7 @@
           "id": "options.preferred-glue",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "preferred-glue ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Controls the order of glue records in an A or AAAA response.",
@@ -6618,14 +6352,7 @@
           "id": "options.recursing-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "recursing-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the pathname of the file where the server dumps queries that are currently recursing via `rndc recursing`.",
@@ -6962,14 +6689,7 @@
           "id": "options.secroots-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "secroots-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the pathname of the file where the server dumps security roots, when using `rndc secroots`.",
@@ -7121,14 +6841,7 @@
           "id": "options.session-keyalg",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "session-keyalg ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the algorithm to use for the TSIG session key.",
@@ -7174,14 +6887,7 @@
           "id": "options.session-keyname",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "session-keyname ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the key name for the TSIG session key.",
@@ -7492,14 +7198,7 @@
           "id": "options.statistics-file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "statistics-file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the pathname of the file where the server appends statistics, when using `rndc stats`.",
@@ -7797,14 +7496,7 @@
           "id": "options.tkey-gssapi-keytab",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "tkey-gssapi-keytab ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Sets the KRB5 keytab file to use for GSS-TSIG updates.",
@@ -8940,20 +8632,8 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "key",
-              "kind": "quoted",
-              "optional_prefix": " key ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            }
+            { "name": "key", "kind": "escaped", "optional_prefix": " key " },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " }
           ],
           "emit": [
             { "arg": "address" },
@@ -8984,26 +8664,9 @@
           "identity": null,
           "cardinality": "optional",
           "args": [
-            {
-              "name": "name",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            },
-            {
-              "name": "key",
-              "kind": "quoted",
-              "optional_prefix": " key ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            }
+            { "name": "name", "kind": "escaped" },
+            { "name": "key", "kind": "escaped", "optional_prefix": " key " },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " }
           ],
           "emit": [ { "arg": "name" }, { "arg": "key" }, { "arg": "tls" } ],
           "docs": {
@@ -9032,14 +8695,7 @@
           "id": "strings.text",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ { "arg": "value" } ],
           "docs": null,
           "review": null,
@@ -9057,14 +8713,7 @@
           "id": "text.none.text",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ { "arg": "value" } ],
           "docs": null,
           "review": null,
@@ -9104,14 +8753,7 @@
           "id": "text.none.hostname.text",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ { "arg": "value" } ],
           "docs": null,
           "review": null,
@@ -9398,10 +9040,8 @@
             },
             {
               "name": "transport",
-              "kind": "quoted",
-              "optional_prefix": " transport ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " transport "
             },
             {
               "name": "aml",
@@ -9560,14 +9200,7 @@
           "id": "view.attach-cache",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "attach-cache ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Allows multiple views to share a single cache database.",
@@ -9915,12 +9548,7 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            {
-              "name": "name",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "algorithms",
               "kind": "series",
@@ -9959,12 +9587,7 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            {
-              "name": "name",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "name", "kind": "escaped" },
             {
               "name": "digests",
               "kind": "series",
@@ -10002,14 +9625,7 @@
           "id": "view.disable-empty-zone",
           "identity": null,
           "cardinality": "many",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "disable-empty-zone ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Disables individual empty zones.",
@@ -10032,14 +9648,13 @@
           "identity": null,
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "body", "kind": "block", "scope": "view.dlz" }
           ],
           "emit": [
             "dlz ",
-            "\"",
             { "arg": "name" },
-            "\" ",
+            " ",
             "{\n",
             { "arg": "body" },
             "\n}",
@@ -10098,14 +9713,7 @@
           "id": "view.dns64-contact",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dns64-contact ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the name of the contact for `dns64` zones.",
@@ -10127,14 +9735,7 @@
           "id": "view.dns64-server",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dns64-server ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the name of the server for `dns64` zones.",
@@ -10208,14 +9809,7 @@
           "id": "view.dnssec-policy",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Defines a key and signing policy (KASP) for zones.",
@@ -10339,14 +9933,7 @@
           "id": "view.empty-contact",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "empty-contact ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the contact name in the returned SOA record for empty zones.",
@@ -10368,14 +9955,7 @@
           "id": "view.empty-server",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "empty-server ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the server name in the returned SOA record for empty zones.",
@@ -10536,13 +10116,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "addresses",
               "kind": "series",
@@ -10581,14 +10155,7 @@
           "id": "view.ipv4only-contact",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "ipv4only-contact ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the contact for the IPV4ONLY.ARPA zone created by `dns64`.",
@@ -10634,14 +10201,7 @@
           "id": "view.ipv4only-server",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "ipv4only-server ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the name of the server for the IPV4ONLY.ARPA zone created by `dns64`.",
@@ -10693,14 +10253,7 @@
           "id": "view.key-directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "key-directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Indicates the directory where public and private DNSSEC key files are found.",
@@ -11610,14 +11163,7 @@
           "id": "view.new-zones-directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "new-zones-directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the directory where configuration parameters are stored for zones added by `rndc addzone`.",
@@ -11949,14 +11495,7 @@
           "id": "view.preferred-glue",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "preferred-glue ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Controls the order of glue records in an A or AAAA response.",
@@ -13038,14 +12577,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.primary" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type primary;\n",
@@ -13074,14 +12612,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.secondary" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type secondary;\n",
@@ -13110,14 +12647,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.mirror" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type mirror;\n",
@@ -13146,14 +12682,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.forward" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type forward;\n",
@@ -13182,14 +12717,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.hint" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type hint;\n",
@@ -13218,14 +12752,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.stub" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type stub;\n",
@@ -13254,14 +12787,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.static-stub" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type static-stub;\n",
@@ -13290,14 +12822,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
             { "name": "body", "kind": "block", "scope": "zone.redirect" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "type redirect;\n",
@@ -13326,19 +12857,13 @@
           "identity": "name",
           "cardinality": "many",
           "args": [
-            { "name": "name", "kind": "word" },
+            { "name": "name", "kind": "escaped" },
             { "name": "class", "kind": "word", "optional_prefix": " " },
-            {
-              "name": "view",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
+            { "name": "view", "kind": "escaped" }
           ],
           "emit": [
-            "zone \"",
+            "zone ",
             { "arg": "name" },
-            "\"",
             { "arg": "class" },
             " {\n",
             "in-view ",
@@ -13371,14 +12896,7 @@
           "id": "view.dlz.database",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Configures a Dynamically Loadable Zone (DLZ) database in `named.conf`.",
@@ -13592,14 +13110,7 @@
           "id": "view.key.algorithm",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "algorithm ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Defines the algorithm to be used in a key clause.",
@@ -14638,13 +14149,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "addresses",
               "kind": "series",
@@ -14715,14 +14220,7 @@
           "id": "zone.hint.file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the zone's filename.",
@@ -14848,10 +14346,8 @@
             },
             {
               "name": "transport",
-              "kind": "quoted",
-              "optional_prefix": " transport ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " transport "
             },
             {
               "name": "aml",
@@ -15009,14 +14505,7 @@
           "id": "zone.mirror.database",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the type of database to be used to store zone data.",
@@ -15038,14 +14527,7 @@
           "id": "zone.mirror.file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the zone's filename.",
@@ -15091,14 +14573,7 @@
           "id": "zone.mirror.journal",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "journal ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Allows the default journal's filename to be overridden.",
@@ -15983,10 +15458,8 @@
             },
             {
               "name": "transport",
-              "kind": "quoted",
-              "optional_prefix": " transport ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " transport "
             },
             {
               "name": "aml",
@@ -16408,14 +15881,7 @@
           "id": "zone.primary.database",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the type of database to be used to store zone data.",
@@ -16437,14 +15903,7 @@
           "id": "zone.primary.dlz",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dlz ", { "arg": "value" }, ";" ],
           "docs": null,
           "review": null,
@@ -16485,14 +15944,7 @@
           "id": "zone.primary.dnssec-policy",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Defines a key and signing policy (KASP) for zones.",
@@ -16514,14 +15966,7 @@
           "id": "zone.primary.file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the zone's filename.",
@@ -16578,13 +16023,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "addresses",
               "kind": "series",
@@ -16671,14 +16110,7 @@
           "id": "zone.primary.journal",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "journal ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Allows the default journal's filename to be overridden.",
@@ -16700,14 +16132,7 @@
           "id": "zone.primary.key-directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "key-directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Indicates the directory where public and private DNSSEC key files are found.",
@@ -17406,14 +16831,7 @@
           "id": "zone.redirect.dlz",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dlz ", { "arg": "value" }, ";" ],
           "docs": null,
           "review": null,
@@ -17426,14 +16844,7 @@
           "id": "zone.redirect.file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the zone's filename.",
@@ -17782,10 +17193,8 @@
             },
             {
               "name": "transport",
-              "kind": "quoted",
-              "optional_prefix": " transport ",
-              "allow_backslash": false,
-              "nonempty": false
+              "kind": "escaped",
+              "optional_prefix": " transport "
             },
             {
               "name": "aml",
@@ -17973,14 +17382,7 @@
           "id": "zone.secondary.database",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the type of database to be used to store zone data.",
@@ -18002,14 +17404,7 @@
           "id": "zone.secondary.dlz",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dlz ", { "arg": "value" }, ";" ],
           "docs": null,
           "review": null,
@@ -18050,14 +17445,7 @@
           "id": "zone.secondary.dnssec-policy",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Defines a key and signing policy (KASP) for zones.",
@@ -18079,14 +17467,7 @@
           "id": "zone.secondary.file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the zone's filename.",
@@ -18143,13 +17524,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "addresses",
               "kind": "series",
@@ -18236,14 +17611,7 @@
           "id": "zone.secondary.journal",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "journal ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Allows the default journal's filename to be overridden.",
@@ -18265,14 +17633,7 @@
           "id": "zone.secondary.key-directory",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "key-directory ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Indicates the directory where public and private DNSSEC key files are found.",
@@ -19388,13 +18749,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "addresses",
               "kind": "series",
@@ -19713,14 +19068,7 @@
           "id": "zone.stub.database",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "database ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the type of database to be used to store zone data.",
@@ -19742,14 +19090,7 @@
           "id": "zone.stub.file",
           "identity": null,
           "cardinality": "optional",
-          "args": [
-            {
-              "name": "value",
-              "kind": "quoted",
-              "allow_backslash": false,
-              "nonempty": false
-            }
-          ],
+          "args": [ { "name": "value", "kind": "escaped" } ],
           "emit": [ "file ", { "arg": "value" }, ";" ],
           "docs": {
             "text": "Specifies the zone's filename.",
@@ -19806,13 +19147,7 @@
               "optional_prefix": " port ",
               "ranges": [ [ 0, 65535 ] ]
             },
-            {
-              "name": "tls",
-              "kind": "quoted",
-              "optional_prefix": " tls ",
-              "allow_backslash": false,
-              "nonempty": false
-            },
+            { "name": "tls", "kind": "escaped", "optional_prefix": " tls " },
             {
               "name": "addresses",
               "kind": "series",

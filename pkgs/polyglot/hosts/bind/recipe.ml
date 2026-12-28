@@ -57,13 +57,13 @@ let select
     args @ [ "body", Block kind ], [ Literal "{\n"; Argument "body"; Literal "\n}" ]
   in
   let named kind =
-    let args, body = clauses kind [ "name", Word ] in
+    let args, body = clauses kind [ "name", Matches.quoted ] in
     let identity, review =
       if name = "dlz"
       then None, Some "BIND searches these databases in declaration order."
       else Some "name", None
     in
-    make ?identity ?review args ([ Literal "\""; Argument "name"; Literal "\" " ] @ body)
+    make ?identity ?review args ([ Argument "name"; Literal " " ] @ body)
   in
   let alternatives tokens =
     match Fields.alternatives tokens with
@@ -78,8 +78,8 @@ let select
   | Named, "acl", Tuple [ ("name", String); ("value", Aml) ], [ "multi" ], _ ->
     make
       ~identity:"name"
-      [ "name", Word; "value", Matches.list ]
-      [ Literal "\""; Argument "name"; Literal "\" { "; Argument "value"; Literal " }" ]
+      [ "name", Matches.quoted; "value", Matches.list ]
+      [ Argument "name"; Literal " { "; Argument "value"; Literal " }" ]
   | Named, "options", Map, [], _ ->
     make [ "value", Block "options" ] [ Literal "{\n"; Argument "value"; Literal "\n}" ]
   | ( Named
@@ -92,13 +92,14 @@ let select
     , [ "multi" ]
     , _ ) ->
     let args, body =
-      clauses "view" [ "name", Word; "class", Optional_arg { prefix = " "; item = Word } ]
+      clauses
+        "view"
+        [ "name", Matches.quoted; "class", Optional_arg { prefix = " "; item = Word } ]
     in
     make
       ~review:"BIND uses the first matching view. Keep the list in selection order."
       args
-      ([ Literal "\""; Argument "name"; Literal "\""; Argument "class"; Literal " " ]
-       @ body)
+      ([ Argument "name"; Argument "class"; Literal " " ] @ body)
   | Named, ("acl" | "options" | "view"), _, _, _ -> stale "with its configured header"
   | Zone "in-view", "in-view", String, [], _ -> exclude "scope discriminator"
   | Zone kind, "type", Enum values, [], [ Atom atom ]
@@ -167,7 +168,7 @@ let select
             match fields with
             | ("name", String) :: rest when scope = Named && name = "remote-servers" ->
               ( Some "name"
-              , [ [ "name", Word ], [ Literal " \""; Argument "name"; Literal "\"" ] ]
+              , [ [ "name", Matches.quoted ], [ Literal " "; Argument "name" ] ]
               , rest )
             | _ -> None, [], fields
           in

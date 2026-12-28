@@ -118,7 +118,7 @@ let renders =
 let invalid =
   [ Options, [ Port 65535 ]
   ; Options, [ Check_mx "other" ]
-  ; Options, [ Empty_zone "a.example\"" ]
+  ; Options, [ Empty_zone "a.example\\" ]
   ; Options, [ Recursion false; Recursion false ]
   ; Options, [ Zone_names "warn" ]
   ; Primary_zone, [ primary ]

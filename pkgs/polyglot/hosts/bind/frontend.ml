@@ -23,13 +23,11 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
     ?docs:(docs "zone")
     ~origins:[ header.origin; row.origin ]
     ("zone-" ^ kind)
-    [ "name", Word; "class", Optional_arg { prefix = " "; item = Word }; argument ]
-    ([ Literal "zone \""
-     ; Argument "name"
-     ; Literal "\""
-     ; Argument "class"
-     ; Literal " {\n"
-     ]
+    [ "name", Matches.quoted
+    ; "class", Optional_arg { prefix = " "; item = Word }
+    ; argument
+    ]
+    ([ Literal "zone "; Argument "name"; Argument "class"; Literal " {\n" ]
      @ body
      @ [ Literal "\n};" ])
 ;;
