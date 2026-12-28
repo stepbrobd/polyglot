@@ -66,42 +66,55 @@ let directives build start =
   groups (visit [] [] start)
 ;;
 
-(* a fixed keyword can be an alternative to a switch, either inline or
-   through a nonterminal. Keep both in the public type *)
-let choices build symbols =
-  let boolean, tokens = List.partition (( = ) "bool") symbols in
-  if tokens = [] || not (List.for_all (Build.is_keyword build) tokens)
-  then None
-  else (
-    let tokens, origins = List.split (List.map (Build.keyword build) tokens) in
-    match boolean with
-    | [] -> Some (Enum tokens, origins)
-    | [ _ ] ->
-      let item, at = Scalars.switch build in
-      Some (Or_token { item; tokens }, origins @ at)
-    | _ -> None)
-;;
-
-let operand build read = function
-  | [ ((rule : Grammar.rule), symbol, _) ] when not (Build.is_keyword build symbol) ->
-    (match read symbol with
-     | Some read -> Some (read rule (List.length rule.rhs))
-     | None ->
-       let branches = Build.branches build symbol in
-       let single (r : Grammar.rule) =
-         match r.rhs with
-         | [ s ] -> Some s
-         | _ -> None
-       in
-       let words = List.filter_map single branches in
-       let enum =
-         if List.compare_lengths words branches = 0 then choices build words else None
-       in
-       (match enum with
-        | Some (kind, at) -> Some (kind, List.map (Build.checked build) branches @ at)
-        | None when branches <> [] -> Some (Syntax symbol, [])
-        | None -> None))
-  | alternatives -> choices build (List.map (fun (_, symbol, _) -> symbol) alternatives)
+(* expand finite aliases before combining alternatives. Leave other branches
+   to statements and cite only the alternatives the field actually uses *)
+let operand build read spellings branches =
+  let keyword = Build.is_keyword build in
+  let finite key = keyword key || key = "bool" in
+  let expand (_, key, at) =
+    if finite key
+    then Some ([ key ], at, [])
+    else if Option.is_some (read key)
+    then None
+    else (
+      let alternatives = Build.branches build key in
+      let one (r : Grammar.rule) =
+        match r.rhs with
+        | [ symbol ] when finite symbol -> Some symbol
+        | _ -> None
+      in
+      let keys = List.filter_map one alternatives in
+      if keys = [] || List.compare_lengths alternatives keys <> 0
+      then None
+      else Some (keys, at, List.map (Build.checked build) alternatives))
+  in
+  match List.filter_map expand branches, branches with
+  | [], [ ((r : Grammar.rule), key, at) ] ->
+    (match read key with
+     | Some decode ->
+       let kind, origins = decode r (List.length r.rhs) in
+       Some (kind, at @ spellings @ origins)
+     | None when Build.branches build key <> [] -> Some (Syntax key, at @ spellings)
+     | None -> None)
+  | [], _ -> None
+  | choices, _ ->
+    let add words key = if List.mem key words then words else key :: words in
+    let words =
+      List.fold_left (fun words (keys, _, _) -> List.fold_left add words keys) [] choices
+    in
+    let at =
+      List.concat_map (fun (_, at, _) -> at) choices
+      @ spellings
+      @ List.concat_map (fun (_, _, at) -> at) choices
+    in
+    let keys = List.rev (List.filter keyword words) in
+    let tokens, spellings = List.split (List.map (Build.keyword build) keys) in
+    if not (List.mem "bool" words)
+    then Some (Enum tokens, at @ spellings)
+    else (
+      let item, origins = Scalars.switch build in
+      let kind = if tokens = [] then item else Or_token { item; tokens } in
+      Some (kind, at @ spellings @ origins))
 ;;
 
 let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
@@ -111,16 +124,11 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
     if List.exists (fun (f : form) -> name = f.name) known
     then None
     else
-      Option.bind (operand build read branches) (fun (kind, at) ->
+      Option.bind (operand build read spellings branches) (fun (kind, at) ->
         let (rule : Grammar.rule), _, _ = List.hd branches in
         let text = String.concat " " words in
         let docs = Manual.option manual rule.lhs text in
-        let origins =
-          List.concat_map (fun (_, _, locations) -> locations) branches
-          @ spellings
-          @ at
-          @ evidence.word
-        in
+        let origins = at @ evidence.word in
         let make ?review kind =
           Some
             (form

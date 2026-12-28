@@ -453,6 +453,7 @@ let channel () =
 { "retry", RETRY },
 { "policy", POLICY },
 { "mode", MODE },
+{ "native", NATIVE },
 { "auto", AUTO },
 { "other", OTHER },
 { "on", ON },
@@ -465,7 +466,8 @@ let channel () =
 common: FIRST SECOND mode | shared;
 mode: bool | AUTO | OTHER;
 shared: RETRY expr { if ($2 > 10) cf_error("retry too large"); }
- | MODE AUTO | MODE OTHER | POLICY body | common;
+ | MODE AUTO | MODE OTHER | MODE extended | MODE body | POLICY body | common;
+extended: AUTO | NATIVE;
 body: FIRST expr;|}
   in
   let integer ranges = Schema.Integer_expr ranges, [] in
@@ -493,7 +495,7 @@ body: FIRST expr;|}
                 } )
           ] )
       ; "retry", [ "value", Integer_expr [ 0L, 10L ] ]
-      ; "mode", [ "value", Enum [ "auto"; "other" ] ]
+      ; "mode", [ "value", Enum [ "auto"; "other"; "native" ] ]
       ; "policy", [ "value", Syntax "body" ]
       ]);
   let changed = { build with sources = [] } in
