@@ -83,12 +83,12 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
           @ at
           @ evidence.word
         in
-        let make ?review ?(cardinality = Optional) kind =
+        let make ?review kind =
           Some
             (form
                ?docs
                ?review
-               ~cardinality
+               ~cardinality:Optional
                ~origins
                name
                [ "value", kind ]
@@ -115,10 +115,7 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
                  if ($3->addr_type == NET_IP4) BGP_CC->igp_table_ip4 = $3;
                  else if ($3->addr_type == NET_IP6) BGP_CC->igp_table_ip6 = $3;
                  else cf_error();|};
-          if flow
-          then None
-          else
-            make ~cardinality:Many ~review:"Select one IGP table per address family." ip
+          if flow then None else make ip
         | [ "BASE"; "TABLE" ], Symbol _ ->
           canonical ();
           require
@@ -139,7 +136,13 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
           Source.fail "unknown channel operand for %s" (Grammar.describe rule)
         | _ -> make kind)
   in
-  List.filter_map project (directives build start)
+  let field ((tokens, _) as entry) =
+    match project entry with
+    | None -> []
+    | Some f when tokens = [ "IGP"; "TABLE" ] -> Families.igp f
+    | Some f -> [ f ]
+  in
+  List.concat_map field (directives build start)
 ;;
 
 let policies build (evidence : Evidence.t) manual =

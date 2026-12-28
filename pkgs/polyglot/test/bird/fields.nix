@@ -1,4 +1,4 @@
-{ lib, schema, evaluate, network, template }:
+{ lib, schema, plan, evaluate, network, template }:
 let
   # use one template per field so mutually exclusive alternatives are exercised
   headers = builtins.filter (h: lib.hasPrefix "template-" h.name && h.name != "template-bgp") schema.scopes.root;
@@ -30,7 +30,7 @@ let
             integer_expr =
               if builtins.elem key [ "tx-buffer-limit" "ecmp-limit" "vni" ] then builtins.elemAt (builtins.head arg.ranges) 1
               else if lib.hasSuffix "version" key then 1 else 10;
-            symbol = if key == "peer-table" then "backup" else if key == "igp-table" then [ "master4" "master6" ] else "master4";
+            symbol = if key == "peer-table" then "backup" else if key == "igp-table-ipv6" then "master6" else "master4";
             ip = "192.0.2.1";
             quoted = if arg.length.max <= 255 then lib.concatStrings (lib.replicate arg.length.max "x") else "testcase";
           }.${arg.kind};
@@ -39,7 +39,7 @@ let
             else builtins.listToAttrs (map (arg: lib.nameValuePair arg.name (argument arg)) f.args);
         in
         {
-          template.${id}."sample_${toString i}" = base // { ${key} = value; };
+          template.${id}."sample_${toString i}" = base // lib.setAttrByPath (plan.${body}.fields.${key}.path or [ key ]) value;
         } // lib.optionalAttrs channel { table.${family}.${target} = { }; };
       cases = lib.imap0 sample fields;
       # device permits a single declaration per file

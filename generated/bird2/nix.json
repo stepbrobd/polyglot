@@ -223,7 +223,14 @@
       "export-table": { "inline": "value" },
       "aigp": { "inline": "value" },
       "cost": { "inline": "value" },
-      "igp-table": { "inline": "value" },
+      "igp-table-ipv4": {
+        "path": [ "igp-table", "ipv4" ],
+        "inline": "value"
+      },
+      "igp-table-ipv6": {
+        "path": [ "igp-table", "ipv6" ],
+        "inline": "value"
+      },
       "statements": { "inline": "value" }
     },
     "order": "order"
@@ -737,7 +744,14 @@
       "aspa": { "inline": "value" },
       "evpn": { "inline": "value" },
       "check-link": { "inline": "value" },
-      "igp-table": { "inline": "value" },
+      "igp-table-ipv4": {
+        "path": [ "igp-table", "ipv4" ],
+        "inline": "value"
+      },
+      "igp-table-ipv6": {
+        "path": [ "igp-table", "ipv6" ],
+        "inline": "value"
+      },
       "statements": { "inline": "value" }
     },
     "order": "order"

@@ -38,6 +38,21 @@ let tables build =
       (alternatives build "net_type" ~symbol)
 ;;
 
+(* IGP table assignment dispatches on the target family. Each destination
+   can be set independently in the same declaration *)
+let igp (field : Schema.form) =
+  let open Schema in
+  if field.name <> "igp-table" then Source.fail "unexpected IGP table keyword";
+  List.map
+    (fun family ->
+       { field with
+         name = field.name ^ "-" ^ family
+       ; args = [ "value", Symbol [ "root.table-" ^ family ] ]
+       ; cardinality = Optional
+       })
+    [ "ipv4"; "ipv6" ]
+;;
+
 let table_profiles build networks =
   let trie = Build.find build "table_opt" "TRIE bool" in
   let allowed =

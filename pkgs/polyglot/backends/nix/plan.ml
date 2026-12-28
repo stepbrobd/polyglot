@@ -54,6 +54,10 @@ let local ~service language scope (form : form) =
       String.split_on_char '-' form.name
     | "bird", _ when scope.id = "root" && String.starts_with ~prefix:"table-" form.name ->
       [ "table"; String.sub form.name 6 (String.length form.name - 6) ]
+    | "bird", _
+      when List.mem scope.id [ "static"; "bgp.channel" ]
+           && String.starts_with ~prefix:"igp-table-" form.name ->
+      [ "igp-table"; String.sub form.name 10 (String.length form.name - 10) ]
     | "bird", ("bgp.local-as" | "bgp.local-address" | "bgp.local-port") ->
       String.split_on_char '-' form.name
     | "bind", _

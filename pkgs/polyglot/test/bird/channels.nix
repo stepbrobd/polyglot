@@ -1,4 +1,4 @@
-{ lib, schema, evaluate }:
+{ lib, schema, plan, evaluate }:
 let
   empty = { "" = [ ]; };
   condition = { constant = [{ TRUE = [ ]; }]; };
@@ -64,7 +64,7 @@ let
             variant = arg.alternatives ++ [{ filter = "allow_routes"; } { where = condition; } { inherit inline; }];
             integer_expr = lib.unique (builtins.head arg.ranges);
             ip = [ "192.0.2.5" "2001:db8::5" ];
-            symbol = if f.name == "igp-table" then [ [ "master4" "master6" ] ] else [ "master6" ];
+            symbol = if f.name == "igp-table-ipv4" then [ "master4" ] else [ "master6" ];
             syntax = {
               net_any = [{
                 network = if family == "ipv4" then prefix4 else flow6;
@@ -76,7 +76,9 @@ let
             }.${arg.start};
           };
         in
-        map (value: { table = "tested_routes"; ${f.name} = value; }) samples.${arg.kind};
+        map
+          (value: { table = "tested_routes"; } // lib.setAttrByPath (plan.${id}.fields.${f.name}.path or [ f.name ]) value)
+          samples.${arg.kind};
       entry = i: channel: lib.nameValuePair "sample_${toString i}" { ${family} = channel; };
     in
     evaluate {

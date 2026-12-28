@@ -5364,13 +5364,13 @@
         }
       },
       {
-        "name": "igp-table",
-        "cardinality": "many",
+        "name": "igp-table-ipv4",
+        "cardinality": "optional",
         "args": [
           {
             "name": "value",
             "kind": "symbol",
-            "targets": [ "root.table-ipv4", "root.table-ipv6" ]
+            "targets": [ "root.table-ipv4" ]
           }
         ],
         "emit": [ "igp table ", { "arg": "value" }, ";" ],
@@ -5398,8 +5398,44 @@
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-igp-table",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4100 }
-        },
-        "review": "Select one IGP table per address family."
+        }
+      },
+      {
+        "name": "igp-table-ipv6",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "symbol",
+            "targets": [ "root.table-ipv6" ]
+          }
+        ],
+        "emit": [ "igp table ", { "arg": "value" }, ";" ],
+        "origins": [
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 467,
+            "last": 477,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 936 },
+          { "path": "obj/conf/keywords.h", "line": 418 },
+          { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Specifies a table that is used as an IGP routing table. The type of this table must be as allowed in the table above. This option is allowed once for every allowed table type. Default: the same as the main table the channel is connected to (if eligible).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-igp-table",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 4096, "last": 4100 }
+        }
       },
       {
         "name": "statements",
@@ -16067,13 +16103,13 @@
         "assigns": "STATIC_CFG_check_link"
       },
       {
-        "name": "igp-table",
-        "cardinality": "many",
+        "name": "igp-table-ipv4",
+        "cardinality": "optional",
         "args": [
           {
             "name": "value",
             "kind": "symbol",
-            "targets": [ "root.table-ipv4", "root.table-ipv6" ]
+            "targets": [ "root.table-ipv4" ]
           }
         ],
         "emit": [ "igp", " ", "table", " ", { "arg": "value" }, ";" ],
@@ -16095,8 +16131,38 @@
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ]
+      },
+      {
+        "name": "igp-table-ipv6",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "symbol",
+            "targets": [ "root.table-ipv6" ]
+          }
         ],
-        "review": "Select the IPv4 and IPv6 IGP tables by name. The last declaration per family applies."
+        "emit": [ "igp", " ", "table", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          {
+            "path": "proto/static/config.Y",
+            "line": 71,
+            "last": 78,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 936 },
+          { "path": "obj/conf/keywords.h", "line": 418 },
+          { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ]
       },
       {
         "name": "statements",

@@ -400,7 +400,7 @@ assert lib.all invalid [
     { settings.include = [ "peers.conf" ]; }
     { settings.include = lib.mkBefore [ "templates.conf" ]; }
   ];
-  documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
+  documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // {
     inherit splice placed;
     inherit (queries) forwarding directives tables;
     special =

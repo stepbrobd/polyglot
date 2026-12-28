@@ -72,7 +72,9 @@ jq -e '
   .options["bgp.channel.next-hop-self"].args[0].alternatives == ["ibgp","ebgp"] and
   .options["bgp.channel.long-lived-stale-time"].args[0].ranges == [[0,16777215]] and
   .options["bgp.flow.validate"].args[0].kind == "boolean" and
-  (.options | has("bgp.channel.validate") or has("bgp.flow.igp-table") | not) and
+  .options["bgp.channel.igp-table-ipv4"].args[0].targets == ["root.table-ipv4"] and
+  .options["static.igp-table-ipv6"].args[0].targets == ["root.table-ipv6"] and
+  (.options | has("bgp.channel.validate") or has("bgp.flow.igp-table-ipv6") or has("bgp.flow.igp-table-ipv4") | not) and
   .options["bgp.hold-time"].args[0].ranges == [[0,0],[3,65535]] and
   .options["bgp.send-hold-time"].args[0].ranges == [[0,2147483647]] and
   .options["bgp.allow-local-as"].args[0].ranges == [[0,2147483646]] and

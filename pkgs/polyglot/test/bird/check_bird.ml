@@ -502,7 +502,7 @@ let () =
   observe
     ~args:[ "--channel" ]
     "transit4"
-    "300 1 1 24 1"
+    "300 1 1 24 1 core_routes backbone"
     Yojson.Safe.Util.(
       renders |> member "documents" |> member "directives" |> member "text" |> to_string);
   let fields =

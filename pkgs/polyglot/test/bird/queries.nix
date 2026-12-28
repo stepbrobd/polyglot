@@ -8,18 +8,33 @@ let
   receive = limit: { channel_item = [{ channel_item_ = [{ "RECEIVE LIMIT limit_spec" = [ limit ]; }]; }]; };
   # this symbol deliberately has the spelling of a switch keyword
   reference.conf_expr = [{ symbol_known = [{ CF_SYM_KNOWN = [ "off" ]; }]; }];
-  directives = run {
-    define.ROUTE_PREF = 300;
-    define.off = 24;
-    protocol.bgp.transit4 = session // {
-      ipv4 = session.ipv4 // {
-        preference.symbol = "ROUTE_PREF";
-        next-hop-self = "ibgp";
-        add-paths = "rx";
-        statements = [ (receive { "expr limit_action" = [ reference { "" = [ ]; } ]; }) ];
+  directives = query [
+    { settings = base; }
+    {
+      settings = {
+        table.ipv4.core_routes = { };
+        define.ROUTE_PREF = 300;
+        define.off = 24;
+        protocol.bgp.transit4 = session // {
+          ipv4 = session.ipv4 // {
+            igp-table.ipv4 = "core_routes";
+            gateway = "recursive";
+            extended-next-hop = true;
+            preference.symbol = "ROUTE_PREF";
+            next-hop-self = "ibgp";
+            add-paths = "rx";
+            statements = [ (receive { "expr limit_action" = [ reference { "" = [ ]; } ]; }) ];
+          };
+        };
       };
-    };
-  };
+    }
+    {
+      settings = {
+        table.ipv6.backbone = { };
+        protocol.bgp.transit4.ipv4.igp-table.ipv6 = "backbone";
+      };
+    }
+  ];
   tables = query [
     { settings = base; }
     {

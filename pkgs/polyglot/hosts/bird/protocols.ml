@@ -112,18 +112,7 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
       STATIC_CFG->igp_table_ip6 = $4;
     else
       cf_error("Incompatible IGP table type");|};
-      let targets = [ "root.table-ipv4"; "root.table-ipv6" ] in
-      let restrict (f : form) =
-        { f with
-          args = [ "value", Symbol targets ]
-        ; cardinality = Many
-        ; review =
-            Some
-              "Select the IPv4 and IPv6 IGP tables by name. The last declaration per \
-               family applies."
-        }
-      in
-      Option.to_list (Option.map restrict (field rule origins tokens))
+      field rule origins tokens |> Option.to_list |> List.concat_map Families.igp
     | [ "RFC5838"; "bool" ] when rule.lhs = "ospf_proto_item" ->
       Build.check
         build

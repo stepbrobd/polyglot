@@ -1,4 +1,4 @@
-{ lib, root, schema, inspect, rejects }:
+{ lib, root, schema, plan, inspect, rejects }:
 let
   evaluate = settings: inspect [{ settings = { router-id = "192.0.2.10"; } // settings; }];
   empty = { "" = [ ]; };
@@ -82,7 +82,7 @@ let
     rip.distance_v4 = { ipv4 = { }; infinity = 16; };
     ripng.distance_v6 = { ipv6 = { }; ecmp-limit = { enabled = true; limit = 4; }; };
     rpki.validator.roa4.table = "authorizations";
-    static.fixed_routes = { ipv4 = { }; igp-table = [ "backup" "master6" ]; };
+    static.fixed_routes = { ipv4 = { }; igp-table = { ipv4 = "backup"; ipv6 = "master6"; }; };
     kernel.system_routes.disabled = true;
   } // lib.optionalAttrs (schema.scopes ? perf) { perf.measurement.disabled = true; };
   network = {
@@ -99,6 +99,11 @@ let
     };
   };
 in
+assert rejects
+  (inspect [
+    { settings.template.static.defaults.igp-table.ipv4 = "master4"; }
+    { settings.template.static.defaults.igp-table.ipv4 = "backup"; settings.table.ipv4.backup = { }; }
+  ]);
 assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links.scan-time = false; }
   { template.ripng.distance_v6.ipv4 = { }; }
@@ -130,7 +135,7 @@ assert lib.all (v: rejects (root.render v)) [
   { table.flow4.invalid.trie = false; }
   { table.ipv4.backup.gc-threshold.symbol = "MISSING"; }
   { template.bgp.test_peer.flow4.base-table = "master6"; }
-  { template.bgp.test_peer.flow6.igp-table = [ "master6" ]; }
+  { template.bgp.test_peer.flow6.igp-table.ipv6 = "master6"; }
   { template.bgp.test_peer.ipv4.validate = true; }
   { template.bgp.test_peer.ipv4.next-hop-self = "nonsense"; }
   { template.bgp.test_peer.ipv4.cost = 0; }
@@ -142,8 +147,10 @@ assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links.scan-time.symbol = "MISSING"; }
   { protocol.static.backup.from = "missing"; }
   { protocol.pipe.transfer.peer-table = "unknown"; }
-  { protocol.static.backup.igp-table = [ "base" ]; define.base = 33; }
-  { protocol.static.backup.igp-table = [ "authorizations" ]; table.roa4.authorizations = { }; }
+  { protocol.static.backup.igp-table.ipv4 = "base"; define.base = 33; }
+  { protocol.static.backup.igp-table.ipv4 = "authorizations"; table.roa4.authorizations = { }; }
+  { protocol.static.backup.igp-table.ipv6 = "master4"; }
+  { template.bgp.test_peer.ipv4.igp-table.ipv4 = "master6"; }
   { template.ospfv2.core_v4.ipv6 = { }; }
   { template.ospfv3.core_v6.ipv4-multicast.table = "master6"; }
   {
@@ -157,8 +164,8 @@ assert lib.all (v: rejects (root.render v)) [
   { protocol.static.fixed_routes = { vrf = "lab"; vrf-default = { }; }; }
   { protocol.static.fixed_routes.ipv6-sadr.table = "master6"; }
 ];
-(import ./fields.nix { inherit lib schema evaluate network template; })
-// (import ./channels.nix { inherit lib schema evaluate; }) // {
+(import ./fields.nix { inherit lib schema plan evaluate network template; })
+// (import ./channels.nix { inherit lib schema plan evaluate; }) // {
   families = evaluate (network // { inherit template; });
   interfaces = inspect [
     {
