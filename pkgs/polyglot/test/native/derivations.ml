@@ -186,6 +186,7 @@ let text =
   { string = "\"[^\"\n]*\""
   ; comment = "#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
   ; stop = "[\"#]|/[*]|include[ \t]*\""
+  ; word = None
   }
 ;;
 
@@ -239,6 +240,44 @@ let native () =
   List.iter
     (fun value -> assert (Result.is_error (render ~using:statements (`String value))))
     [ ""; "\n"; "}{"; "{"; "\""; "# open"; "/* open"; "include \"file\";"; "\"a\nb\"" ]
+;;
+
+(* a language of lines has native text only in lists *)
+let lines () =
+  let text word =
+    Some { string = "\"[^\"]*\""; comment = "#[^\n]*"; stop = "[$]"; word }
+  in
+  let using ?(text = text (Some "[a-z{}]+")) kind =
+    let field = form ~origins:[ origin ] "wait" [ "value", kind ] [ Argument "value" ] in
+    let step = form ~origins:[ origin ] "step" [ "value", Word ] [ Argument "value" ] in
+    let tree = form ~origins:[ origin ] "tree" [ "value", Syntax "stmts" ] in
+    check
+      { candidate with
+        grammar = Some { grammar with text }
+      ; scopes =
+          [ { id = "file"; forms = [ field; tree [ Argument "value" ] ] }
+          ; { id = "step"; forms = [ step ] }
+          ]
+      }
+  in
+  let body = series ~separator:"\n" ~text:true "step" in
+  let language = using body |> ok |> Schema_json.encode |> Schema_json.decode |> ok in
+  let render value = render ~using:language (`List [ value ]) in
+  List.iter
+    (fun s -> assert (render (`String s) = Ok s))
+    [ "a b"; "a {\n b \"} {\" # }\n}"; "# a }\nb"; "a \\\n b" ];
+  List.iter
+    (fun s -> assert (Result.is_error (render (`String s))))
+    [ ""; "# a"; "{\na\n}"; "{} a"; "a {"; "a\n}\nb {\n"; "a \"b"; "a $"; "a \\"; "A" ];
+  let step =
+    `Assoc [ "form", `String "step.step"; "args", `Assoc [ "value", `String "a" ] ]
+  in
+  assert (render step = Ok "a");
+  (* the plan keeps the tag of an entry that could be a string itself *)
+  let plan = ok (Polyglot_nix.Plan.make language) in
+  assert ((Polyglot_nix.Plan.find plan "step.step").inline = None);
+  let refused = [ using ~text:(text None) body; using (series ~separator:"\n" "step") ] in
+  assert (List.for_all Result.is_error refused)
 ;;
 
 (* follow the scanner one character at a time *)
@@ -441,6 +480,7 @@ let () =
       , [ Alcotest.test_case "bad trees and unreachable grammars" `Quick invalid
         ; Alcotest.test_case "tree and integer alternatives" `Quick alternatives
         ; Alcotest.test_case "native text" `Quick native
+        ; Alcotest.test_case "native lines" `Quick lines
         ; Alcotest.test_case "stated types" `Quick signatures
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 7 |]) isolation
         ; Alcotest.test_case "reserved words and length limits" `Quick identifiers

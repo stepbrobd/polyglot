@@ -51,7 +51,13 @@ let render_syntax ?(whole = false) t ~at ~start value =
   | None -> Source.fail "%s: missing grammar for %s" at start
 ;;
 
+let lines t = Option.bind t.syntax (fun (syntax : Syntax.renderer) -> syntax.lines)
 let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
+
+let series ?(separator = "") ?(terminator = "") ?(text = false) scope =
+  Series { scope; separator; terminator; text }
+;;
+
 let identifier ?max_length ?except () = Identifier { max_length; except }
 let address ?(family = Both) ?prefix ?(zone = false) () = Ip { family; prefix; zone }
 let form_id scope (form : form) = scope.id ^ "." ^ form.name
@@ -364,6 +370,15 @@ let check t =
     text "compiler version" t.compiler;
     check_sources t.url t.files;
     check_scopes t;
+    let native = Option.bind t.grammar (fun g -> Option.bind g.text (fun t -> t.word)) in
+    let rec uses_text = function
+      | Optional_arg { item; _ } | Or_token { item; _ } -> uses_text item
+      | Series { text; _ } -> text
+      | _ -> false
+    in
+    let texts f = List.exists (fun (_, kind) -> uses_text kind) f.args in
+    if Option.is_some native <> List.exists (fun s -> List.exists texts s.forms) t.scopes
+    then fail "native lines require both a word pattern and a list that accepts them";
     let rec uses_identifier = function
       | Optional_arg { item; _ } | Or_token { item; _ } -> uses_identifier item
       | Identifier _ | Symbol _ | Or_symbol _ -> true

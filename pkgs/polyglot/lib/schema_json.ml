@@ -44,7 +44,8 @@ module Encode = struct
     in
     let text t =
       `Assoc
-        [ "string", string t.string; "comment", string t.comment; "stop", string t.stop ]
+        ([ "string", string t.string; "comment", string t.comment; "stop", string t.stop ]
+         @ optional "word" string t.word)
     in
     `Assoc
       ([ "tokens", table terminal g.tokens; "rules", table (list branch) g.rules ]
@@ -102,12 +103,13 @@ module Encode = struct
         "ip", family @ optional "prefix" mode prefix @ flag "zone" zone
       | Syntax start -> "syntax", [ token "start" start ]
       | Variant scope -> "variant", [ token "scope" scope ]
-      | Series { scope; separator; terminator } ->
+      | Series { scope; separator; terminator; text } ->
         ( "series"
         , [ token "scope" scope
           ; token "separator" separator
           ; token "terminator" terminator
-          ] )
+          ]
+          @ if text then [ "text", `Bool true ] else [] )
       | Block scope -> "block", [ token "scope" scope ]
     in
     let tag, params = descriptor kind in
@@ -271,8 +273,18 @@ module Decode = struct
       }
     in
     let text value =
-      let r = record "text" [ "string"; "comment"; "stop" ] value in
-      { string = text r "string"; comment = text r "comment"; stop = text r "stop" }
+      let r =
+        record
+          ~defaults:[ "word", `Null ]
+          "text"
+          [ "string"; "comment"; "stop"; "word" ]
+          value
+      in
+      { string = text r "string"
+      ; comment = text r "comment"
+      ; stop = text r "stop"
+      ; word = optional (string "word") (r "word")
+      }
     in
     { tokens = List.map token (fields "tokens" (r "tokens"))
     ; rules = List.map rule (fields "rules" (r "rules"))
@@ -345,11 +357,14 @@ module Decode = struct
       | "syntax" -> [ "start" ], Syntax (text r "start")
       | "variant" -> [ "scope" ], Variant (text r "scope")
       | "series" ->
-        ( [ "scope"; "separator"; "terminator" ]
+        let native = List.assoc_opt "text" fields in
+        let extra = if Option.is_some native then [ "text" ] else [] in
+        ( "scope" :: "separator" :: "terminator" :: extra
         , Series
             { scope = text r "scope"
             ; separator = text r "separator"
             ; terminator = text r "terminator"
+            ; text = Option.fold ~none:false ~some:(bool at) native
             } )
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind

@@ -23,7 +23,7 @@ let schema =
       ; Literal "}"
       ]
   in
-  let matches = Series { scope = "match"; separator = " "; terminator = ";" } in
+  let matches = Schema.series ~separator:" " ~terminator:";" "match" in
   let variants =
     let tag name kind before after =
       form name [ "value", kind ] [ Literal before; Argument "value"; Literal after ]

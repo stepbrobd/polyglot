@@ -46,7 +46,8 @@
       "uri": {},
       "vars": {},
       "directive": {},
-      "matcher": {}
+      "matcher": {},
+      "import": {}
     }
   },
   "global": {
@@ -91,13 +92,16 @@
       "storage_check": {},
       "storage_clean_interval": {},
       "tls_automate_names": {},
-      "tls_resolvers": {}
+      "tls_resolvers": {},
+      "option": {},
+      "import": {}
     }
   },
   "line": { "fields": { "line": {} } },
   "root": {
     "fields": {
       "global": { "inline": "value" },
+      "snippet": { "inline": "value" },
       "route": { "inline": "value" },
       "site": { "inline": "value" }
     }

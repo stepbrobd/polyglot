@@ -31,6 +31,12 @@ and argument spell = function
   | Series { entries; separator; terminator } ->
     String.concat
       separator
-      (List.map (fun entry -> occurrence spell entry ^ terminator) entries)
+      (List.map
+         (fun entry ->
+            (match entry with
+             | Entry item -> occurrence spell item
+             | Native text -> text)
+            ^ terminator)
+         entries)
   | Omitted -> ""
 ;;

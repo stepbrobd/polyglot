@@ -49,6 +49,7 @@ let native (source : Polyglot_flex.t) =
       { Schema.string = "\"[^\"\n]*\""
       ; comment = "#[^\n]*\n|/[*]([^*]|[*]+[^*/])*[*]+/"
       ; stop = "[\"#]|/[*]|include[ \t]*\""
+      ; word = None
       }
   else None
 ;;

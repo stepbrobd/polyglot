@@ -79,11 +79,11 @@ let option_key key =
   if List.mem key [ "_type"; "_module" ] then Source.fail "reserved Nix option %S" key
 ;;
 
-(* keep the record when a singleton value could collide with a bare keyword *)
+(* keep the record when a singleton value could collide with a bare keyword or native text *)
 let token_choices scopes =
   let rec choice = function
     | Optional_arg { item; _ } -> choice item
-    | Or_token { item = Variant id; _ } -> Some id
+    | Or_token { item = Variant id; _ } | Series { scope = id; text = true; _ } -> Some id
     | _ -> None
   in
   List.concat_map

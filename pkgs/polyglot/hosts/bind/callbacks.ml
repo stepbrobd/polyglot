@@ -143,10 +143,7 @@ let update named syntax =
       mode
       [ "identity", Matches.astring
       ; "match", Variant "target"
-      ; ( "types"
-        , optional
-            ~prefix:" "
-            (Series { scope = "rrtype"; separator = " "; terminator = "" }) )
+      ; "types", optional ~prefix:" " (series ~separator:" " "rrtype")
       ]
       [ Literal (mode ^ " ")
       ; Argument "identity"
@@ -268,7 +265,7 @@ let in_view source scopes =
     scopes
 ;;
 
-let sequence scope = Series { scope; separator = " "; terminator = "" }
+let sequence scope = series ~separator:" " scope
 let tokens = sequence "token"
 
 (* an include may cross either boundary of the caller's block *)

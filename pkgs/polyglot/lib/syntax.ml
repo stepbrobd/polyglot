@@ -6,6 +6,7 @@ module Names = Set.Make (String)
 type renderer =
   { render : whole:bool -> at:string -> start:string -> Json.t -> lexeme list
   ; reserved : string -> string -> bool
+  ; lines : (string -> bool) option
   }
 
 let valid s = String.is_valid_utf_8 s && not (String.contains s '\000')
@@ -180,8 +181,8 @@ let compile ~check ~starts ~reserved grammar : renderer =
   let lookup k tag = Option.bind (Index.find_opt k table) (Index.find_opt tag) in
   let native =
     match grammar.text with
-    | None -> fun ~whole:_ _ _ -> false
-    | Some { string; comment; stop } ->
+    | None | Some { word = Some _; _ } -> fun ~whole:_ _ _ -> false
+    | Some { string; comment; stop; word = None } ->
       let enclosed = Lexical.enclosed ~string ~comment ~stop in
       let sets = List.map (fun token -> token, deriving table token) [ "{"; ","; ";" ] in
       let unfinished = unfinished table in
@@ -192,8 +193,8 @@ let compile ~check ~starts ~reserved grammar : renderer =
   (* a string after such a token would complete an include *)
   let reaches =
     match grammar.text with
-    | None -> fun _ -> false
-    | Some { stop; _ } ->
+    | None | Some { word = Some _; _ } -> fun _ -> false
+    | Some { stop; word = None; _ } ->
       let stop = Lexical.compile stop in
       fun spelling -> stop (spelling ^ "\"")
   in
@@ -231,5 +232,10 @@ let compile ~check ~starts ~reserved grammar : renderer =
     | Some words -> words
     | None -> Source.fail "%s: invalid derivation for %s" at start
   in
-  { render; reserved }
+  let lines =
+    Option.bind grammar.text (fun { string; comment; stop; word } ->
+      Option.map (fun word -> Lexical.lines ~string ~comment ~stop ~word) word)
+    |> Option.map (fun complete s -> valid s && complete s)
+  in
+  { render; reserved; lines }
 ;;

@@ -9,7 +9,7 @@ let
   cases = scope: excluded: definitions:
     let
       names = map (f: f.name) schema.scopes.${scope};
-      selected = builtins.filter (s: !(builtins.elem s excluded)) names;
+      selected = builtins.sort builtins.lessThan (lib.subtractLists excluded names);
     in
     assert builtins.attrNames definitions == selected;
     lib.mapAttrs' (name: value: lib.nameValuePair "${scope}_${name}" (sample value)) definitions;
@@ -25,13 +25,38 @@ let
     { global.http_port = 65536; }
     { global.grace_period = "10s\nadmin off"; }
     { global.debug = { }; }
+    # a known option keeps its own type
     { global.option = [{ name = "http_port"; args = [ "8082" ]; }]; }
+    { global.option = [{ name = "import"; args = [ "base" ]; }]; }
+    { snippet."a b" = [ ]; }
+    (site [{ directive.name = "import"; }])
     { global.pki = [{ } { }]; }
     (site [{ proxy = { }; }])
     (site [{ respond.args = [ "{$SITE}" ]; }])
-    (site [{ respond.block = [{ name = "import"; args = [ "path" ]; }]; }])
+    (site [{ respond.args = [ "\"{$SITE}\"" ]; }])
+    (site [{ respond.args = [ "`{$SITE}`" ]; }])
+    (site [{ respond.args = [ "{" ]; }])
+    (site [{ respond.args = [ "<<END" ]; }])
+    (site [{ respond.block = [{ name = "}"; }]; }])
     (site [{ route = [{ method = "GET"; fs = "disk"; }]; }])
-  ] ++ map (value: site [{ method = value; }]) [ "" "one two" "one\nfs * two" "{test}" "\\" "#comment" "\"x\"" ];
+  ]
+  # native text holds complete statements and cannot leave its block
+  ++ map (text: site [ text ]) [
+    ""
+    "# comment"
+    "respond\n}\n:8882 {"
+    "handle {"
+    "{\nrespond\n}"
+    "{} respond"
+    "respond \"open"
+    "respond `open"
+    "respond <<END\n}\nEND"
+    "respond \\"
+    "respond {$SITE}"
+    "respond \"{$SITE}\""
+    "# \\ {\n}\nrespond"
+  ]
+  ++ map (value: site [{ method = value; }]) [ "" "one two" "one\nfs * two" "{test}" "\\" "#comment" "\"x\"" ];
   global_options = {
     global = {
       debug = true;
@@ -60,7 +85,7 @@ assert lib.all rejects invalid;
 assert check [ late early ] == sample (site sequence);
 {
   documents =
-    cases "directive" [ "directive" "matcher" ] (import ./http.nix { inherit lib; })
+    cases "directive" [ "matcher" ] (import ./http.nix { inherit lib; })
     // cases "global" [ ] (import ./global.nix { inherit lib; })
     // {
       example = sample (import ../../../../examples/caddy/edge.nix).services.caddy.settings;
@@ -74,6 +99,30 @@ assert check [ late early ] == sample (site sequence);
         ];
       };
       global_options = sample global_options;
+      # a snippet can use names, text and arguments that the settings do not know
+      snippets = sample {
+        snippet.base = [
+          { import.args = [ "headers" "`max-age=60; preload`" ]; }
+          "encode {\n  gzip # } \"\n  zstd\n}"
+        ];
+        snippet.headers = [{
+          header.block = [
+            { name = ">Strict-Transport-Security"; args = [ "{args[0]}" ]; }
+            { name = "?Referrer-Policy"; args = [ "\"no-referrer\"" ]; }
+            "-Server"
+          ];
+        }];
+        global.servers = [{ block = [ "protocols h1 h2" ]; }];
+        site.":8881" = lib.mkMerge [
+          [{ import.args = [ "base" ]; }]
+          (lib.mkAfter [ "respond \"} {\" 200" ])
+        ];
+      };
+      plugin_directive = sample (site [{ directive = { name = "sigsci"; args = [ "unix" "/run/agent.sock" ]; }; }]);
+      plugin_option = sample {
+        global.option = [{ name = "oidc"; args = [ "staff" ]; block = [ "issuer https://sso.example.test" ]; }];
+        site.":8881" = [ ];
+      };
       http_only_on_localhost = sample {
         site."localhost:80" = [{
           respond = { args = [ "/version" "200" ]; block = [{ name = "body"; args = [ "\"hello from localhost\"" ]; }]; };
@@ -90,5 +139,10 @@ assert check [ late early ] == sample (site sequence);
     global_dns = "module not registered: dns.providers.http";
     global_acme_dns = "no provider specified";
     global_filesystem = "module not registered: caddy.fs.os";
+    global_import = "File to import not found: missing.conf";
+    global_option = "unrecognized global option: oidc";
+    directive_directive = "unrecognized directive: sigsci";
+    plugin_directive = "unrecognized directive: sigsci";
+    plugin_option = "unrecognized global option: oidc";
   };
 }

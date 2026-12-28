@@ -22,6 +22,7 @@ let
     grace_period = "10s";
     http_port = 8080;
     https_port = 8443;
+    import = [ (args [ "missing.conf" ]) ];
     key_type = "ed25519";
     local_certs = true;
     log = [ (args [ "default" ]) ];
@@ -29,6 +30,7 @@ let
     ocsp_interval = "10m";
     ocsp_stapling = args [ "off" ];
     on_demand_tls.block = [{ name = "ask"; args = [ "http://127.0.0.1" ]; }];
+    option = [ (args [ "staff" ] // { name = "oidc"; }) ];
     order = [ (args [ "method" "before" "fs" ]) ];
     persist_config = args [ "off" ];
     pki.block = map (name: { name = "ca"; args = [ name ]; }) [ "alpha" "beta" ];

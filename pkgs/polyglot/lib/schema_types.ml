@@ -56,6 +56,7 @@ type kind =
       { scope : string
       ; separator : string
       ; terminator : string
+      ; text : bool (** an entry can be native text *)
       }
   | Block of string
 
@@ -87,11 +88,13 @@ type production =
   }
 
 (* patterns for the lexemes whose characters have no structure, and for what native text
-   cannot contain outside them *)
+   cannot contain. With [word], lines end statements, white space separates words and only a
+   word can be a brace. The host then acts on [stop] before it reads any lexeme *)
 type text =
   { string : string
   ; comment : string
   ; stop : string
+  ; word : string option
   }
 
 type grammar =

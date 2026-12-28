@@ -190,9 +190,7 @@ let project build lexer =
       [ "value", address () ]
       ip
   in
-  let series scope =
-    optional ~prefix:" " (Series { scope; separator = " "; terminator = "" })
-  in
+  let series scope = optional ~prefix:" " (series ~separator:" " scope) in
   let main ?review ?(checks = []) rhs origins args pieces =
     let r = lookup "main" rhs in
     expect r checks;
@@ -292,7 +290,7 @@ let project build lexer =
       [ "value", Syntax start ]
       [ Argument "value" ]
   in
-  let lines = Series { scope = "directive"; separator = ""; terminator = "\n" } in
+  let lines = Schema.series ~terminator:"\n" "directive" in
   let roots = [ lookup "grammar" []; lookup "grammar" [ "grammar"; "main"; "'\\n'" ] ] in
   let directives =
     form

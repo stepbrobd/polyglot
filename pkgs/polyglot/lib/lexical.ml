@@ -99,6 +99,39 @@ let enclosed ~string ~comment ~stop =
     | _ -> false
 ;;
 
+(* Native lines hold complete statements. A brace that stands alone opens or closes a block,
+   and a backslash joins two lines. A block cannot come first, where it could belong to the
+   statement before the text *)
+let lines ~string ~comment ~stop ~word =
+  let hidden = compile comment in
+  let stop = Re.compile (parse stop) in
+  let joined = "\\\n" in
+  let pieces =
+    Re.compile (Re.alt [ parse string; parse comment; parse word; Re.str joined ])
+  in
+  let blank = String.for_all (fun c -> c = ' ' || c = '\t' || c = '\n') in
+  let word = function
+    | `Text s -> if blank s then Some "" else None
+    | `Delim groups ->
+      let s = Re.Group.get groups 0 in
+      Some (if s = joined || hidden s then "" else s)
+  in
+  let nest depth word =
+    match depth, word with
+    | None, _ | _, None | Some 0, Some "}" -> None
+    | Some n, Some "{" -> Some (n + 1)
+    | Some n, Some "}" -> Some (n - 1)
+    | _ -> depth
+  in
+  fun text ->
+    let words = List.map word (Re.split_full pieces text) in
+    let first = List.find_opt (( <> ) (Some "")) words in
+    (not (Re.execp stop text))
+    && Option.is_some first
+    && (not (List.mem first [ Some (Some "{"); Some (Some "{}") ]))
+    && List.fold_left nest (Some 0) words = Some 0
+;;
+
 (* Backslashes are preserved except for the one immediately escaping a quote.
    An odd run before a quote or the closing delimiter cannot round trip. *)
 let escaped s =

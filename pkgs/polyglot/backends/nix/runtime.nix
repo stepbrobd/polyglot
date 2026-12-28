@@ -154,7 +154,12 @@ let
         + lib.optionalString ((arg.prefix or "") == "compact") " (IPv4 allows omitted trailing zero octets before /)";
     };
     variant = arg: variantType visited arg.scope;
-    series = arg: types.listOf (variantType visited arg.scope);
+    series = arg:
+      let entry = variantType visited arg.scope; in
+      types.listOf (
+        if arg.text or false then types.either syntax.lines entry // { inherit (entry) getSubOptions; }
+        else entry
+      );
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
   constant = types.attrTag {
@@ -302,11 +307,12 @@ let
         && (!(arg ? except) || (syntax != null && builtins.isString arg.except && syntax ? reserved.${arg.except} && syntax.reserved.${arg.except} != { }))
       ))
       form.args
+    && lib.all (arg: !(arg ? text) || (arg.kind == "series" && arg.text == true && syntax != null && syntax.lines != null)) form.args
     && lib.all (arg: arg.kind != "syntax" || (builtins.isString (arg.start or null) && schema.grammar.rules ? ${arg.start})) form.args
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
         let variants = definitions.${arg.scope}; in variants != [ ] && lib.all validVariant variants
-        && (!(arg ? alternatives) || builtins.length variants != 1 || (builtins.head variants).inline == null)
+        && (!(arg ? alternatives || arg ? text) || builtins.length variants != 1 || (builtins.head variants).inline == null)
       ))
       form.args
     && lib.all
@@ -346,7 +352,8 @@ let
     if arg != null && arg.kind == "syntax" then
       "\n\nUse a `${arg.start}` syntax tree${lib.optionalString (schema.grammar ? text) " or native text, which can also replace a nonterminal in a tree if its brackets balance. The host parses the text when it checks the configuration"}. Each node maps one production tag to its children in order. Supply strings for variable tokens and trees for nonterminals. Omit fixed tokens.\n\nSee `syntax.rules.${arg.start}` for child types and `syntax.build.${arg.start}` for constructors. `syntax.list` builds regular sequences.${lib.optionalString (schema.grammar ? signatures) " `syntax.signatures` has the types that the host states for operands and results, which Polyglot does not check."} Group expressions explicitly. The renderer preserves tokens and never inserts parentheses."
     else
-      lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
+      lib.optionalString (arg != null && arg ? text) "\n\nAn entry can also be native text with complete statements, which only the host checks."
+      + lib.optionalString (arg != null && builtins.elem arg.kind [ "variant" "series" ] && only arg.scope != null)
         ("\n\n" + describe (only arg.scope));
   formOption = form:
     let
@@ -391,7 +398,8 @@ let
     if builtins.elem value (arg.alternatives or [ ]) then value
     else if arg.kind == "block" then block scopes.${arg.scope} value
     else if arg.kind == "variant" then choice arg.scope value
-    else if arg.kind == "series" then map (choice arg.scope) value
+    else if arg.kind == "series" then
+      map (entry: if arg.text or false && builtins.isString entry then entry else choice arg.scope entry) value
     else value;
   lowerArg = arg: value:
     projectArg (scope: scope.lower) lowerChoice arg value;
@@ -432,7 +440,7 @@ let
     else if arg.kind == "variant" then emit value
     else if arg.kind == "series" then
       lib.concatMapStringsSep arg.separator
-        (entry: emit entry + arg.terminator)
+        (entry: (if builtins.isString entry then entry else emit entry) + arg.terminator)
         value
     else if arg.kind == "block" then emitItems value
     else if arg.kind == "identifier" || arg.kind == "symbol" then spell value

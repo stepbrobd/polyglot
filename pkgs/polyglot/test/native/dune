@@ -4,6 +4,7 @@
   polyglot
   polyglot_extracted
   polyglot_native
+  polyglot_nix
   alcotest
   yojson
   qcheck-core

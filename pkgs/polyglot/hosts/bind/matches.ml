@@ -1,7 +1,7 @@
 open Polyglot
 open Schema
 
-let series scope = Series { scope; separator = " "; terminator = ";" }
+let series = series ~separator:" " ~terminator:";"
 let list = series "match"
 let word = "[^ \t\r\n{};/\"!#]+"
 let astring = Escaped (Some word)

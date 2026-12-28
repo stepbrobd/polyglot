@@ -21,7 +21,7 @@ let
   # complete. Outside brackets a comma, a separator or a block needs a rule that derives one.
   # The latter two end the text, unless it is a whole statement in a list, where others can
   # follow. A rule that always ends that way needs text that does.
-  opaque = grammar.text or null;
+  opaque = if lines then null else grammar.text or null;
   nesting = {
     "(" = 1;
     "[" = 1;
@@ -55,6 +55,29 @@ let
     in
     opaque != null && last > 0 && builtins.head (builtins.elemAt pieces last) == "\""
     && state.depth == 0 && state.ending != null && (state.ending == ";" || state.ending == "}" || unfinished.${name});
+  # In a language of lines, native text holds complete statements. A brace that stands alone
+  # opens or closes a block, and a backslash joins two lines. A block cannot come first, where
+  # it could belong to the statement before the text.
+  lines = grammar ? text.word;
+  complete = text:
+    let
+      inherit (grammar.text) string comment stop word;
+      joined = "\\\n";
+      pieces = builtins.split "(${string}|${comment}|${word}|\\\\\n)" text;
+      blank = part: isString part && builtins.match "[ \t\n]*" part != null;
+      ignored = token: token == joined || builtins.match comment token != null;
+      words = builtins.filter (token: !ignored token)
+        (map builtins.head (builtins.filter isList pieces));
+      nest = depth: token:
+        if depth < 0 then depth
+        else if token == "{" then depth + 1
+        else if token == "}" then depth - 1
+        else depth;
+    in
+    lib.all (part: isList part || blank part) pieces
+    && length (builtins.split stop text) == 1
+    && words != [ ] && !(builtins.elem (builtins.head words) [ "{" "{}" ])
+    && builtins.foldl' nest 0 words == 0;
   outside = text: builtins.filter isString (builtins.split "(${opaque.string}|${opaque.comment})" text);
   fixed = symbol: let token = tokens.${symbol} or null; in if isString token then token else "";
   # each rule with the symbols outside brackets
@@ -179,6 +202,12 @@ in
   # words in order, each with its symbol unless the grammar fixes the spelling
   lexemes = words;
   inherit outside rules;
+  lines =
+    if !lines then null
+    else lib.types.addCheck lib.types.str complete // {
+      description = "native text with complete statements";
+      descriptionClass = "noun";
+    };
   valid = !(rules ? outPath || rules ? __toString) && lib.all validToken (builtins.attrValues tokens) && lib.all
     (name:
       let tags = rules.${name}; in

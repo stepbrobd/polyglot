@@ -28,11 +28,16 @@ and value = private
   | Block of t
   | Variant of occurrence
   | Series of
-      { entries : occurrence list
+      { entries : entry list
       ; separator : string
       ; terminator : string
       }
   | Omitted
+
+(** Only the host parses native text. *)
+and entry = private
+  | Entry of occurrence
+  | Native of string
 
 val decode : Schema.t -> Json.t -> (t, string) result
 

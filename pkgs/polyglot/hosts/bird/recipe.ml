@@ -196,7 +196,7 @@ let project source build docs (evidence : Evidence.t) grammar =
     }
   in
   let splice =
-    let tokens = Series { scope = fragment.id; separator = " "; terminator = "" } in
+    let tokens = series ~separator:" " fragment.id in
     form
       ~origins:include_file.origins
       ~docs:(manual "opt-include")

@@ -24,11 +24,15 @@ and value =
   | Block of t
   | Variant of occurrence
   | Series of
-      { entries : occurrence list
+      { entries : entry list
       ; separator : string
       ; terminator : string
       }
   | Omitted
+
+and entry =
+  | Entry of occurrence
+  | Native of string
 
 let token at expected valid value =
   let s = Json.string at value in
@@ -121,9 +125,17 @@ let rec argument ?(whole = false) schema at (kind : Schema.kind) value =
        | _ -> address)
   | Syntax start -> Phrase (Schema.render_syntax schema ~whole ~at ~start value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
-  | Series { scope; separator; terminator } ->
+  | Series { scope; separator; terminator; text } ->
     let scope = Schema.scope schema scope in
-    let read i = select ~listed:true schema scope (Printf.sprintf "%s[%d]" at i) in
+    let read i value =
+      let at = Printf.sprintf "%s[%d]" at i in
+      match value, Schema.lines schema with
+      | `String s, Some complete when text ->
+        if complete s
+        then Native s
+        else Source.fail "%s: native text must hold complete statements" at
+      | _ -> Entry (select ~listed:true schema scope at value)
+    in
     Series { entries = List.mapi read (Json.list at value); separator; terminator }
   | Block name -> Block (items schema (Schema.scope schema name) at value)
 
@@ -183,7 +195,12 @@ let iter visit document =
          match value with
          | Block nested -> List.iter occurrence nested.items
          | Variant child -> occurrence child
-         | Series { entries; _ } -> List.iter occurrence entries
+         | Series { entries; _ } ->
+           List.iter
+             (function
+               | Entry child -> occurrence child
+               | Native _ -> ())
+             entries
          | _ -> ())
       entry.args
   in

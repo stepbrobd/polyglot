@@ -11,6 +11,7 @@ let
     bind = args [ "127.0.0.1" ];
     copy_response = { };
     copy_response_headers = { };
+    directive = args [ "unix" ] // { name = "sigsci"; };
     encode = args [ "gzip" ];
     error = args [ "404" ];
     file_server = { };
@@ -20,6 +21,7 @@ let
     handle_errors.block = [ respond ];
     handle_path = args [ "/service/*" ] // { block = [ respond ]; };
     header = args [ "X-Role" "edge" ];
+    import = args [ "status" ];
     intercept.block = [ (line "replace_status" [ "202" ]) ];
     invoke = "status";
     log = { };
@@ -53,5 +55,6 @@ in
 lib.mapAttrs
   (name: value:
   { site.":8881" = [{ ${name} = value; }]; }
+  // lib.optionalAttrs (name == "import") { snippet.status = [ "respond 204" ]; }
     // lib.optionalAttrs (name == "invoke") { route.status = [{ method = "POST"; } { respond.args = [ "204" ]; }]; })
   options

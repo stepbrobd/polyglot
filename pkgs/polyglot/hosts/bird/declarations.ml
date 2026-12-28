@@ -21,13 +21,11 @@ let id = function
 ;;
 
 let layout kind =
-  let parameters separator terminator =
-    Series { scope = "parameter"; separator; terminator }
-  in
+  let parameters separator terminator = series ~separator ~terminator "parameter" in
   let body args header =
     ( args
       @ [ "vars", optional ~prefix:"\n" (parameters "\n" ";")
-        ; "exec", Series { scope = "instruction"; separator = "\n"; terminator = "" }
+        ; "exec", series ~separator:"\n" "instruction"
         ]
     , header @ [ Argument "vars"; Literal " {\n"; Argument "exec"; Literal "\n}" ] )
   in

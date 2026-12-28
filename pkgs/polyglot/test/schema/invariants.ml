@@ -137,9 +137,7 @@ let test_candidate () =
   kind "unknown scope" (Block "absent");
   kind "unknown scope" (optional (alternative (Variant "absent") [ "off" ]));
   kind "cyclic" (Block root.id);
-  kind
-    "invalid list punctuation"
-    (Series { scope = "items"; separator = ""; terminator = "" });
+  kind "invalid list punctuation" (Schema.series "items");
   let loop =
     form "loop" ~origins:[ source ] [ "value", Variant root.id ] [ Argument "value" ]
   in

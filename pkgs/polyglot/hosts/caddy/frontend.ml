@@ -37,13 +37,13 @@ let route = function
   | _ -> false
 ;;
 
-let series ?(separator = "\n") scope = Series { scope; separator; terminator = "" }
+let statements = series ~separator:"\n" ~text:true
 let block head = head @ [ Literal " {\n"; Argument "value"; Literal "\n}" ]
 
 (* the outer parser groups a line with its optional block before calling the directive *)
 let segment ~origins ~review name fields head =
   let args = optional ~prefix:" " (series ~separator:" " "token") in
-  let body = optional ~prefix:" {\n" ~suffix:"\n}" (series "line") in
+  let body = optional ~prefix:" {\n" ~suffix:"\n}" (statements "line") in
   form
     ~origins
     ~review
@@ -52,12 +52,43 @@ let segment ~origins ~review name fields head =
     (head @ [ Argument "args"; Argument "block" ])
 ;;
 
-(* Caddy expands environment references before tokenization, even inside quotes *)
+(* Caddy expands an environment reference before it reads tokens, even inside quotes, so the
+   value could close a block *)
+let reference = "[{][$]"
+
+(* A quote, a comment or a heredoc starts only at the start of a token, where a backslash
+   does not hide it. The lexer keeps a backslash in a comment until the end of the line,
+   which then joins the next one, so no comment can have one *)
+let text =
+  let after = {|([]^_`!-Z[a-~]|\\[!-~])|} in
+  { string = {|"([^"\\]|\\[^"]|\\")*"|`[^`]*`|}
+  ; comment = "#[^\n]*"
+  ; stop = reference ^ "|#[^\n]*[\\\\]"
+  ; word =
+      Some
+        (Printf.sprintf
+           {|([]^_!$-;=-Z[a-~]|<[]^_`!-;=-Z[a-~]|<\\[!-~]|\\[!$-_a-~])%s*|}
+           after
+         ^ "|<[ \t\n]")
+  }
+;;
+
+(* one argument, where a brace belongs to a placeholder unless it is quoted *)
 let token =
-  let atom extra =
-    "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'" ^ extra ^ "-]|[{][a-zA-Z0-9_.:%?-]+[}])"
-  in
-  Lexeme (atom "" ^ "+|\"" ^ atom " #<>" ^ "*\"")
+  let placeholder = "[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}]" in
+  let first = {|[]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\[!$-_a-z|~]|} in
+  let after = {|[]^_`!-Z[a-z|~]|\\[!-z|~]|} in
+  let quoted = {|"([^"\\{]|\\[^{]|[{]+([^"\\{$]|\\[^{]))*[{]*"|} in
+  let raw = "`([^`{]|[{]+[^`{$])*[{]*`" in
+  Lexeme
+    (Printf.sprintf
+       "(%s|%s)(%s|%s)*|%s|%s"
+       first
+       placeholder
+       after
+       placeholder
+       quoted
+       raw)
 ;;
 
 let value name kind = [ "value", kind ], [ Literal (name ^ " "); Argument "value" ]
@@ -97,7 +128,7 @@ let directive ~routes (d : Discovery.entry) =
   then
     Some
       ( "Ordered HTTP directives without a matcher. Caddy checks route eligibility."
-      , ([ "value", series "directive" ], block [ Literal d.name ]) )
+      , ([ "value", statements "directive" ], block [ Literal d.name ]) )
   else None
 ;;
 
@@ -145,8 +176,7 @@ let option (d : Discovery.entry) =
   | _ -> None
 ;;
 
-let project ~scope ?(folds = []) ?segment_origin recognize entries =
-  let escape = scope ^ ".directive" in
+let project ~scope ?(folds = []) ?(others = []) recognize entries =
   let project (d : Discovery.entry) =
     let name = d.name in
     if name = "import" then Source.fail "Caddyfile reserves import for preprocessing";
@@ -158,7 +188,7 @@ let project ~scope ?(folds = []) ?segment_origin recognize entries =
       | Some (review, (args, emit)) ->
         ( form ~origins ~review name args emit
         , None
-        , (if Option.is_some segment_origin then [ id; escape ] else [ id ])
+        , id :: others
         , Inventory.Constructor [ id ] )
       | None ->
         let reason =
@@ -188,19 +218,7 @@ let project ~scope ?(folds = []) ?segment_origin recognize entries =
     field, gap, cases
   in
   let projected = List.map project entries in
-  let direct =
-    let typed =
-      List.filter_map (fun (f, gap, _) -> if gap = None then Some f else None) projected
-    in
-    match segment_origin, typed with
-    | None, _ | _, [] -> []
-    | Some origin, forms ->
-      let names = List.map (fun (f : form) -> f.name) forms in
-      let origins = origin :: List.concat_map (fun (f : form) -> f.origins) forms in
-      let review = "Use explicit tokens to supply a matcher to a shorthand directive." in
-      [ segment ~origins ~review "directive" [ "name", Enum names ] [ Argument "name" ] ]
-  in
-  let forms = List.map (fun (f, _, _) -> f) projected @ direct in
+  let forms = List.map (fun (f, _, _) -> f) projected in
   ( forms
   , List.filter_map (fun (_, gap, _) -> gap) projected
   , List.concat_map (fun (_, _, rows) -> rows) projected )
@@ -266,7 +284,7 @@ let read dir =
           ~cardinality:Many
           ~review:"An ordered route block. Use invoke to call this named route."
           "route"
-          [ "name", identifier (); "value", series "directive" ]
+          [ "name", identifier (); "value", statements "directive" ]
           [ Literal "&("
           ; Argument "name"
           ; Literal ") {\nroute {\n"
@@ -281,8 +299,30 @@ let read dir =
         ~cardinality:Many
         ~review:"One site address. Caddy may reorder handlers outside a route."
         "site"
-        [ "name", name; "value", series "directive" ]
+        [ "name", name; "value", statements "directive" ]
         (block [ Argument "name" ])
+    in
+    let snippet =
+      form
+        ~origins:[ parser "func (p *parser) isSnippet()" ]
+        ~identity:"name"
+        ~cardinality:Many
+        ~review:
+          "Directives that `import` copies by name. Caddy reads them where they are \
+           imported."
+        "snippet"
+        [ "name", identifier (); "value", statements "directive" ]
+        (block [ Literal "("; Argument "name"; Literal ")" ])
+    in
+    let import =
+      segment
+        ~origins:[ parser "func (p *parser) doImport("; line ]
+        ~review:
+          "The first argument names a snippet or a file, which can hold any statement. \
+           The others replace its `{args[0]}` placeholders."
+        "import"
+        []
+        [ Literal "import" ]
     in
     let named =
       segment
@@ -295,44 +335,72 @@ let read dir =
     let fields, gaps, rows =
       project
         ~scope:"directive"
-        ~segment_origin:line
+        ~others:[ "directive.directive" ]
         (directive ~routes:(Option.is_some routes))
         directives
     in
+    let other_directive =
+      segment
+        ~origins:[ line ]
+        ~review:
+          "A directive by name, such as one from a plugin, or a matcher for a directive \
+           that has a shorthand."
+        "directive"
+        [ "name", name ]
+        [ Argument "name" ]
+    in
     let settings, missing, other =
       project ~scope:"global" ~folds:(folds source http) option options
+    in
+    let other_option =
+      { (segment
+           ~origins:[ globals ]
+           ~review:"A global option by name, such as one from a plugin."
+           "option"
+           [ "name", identifier ~except:"options" () ]
+           [ Argument "name" ])
+        with
+        cardinality = Many
+      }
     in
     let sub =
       segment
         ~origins:[ line ]
         ~review:"The enclosing directive determines valid names and arguments."
         "line"
-        [ "name", name ]
+        [ "name", token ]
         [ Argument "name" ]
     in
     let word =
       form
         ~origins:[ lexer ]
-        ~review:"One token with simple placeholders. Double-quote text with spaces."
+        ~review:
+          "One argument. Put text with spaces in double quotes or backticks. Caddy \
+           replaces `{$NAME}` before it reads the file, so use `{env.NAME}`."
         "token"
         [ "value", token ]
         [ Argument "value" ]
     in
     let scopes =
-      [ { id = "root"; forms = (global :: Option.to_list routes) @ [ site ] }
-      ; { id = "global"; forms = settings }
-      ; { id = "directive"; forms = fields @ [ named ] }
+      [ { id = "root"; forms = (global :: snippet :: Option.to_list routes) @ [ site ] }
+      ; { id = "global"
+        ; forms = settings @ [ other_option; { import with cardinality = Many } ]
+        }
+      ; { id = "directive"; forms = fields @ [ other_directive; named; import ] }
       ; { id = "line"; forms = [ sub ] }
       ; { id = "token"; forms = [ word ] }
       ]
     in
     let grammar =
+      let word (name, origin) = { tag = name; symbols = [ name ]; origin } in
+      let import = "import", reserved in
+      let options =
+        import :: List.map (fun (d : Discovery.entry) -> d.name, d.origin) options
+      in
       { signatures = []
-      ; text = None
-      ; tokens = [ "IMPORT", Fixed "import" ]
-      ; rules =
-          [ "reserved", [ { tag = "IMPORT"; symbols = [ "IMPORT" ]; origin = reserved } ]
-          ]
+      ; text = Some text
+      ; tokens = List.map (fun (name, _) -> name, Fixed name) options
+      ; rules = [ "reserved", [ word import ]; "options", List.map word options ]
       }
     in
     ( { language = Discovery.language

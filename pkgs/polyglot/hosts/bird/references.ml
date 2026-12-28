@@ -144,11 +144,13 @@ let declarations doc =
         Option.iter check (lookup at name)
       | Variant choice, _ -> check_arguments choice
       | Series { entries; _ }, Series { scope; _ } ->
-        let visit entry =
-          check_arguments entry;
-          match scope, List.assoc_opt "name" entry.args with
-          | "parameter", Some (Identifier name) -> bind entry.at name
-          | _ -> ()
+        let visit = function
+          | Native _ -> ()
+          | Entry entry ->
+            check_arguments entry;
+            (match scope, List.assoc_opt "name" entry.args with
+             | "parameter", Some (Identifier name) -> bind entry.at name
+             | _ -> ())
         in
         List.iter visit entries
       | Block nested, _ ->

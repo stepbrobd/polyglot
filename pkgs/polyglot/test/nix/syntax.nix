@@ -60,6 +60,23 @@ let
       };
     };
   }).syntax;
+  wait = name: form name "optional" [{ name = "value"; kind = "enum"; tokens = [ "on" ]; }] [ "${name} " (slot "value") ];
+  lined = steps: change: runtime {
+    inherit lib;
+    schema = schema // {
+      grammar = grammar // {
+        text = { string = "\"[^\"]*\""; comment = "#[^\n]*"; stop = "[$]"; word = "[a-z{}]+"; };
+      };
+      scopes.file = [
+        declaration
+        (form "body" "optional" [ ({ name = "value"; kind = "series"; scope = "step"; separator = "\n"; terminator = ""; text = true; } // change) ]
+          [ "{\n" (slot "value") "\n}" ])
+      ];
+      scopes.step = steps;
+    };
+  };
+  steps = [ (wait "wait") (wait "stop") ];
+  lines = body: (lined steps { }).render { inherit body; };
   aliases = extend [
     (rule [ "NAME" ] // { tag = "first"; })
     (rule [ "NAME" ] // { tag = "second"; })
@@ -147,6 +164,15 @@ assert merged.document == {
   items = map (value: { form = "file.declarations"; args = { inherit value; }; }) declarations;
 };
 assert merged.text == "let x ; let y on ;\nlet y on ;";
+assert lines [{ wait = "on"; } "wait off\nloop {\n  \"}\" # {\n}"] == "{\nwait on\nwait off\nloop {\n  \"}\" # {\n}\n}";
+assert lines [ "wait \\\n off" ] == "{\nwait \\\n off\n}";
+assert lib.all (text: rejects (lines [ text ])) [ "" "# a" "{\na\n}" "{} a" "a {" "a\n}\n{\n" "a \"b" "a $" "a \\" "A" ];
+# only a language with a word pattern has such text, and it has no text in trees
+assert rejects ((lined steps { text = false; }).render { body = [ ]; });
+assert rejects ((lined steps { kind = "enum"; tokens = [ "on" ]; }).render { });
+assert rejects ((lined steps { }).render { declarations = [ "let x ;" ]; });
+# an entry without a tag could be a string itself
+assert rejects ((lined [ (wait "wait") ] { }).render { body = [ ]; });
 assert native.render { declarations = [ "let x;" { pair = [ "# }\nlet y;" second ]; } ]; block = "{ let x; }"; }
   == "let x;\n# }\nlet y; let y on ;\n{ let x; }";
 assert native.syntax.build.conf.conf "let x;" second == { pair = [ "let x;" second ]; };

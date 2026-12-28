@@ -58,7 +58,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "abort", { "arg": "args" }, { "arg": "block" } ],
@@ -89,7 +90,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "acme_server", { "arg": "args" }, { "arg": "block" } ],
@@ -120,7 +122,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "basic_auth", { "arg": "args" }, { "arg": "block" } ],
@@ -151,7 +154,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "basicauth", { "arg": "args" }, { "arg": "block" } ],
@@ -182,7 +186,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "bind", { "arg": "args" }, { "arg": "block" } ],
@@ -213,7 +218,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "copy_response", { "arg": "args" }, { "arg": "block" } ],
@@ -244,7 +250,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [
@@ -277,7 +284,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "encode", { "arg": "args" }, { "arg": "block" } ],
@@ -308,7 +316,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "error", { "arg": "args" }, { "arg": "block" } ],
@@ -339,7 +348,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "file_server", { "arg": "args" }, { "arg": "block" } ],
@@ -370,7 +380,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "forward_auth", { "arg": "args" }, { "arg": "block" } ],
@@ -421,7 +432,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "handle", { "arg": "args" }, { "arg": "block" } ],
@@ -452,7 +464,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "handle_errors", { "arg": "args" }, { "arg": "block" } ],
@@ -483,7 +496,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "handle_path", { "arg": "args" }, { "arg": "block" } ],
@@ -514,7 +528,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "header", { "arg": "args" }, { "arg": "block" } ],
@@ -545,7 +560,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "intercept", { "arg": "args" }, { "arg": "block" } ],
@@ -592,7 +608,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "log", { "arg": "args" }, { "arg": "block" } ],
@@ -623,7 +640,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "log_append", { "arg": "args" }, { "arg": "block" } ],
@@ -654,7 +672,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "log_level", { "arg": "args" }, { "arg": "block" } ],
@@ -685,7 +704,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "log_name", { "arg": "args" }, { "arg": "block" } ],
@@ -716,7 +736,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "log_skip", { "arg": "args" }, { "arg": "block" } ],
@@ -747,7 +768,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "map", { "arg": "args" }, { "arg": "block" } ],
@@ -798,7 +820,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "metrics", { "arg": "args" }, { "arg": "block" } ],
@@ -825,7 +848,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "php_fastcgi", { "arg": "args" }, { "arg": "block" } ],
@@ -856,7 +880,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "push", { "arg": "args" }, { "arg": "block" } ],
@@ -887,7 +912,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "redir", { "arg": "args" }, { "arg": "block" } ],
@@ -918,7 +944,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "request_body", { "arg": "args" }, { "arg": "block" } ],
@@ -949,7 +976,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "request_header", { "arg": "args" }, { "arg": "block" } ],
@@ -980,7 +1008,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "respond", { "arg": "args" }, { "arg": "block" } ],
@@ -1011,7 +1040,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "reverse_proxy", { "arg": "args" }, { "arg": "block" } ],
@@ -1042,7 +1072,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "rewrite", { "arg": "args" }, { "arg": "block" } ],
@@ -1073,7 +1104,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "root", { "arg": "args" }, { "arg": "block" } ],
@@ -1095,7 +1127,8 @@
             "kind": "series",
             "scope": "directive",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "route {\n", { "arg": "value" }, "\n}" ],
@@ -1126,7 +1159,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "skip_log", { "arg": "args" }, { "arg": "block" } ],
@@ -1157,7 +1191,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "templates", { "arg": "args" }, { "arg": "block" } ],
@@ -1188,7 +1223,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "timeouts", { "arg": "args" }, { "arg": "block" } ],
@@ -1219,7 +1255,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "tls", { "arg": "args" }, { "arg": "block" } ],
@@ -1250,7 +1287,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "tracing", { "arg": "args" }, { "arg": "block" } ],
@@ -1281,7 +1319,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "try_files", { "arg": "args" }, { "arg": "block" } ],
@@ -1312,7 +1351,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "uri", { "arg": "args" }, { "arg": "block" } ],
@@ -1343,7 +1383,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "vars", { "arg": "args" }, { "arg": "block" } ],
@@ -1360,11 +1401,7 @@
         "name": "directive",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "name",
-            "kind": "enum",
-            "tokens": [ "fs", "invoke", "method", "route" ]
-          },
+          { "name": "name", "kind": "identifier", "except": "reserved" },
           {
             "name": "args",
             "kind": "series",
@@ -1379,34 +1416,15 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ { "arg": "name" }, { "arg": "args" }, { "arg": "block" } ],
         "origins": [
-          { "path": "caddyconfig/caddyfile/parse.go", "line": 686 },
-          {
-            "path": "caddyconfig/httpcaddyfile/builtins.go",
-            "line": 684,
-            "last": 693
-          },
-          {
-            "path": "caddyconfig/httpcaddyfile/builtins.go",
-            "line": 905,
-            "last": 923
-          },
-          {
-            "path": "modules/caddyhttp/rewrite/caddyfile.go",
-            "line": 75,
-            "last": 84
-          },
-          {
-            "path": "caddyconfig/httpcaddyfile/builtins.go",
-            "line": 808,
-            "last": 823
-          }
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 686 }
         ],
-        "review": "Use explicit tokens to supply a matcher to a shorthand directive."
+        "review": "A directive by name, such as one from a plugin, or a matcher for a directive that has a shorthand."
       },
       {
         "name": "matcher",
@@ -1431,7 +1449,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [
@@ -1441,6 +1460,35 @@
           { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 1700 }
         ],
         "review": "Define a named matcher without its leading at sign."
+      },
+      {
+        "name": "import",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": "",
+            "text": true
+          }
+        ],
+        "emit": [ "import", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 363 },
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 686 }
+        ],
+        "review": "The first argument names a snippet or a file, which can hold any statement. The others replace its `{args[0]}` placeholders."
       }
     ],
     "global": [
@@ -1451,7 +1499,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "acme_ca ", { "arg": "value" } ],
@@ -1471,7 +1519,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "acme_ca_root ", { "arg": "value" } ],
@@ -1502,7 +1550,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "acme_dns", { "arg": "args" }, { "arg": "block" } ],
@@ -1533,7 +1582,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "acme_eab", { "arg": "args" }, { "arg": "block" } ],
@@ -1564,7 +1614,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "admin", { "arg": "args" }, { "arg": "block" } ],
@@ -1595,7 +1646,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "auto_https", { "arg": "args" }, { "arg": "block" } ],
@@ -1626,7 +1678,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "cert_issuer", { "arg": "args" }, { "arg": "block" } ],
@@ -1646,7 +1699,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "cert_lifetime ", { "arg": "value" } ],
@@ -1687,7 +1740,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "default_bind", { "arg": "args" }, { "arg": "block" } ],
@@ -1708,7 +1762,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "default_sni ", { "arg": "value" } ],
@@ -1739,7 +1793,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "dns", { "arg": "args" }, { "arg": "block" } ],
@@ -1770,7 +1825,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "ech", { "arg": "args" }, { "arg": "block" } ],
@@ -1790,7 +1846,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "email ", { "arg": "value" } ],
@@ -1821,7 +1877,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "events", { "arg": "args" }, { "arg": "block" } ],
@@ -1841,7 +1898,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "fallback_sni ", { "arg": "value" } ],
@@ -1872,7 +1929,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "filesystem", { "arg": "args" }, { "arg": "block" } ],
@@ -1888,7 +1946,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "grace_period ", { "arg": "value" } ],
@@ -1940,7 +1998,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "key_type ", { "arg": "value" } ],
@@ -1981,7 +2039,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "log", { "arg": "args" }, { "arg": "block" } ],
@@ -2013,7 +2072,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "metrics", { "arg": "args" }, { "arg": "block" } ],
@@ -2033,7 +2093,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "ocsp_interval ", { "arg": "value" } ],
@@ -2064,7 +2124,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "ocsp_stapling", { "arg": "args" }, { "arg": "block" } ],
@@ -2095,7 +2156,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "on_demand_tls", { "arg": "args" }, { "arg": "block" } ],
@@ -2126,7 +2188,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "order", { "arg": "args" }, { "arg": "block" } ],
@@ -2157,7 +2220,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "persist_config", { "arg": "args" }, { "arg": "block" } ],
@@ -2188,7 +2252,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "pki", { "arg": "args" }, { "arg": "block" } ],
@@ -2219,7 +2284,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "preferred_chains", { "arg": "args" }, { "arg": "block" } ],
@@ -2239,7 +2305,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "renew_interval ", { "arg": "value" } ],
@@ -2270,7 +2336,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [
@@ -2303,7 +2370,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "servers", { "arg": "args" }, { "arg": "block" } ],
@@ -2324,7 +2392,7 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ "shutdown_delay ", { "arg": "value" } ],
@@ -2365,7 +2433,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "storage", { "arg": "args" }, { "arg": "block" } ],
@@ -2396,7 +2465,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "storage_check", { "arg": "args" }, { "arg": "block" } ],
@@ -2427,7 +2497,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [
@@ -2460,7 +2531,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [
@@ -2493,7 +2565,8 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ "tls_resolvers", { "arg": "args" }, { "arg": "block" } ],
@@ -2505,14 +2578,12 @@
           }
         ],
         "review": "Caddy checks the ordered argument tokens and optional block."
-      }
-    ],
-    "line": [
+      },
       {
-        "name": "line",
-        "cardinality": "optional",
+        "name": "option",
+        "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "identifier", "except": "reserved" },
+          { "name": "name", "kind": "identifier", "except": "options" },
           {
             "name": "args",
             "kind": "series",
@@ -2527,7 +2598,72 @@
             "optional": { "prefix": " {\n", "suffix": "\n}" },
             "scope": "line",
             "separator": "\n",
+            "terminator": "",
+            "text": true
+          }
+        ],
+        "emit": [ { "arg": "name" }, { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          { "path": "caddyconfig/httpcaddyfile/httptype.go", "line": 385 }
+        ],
+        "review": "A global option by name, such as one from a plugin."
+      },
+      {
+        "name": "import",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
             "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": "",
+            "text": true
+          }
+        ],
+        "emit": [ "import", { "arg": "args" }, { "arg": "block" } ],
+        "origins": [
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 363 },
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 686 }
+        ],
+        "review": "The first argument names a snippet or a file, which can hold any statement. The others replace its `{args[0]}` placeholders."
+      }
+    ],
+    "line": [
+      {
+        "name": "line",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "name",
+            "kind": "lexeme",
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
+          },
+          {
+            "name": "args",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "token",
+            "separator": " ",
+            "terminator": ""
+          },
+          {
+            "name": "block",
+            "kind": "series",
+            "optional": { "prefix": " {\n", "suffix": "\n}" },
+            "scope": "line",
+            "separator": "\n",
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ { "arg": "name" }, { "arg": "args" }, { "arg": "block" } ],
@@ -2548,6 +2684,29 @@
         ]
       },
       {
+        "name": "snippet",
+        "cardinality": "many",
+        "args": [
+          { "name": "name", "kind": "identifier" },
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "directive",
+            "separator": "\n",
+            "terminator": "",
+            "text": true
+          }
+        ],
+        "emit": [
+          "(", { "arg": "name" }, ") {\n", { "arg": "value" }, "\n}"
+        ],
+        "origins": [
+          { "path": "caddyconfig/caddyfile/parse.go", "line": 781 }
+        ],
+        "identity": "name",
+        "review": "Directives that `import` copies by name. Caddy reads them where they are imported."
+      },
+      {
         "name": "route",
         "cardinality": "many",
         "args": [
@@ -2557,7 +2716,8 @@
             "kind": "series",
             "scope": "directive",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [
@@ -2589,7 +2749,8 @@
             "kind": "series",
             "scope": "directive",
             "separator": "\n",
-            "terminator": ""
+            "terminator": "",
+            "text": true
           }
         ],
         "emit": [ { "arg": "name" }, " {\n", { "arg": "value" }, "\n}" ],
@@ -2608,14 +2769,14 @@
           {
             "name": "value",
             "kind": "lexeme",
-            "pattern": "([][a-zA-Z0-9_./:*@?=+,~!%&()^|'-]|[{][a-zA-Z0-9_.:%?-]+[}])+|\"([][a-zA-Z0-9_./:*@?=+,~!%&()^|' #<>-]|[{][a-zA-Z0-9_.:%?-]+[}])*\""
+            "pattern": "([]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\\\[!$-_a-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])([]^_`!-Z[a-z|~]|\\\\[!-z|~]|[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}])*|\"([^\"\\\\{]|\\\\[^{]|[{]+([^\"\\\\{$]|\\\\[^{]))*[{]*\"|`([^`{]|[{]+[^`{$])*[{]*`"
           }
         ],
         "emit": [ { "arg": "value" } ],
         "origins": [
           { "path": "caddyconfig/caddyfile/lexer.go", "line": 106 }
         ],
-        "review": "One token with simple placeholders. Double-quote text with spaces."
+        "review": "One argument. Put text with spaces in double quotes or backticks. Caddy replaces `{$NAME}` before it reads the file, so use `{env.NAME}`."
       }
     ]
   },
@@ -3272,14 +3433,394 @@
     }
   ],
   "grammar": {
-    "tokens": { "IMPORT": "import" },
+    "tokens": {
+      "acme_ca": "acme_ca",
+      "acme_ca_root": "acme_ca_root",
+      "acme_dns": "acme_dns",
+      "acme_eab": "acme_eab",
+      "admin": "admin",
+      "auto_https": "auto_https",
+      "cert_issuer": "cert_issuer",
+      "cert_lifetime": "cert_lifetime",
+      "debug": "debug",
+      "default_bind": "default_bind",
+      "default_sni": "default_sni",
+      "dns": "dns",
+      "ech": "ech",
+      "email": "email",
+      "events": "events",
+      "fallback_sni": "fallback_sni",
+      "filesystem": "filesystem",
+      "grace_period": "grace_period",
+      "http_port": "http_port",
+      "https_port": "https_port",
+      "import": "import",
+      "key_type": "key_type",
+      "local_certs": "local_certs",
+      "log": "log",
+      "metrics": "metrics",
+      "ocsp_interval": "ocsp_interval",
+      "ocsp_stapling": "ocsp_stapling",
+      "on_demand_tls": "on_demand_tls",
+      "order": "order",
+      "persist_config": "persist_config",
+      "pki": "pki",
+      "preferred_chains": "preferred_chains",
+      "renew_interval": "renew_interval",
+      "renewal_window_ratio": "renewal_window_ratio",
+      "servers": "servers",
+      "shutdown_delay": "shutdown_delay",
+      "skip_install_trust": "skip_install_trust",
+      "storage": "storage",
+      "storage_check": "storage_check",
+      "storage_clean_interval": "storage_clean_interval",
+      "tls_automate_names": "tls_automate_names",
+      "tls_resolvers": "tls_resolvers"
+    },
     "rules": {
+      "options": [
+        {
+          "symbols": [ "import" ],
+          "origin": { "path": "caddyconfig/caddyfile/parse.go", "line": 230 }
+        },
+        {
+          "symbols": [ "acme_ca" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        },
+        {
+          "symbols": [ "acme_ca_root" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        },
+        {
+          "symbols": [ "acme_dns" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 591,
+            "last": 617
+          }
+        },
+        {
+          "symbols": [ "acme_eab" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 251,
+            "last": 276
+          }
+        },
+        {
+          "symbols": [ "admin" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 368,
+            "last": 402
+          }
+        },
+        {
+          "symbols": [ "auto_https" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 480,
+            "last": 497
+          }
+        },
+        {
+          "symbols": [ "cert_issuer" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 278,
+            "last": 301
+          }
+        },
+        {
+          "symbols": [ "cert_lifetime" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        },
+        {
+          "symbols": [ "debug" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 73
+          }
+        },
+        {
+          "symbols": [ "default_bind" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 340,
+            "last": 366
+          }
+        },
+        {
+          "symbols": [ "default_sni" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        },
+        {
+          "symbols": [ "dns" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 591,
+            "last": 617
+          }
+        },
+        {
+          "symbols": [ "ech" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 619,
+            "last": 660
+          }
+        },
+        {
+          "symbols": [ "email" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        },
+        {
+          "symbols": [ "events" ],
+          "origin": {
+            "path": "modules/caddyevents/eventsconfig/caddyfile.go",
+            "line": 42,
+            "last": 82
+          }
+        },
+        {
+          "symbols": [ "fallback_sni" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        },
+        {
+          "symbols": [ "filesystem" ],
+          "origin": {
+            "path": "modules/caddyfs/filesystem.go",
+            "line": 34,
+            "last": 47
+          }
+        },
+        {
+          "symbols": [ "grace_period" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        },
+        {
+          "symbols": [ "http_port" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 75,
+            "last": 88
+          }
+        },
+        {
+          "symbols": [ "https_port" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 90,
+            "last": 103
+          }
+        },
+        {
+          "symbols": [ "key_type" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 303,
+            "last": 313
+          }
+        },
+        {
+          "symbols": [ "local_certs" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 73
+          }
+        },
+        {
+          "symbols": [ "log" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 551,
+            "last": 584
+          }
+        },
+        {
+          "symbols": [ "metrics" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 517,
+            "last": 519
+          }
+        },
+        {
+          "symbols": [ "ocsp_interval" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        },
+        {
+          "symbols": [ "ocsp_stapling" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 525,
+            "last": 537
+          }
+        },
+        {
+          "symbols": [ "on_demand_tls" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 404,
+            "last": 463
+          }
+        },
+        {
+          "symbols": [ "order" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 105,
+            "last": 182
+          }
+        },
+        {
+          "symbols": [ "persist_config" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 465,
+            "last": 478
+          }
+        },
+        {
+          "symbols": [ "pki" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/pkiapp.go",
+            "line": 56,
+            "last": 196
+          }
+        },
+        {
+          "symbols": [ "preferred_chains" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 586,
+            "last": 589
+          }
+        },
+        {
+          "symbols": [ "renew_interval" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        },
+        {
+          "symbols": [ "renewal_window_ratio" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 662,
+            "last": 679
+          }
+        },
+        {
+          "symbols": [ "servers" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 521,
+            "last": 523
+          }
+        },
+        {
+          "symbols": [ "shutdown_delay" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 237,
+            "last": 249
+          }
+        },
+        {
+          "symbols": [ "skip_install_trust" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 73
+          }
+        },
+        {
+          "symbols": [ "storage" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 184,
+            "last": 201
+          }
+        },
+        {
+          "symbols": [ "storage_check" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 203,
+            "last": 216
+          }
+        },
+        {
+          "symbols": [ "storage_clean_interval" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 218,
+            "last": 235
+          }
+        },
+        {
+          "symbols": [ "tls_automate_names" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 328,
+            "last": 338
+          }
+        },
+        {
+          "symbols": [ "tls_resolvers" ],
+          "origin": {
+            "path": "caddyconfig/httpcaddyfile/options.go",
+            "line": 315,
+            "last": 322
+          }
+        }
+      ],
       "reserved": [
         {
-          "symbols": [ "IMPORT" ],
+          "symbols": [ "import" ],
           "origin": { "path": "caddyconfig/caddyfile/parse.go", "line": 230 }
         }
       ]
+    },
+    "text": {
+      "string": "\"([^\"\\\\]|\\\\[^\"]|\\\\\")*\"|`[^`]*`",
+      "comment": "#[^\n]*",
+      "stop": "[{][$]|#[^\n]*[\\\\]",
+      "word": "([]^_!$-;=-Z[a-~]|<[]^_`!-;=-Z[a-~]|<\\\\[!-~]|\\\\[!$-_a-~])([]^_`!-Z[a-~]|\\\\[!-~])*|<[ \t\n]"
     }
   },
   "identifier": { "pattern": "[][a-zA-Z0-9._/:*@+-]+" }
