@@ -328,8 +328,23 @@ let project source build docs (evidence : Evidence.t) grammar =
       (Schema.address ~family:V4 ())
   in
   let devices, peers, protocols, bodies =
-    Headers.derive source build evidence ~manual:docs ~root ~integer
+    Headers.derive source build evidence ~manual:docs ~root
   in
+  let body = Protocols.body build evidence ~integer in
+  let protocol (sequence, id) =
+    let statements, extra =
+      Language.statements ~docs:(Manual.protocol docs id) grammar sequence
+    in
+    let fields =
+      if id = "bgp"
+      then session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
+      else body sequence
+    in
+    { id; forms = fields @ [ statements ] }, extra
+  in
+  let bodies, extra = List.split (List.map protocol bodies) in
+  let statements, common = Language.statements grammar "channel_opts" in
+  let grammar = { grammar with rules = grammar.rules @ common @ List.concat extra } in
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
@@ -369,7 +384,8 @@ let project source build docs (evidence : Evidence.t) grammar =
       []
       Decision
   in
-  ( program
+  ( grammar
+  , program
   , [ { id = "root"
       ; forms =
           [ include_file; router; define; declarations; splice ]
@@ -381,10 +397,7 @@ let project source build docs (evidence : Evidence.t) grammar =
           @ device_defaults
           @ peer_defaults
       }
-    ; { id = "bgp"
-      ; forms = session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
-      }
-    ; { id = "channel"; forms = [ table_ref; import; export ] }
+    ; { id = "channel"; forms = [ table_ref; import; export; statements ] }
     ; fragment
     ]
     @ bodies )

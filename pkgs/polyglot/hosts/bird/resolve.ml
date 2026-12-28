@@ -153,6 +153,20 @@ let write constants name state (index, item) =
   let scalar = number "value" in
   let { local; neighbor; _ } = state in
   match form.name, form.assigns with
+  | "statements", None ->
+    (* A grammar tree can write any field. Later typed writes refine it again. *)
+    let unknown field = apply field [ Opaque ] in
+    let endpoint e =
+      { address = unknown e.address; asn = unknown e.asn; port = unknown e.port }
+    in
+    { local = endpoint local
+    ; neighbor = endpoint neighbor
+    ; peer_type = unknown state.peer_type
+    ; disabled = unknown state.disabled
+    ; hold_time = unknown state.hold_time
+    ; multihop = unknown state.multihop
+    ; connect_delay = unknown state.connect_delay
+    }
   | "neighbor", None ->
     let peer_type =
       match argument "peer-type" with
@@ -200,14 +214,7 @@ let write constants name state (index, item) =
 
 (* BIRD finalizes a protocol before subsequent declarations can copy it.
    A template retains the unset multihop sentinel. *)
-let postconfig name state =
-  let required slot = function
-    | Known (value, _) -> value
-    | _ -> Source.fail "protocol %s requires %s" name slot
-  in
-  let local = required "local AS" state.local.asn in
-  if local = 0L then Source.fail "protocol %s requires a nonzero local AS" name;
-  ignore (required "a neighbor address" state.neighbor.address);
+let finish name local state =
   let internal =
     match state.peer_type with
     | Known ("internal", _) -> true
@@ -239,6 +246,24 @@ let postconfig name state =
     | v -> v
   in
   { state with neighbor; multihop }
+;;
+
+let postconfig name state =
+  if state.neighbor.address = Absent
+  then Source.fail "protocol %s requires a neighbor address" name;
+  match state.local.asn, state.neighbor.asn, state.peer_type with
+  | Absent, _, _ -> Source.fail "protocol %s requires local AS" name
+  | Known (0L, _), _, _ -> Source.fail "protocol %s requires a nonzero local AS" name
+  | Unknown, _, _ | _, Unknown, _ | _, _, Unknown ->
+    (* implicit remote AS and multihop depend on the AS relationship *)
+    let asn =
+      match state.neighbor.asn with
+      | Known (n, _) as value when n <> 0L -> value
+      | _ -> Unknown
+    in
+    let multihop = if state.multihop = Absent then Unknown else state.multihop in
+    { state with neighbor = { state.neighbor with asn }; multihop }
+  | Known (local, _), _, _ -> finish name local state
 ;;
 
 let origin = function

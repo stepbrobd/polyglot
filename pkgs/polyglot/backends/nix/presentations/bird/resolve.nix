@@ -1,6 +1,7 @@
 { lib, document, byId, ipv6Words }:
 let
   absent = { state = "absent"; };
+  unknown = { state = "unknown"; reason = "unmodeled BGP write"; };
   known = value: origin: { state = "known"; inherit value origin; };
   zero = ip: lib.hasInfix ":" ip && builtins.match "[0:.]+" ip != null;
   # BIRD maps IPv4 to ::ffff: internally and prints it as dotted decimal
@@ -60,7 +61,8 @@ let
       address = key: if zero args.${key} then absent else read key;
       put = key: dest: lib.optionalAttrs (args ? ${key}) { ${dest} = read key; };
     in
-    if form == "bgp.neighbor" then
+    if form == "bgp.statements" then lib.mapAttrs (_: _: unknown) empty
+    else if form == "bgp.neighbor" then
       lib.optionalAttrs (args ? address) { remote_ip = address "address"; }
       // put "port" "remote_port" // put "as" "remote_as" // put "peer-type" "peer_type"
     else if key == "local_ip" then { local_ip = address "value"; }
@@ -82,13 +84,17 @@ let
       fill = mode == "internal" && remote == 0;
       same = fill || local == remote;
     in
-    assert local != 0 || throw "${declaration} requires a nonzero local AS";
-    assert v.remote_ip.state == "known" || throw "${declaration} requires a neighbor address";
-    assert mode != null || remote != 0 || throw "${declaration} requires a remote AS or peer type";
-    assert mode != "internal" || same || throw "${declaration} has different internal ASNs";
-    assert mode != "external" || !same || throw "${declaration} has equal external ASNs";
-    v // lib.optionalAttrs fill { remote_as = set local; }
-    // lib.optionalAttrs (v.multihop.state == "absent") { multihop = set (if same then 64 else 0); };
+    assert v.remote_ip.state != "absent" || throw "${declaration} requires a neighbor address";
+    assert v.local_as.state == "unknown" || local != 0 || throw "${declaration} requires a nonzero local AS";
+    if lib.any (f: f.state == "unknown") [ v.local_as v.remote_as v.peer_type ]
+    then v // lib.optionalAttrs (remote == 0) { remote_as = unknown; }
+      // lib.optionalAttrs (v.multihop.state == "absent") { multihop = unknown; }
+    else
+      assert mode != null || remote != 0 || throw "${declaration} requires a remote AS or peer type";
+      assert mode != "internal" || same || throw "${declaration} has different internal ASNs";
+      assert mode != "external" || !same || throw "${declaration} has equal external ASNs";
+      v // lib.optionalAttrs fill { remote_as = set local; }
+      // lib.optionalAttrs (v.multihop.state == "absent") { multihop = set (if same then 64 else 0); };
 
   # the public paths describe observed fields, independent of the last spelling
   project = address: v: {

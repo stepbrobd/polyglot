@@ -309,6 +309,28 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ]
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "syntax",
+            "start": "aggregator_proto_item"
+          }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/aggregator/config.Y", "line": 85, "column": 38 }
+        ],
+        "docs": {
+          "text": "The Aggregator protocol explicitly merges routes by the given rules.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#aggregator-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 2508, "last": 2509 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "babel": [
@@ -712,6 +734,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "BABEL_CFG_randomize_router_id"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "babel_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/babel/config.Y", "line": 52, "column": 4 }
+        ],
+        "docs": {
+          "text": "The Babel protocol (RFC 8966) is a loop-avoiding distance-vector routing protocol that is robust and efficient both in ordinary wired networks and in wireless mesh networks.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#babel-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 2572, "last": 2577 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "bfd": [
@@ -882,6 +922,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "BFD_CFG_zero_udp6_checksum_rx"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "bfd_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bfd/config.Y", "line": 75, "column": 4 }
+        ],
+        "docs": {
+          "text": "Bidirectional Forwarding Detection (BFD) is not a routing protocol itself, it is an independent tool providing liveness and failure detection.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bfd-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 2842, "last": 2845 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "bgp": [
@@ -3991,6 +4049,132 @@
           "relation": "enclosing",
           "origin": { "path": "doc/bird.sgml", "line": 3957, "last": 3960 }
         }
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "bgp_proto.item" }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "proto/bgp/config.Y", "line": 152, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 153, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 154, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 155, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 156, "column": 4 },
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 157,
+            "last": 160,
+            "column": 4
+          },
+          { "path": "proto/bgp/config.Y", "line": 161, "column": 4 },
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 162,
+            "last": 167,
+            "column": 4
+          },
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 168,
+            "last": 174,
+            "column": 4
+          },
+          { "path": "proto/bgp/config.Y", "line": 175, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 176, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 177, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 178, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 179, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 180, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 181, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 182, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 183, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 184, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 185, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 186, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 187, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 188, "column": 4 },
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 189,
+            "last": 193,
+            "column": 4
+          },
+          { "path": "proto/bgp/config.Y", "line": 194, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 195, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 196, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 197, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 198, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 199, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 200, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 201, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 202, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 203, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 204, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 205, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 206, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 207, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 208, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 209, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 210, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 211, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 212, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 213, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 214, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 215, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 216, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 217, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 218, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 219, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 220, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 221, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 222, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 223, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 224, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 225, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 226, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 227, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 228, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 229, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 230, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 231, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 232, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 233, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 234, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 235, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 236, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 237, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 238, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 239, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 240, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 241, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 242, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 243, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 244, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 245, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 246, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 247, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 248, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 249, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 250, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 251, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 252, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 253, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 254, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 255, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 256, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 257, "column": 4 },
+          { "path": "proto/bgp/config.Y", "line": 258, "column": 4 }
+        ],
+        "docs": {
+          "text": "The Border Gateway Protocol is the routing protocol used for backbone level routing in the today's Internet.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 3093, "last": 3096 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "bmp": [
@@ -4300,6 +4484,61 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "BMP_CFG_tx_pending_limit"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "bmp_proto.item" }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "proto/bmp/config.Y", "line": 51, "column": 4 },
+          {
+            "path": "proto/bmp/config.Y",
+            "line": 52,
+            "last": 54,
+            "column": 4
+          },
+          { "path": "proto/bmp/config.Y", "line": 55, "column": 4 },
+          {
+            "path": "proto/bmp/config.Y",
+            "line": 56,
+            "last": 62,
+            "column": 4
+          },
+          {
+            "path": "proto/bmp/config.Y",
+            "line": 63,
+            "last": 69,
+            "column": 4
+          },
+          {
+            "path": "proto/bmp/config.Y",
+            "line": 70,
+            "last": 72,
+            "column": 4
+          },
+          {
+            "path": "proto/bmp/config.Y",
+            "line": 73,
+            "last": 75,
+            "column": 4
+          },
+          {
+            "path": "proto/bmp/config.Y",
+            "line": 76,
+            "last": 79,
+            "column": 4
+          }
+        ],
+        "docs": {
+          "text": "The BGP Monitoring Protocol is used for monitoring BGP sessions and obtaining routing table data.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bmp",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 4598, "last": 4601 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "bridge": [
@@ -4784,6 +5023,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "KBR_CFG_vlan_filtering"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "kbr_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/bridge/config.Y", "line": 53, "column": 4 }
+        ],
+        "docs": {
+          "text": "The Bridge protocol is responsible for synchronization of BIRD's ethernet table with a forwarding database of a bridge device in the OS kernel.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bridge",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 4639, "last": 4642 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "channel": [
@@ -4902,6 +5159,16 @@
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 1242, "last": 1244 }
         }
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "channel_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [ { "path": "nest/config.Y", "line": 398, "column": 4 } ],
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "device": [
@@ -5054,6 +5321,24 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ]
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "kif_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "sysdep/unix/krt.Y", "line": 102, "column": 12 }
+        ],
+        "docs": {
+          "text": "The Device protocol is not a real routing protocol. It doesn't generate any routes and it only serves as a module for getting information about network interfaces from the kernel.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#device",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 4738, "last": 4742 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "direct": [
@@ -5476,6 +5761,29 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "DIRECT_CFG_prefix_routes"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "dev_proto.item" }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 562, "column": 4 },
+          { "path": "nest/config.Y", "line": 563, "column": 4 },
+          { "path": "nest/config.Y", "line": 564, "column": 4 },
+          { "path": "nest/config.Y", "line": 565, "column": 4 },
+          { "path": "nest/config.Y", "line": 566, "column": 4 },
+          { "path": "nest/config.Y", "line": 567, "column": 4 }
+        ],
+        "docs": {
+          "text": "The Direct protocol is a simple generator of device routes for all the directly connected networks according to the list of interfaces provided by the kernel via the Device protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#direct",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 4795, "last": 4799 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "evpn": [
@@ -6016,6 +6324,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "EVPN_CFG_tagX"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "evpn_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/evpn/config.Y", "line": 79, "column": 4 }
+        ],
+        "docs": {
+          "text": "The EVPN protocol is a component for Ethernet VPNs (RFC 7432) with VXLAN overlay (RFC 8365) and implements policies defined there.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#evpn-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 4859, "last": 4862 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "fragment": [
@@ -6622,6 +6948,25 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "THIS_KRT_graceful_restart"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "kern_proto.item" }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "sysdep/linux/netlink.Y", "line": 26, "column": 13 },
+          { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 }
+        ],
+        "docs": {
+          "text": "The Kernel protocol is not a real routing protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#krt",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 5048, "last": 5050 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "l3vpn": [
@@ -7077,6 +7422,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "L3VPN_CFG_import_target"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "l3vpn_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/l3vpn/config.Y", "line": 90, "column": 4 }
+        ],
+        "docs": {
+          "text": "The L3VPN protocol serves as a translator between IP routes and VPN routes.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#l3vpn-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 5231, "last": 5234 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "mrt": [
@@ -7292,6 +7655,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "MRT_CFG_always_add_path"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "mrt_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/mrt/config.Y", "line": 47, "column": 4 }
+        ],
+        "docs": {
+          "text": "The MRT protocol is a component responsible for handling the Multi-Threaded Routing Toolkit (MRT) routing information export format, which is mainly used for collecting and analyzing of routing information from BGP routers.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#mrt-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 5365, "last": 5369 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "ospf": [
@@ -7767,6 +8148,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "review": "Numeric IDs with empty option blocks."
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "ospf_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/ospf/config.Y", "line": 237, "column": 4 }
+        ],
+        "docs": {
+          "text": "Open Shortest Path First (OSPF) is a quite complex interior gateway protocol.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#ospf-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 5442, "last": 5445 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "pipe": [
@@ -8039,6 +8438,38 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ]
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "pipe_proto.item" }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "proto/pipe/config.Y", "line": 43, "column": 4 },
+          { "path": "proto/pipe/config.Y", "line": 44, "column": 4 },
+          {
+            "path": "proto/pipe/config.Y",
+            "line": 45,
+            "last": 50,
+            "column": 4
+          },
+          { "path": "proto/pipe/config.Y", "line": 51, "column": 4 },
+          {
+            "path": "proto/pipe/config.Y",
+            "line": 52,
+            "last": 55,
+            "column": 4
+          }
+        ],
+        "docs": {
+          "text": "The Pipe protocol serves as a link between two routing tables, allowing routes to be passed from a table declared as primary (i.e., the one the pipe is connected to using the table configuration keyword) to the secondary one (declared using peer table) and vice versa, depending on what's allowed by the filters.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#pipe-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 6072, "last": 6078 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "radv": [
@@ -8439,6 +8870,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "RADV_CFG_propagate_routes"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "radv_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/radv/config.Y", "line": 82, "column": 4 }
+        ],
+        "docs": {
+          "text": "The RAdv protocol is an implementation of Router Advertisements, which are used in the IPv6 stateless autoconfiguration.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#radv-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 6195, "last": 6198 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "rip": [
@@ -8921,6 +9370,24 @@
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ],
         "assigns": "RIP_CFG_infinity"
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "rip_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/rip/config.Y", "line": 78, "column": 4 }
+        ],
+        "docs": {
+          "text": "The RIP protocol (also sometimes called Rest In Pieces) is a simple protocol, where each router broadcasts (to all its neighbors) distances to all networks it can reach.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rip-intro",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 6564, "last": 6568 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "root": [
@@ -13029,6 +13496,24 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ]
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "rpki_proto_item" }
+        ],
+        "emit": [ { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "proto/rpki/config.Y", "line": 59, "column": 4 }
+        ],
+        "docs": {
+          "text": "The Resource Public Key Infrastructure (RPKI) is mechanism for origin validation of BGP routes (RFC 6480).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rpki-introduction",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 6854, "last": 6857 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ],
     "static": [
@@ -13435,6 +13920,35 @@
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
         ]
+      },
+      {
+        "name": "statements",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "static_proto.item" }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "proto/static/config.Y", "line": 66, "column": 4 },
+          { "path": "proto/static/config.Y", "line": 67, "column": 4 },
+          { "path": "proto/static/config.Y", "line": 68, "column": 4 },
+          { "path": "proto/static/config.Y", "line": 69, "column": 4 },
+          { "path": "proto/static/config.Y", "line": 70, "column": 4 },
+          {
+            "path": "proto/static/config.Y",
+            "line": 71,
+            "last": 78,
+            "column": 4
+          },
+          { "path": "proto/static/config.Y", "line": 79, "column": 4 }
+        ],
+        "docs": {
+          "text": "The Static protocol doesn't communicate with other routers in the network, but instead it allows you to define routes manually.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#static",
+          "relation": "enclosing",
+          "origin": { "path": "doc/bird.sgml", "line": 7085, "last": 7088 }
+        },
+        "review": "One tree per statement in this block. BIRD checks parser actions and context."
       }
     ]
   },
@@ -31980,6 +32494,956 @@
             "path": "filter/config.Y",
             "line": 593,
             "last": 599,
+            "column": 4
+          }
+        }
+      ],
+      "bgp_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 152,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "bgp_proto_channel", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 153,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "mpls_channel", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 154,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "nbrs_channel", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 155,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LOCAL", "bgp_loc_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 156,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LOCAL", "ipa", "ipa_scope", "bgp_loc_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 157,
+            "last": 160,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "NEIGHBOR", "bgp_nbr_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 161,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "NEIGHBOR", "ipa", "ipa_scope", "bgp_nbr_opts", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 162,
+            "last": 167,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "NEIGHBOR", "RANGE", "net_ip", "bgp_nbr_opts", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 168,
+            "last": 174,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "INTERFACE", "text", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 175,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "INTERFACE", "RANGE", "iface_patt_init", "iface_patt_list_nopx",
+            "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 176,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ONLINK", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 177,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "RR", "CLUSTER", "ID", "idval", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 178,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "RR", "CLIENT", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 179,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "RS", "CLIENT", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 180,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONFEDERATION", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 181,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONFEDERATION", "MEMBER", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 182,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 183,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MIN", "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 184,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "STARTUP", "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 185,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DIRECT", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 186,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MULTIHOP", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 187,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MULTIHOP", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 188,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DYNAMIC", "NAME", "text", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 189,
+            "last": 193,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DYNAMIC", "NAME", "DIGITS", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 194,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "STRICT", "BIND", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 195,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "FREE", "BIND", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 196,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PATH", "METRIC", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 197,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MED", "METRIC", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 198,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "IGP", "METRIC", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 199,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PREFER", "OLDER", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 200,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DETERMINISTIC", "MED", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 201,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DEFAULT", "BGP_MED", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 202,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DEFAULT", "BGP_LOCAL_PREF", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 203,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SOURCE", "ADDRESS", "ipa", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 204,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "START", "DELAY", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 205,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONNECT", "DELAY", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 206,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CONNECT", "RETRY", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 207,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "KEEPALIVE", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 208,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MIN", "KEEPALIVE", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 209,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SEND", "HOLD", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 210,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ERROR", "FORGET", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 211,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "ERROR", "WAIT", "TIME", "expr", "','", "expr", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 212,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DISABLE", "AFTER", "ERROR", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 213,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DISABLE", "AFTER", "CEASE", "bgp_cease_mask", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 214,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENABLE", "ROUTE", "REFRESH", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 215,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "ENABLE", "ENHANCED", "ROUTE", "REFRESH", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 216,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENABLE", "AS4", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 217,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENABLE", "EXTENDED", "MESSAGES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 218,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ADVERTISE", "HOSTNAME", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 219,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "ROUTE", "REFRESH", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 220,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "REQUIRE", "ENHANCED", "ROUTE", "REFRESH", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 221,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "AS4", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 222,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "EXTENDED", "MESSAGES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 223,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "HOSTNAME", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 224,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "GRACEFUL", "RESTART", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 225,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "REQUIRE", "LONG", "LIVED", "GRACEFUL", "RESTART", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 226,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CAPABILITIES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 227,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "AUTHENTICATION", "bgp_auth_type", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 228,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "KEYS", "tcp_ao_key_list", "';'", "tcp_ao_end" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 229,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PASSWORD", "text", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 230,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SETKEY", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 231,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PASSIVE", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 232,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "INTERPRET", "COMMUNITIES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 233,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "LOCAL", "AS", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 234,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "LOCAL", "AS", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 235,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "BGP_LOCAL_PREF", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 236,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "BGP_MED", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 237,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ALLOW", "AS", "SETS", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 238,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "GRACEFUL", "RESTART", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 239,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "GRACEFUL", "RESTART", "AWARE", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 240,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 241,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MIN", "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 242,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MAX", "GRACEFUL", "RESTART", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 243,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "LONG", "LIVED", "GRACEFUL", "RESTART", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 244,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "LONG", "LIVED", "GRACEFUL", "RESTART", "AWARE", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 245,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LONG", "LIVED", "STALE", "TIME", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 246,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MIN", "LONG", "LIVED", "STALE", "TIME", "expr", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 247,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MAX", "LONG", "LIVED", "STALE", "TIME", "expr", "';'"
+          ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 248,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "TTL", "SECURITY", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 249,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 250,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "BFD", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 251,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "BFD", "GRACEFUL", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 252,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "BFD", "$@", "bfd_opts", "$@", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 253,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "ENFORCE", "FIRST", "AS", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 254,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "LOCAL", "ROLE", "bgp_role_name", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 255,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "REQUIRE", "ROLES", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 256,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "DISABLE", "RX", "bool", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 257,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "TX", "SIZE", "WARNING", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bgp/config.Y",
+            "line": 258,
+            "column": 4
+          }
+        }
+      ],
+      "bmp_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": { "path": "proto/bmp/config.Y", "line": 51, "column": 4 }
+        },
+        {
+          "symbols": [ "LOCAL", "ADDRESS", "ipa", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 52,
+            "last": 54,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "STATION", "ADDRESS", "bmp_station_address", "';'" ],
+          "origin": { "path": "proto/bmp/config.Y", "line": 55, "column": 4 }
+        },
+        {
+          "symbols": [ "SYSTEM", "DESCRIPTION", "text", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 56,
+            "last": 62,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "SYSTEM", "NAME", "text", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 63,
+            "last": 69,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MONITORING", "RIB", "IN", "PRE_POLICY", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 70,
+            "last": 72,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [
+            "MONITORING", "RIB", "IN", "POST_POLICY", "bool", "';'"
+          ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 73,
+            "last": 75,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "TX", "BUFFER", "LIMIT", "expr", "';'" ],
+          "origin": {
+            "path": "proto/bmp/config.Y",
+            "line": 76,
+            "last": 79,
+            "column": 4
+          }
+        }
+      ],
+      "dev_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 562, "column": 4 }
+        },
+        {
+          "symbols": [ "proto_channel", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 563, "column": 4 }
+        },
+        {
+          "symbols": [ "dev_iface_patt", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 564, "column": 4 }
+        },
+        {
+          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 565, "column": 4 }
+        },
+        {
+          "symbols": [ "HOST", "bool", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 566, "column": 4 }
+        },
+        {
+          "symbols": [ "PREFIX", "bool", "';'" ],
+          "origin": { "path": "nest/config.Y", "line": 567, "column": 4 }
+        }
+      ],
+      "kern_proto.item": [
+        {
+          "symbols": [ "kern_sys_item", "';'" ],
+          "origin": {
+            "path": "sysdep/linux/netlink.Y",
+            "line": 26,
+            "column": 13
+          }
+        },
+        {
+          "symbols": [ "kern_item", "';'" ],
+          "origin": { "path": "sysdep/unix/krt.Y", "line": 51, "column": 13 }
+        }
+      ],
+      "pipe_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 43,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "channel_item_", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 44,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "IMPORT", "IN", "net_any", "imexport", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 45,
+            "last": 50,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "PEER", "TABLE", "rtable", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 51,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "MAX", "GENERATION", "expr", "';'" ],
+          "origin": {
+            "path": "proto/pipe/config.Y",
+            "line": 52,
+            "last": 55,
+            "column": 4
+          }
+        }
+      ],
+      "static_proto.item": [
+        {
+          "symbols": [ "proto_item", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 66,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "proto_channel", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 67,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "nbrs_channel", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 68,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "mpls_channel", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 69,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "CHECK", "LINK", "bool", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 70,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "IGP", "TABLE", "rtable", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 71,
+            "last": 78,
+            "column": 4
+          }
+        },
+        {
+          "symbols": [ "stat_route", "stat_route_opt_list", "';'" ],
+          "origin": {
+            "path": "proto/static/config.Y",
+            "line": 79,
             "column": 4
           }
         }

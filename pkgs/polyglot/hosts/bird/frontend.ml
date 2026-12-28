@@ -11,7 +11,9 @@ let read ?major dir =
     let evidence = Evidence.read source in
     let spell = Terminals.read source prepared ~max_length:evidence.max_length in
     let grammar, excluded = Language.project prepared spell in
-    let program, scopes = Recipe.project source prepared manual evidence grammar in
+    let grammar, program, scopes =
+      Recipe.project source prepared manual evidence grammar
+    in
     ( Schema.
         { language = "bird"
         ; version

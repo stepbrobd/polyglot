@@ -264,15 +264,16 @@ let check_scheduler schema =
     [ "import"; "export" ]
 ;;
 
-(* an include may depend on preceding declarations and affect later ones *)
+(* an include or a statement tree can depend on previous declarations *)
 let order language scope =
-  if
-    (language = "bind" || (language = "bird" && scope.id = "root"))
-    && List.exists
-         (fun (f : form) -> f.name = "include" && f.cardinality = Many)
-         scope.forms
-  then Some "order"
-  else None
+  let positional (f : form) =
+    f.cardinality = Many
+    &&
+    match language, f.name with
+    | ("bind" | "bird"), "include" | "bird", "statements" -> true
+    | _ -> false
+  in
+  if List.exists positional scope.forms then Some "order" else None
 ;;
 
 let make schema =

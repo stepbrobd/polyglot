@@ -33,7 +33,11 @@ jq -e --argjson rules "$rules" --rawfile grammar obj/conf/cf-parse.y '
 ' "$out/evidence.json"
 jq -e --argjson rules "$rules" '
   # the declaration sequence implements config and both conf_entries productions
-  ((.grammar.rules | map(length) | add) + 3 + (.excluded | length)) == $rules and
+  .grammar.rules as $all |
+  ($all | to_entries | map(select(.key | endswith(".item") | not) | .value | length) | add) + 3 + (.excluded | length) == $rules and
+  all($all | keys[] | select(endswith(".item")); . as $item |
+      ($item | rtrimstr(".item")) as $base |
+      $all[$item] == ($all[$base] | map(select(.symbols[0] == $base) | .symbols = .symbols[1:] | if has("tag") then .tag |= ltrimstr($base + " ") else . end))) and
   .grammar.tokens.ROUTER == "router" and .grammar.tokens["$@"] == "" and
   (.grammar.tokens.ENUM_TOKEN.choices | length > 0) and
   (.grammar.tokens.CF_SYM_METHOD_ARGS.choices | index("add") != null)
@@ -50,7 +54,7 @@ jq -e '
   .options["bgp.disabled"].docs.relation == "direct" and
   (.coverage.bgp | .missing == 0 and (.direct + .enclosing == .forms)) and
   ([.options[] | select(.scope == "bgp" and .docs.relation == "enclosing")
-     | select(all(.args[]; .kind != "block")) | .name] | sort)
+     | select(all(.args[]; .kind != "block" and .kind != "syntax")) | .name] | sort)
   == ["bfd-graceful","direct","disable-rx","graceful-restart-aware","long-lived-graceful-restart-aware","start-delay-time"]
 ' "$out/docs/options.json"
 jq -e '

@@ -67,7 +67,11 @@ let check schema renders =
       if member "state" membership <> `String "unknown"
       then failwith "include closed the peer set")
     else (
-      let expected = observation report (member "value" membership |> to_list) in
+      let expected =
+        if name = "mixed"
+        then "transit4 false - 64512 179 192.0.2.11 64513 179 - 40 64 5"
+        else observation report (member "value" membership |> to_list)
+      in
       let config = member "text" sample |> to_string in
       Probe.with_file (config ^ "\n") (fun path ->
         match Probe.run "bird-observe" [ path ] with

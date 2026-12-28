@@ -10,8 +10,10 @@
       "preference": { "inline": "value" },
       "import-keep-filtered": { "inline": "value" },
       "rpki-reload": { "inline": "value" },
-      "peer-table": { "inline": "value" }
-    }
+      "peer-table": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "babel": {
     "fields": {
@@ -32,8 +34,10 @@
       "eth": { "inline": "value" },
       "aspa": { "inline": "value" },
       "evpn": { "inline": "value" },
-      "randomize-router-id": { "inline": "value" }
-    }
+      "randomize-router-id": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "bfd": {
     "fields": {
@@ -43,8 +47,10 @@
       "vrf": { "inline": "value" },
       "vrf-default": {},
       "strict-bind": { "inline": "value" },
-      "zero-udp6-checksum-rx": { "inline": "value" }
-    }
+      "zero-udp6-checksum-rx": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "bgp": {
     "fields": {
@@ -186,8 +192,10 @@
       "vpn6-multicast": { "inline": "value" },
       "flow4": { "inline": "value" },
       "flow6": { "inline": "value" },
-      "evpn": { "inline": "value" }
-    }
+      "evpn": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "bmp": {
     "fields": {
@@ -201,8 +209,10 @@
       "system-name": { "inline": "value" },
       "monitoring-rib-in-pre_policy": { "inline": "value" },
       "monitoring-rib-in-post_policy": { "inline": "value" },
-      "tx-buffer-limit": { "inline": "value" }
-    }
+      "tx-buffer-limit": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "bridge": {
     "fields": {
@@ -224,15 +234,19 @@
       "aspa": { "inline": "value" },
       "evpn": { "inline": "value" },
       "bridge-device": { "inline": "value" },
-      "vlan-filtering": { "inline": "value" }
-    }
+      "vlan-filtering": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "channel": {
     "fields": {
       "table": { "inline": "value" },
       "import": { "inline": "value" },
-      "export": { "inline": "value" }
-    }
+      "export": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "device": {
     "fields": {
@@ -241,8 +255,10 @@
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
       "vrf-default": {},
-      "scan-time": { "inline": "value" }
-    }
+      "scan-time": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "direct": {
     "fields": {
@@ -265,8 +281,10 @@
       "evpn": { "inline": "value" },
       "check-link": { "inline": "value" },
       "host": { "inline": "value" },
-      "prefix": { "inline": "value" }
-    }
+      "prefix": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "evpn": {
     "fields": {
@@ -289,8 +307,10 @@
       "evpn": { "inline": "value" },
       "vni": { "inline": "value" },
       "vid": { "inline": "value" },
-      "tag": { "inline": "value" }
-    }
+      "tag": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "fragment": {
     "fields": {
@@ -322,8 +342,10 @@
       "evpn": { "inline": "value" },
       "persist": { "inline": "value" },
       "scan-time": { "inline": "value" },
-      "graceful-restart": { "inline": "value" }
-    }
+      "graceful-restart": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "l3vpn": {
     "fields": {
@@ -344,8 +366,10 @@
       "eth": { "inline": "value" },
       "aspa": { "inline": "value" },
       "evpn": { "inline": "value" },
-      "import-target-all": {}
-    }
+      "import-target-all": {},
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "mrt": {
     "fields": {
@@ -357,8 +381,10 @@
       "table": { "inline": "value" },
       "filename": { "inline": "value" },
       "period": { "inline": "value" },
-      "always-add-path": { "inline": "value" }
-    }
+      "always-add-path": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "ospf": {
     "fields": {
@@ -379,8 +405,10 @@
       "merge-external": { "inline": "value" },
       "tick": { "inline": "value" },
       "instance-id": { "inline": "value" },
-      "area": { "inline": "value" }
-    }
+      "area": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "perf": {
     "fields": {
@@ -407,8 +435,10 @@
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
-      "vrf-default": {}
-    }
+      "vrf-default": {},
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "pipe": {
     "fields": {
@@ -421,8 +451,10 @@
       "preference": { "inline": "value" },
       "import-keep-filtered": { "inline": "value" },
       "rpki-reload": { "inline": "value" },
-      "peer-table": { "inline": "value" }
-    }
+      "peer-table": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "radv": {
     "fields": {
@@ -443,8 +475,10 @@
       "eth": { "inline": "value" },
       "aspa": { "inline": "value" },
       "evpn": { "inline": "value" },
-      "propagate-routes": { "inline": "value" }
-    }
+      "propagate-routes": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "rip": {
     "fields": {
@@ -467,8 +501,10 @@
       "evpn": { "inline": "value" },
       "ecmp": { "inline": "value" },
       "ecmp-limit": {},
-      "infinity": { "inline": "value" }
-    }
+      "infinity": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "root": {
     "fields": {
@@ -627,8 +663,10 @@
       "local-address": { "inline": "value" },
       "ignore-max-length": { "inline": "value" },
       "min-version": { "inline": "value" },
-      "max-version": { "inline": "value" }
-    }
+      "max-version": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   },
   "static": {
     "fields": {
@@ -650,7 +688,9 @@
       "aspa": { "inline": "value" },
       "evpn": { "inline": "value" },
       "check-link": { "inline": "value" },
-      "igp-table": { "inline": "value" }
-    }
+      "igp-table": { "inline": "value" },
+      "statements": { "inline": "value" }
+    },
+    "order": "order"
   }
 }

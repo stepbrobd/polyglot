@@ -149,7 +149,7 @@ let copy_evidence source =
   ]
 ;;
 
-let derive source build (evidence : Evidence.t) ~manual ~root ~integer =
+let derive source build (evidence : Evidence.t) ~manual ~root =
   let max_length = evidence.max_length in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
@@ -257,13 +257,6 @@ let derive source build (evidence : Evidence.t) ~manual ~root ~integer =
     | "device" | "bgp" -> variants true @ variants false
     | _ -> variants true
   in
-  let body = Protocols.body build evidence ~integer in
-  let scopes =
-    List.filter_map
-      (fun (sequence, id) ->
-         if id = "bgp" then None else Some { id; forms = body sequence })
-      bodies
-  in
   let selected name =
     List.filter (fun (p : Protocols.t) -> p.id = name) headers
     |> Build.unique ("header " ^ name)
@@ -274,5 +267,5 @@ let derive source build (evidence : Evidence.t) ~manual ~root ~integer =
     |> List.filter (fun (p : Protocols.t) -> p.id <> "bgp" && p.id <> "device")
     |> List.concat_map declarations
   in
-  selected "device", selected "bgp", other, scopes
+  selected "device", selected "bgp", other, bodies
 ;;

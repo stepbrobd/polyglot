@@ -460,7 +460,7 @@ let () =
        native
          Yojson.Safe.Util.(
            renders |> member "documents" |> member name |> member "text" |> to_string))
-    [ "families"; "interfaces"; "copies" ];
+    [ "families"; "interfaces"; "copies"; "routes" ];
   let output name = Yojson.Safe.Util.(member name renders |> to_string) in
   let headers =
     String.split_on_char '\n' (output "chain")

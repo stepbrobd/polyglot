@@ -39,6 +39,27 @@ let
       disabled = true;
     };
   };
+  number = n: { constant = [{ NUM = [ n ]; }]; };
+  mixed = run {
+    template.bgp.timings = {
+      statements = [
+        {
+          "HOLD TIME expr ';'" = [{
+            conf_expr = [{
+              "'(' term ')'" = [
+                { "term '*' term" = [ (number "12") (number "3") ]; }
+              ];
+            }];
+          }];
+        }
+        { "MULTIHOP ';'" = [ ]; }
+      ];
+      updates = [{ hold-time = 40; } { disabled = false; }];
+      order = [ "statements" "updates" "statements" "updates" ];
+    };
+    protocol.bgp.transit4 = session // { from = "timings"; };
+  };
+  partial = mixed.resolved.protocol.bgp.transit4.parsed;
   wideTimer = run { protocol.bgp.transit4 = session // { connect-delay-time = 65536; }; };
   addresses = run {
     protocol.bgp = lib.mapAttrs
@@ -76,6 +97,11 @@ assert !(builtins.tryEval (root.resolve invalid).membership.state).success;
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { peer-type = "internal"; }; }; };
 assert rejected { protocol.bgp.invalid = session // { neighbor = session.neighbor // { as = 64512; peer-type = "external"; }; }; };
 assert openFile.resolved.membership.state == "unknown" && !(openFile.resolved ? protocol);
+assert mixed.resolved.membership.value == [ "transit4" ];
+assert partial.hold-time.state == "unknown" && partial.multihop.state == "unknown";
+assert partial.disabled.value == false && partial.disabled.origin.index == 3;
+assert partial.local.as.value == 64512 && partial.neighbor.address.value == "192.0.2.11";
+assert !(builtins.tryEval (builtins.deepSeq (peers mixed.resolved) true)).success;
 assert direct.local.as.value == 64512 && direct.local.as.origin.declaration == "upstream";
 assert direct.hold-time.value == 30 && direct.neighbor.as.value == 64513;
 assert direct.multihop.state == "absent" && direct.parsed.multihop.value == 0;
@@ -101,4 +127,4 @@ assert (peers ordered.resolved) == { neighbors = [ "192.0.2.11" ]; sources = [ "
 assert anonymous.resolved.membership.value == [ "bgp3" "bgp4" ];
 assert anonymous.resolved.protocol.bgp.bgp3.anonymous;
 assert (peers anonymous.resolved).neighbors == [ "192.0.2.11" ];
-{ inherit wideTimer addresses anonymous external inherited internal ordered protocol template openFile; }
+{ inherit mixed wideTimer addresses anonymous external inherited internal ordered protocol template openFile; }

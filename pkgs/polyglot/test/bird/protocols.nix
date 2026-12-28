@@ -1,6 +1,59 @@
 { lib, root, schema, inspect, rejects }:
 let
   evaluate = settings: inspect [{ settings = { router-id = "192.0.2.10"; } // settings; }];
+  empty = { "" = [ ]; };
+  domain = [
+    {
+      mpls_domain = [{
+        "mpls_domain_start mpls_domain_opt_list mpls_domain_end" = [
+          { "MPLS DOMAIN symbol" = [{ CF_SYM_UNDEFINED = [ "mdom" ]; }]; }
+          empty
+          empty
+        ];
+      }];
+    }
+    { "';'" = [ ]; }
+  ];
+  routes = kind:
+    let number = { term = [{ constant = [{ NUM = [ "10" ]; }]; }]; }; in
+    [
+      { "RD VPN_RD" = [ "10:12" ]; }
+      {
+        "ROUTE TARGET ${kind}_targets" = [{
+          ec_item = [
+            { "'(' ec_kind ',' cnum ',' cnum ')'" = [{ RT = [ ]; } number number]; }
+          ];
+        }];
+      }
+    ];
+  vxlan.evpn_encap = [{
+    "evpn_encap_start evpn_encap_opt_list evpn_encap_end" = [
+      { "ENCAPSULATION VXLAN" = [ ]; }
+      {
+        "'{' evpn_encap_opts '}'" = [{
+          "evpn_encap_opts evpn_encap_opt ';'" = [
+            empty
+            { "TUNNEL DEVICE text" = [{ TEXT = [ "\"vxlan0\"" ]; }]; }
+          ];
+        }];
+      }
+      empty
+    ];
+  }];
+  mpls.mpls_channel = [{
+    "mpls_channel_start mpls_channel_opt_list mpls_channel_end" = [
+      { MPLS = [ ]; }
+      {
+        "'{' mpls_channel_opts '}'" = [{
+          "mpls_channel_opts mpls_channel_opt ';'" = [
+            empty
+            { channel_item = [{ channel_item_ = [{ "TABLE rtable" = [{ CF_SYM_KNOWN = [ "labels" ]; }]; }]; }]; }
+          ];
+        }];
+      }
+      { "$@ channel_end" = [ empty ]; }
+    ];
+  }];
   template = {
     device.interfaces.disabled = true;
     direct.connected.disabled = true;
@@ -10,6 +63,16 @@ let
     bgp.upstream.hold-time = 30;
     bmp.collector.disabled = true;
     bridge.fabric = { eth.table = "ethernet"; bridge-device = "br0"; };
+    evpn.overlay = {
+      eth.table = "ethernet";
+      evpn.table = "evpn_routes";
+      statements = routes "evpn" ++ [ vxlan ];
+    };
+    l3vpn.private_routes = {
+      ipv4 = { };
+      vpn4.table = "vpn_routes";
+      statements = [ mpls ] ++ routes "l3vpn";
+    };
     mrt.archive = { table = "master4"; filename = "routes.dump"; period = 60; };
     ospf.backbone.area = [ 0 ];
     ospfv2.core_v4.area = [ 0 1 ];
@@ -25,6 +88,9 @@ let
 in
 assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links.scan-time = false; }
+  { template.static.defaults.statements = [{ "HOLD TIME expr ';'" = [{ NUM = [ "45" ]; }]; }]; }
+  { template.bgp.test_peer.statements = [{ "HOLD TIME expr ';'" = [ ]; }]; }
+  { protocol.device.links = { scan-time = 10; order = [ "statements" ]; }; }
   { protocol.device.links.scan-time.symbol = "MISSING"; }
   { protocol.static.backup.from = "missing"; }
   { protocol.static.local_routes.from = "base_routes"; template.direct.base_routes = { }; }
@@ -36,10 +102,14 @@ assert lib.all (v: rejects (root.render v)) [
 {
   families = evaluate {
     inherit template;
+    declarations = domain;
     protocol.static.baseline.ipv4 = { };
     table = {
       ipv4.backup = { };
       eth.ethernet = { };
+      evpn.evpn_routes = { };
+      mpls.labels = { };
+      vpn4.vpn_routes = { };
       roa4.authorizations = { };
     };
   };
@@ -59,6 +129,26 @@ assert lib.all (v: rejects (root.render v)) [
       };
     }
   ];
+  routes = evaluate {
+    protocol.static.discard = {
+      ipv4.statements = [{ channel_item_ = [{ "PREFERENCE expr" = [{ NUM = [ "50" ]; }]; }]; }];
+      statements = [
+        {
+          "stat_route stat_route_opt_list ';'" = [
+            {
+              "stat_route0 BLACKHOLE" = [{
+                "ROUTE net_any $@ stat_mpls" = [
+                  { net_ = [{ net_ip_ = [{ net_ip4_ = [{ "IP4 pxlen4" = [ "192.0.2.0" { "'/' NUM" = [ "24" ]; } ]; }]; }]; }]; }
+                  empty
+                ];
+              }];
+            }
+            empty
+          ];
+        }
+      ];
+    };
+  };
   copies = evaluate {
     template.static.base_routes.ipv4 = { };
     protocol.static.fixed_routes = { from = "base_routes"; check-link = true; };

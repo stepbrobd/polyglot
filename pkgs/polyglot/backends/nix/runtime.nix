@@ -380,7 +380,7 @@ let
       separate = prev: path: lib.take (builtins.length prev) path != prev;
     in
     lib.all valid fields
-    && (ordering == [ ] || (lib.all validPath ordering && sequences == [ ]))
+    && lib.all validPath ordering
     && lib.all (xs: lib.all (f: f.sequence == (builtins.head xs).sequence) xs) (builtins.attrValues groups)
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
@@ -388,7 +388,8 @@ let
   arrange = id: items: requested:
     let
       selectorFor = item:
-        if item.name == null then lib.concatStringsSep "." item.form.path
+        if item ? sequence then item.sequence
+        else if item.name == null then lib.concatStringsSep "." item.form.path
         else lib.setAttrByPath item.form.path item.name;
       take = state: selector:
         let
@@ -413,7 +414,7 @@ let
           type = types.nullOr (types.listOf (types.either types.str (types.attrsOf types.raw)));
           default = null;
           description = ''
-            Optional complete declaration order. List each option name once per occurrence. Use a nested attribute set mapping the option path to its name for a named declaration. Repeated names keep their list order.
+            Optional complete declaration order. List each option path once per occurrence. Use the sequence name for each ordered write. Use a nested attribute set mapping the option path to its name for a named declaration. Repeated names keep their list order.
           '';
         };
       };
@@ -458,7 +459,7 @@ let
                 tags = byName lib.id group;
                 update = entry:
                   let tag = builtins.head (builtins.attrNames entry); in
-                  { form = tags.${tag}; name = null; value = entry.${tag}; };
+                  { form = tags.${tag}; name = null; sequence = name; value = entry.${tag}; };
               in
               map update (lib.defaultTo [ ] merged.${name}))
             groups);
