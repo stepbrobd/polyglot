@@ -76,6 +76,10 @@ rt_new_table(cf_get_symbol(c, "master6"), NET_IP6);|}
 c->def_tables[NET_IP6] = cf_implicit_symbol(c, "master6", SYM_TABLE, table, NULL);|}
     | _ -> Source.fail "unreviewed table lookup in %s" (Grammar.describe ref_rule)
   in
+  [ ref_rule.origin; masters ]
+;;
+
+let channel_table build =
   [ Build.rule
       build
       "channel_item_"
@@ -86,7 +90,5 @@ c->def_tables[NET_IP6] = cf_implicit_symbol(c, "master6", SYM_TABLE, table, NULL
      this_channel->table = $2;|}
   ; Build.plain build "channel_item" "channel_item_"
   ; Build.plain build "bgp_channel_item" "channel_item"
-  ; ref_rule.origin
-  ; masters
   ]
 ;;

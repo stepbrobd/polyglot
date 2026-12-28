@@ -184,7 +184,18 @@
         "name": "table",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "identifier", "length": { "max": 64 } }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "length": { "max": 64 },
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
         ],
         "emit": [ "table", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -193,6 +204,7 @@
           { "path": "proto/aggregator/config.Y", "line": 85, "column": 38 },
           { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -294,7 +306,18 @@
         "name": "peer-table",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "identifier", "length": { "max": 64 } }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "length": { "max": 64 },
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
         ],
         "emit": [ "peer", " ", "table", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -303,6 +326,7 @@
           { "path": "obj/conf/keywords.h", "line": 788 },
           { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -5048,7 +5072,18 @@
         "name": "table",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "identifier", "length": { "max": 64 } }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "length": { "max": 64 },
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
         ],
         "emit": [ "table ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7558,7 +7593,18 @@
         "name": "table",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "identifier", "length": { "max": 64 } }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "length": { "max": 64 },
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
         ],
         "emit": [ "table", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -7566,6 +7612,7 @@
           { "path": "proto/mrt/config.Y", "line": 47, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -8279,7 +8326,18 @@
         "name": "table",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "identifier", "length": { "max": 64 } }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "length": { "max": 64 },
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
         ],
         "emit": [ "table", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8287,6 +8345,7 @@
           { "path": "proto/pipe/config.Y", "line": 44, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -8385,7 +8444,18 @@
         "name": "peer-table",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "identifier", "length": { "max": 64 } }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "length": { "max": 64 },
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
         ],
         "emit": [ "peer", " ", "table", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -8393,6 +8463,7 @@
           { "path": "obj/conf/keywords.h", "line": 788 },
           { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
@@ -13901,7 +13972,18 @@
         "name": "igp-table",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "identifier", "length": { "max": 64 } }
+          {
+            "name": "value",
+            "kind": "symbol",
+            "length": { "max": 64 },
+            "targets": [
+              "root.table-ipv4", "root.table-ipv6", "root.table-ipv6-sadr",
+              "root.table-vpn4", "root.table-vpn6", "root.table-roa4",
+              "root.table-roa6", "root.table-flow4", "root.table-flow6",
+              "root.table-eth", "root.table-aspa", "root.table-evpn",
+              "root.table-mpls", "root.table-neighbor"
+            ]
+          }
         ],
         "emit": [ "igp", " ", "table", " ", { "arg": "value" }, ";" ],
         "origins": [
@@ -13914,6 +13996,7 @@
           { "path": "obj/conf/keywords.h", "line": 936 },
           { "path": "obj/conf/keywords.h", "line": 418 },
           { "path": "nest/config.Y", "line": 423, "last": 427, "column": 9 },
+          { "path": "nest/rt-table.c", "line": 4302, "last": 4303 },
           { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
           { "path": "conf/conf.h", "line": 218 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },

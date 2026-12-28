@@ -47,14 +47,19 @@ let declarations doc =
     | None -> Source.fail "%s requires a prior declaration of %s" at name
   in
   let builtins = [ "master4", "table-ipv4"; "master6", "table-ipv6" ] in
+  let symbol at name =
+    match List.assoc_opt name builtins with
+    | Some kind -> kind
+    | None ->
+      let kind = (lookup at name).form.name in
+      (match String.split_on_char '-' kind with
+       | "anonymous" :: parts -> String.concat "-" parts
+       | _ -> kind)
+  in
   let check_table scope channel item =
     match item.form.name, List.assoc_opt "value" item.args with
     | "table", Some (Identifier name) ->
-      let kind =
-        match List.assoc_opt name builtins with
-        | Some kind -> kind
-        | None -> (lookup item.at name).form.name
-      in
+      let kind = symbol item.at name in
       let network =
         if scope = "bgp" then List.hd (String.split_on_char '-' channel) else channel
       in
@@ -68,14 +73,9 @@ let declarations doc =
       match value, kind with
       | _, Optional_arg { item; _ } -> check item
       | Identifier name, Symbol { targets; _ } ->
-        let parent = lookup at name in
-        let kind =
-          match String.split_on_char '-' parent.form.name with
-          | "anonymous" :: parts -> String.concat "-" parts
-          | _ -> parent.form.name
-        in
+        let kind = symbol at name in
         if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
-        then Source.fail "%s cannot reference %s of kind %s" at name parent.form.name
+        then Source.fail "%s cannot reference %s of kind %s" at name kind
       | Reference { name; _ }, Integer_expr { ranges; _ } ->
         let binding = lookup at name in
         (match binding.form.name, List.assoc_opt "value" binding.args with

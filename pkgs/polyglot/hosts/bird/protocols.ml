@@ -104,7 +104,7 @@ let copy source word =
   scan (first + 1) (List.drop first lines)
 ;;
 
-let body build (evidence : Evidence.t) ~integer =
+let body build (evidence : Evidence.t) ~integer ~table =
   let boolean = lazy (Scalars.switch build) in
   let ip = lazy (Evidence.addresses build evidence) in
   let text = lazy [ Build.plain build "text" "TEXT"; evidence.quoted ] in
@@ -113,10 +113,7 @@ let body build (evidence : Evidence.t) ~integer =
     | "bool" -> Some (Lazy.force boolean)
     | "ipa" -> Some (address (), Lazy.force ip)
     | "text" -> Some (Quoted { allow_backslash = true; nonempty = false }, Lazy.force text)
-    | "rtable" ->
-      Some
-        ( Identifier { max_length = evidence.max_length }
-        , Build.rule build "rtable" "CF_SYM_KNOWN" :: evidence.bounds )
+    | "rtable" -> Some table
     | _ -> None
   in
   let keyword token = List.exists (fun (t, _, _) -> token = t) build.Build.keywords in

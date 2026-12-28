@@ -89,6 +89,8 @@ invalidPlan 'del(.scopes.channel[] | select(.name == "table"))' 'missing BIRD sc
 invalidPlan '(.scopes.bgp[] | select(.name == "ipv6")).cardinality = "many"' 'single BIRD setting at bgp.ipv6'
 invalidPlan '(.scopes.root[] | select(.name == "protocol-bgp")) |=
   (.args += [{name:"updates",kind:"word"}] | .emit += [{arg:"updates"}])' 'Nix option collision'
+invalidPlan '(.scopes.pipe[] | select(.name == "peer-table") | .args[0].targets) = ["root.define"]' \
+  'unsupported BIRD symbol reference'
 invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
   {kind:"symbol",targets:["root.define"],length:{max:64}}' 'unsupported BIRD symbol reference'
 

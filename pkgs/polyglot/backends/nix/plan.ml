@@ -140,6 +140,14 @@ let check_scheduler schema =
   let protocols =
     "bgp" :: "device" :: List.filter_map body root |> List.sort_uniq String.compare
   in
+  let tables =
+    List.filter_map
+      (fun (f : form) ->
+         if String.starts_with ~prefix:"table-" f.name
+         then Some ("root." ^ f.name)
+         else None)
+      root
+  in
   let validate id =
     let scope =
       match body (declaration ("protocol-" ^ id)) with
@@ -184,6 +192,9 @@ let check_scheduler schema =
          (fun (f : form) ->
             List.iter
               (function
+                | _, Symbol { targets; _ }
+                  when targets = tables
+                       && (scope.id = "channel" || List.mem scope.id protocols) -> ()
                 | key, (Symbol _ | Optional_arg { item = Symbol _; _ })
                   when scope.id <> "root" || key <> "from" || Option.is_none (body f) ->
                   Source.fail
@@ -247,7 +258,7 @@ let check_scheduler schema =
          | _ -> Source.fail "unexpected BIRD channel bgp.%s" f.name))
     (scope schema "bgp").forms;
   (match single channel "table" with
-   | [ ("value", Identifier _) ] -> ()
+   | [ ("value", Symbol { targets; _ }) ] when targets = tables -> ()
    | _ -> Source.fail "expected a BIRD table reference in %s.table" channel);
   let fn = declaration "function" in
   slot fn "args" Parameters;

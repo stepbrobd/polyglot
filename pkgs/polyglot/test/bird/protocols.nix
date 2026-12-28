@@ -93,6 +93,13 @@ assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links = { scan-time = 10; order = [ "statements" ]; }; }
   { protocol.device.links.scan-time.symbol = "MISSING"; }
   { protocol.static.backup.from = "missing"; }
+  { protocol.pipe.transfer.peer-table = "unknown"; }
+  { protocol.static.backup.igp-table = "base"; define.base = 33; }
+  {
+    template.aggregator.report.table = "backup";
+    table.ipv4.backup = { };
+    order = [{ template.aggregator = "report"; } { table.ipv4 = "backup"; }];
+  }
   { protocol.static.local_routes.from = "base_routes"; template.direct.base_routes = { }; }
   { template.direct.campus.from = "branch"; protocol.direct.branch.from = "campus"; }
   { template.ospfv2.core_v4.from = "upstream"; }

@@ -489,6 +489,13 @@ let () =
     | Error (_, err) -> failwith ("Unexpected rejection of BIRD symbols: " ^ err)
   in
   let table family name = item ("root.table-" ^ family) [ "name", `String name ] in
+  let report name =
+    item
+      "root.template-aggregator"
+      [ "name", `String "report"
+      ; "body", `List [ value "aggregator.table" (`String name) ]
+      ]
+  in
   accepted [ table "ipv4" "master4"; table "ipv6" "master6" ];
   accepted [ explicit; implicit ];
   accepted [ implicit; prior ];
@@ -532,6 +539,9 @@ let () =
     ; [ anonymous; bgp ~name:"device1" "template" [] ]
     ; [ bgp ~name:"master4" "template" [] ]
     ; [ table "ipv6" "master4" ]
+    ; [ report "missing" ]
+    ; [ report "backup"; table "ipv4" "backup" ]
+    ; [ device "backup"; report "backup" ]
     ; [ bgp
           "template"
           [ value "bgp.ipv6" (`List [ value "channel.table" (`String "master4") ]) ]

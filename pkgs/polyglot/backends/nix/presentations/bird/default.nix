@@ -60,12 +60,10 @@ let
           family = if lib.hasPrefix "bgp." form.id then builtins.head (lib.splitString "-" form.name) else form.name;
           kind = masters.${name} or ((lookup path name).form.name);
         in
-        assert kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
-        # built-in tables exist before their optional configuration
-        lib.optional (!(masters ? ${name})) { inherit name path; };
+        kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";
       child = x:
-        references "${path}.${byId.${x.form}.name}" x
-        ++ lib.optionals (x.form == "channel.table") (table x.args.value);
+        assert x.form != "channel.table" || table x.args.value;
+        references "${path}.${byId.${x.form}.name}" x;
       slot = arg:
         let
           value = entry.args.${arg.name} or null;
@@ -77,10 +75,14 @@ let
         if value == null then [ ]
         else if arg.kind == "block" then lib.concatMap child value
         else if arg.kind == "symbol" then
+          let
+            # built-in tables exist before their optional configuration
+            implicit = masters ? ${value};
+            id = if implicit then "root.${masters.${value}}" else (lookup at value).form.id;
+          in
           assert value != (entry.args.name or null) || throw "${at} references itself";
-          assert builtins.elem (lookup at value).form.id arg.targets
-            || throw "${at} cannot reference ${value}";
-          ref value
+          assert builtins.elem id arg.targets || throw "${at} cannot reference ${value}";
+          lib.optionals (!implicit) (ref value)
         else if arg.kind == "integer_expr" && builtins.isAttrs value then
           assert (lookup at value.symbol).form.id == "root.define" && lib.any inside arg.ranges
             || throw "Constant ${value.symbol} is invalid for ${at}";

@@ -211,14 +211,17 @@ let project source build docs (evidence : Evidence.t) grammar =
   in
   let tables = List.map table (Families.tables build) in
   let channels = List.map channel (Families.channels source build) in
+  let targets = List.map (fun (t : form) -> "root." ^ t.name) tables in
+  let reference = Symbol { max_length; targets } in
+  let lookup = Families.table_reference source build @ evidence.bounds in
   let table_ref =
     scalar
       ~review:"BIRD checks the table type against the channel."
       "table"
       "proto-table"
       [ "TABLE" ]
-      (Families.table_reference source build @ evidence.bounds)
-      identifier
+      (Families.channel_table build @ lookup)
+      reference
   in
   let define =
     make
@@ -330,7 +333,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let devices, peers, protocols, bodies =
     Headers.derive source build evidence ~manual:docs ~root
   in
-  let body = Protocols.body build evidence ~integer in
+  let body = Protocols.body build evidence ~integer ~table:(reference, lookup) in
   let protocol (sequence, id) =
     let statements, extra =
       Language.statements ~docs:(Manual.protocol docs id) grammar sequence
