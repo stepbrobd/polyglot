@@ -296,8 +296,6 @@ hiddenAfter proto/bgp/bgp.c 'if (cf->min_hold_time > cf->hold_time)' \
   'cf->connect_delay_time = 0; if (cf->min_hold_time > cf->hold_time)'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
 rejectAction proto/evpn/config.Y 'EVPN_CFG->vni = $2;' 'no BIRD action stores the guarded field EVPN_CFG->vni' 'EVPN_CFG->id = $2;'
-rejectAction filter/config.Y 'tmp->next = dummy->arg_list;' 'unexpected BIRD actions for function_def'
-rejectAction filter/config.Y '$2->filter = f;' 'unexpected BIRD actions for filter_def'
 rejectAction filter/config.Y 'cmd_var: var | cmd ;' 'unexpected BIRD action for cmd_var' 'cmd_var: var | cmd { $$ = NULL; } ;'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l

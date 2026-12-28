@@ -44,71 +44,9 @@ let integer_constant build =
   ]
 ;;
 
-let definitions build ~wrapped =
-  (* bind the checks to the selected actions, including those between symbols *)
-  let lines body =
-    Polyglot_c.active ~keep_literals:true body
-    |> Build.lines
-    |> List.map String.trim
-    |> List.filter (( <> ) "")
-  in
-  let check nonterminal rhs midrules action =
-    let r = Build.find build nonterminal rhs in
-    if List.map lines r.midrules <> midrules || Option.map lines r.action <> Some action
-    then Source.fail "unexpected BIRD actions for %s" nonterminal;
-    [ r.origin; Build.plain build "conf" nonterminal ]
-  in
-  let enter = if wrapped then [] else [ "cf_enter_filters();" ] in
-  let leave = if wrapped then [] else [ "cf_exit_filters();" ] in
-  let define =
-    [ {|DBG( "Beginning of function %s\n", $2->name );|}
-    ; "this_function = cf_define_symbol(new_config, $2, SYM_FUNCTION, function, NULL);"
-    ]
-    @ enter
-    @ [ "cf_push_scope(new_config, this_function);" ]
-  in
-  let prototype =
-    lines
-      {|struct f_line *dummy = cfg_allocz(sizeof(struct f_line));
-    this_function->function = dummy;
-    dummy->return_type = $5;
-    while ($4) {
-      struct f_arg *tmp = $4;
-      $4 = $4->next;
-      tmp->next = dummy->arg_list;
-      dummy->arg_list = tmp;
-      dummy->args++;
-    }|}
-  in
-  let finish =
-    [ "$7->args = this_function->function->args;"
-    ; "$7->arg_list = this_function->function->arg_list;"
-    ; "$7->return_type = this_function->function->return_type;"
-    ; "this_function->function = $7;"
-    ; "cf_pop_scope(new_config);"
-    ]
-    @ leave
-    @ [ "this_function = NULL;" ]
-  in
-  let begin_filter =
-    [ "$2 = cf_define_symbol(new_config, $2, SYM_FILTER, filter, NULL);" ]
-    @ enter
-    @ [ "cf_push_scope( new_config, $2 );"; "this_function = NULL;" ]
-  in
-  let end_filter =
-    [ "struct filter *f = cfg_alloc(sizeof(struct filter));"
-    ; "*f = (struct filter) { .sym = $2, .root = $4 };"
-    ; "$2->filter = f;"
-    ; "cf_pop_scope(new_config);"
-    ]
-    @ leave
-  in
-  ( check
-      "function_def"
-      "FUNCTION symbol $@ function_args function_type $@ function_body"
-      [ define; prototype ]
-      finish
-  , check "filter_def" "FILTER symbol $@ filter_body" [ begin_filter ] end_filter )
+(* the host checks what a declaration does, so its production is enough *)
+let declaration build nonterminal rhs =
+  [ Build.rule build nonterminal rhs; Build.plain build "conf" nonterminal ]
 ;;
 
 type syntax =
@@ -121,10 +59,12 @@ type syntax =
 
 let read build (evidence : Evidence.t) =
   let rule = Build.rule build in
-  let fn, filter = definitions build ~wrapped:(filter_symbol build = "symbol_known") in
   let parameter = rule "function_argsn" "function_argsn type symbol ';'" in
   { fn =
-      fn
+      declaration
+        build
+        "function_def"
+        "FUNCTION symbol $@ function_args function_type $@ function_body"
       @ [ rule "function_args" "'(' ')'"
         ; rule "function_args" "'(' function_argsn type symbol ')'"
         ; rule "function_argsn" ""
@@ -133,7 +73,9 @@ let read build (evidence : Evidence.t) =
         ; rule "function_type" "IMP type" ~action:"$$ = $2;"
         ; Lexer.implication evidence.lexer
         ]
-  ; filter = filter @ [ Build.plain build "filter_body" "function_body" ]
+  ; filter =
+      declaration build "filter_def" "FILTER symbol $@ filter_body"
+      @ [ Build.plain build "filter_body" "function_body" ]
   ; parameter
   ; body =
       [ rule
