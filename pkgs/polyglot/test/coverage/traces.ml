@@ -211,22 +211,31 @@ let citations () =
 
 let keys () =
   let base = data (schema "test" "root" [ { id = "root"; forms = [] } ]) in
-  let check_plan identifier arg kind =
-    let f = form ~origins "sample" [ arg, kind ] [ Argument arg ] in
-    let schema =
-      check { base with identifier; scopes = [ { id = "root"; forms = [ f ] } ] } |> ok
-    in
+  let check_plan arg =
+    let f = form ~origins "sample" [ arg, Word ] [ Argument arg ] in
+    let schema = check { base with scopes = [ { id = "root"; forms = [ f ] } ] } |> ok in
     Alcotest.(check bool)
       "reserved Nix key"
       true
       (Result.is_error (Polyglot_nix.Plan.make schema))
   in
-  List.iter
-    (fun key ->
-       check_plan None key Word;
-       let choice = Named_choice { tag = key; tokens = [ "default" ]; prefix = "use " } in
-       check_plan (Some { pattern = "[a-z]+"; quote = None }) "value" (optional choice))
-    [ "outPath"; "__toString"; "_module"; "_type" ]
+  List.iter check_plan [ "outPath"; "__toString"; "_module"; "_type" ]
+;;
+
+let mixed () =
+  let field name kind = form ~origins name [ "value", kind ] [ Argument "value" ] in
+  let kind = Or_token { tokens = [ "auto" ]; item = Variant "size" } in
+  let schema =
+    schema
+      "test"
+      "root"
+      [ { id = "root"; forms = [ field "limit" (optional kind) ] }
+      ; { id = "size"; forms = [ field "literal" Word ] }
+      ]
+  in
+  let plan = ok (Polyglot_nix.Plan.make schema) in
+  let choice = Polyglot_nix.Plan.find plan "size.literal" in
+  assert (choice.inline = None && choice.paths = [ [ "limit"; "value" ] ])
 ;;
 
 let collision () =
@@ -243,6 +252,7 @@ let () =
     "coverage"
     [ ( "paths"
       , [ Alcotest.test_case "ordered citations" `Quick citations
+        ; Alcotest.test_case "singleton with keywords" `Quick mixed
         ; Alcotest.test_case "syntax trees" `Quick syntax
         ; Alcotest.test_case "Nix document keys" `Quick keys
         ; Alcotest.test_case "BIND scopes and ownership" `Quick bind

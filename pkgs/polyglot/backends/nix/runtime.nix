@@ -100,7 +100,7 @@ let
     (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
     arg.ranges);
   canQuote = x: builtins.match "([^\\\\]|\\\\[^\"])*" x != null;
-  kinds = {
+  kinds = visited: {
     identifier = _: identifier;
     symbol = _: identifier;
     boolean = _: types.bool;
@@ -141,26 +141,22 @@ let
       in
       builtins.foldl' step 0 (builtins.split "(\\\\.|[{}\\\\])" s) == 0);
     word = _: types.strMatching "[a-zA-Z0-9._-]+";
-    named_choice = arg: types.either (types.enum arg.tokens) (types.attrTag {
-      ${arg.tag} = mkOption {
-        type = identifier;
-        description = "Name of the referenced `${arg.tag}`.";
-      };
-    });
     ip = arg: types.addCheck types.str (ip arg) // {
       description = (if arg ? family then "IPv${toString arg.family}" else "IPv4 or IPv6") + " address"
         + lib.optionalString (arg.zone or false) " with optional numeric zone or link-local interface name"
         + lib.optionalString (arg ? prefix) " with optional prefix length"
         + lib.optionalString ((arg.prefix or "") == "compact") " (IPv4 allows omitted trailing zero octets before /)";
     };
-    variant = arg: variantType [ ] arg.scope;
-    series = arg: types.listOf (variantType [ ] arg.scope);
+    variant = arg: variantType visited arg.scope;
+    series = arg: types.listOf (variantType visited arg.scope);
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (program != null) program.kinds
   // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
-  argType = arg:
-    let base = kinds.${arg.kind} arg; in
-    if arg ? alternatives then types.either base (types.enum arg.alternatives) else base;
+  argType = visited: arg:
+    let base = (kinds visited).${arg.kind} arg; in
+    if arg ? alternatives
+    then types.either base (types.enum arg.alternatives) // { inherit (base) getSubOptions; }
+    else base;
   # a single possible constructor needs no tag in the public value
   only = id:
     let forms = scopes.${id}.forms; in
@@ -192,10 +188,7 @@ let
   };
   payloadType = visited: form:
     let
-      fieldType = arg:
-        if arg.kind == "series" then types.listOf (variantType visited arg.scope)
-        else if arg.kind == "variant" then variantType visited arg.scope
-        else argType arg;
+      fieldType = argType visited;
       inherit (payloadFields form) inline args;
       option = arg: mkOption ({
         type = if arg ? optional then types.nullOr (fieldType arg) else fieldType arg;
@@ -244,7 +237,7 @@ let
     && form.cardinality == "optional" && !(form ? sequence) && !(form ? assigns);
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
-    && lib.all (arg: documentKey arg.name && (arg.kind != "named_choice" || documentKey arg.tag)) form.args
+    && lib.all (arg: documentKey arg.name) form.args
     && lib.all
       (arg: arg.kind != "ip" || (
         (!(arg ? family) || builtins.isInt arg.family && builtins.elem arg.family [ 4 6 ])
@@ -253,13 +246,14 @@ let
         && (!(arg.zone or false) || (arg.family or null) != 4)
       ))
       form.args
-    && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
-    && lib.all (arg: !(arg ? alternatives) || builtins.elem arg.kind [ "boolean" "ip" "integer" "lexeme" ]) form.args
-    && (names != null || lib.all (arg: !builtins.elem arg.kind [ "identifier" "symbol" "integer_expr" "named_choice" ]) form.args)
+    && lib.all (arg: (kinds [ ]) ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
+    && lib.all (arg: !(arg ? alternatives) || builtins.elem arg.kind [ "boolean" "ip" "integer" "lexeme" "variant" ]) form.args
+    && (names != null || lib.all (arg: !builtins.elem arg.kind [ "identifier" "symbol" "integer_expr" ]) form.args)
     && lib.all (arg: arg.kind != "syntax" || (builtins.isString (arg.start or null) && schema.grammar.rules ? ${arg.start})) form.args
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
         let variants = definitions.${arg.scope}; in variants != [ ] && lib.all validVariant variants
+        && (!(arg ? alternatives) || builtins.length variants != 1 || (builtins.head variants).inline == null)
       ))
       form.args
     && lib.all
@@ -316,7 +310,7 @@ let
       apply = instances:
         let
           names = builtins.attrNames instances;
-          invalid = lib.findFirst (n: !(argType key).check n) null names;
+          invalid = lib.findFirst (n: !(argType [ ] key).check n) null names;
         in
         assert invalid == null || throw "Invalid ${form.id} name '${invalid}'";
         assert form.cardinality == "many" || builtins.length names <= 1
@@ -330,7 +324,8 @@ let
       let name = builtins.head (builtins.attrNames entry); in
       lower scopes.${id}.tags.${name} null entry.${name};
   projectArg = block: choice: arg: value:
-    if arg.kind == "block" then block scopes.${arg.scope} value
+    if builtins.elem value (arg.alternatives or [ ]) then value
+    else if arg.kind == "block" then block scopes.${arg.scope} value
     else if arg.kind == "variant" then choice arg.scope value
     else if arg.kind == "series" then map (choice arg.scope) value
     else value;
@@ -376,7 +371,6 @@ let
         (entry: emit entry + arg.terminator)
         value
     else if arg.kind == "block" then emitItems value
-    else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + spell value.${arg.tag}
     else if arg.kind == "integer_expr" && builtins.isAttrs value then spell value.symbol
     else if arg.kind == "identifier" || arg.kind == "symbol" then spell value
     else if arg.kind == "braced" then "{${value}}"
@@ -569,7 +563,7 @@ let
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
-assert builtins.isInt schema.format && schema.format == 4 || throw "Polyglot requires schema format 4";
+assert builtins.isInt schema.format && schema.format == 5 || throw "Polyglot requires schema format 5";
 assert (if names == null then program == null else
 builtins.match names.pattern "" == null &&
   (!(names ? quote) || builtins.match "[!-~]" names.quote != null))

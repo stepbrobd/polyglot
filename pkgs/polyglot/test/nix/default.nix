@@ -34,7 +34,7 @@ let
   name = { name = "name"; kind = "identifier"; };
   matches = { name = "value"; kind = "series"; scope = "match"; separator = " "; terminator = ";"; };
   schema = {
-    format = 4;
+    format = 5;
     host.name = "test";
     identifier.pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,2}";
     source.url = "https://example.test/release";
@@ -99,7 +99,7 @@ let
 in
 assert !rejects file.settings.description;
 assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings.description)
-  [ 0 1 2 3 5 4.0 "4" ];
+  [ 0 1 2 3 4 6 5.0 "5" ];
 assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings.description;
 assert rejects (runtime {
   inherit lib schema;

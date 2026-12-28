@@ -42,18 +42,21 @@ let
     [ "rule " (slot "name") " {\n" (slot "scratch") (slot "steps") "\n}" ];
   choice = form "choice" "optional" [{
     name = "value";
-    kind = "named_choice";
-    tokens = [ "always" "never" ];
-    tag = "use";
-    prefix = "apply ";
+    kind = "variant";
+    scope = "policy";
+    alternatives = [ "always" "never" ];
   }] [ "choose " (slot "value") ";" ];
   schema = {
     inherit program;
     host.name = "test";
     identifier.pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}";
     root = "file";
-    format = 4;
+    format = 5;
     scopes.file = [ function rule choice ];
+    scopes.policy = [
+      (form "use" "optional" [{ name = "value"; kind = "identifier"; }] [ "apply " (slot "value") ])
+      (form "deny" "optional" [ ] [ "stop" ])
+    ];
   };
   file = runtime { inherit lib schema; };
   docs = lib.optionAttrSetToDocList (lib.evalModules {
@@ -110,6 +113,12 @@ assert evaluate file [
   stop;
   }
   choose apply r;'';
+assert lib.any (o: lib.hasSuffix ".choice.use" o.name && lib.hasInfix "policy.use" o.description) docs;
+assert rejects (runtime {
+  inherit lib;
+  schema = lib.recursiveUpdate schema { scopes.policy = [ (builtins.head schema.scopes.policy) ]; };
+}).settings.description;
+assert file.render { choice.deny = { }; } == "choose stop;";
 assert file.render { choice = "always"; } == "choose always;";
 assert file.render { rule = [{ name = "r"; steps = [ "yes" ]; }]; } == "rule r {\nok;\n}";
 assert !programError { };
@@ -127,7 +136,7 @@ assert lib.all
       }).settings
     );
   in
-  bad { name = key; kind = "word"; } && bad ((builtins.head choice.args) // { tag = key; }))
+  bad { name = key; kind = "word"; })
   [ "outPath" "__toString" "_module" "_type" ];
 assert programError { emit = program.emit // { assign = [ (slot "target") ]; }; };
 assert programError { operators.bad = binary "?" false // { emit = [ (slot "right") (slot "right") ]; }; };

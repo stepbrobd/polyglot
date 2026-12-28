@@ -163,8 +163,8 @@ invalidPlan '(.scopes.bgp[] | select(.name == "neighbor")).cardinality = "many"'
   'expected a single BIRD setting at bgp.neighbor'
 expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema invalid.json --values empty.json
 
-jq '.scopes.channel[1].args[0].tag = "function"' "$out/schema.json" > wrong-reference.json
-expectFailure 'filter reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
+jq '(.scopes.policy[] | select(.name == "filter")).args[0].targets = ["root.function"]' "$out/schema.json" > wrong-reference.json
+expectFailure 'unsupported BIRD symbol reference' polyglot generate --schema wrong-reference.json --target nix --out "$TMPDIR/bad"
 polyglot inspect --schema "$out/schema.json" --values "$medExample" > effects.json
 jq -e '
   .programs[0].effects.direct as $fn | .programs[1].effects.direct as $filter |

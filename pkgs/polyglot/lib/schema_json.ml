@@ -1,6 +1,6 @@
 open Schema
 
-let format = 4
+let format = 5
 
 module Encode = struct
   let string s = `String s
@@ -58,9 +58,6 @@ module Encode = struct
         let exclude = if forbid = "" then [] else [ token "forbid" forbid ] in
         "quoted", length ~min:min_length max_length :: exclude
       | Enum tokens -> "enum", [ "tokens", list string tokens ]
-      | Named_choice { tokens; tag; prefix } ->
-        ( "named_choice"
-        , [ "tokens", list string tokens; token "tag" tag; token "prefix" prefix ] )
       | Parameters -> "parameters", []
       | Locals -> "locals", []
       | Commands finish ->
@@ -297,13 +294,6 @@ module Decode = struct
         in
         params, Quoted { min_length; max_length; forbid }
       | "enum" -> [ "tokens" ], Enum (items at (string at) (r "tokens"))
-      | "named_choice" ->
-        ( [ "tokens"; "tag"; "prefix" ]
-        , Named_choice
-            { tokens = items at (string at) (r "tokens")
-            ; tag = text r "tag"
-            ; prefix = text r "prefix"
-            } )
       | "parameters" -> [], Parameters
       | "locals" -> [], Locals
       | "commands" ->

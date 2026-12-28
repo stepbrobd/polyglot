@@ -1,5 +1,5 @@
 {
-  "format": 4,
+  "format": 5,
   "compiler": "2026.1227.0",
   "host": { "name": "bird", "version": "2.20.1" },
   "source": {
@@ -4256,34 +4256,20 @@
         "args": [
           {
             "name": "value",
-            "kind": "named_choice",
-            "tokens": [ "all", "none" ],
-            "tag": "filter",
-            "prefix": "filter "
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
           }
         ],
         "emit": [ "import ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 313, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
           { "path": "obj/conf/keywords.h", "line": 417 },
-          { "path": "nest/config.Y", "line": 359, "column": 4 },
-          {
-            "path": "filter/config.Y",
-            "line": 542,
-            "last": 545,
-            "column": 4
-          },
-          { "path": "obj/conf/keywords.h", "line": 373 },
-          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -4301,34 +4287,20 @@
         "args": [
           {
             "name": "value",
-            "kind": "named_choice",
-            "tokens": [ "all", "none" ],
-            "tag": "filter",
-            "prefix": "filter "
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
           }
         ],
         "emit": [ "export ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 314, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
           { "path": "obj/conf/keywords.h", "line": 417 },
-          { "path": "nest/config.Y", "line": 359, "column": 4 },
-          {
-            "path": "filter/config.Y",
-            "line": 542,
-            "last": 545,
-            "column": 4
-          },
-          { "path": "obj/conf/keywords.h", "line": 373 },
-          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -5352,34 +5324,20 @@
         "args": [
           {
             "name": "value",
-            "kind": "named_choice",
-            "tokens": [ "all", "none" ],
-            "tag": "filter",
-            "prefix": "filter "
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
           }
         ],
         "emit": [ "import ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 313, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
           { "path": "obj/conf/keywords.h", "line": 417 },
-          { "path": "nest/config.Y", "line": 359, "column": 4 },
-          {
-            "path": "filter/config.Y",
-            "line": 542,
-            "last": 545,
-            "column": 4
-          },
-          { "path": "obj/conf/keywords.h", "line": 373 },
-          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -5397,34 +5355,20 @@
         "args": [
           {
             "name": "value",
-            "kind": "named_choice",
-            "tokens": [ "all", "none" ],
-            "tag": "filter",
-            "prefix": "filter "
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
           }
         ],
         "emit": [ "export ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 314, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
           { "path": "obj/conf/keywords.h", "line": 417 },
-          { "path": "nest/config.Y", "line": 359, "column": 4 },
-          {
-            "path": "filter/config.Y",
-            "line": 542,
-            "last": 545,
-            "column": 4
-          },
-          { "path": "obj/conf/keywords.h", "line": 373 },
-          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -7050,34 +6994,20 @@
         "args": [
           {
             "name": "value",
-            "kind": "named_choice",
-            "tokens": [ "all", "none" ],
-            "tag": "filter",
-            "prefix": "filter "
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
           }
         ],
         "emit": [ "import ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 313, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
           { "path": "obj/conf/keywords.h", "line": 417 },
-          { "path": "nest/config.Y", "line": 359, "column": 4 },
-          {
-            "path": "filter/config.Y",
-            "line": 542,
-            "last": 545,
-            "column": 4
-          },
-          { "path": "obj/conf/keywords.h", "line": 373 },
-          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 413 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -7095,34 +7025,20 @@
         "args": [
           {
             "name": "value",
-            "kind": "named_choice",
-            "tokens": [ "all", "none" ],
-            "tag": "filter",
-            "prefix": "filter "
+            "kind": "variant",
+            "alternatives": [ "all", "none" ],
+            "scope": "policy"
           }
         ],
         "emit": [ "export ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 314, "column": 4 },
           { "path": "nest/config.Y", "line": 325, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "nest/config.Y", "line": 361, "column": 4 },
           { "path": "nest/config.Y", "line": 362, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 407 },
           { "path": "obj/conf/keywords.h", "line": 417 },
-          { "path": "nest/config.Y", "line": 359, "column": 4 },
-          {
-            "path": "filter/config.Y",
-            "line": 542,
-            "last": 545,
-            "column": 4
-          },
-          { "path": "obj/conf/keywords.h", "line": 373 },
-          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
-          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
-          { "path": "conf/conf.h", "line": 164 },
-          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
-          { "path": "conf/cf-lex.l", "line": 261 },
-          { "path": "obj/conf/keywords.h", "line": 415 },
           { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
@@ -10867,6 +10783,74 @@
           "origin": { "path": "doc/bird.sgml", "line": 5983, "last": 5989 }
         },
         "review": "One tree per statement in this block. BIRD checks parser actions and context."
+      }
+    ],
+    "policy": [
+      {
+        "name": "filter",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "symbol", "targets": [ "root.filter" ] }
+        ],
+        "emit": [ "filter ", { "arg": "value" } ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 359, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 542,
+            "last": 545,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 373 },
+          { "path": "conf/confbase.Y", "line": 243, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 583, "last": 585 },
+          { "path": "conf/conf.h", "line": 164 },
+          { "path": "conf/cf-lex.l", "line": 314, "last": 327 },
+          { "path": "conf/cf-lex.l", "line": 261 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ]
+      },
+      {
+        "name": "inline",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "filter_body" }
+        ],
+        "emit": [ "filter ", { "arg": "value" } ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 359, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 546,
+            "last": 555,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 373 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ]
+      },
+      {
+        "name": "where",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "term" } ],
+        "emit": [ "where ", { "arg": "value" } ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 360, "column": 4 },
+          {
+            "path": "filter/config.Y",
+            "line": 559,
+            "last": 562,
+            "column": 4
+          },
+          { "path": "obj/conf/keywords.h", "line": 375 },
+          { "path": "conf/cf-lex.l", "line": 116, "last": 119 },
+          { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
+          { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
+        ]
       }
     ],
     "radv": [

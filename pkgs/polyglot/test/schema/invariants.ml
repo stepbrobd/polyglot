@@ -129,6 +129,7 @@ let test_candidate () =
   kind "missing declaration" (optional (symbol [ "config.limits" ]));
   kind "duplicate" (symbol [ "foo.bar"; "foo.bar" ]);
   kind "unknown scope" (Block "absent");
+  kind "unknown scope" (optional (alternative (Variant "absent") [ "off" ]));
   kind "cyclic" (Block root.id);
   kind
     "invalid list punctuation"

@@ -139,6 +139,7 @@ let rec check_kind at = function
     in
     let disjoint =
       match item with
+      | Variant _ -> tokens
       | Boolean { yes; no } -> yes :: no :: tokens
       | Ip { family; prefix; zone } -> exclude (Lexical.address ~family ~zone ~prefix)
       | Integer ranges ->
@@ -150,7 +151,8 @@ let rec check_kind at = function
       | Lexeme pattern -> exclude (Lexical.compile pattern)
       | _ ->
         fail
-          "%s requires a Boolean, address, integer or lexeme with token alternatives"
+          "%s requires a Boolean, address, integer, lexeme or variant with token \
+           alternatives"
           at
     in
     distinct (at ^ " alternative") disjoint;
@@ -165,10 +167,6 @@ let rec check_kind at = function
     ignore (List.fold_left check None ranges)
   | Boolean { yes; no } -> check_tokens at [ yes; no ]
   | Enum tokens -> check_tokens at tokens
-  | Named_choice { tokens; tag; prefix } ->
-    check_tokens at tokens;
-    name "reference tag" tag;
-    text "reference prefix" prefix
   | Symbol targets ->
     if targets = [] then fail "%s has no symbol targets" at;
     distinct (at ^ " symbol target") targets
@@ -358,7 +356,7 @@ let check_scopes t =
       distinct (s.id ^ " form") (List.map (fun (f : form) -> f.name) s.forms);
       List.iter (check_form t s) s.forms;
       let rec edge seen = function
-        | key, Optional_arg { item; _ } -> edge seen (key, item)
+        | key, (Optional_arg { item; _ } | Or_token { item; _ }) -> edge seen (key, item)
         | _, Block id -> visit path seen (find_scope t id)
         | _, (Variant id | Series { scope = id; _ }) ->
           choice id;
@@ -408,7 +406,7 @@ let check t =
     check_scopes t;
     let rec uses_identifier = function
       | Optional_arg { item; _ } -> uses_identifier item
-      | Identifier | Symbol _ | Integer_expr _ | Named_choice _ -> true
+      | Identifier | Symbol _ | Integer_expr _ -> true
       | _ -> false
     in
     let needs_names =

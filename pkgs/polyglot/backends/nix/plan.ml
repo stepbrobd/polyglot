@@ -204,6 +204,8 @@ let check_scheduler schema =
          (fun (f : form) ->
             List.iter
               (function
+                | "value", Symbol [ "root.filter" ]
+                  when scope.id = "policy" && f.name = "filter" -> ()
                 | _, Symbol targets
                   when List.for_all (fun target -> List.mem target tables) targets
                        && List.mem scope.id blocks -> ()
@@ -288,10 +290,11 @@ let check_scheduler schema =
     List.iter
       (fun name ->
          match single channel name with
-         | [ ("value", Named_choice { tag = "filter"; prefix = "filter "; _ }) ] -> ()
+         | [ ("value", Or_token { item = Variant "policy"; _ }) ] -> ()
          | _ -> Source.fail "expected a filter reference in %s.%s" channel name)
       [ "import"; "export" ]
   in
+  slot (require "policy" "filter") "value" (Symbol [ "root.filter" ]);
   List.iter check_references channels
 ;;
 
@@ -318,12 +321,19 @@ let option_key key =
   if List.mem key [ "_type"; "_module" ] then Source.fail "reserved Nix option %S" key
 ;;
 
-let rec check_tag = function
-  | Optional_arg { item; _ } -> check_tag item
-  | Named_choice { tag; _ } ->
-    option_key tag;
-    document_key "reference tag" tag
-  | _ -> ()
+(* keep the record when a singleton value could collide with a bare keyword *)
+let token_choices scopes =
+  let rec choice = function
+    | Optional_arg { item; _ } -> choice item
+    | Or_token { item = Variant id; _ } -> Some id
+    | _ -> None
+  in
+  List.concat_map
+    (fun s ->
+       List.concat_map
+         (fun (f : form) -> List.filter_map (fun (_, k) -> choice k) f.args)
+         s.forms)
+    scopes
 ;;
 
 let make ?resolver schema =
@@ -348,15 +358,20 @@ let make ?resolver schema =
     | None -> keys
     | Some name -> ([ name ], s.id ^ " order") :: keys
   in
+  let mixed = token_choices t.scopes in
   let add_scope plan s =
     let add plan (f : form) =
       let field = local ~service:(Option.is_some service) t.language s f in
+      let field =
+        if List.mem s.id mixed && List.length s.forms = 1
+        then { field with inline = None }
+        else field
+      in
       List.iter option_key field.path;
       List.iter
-        (fun (k, v) ->
+        (fun (k, _) ->
            option_key k;
-           document_key "argument" k;
-           check_tag v)
+           document_key "argument" k)
         f.args;
       Fields.add (form_id s f) field plan
     in
@@ -395,7 +410,7 @@ let make ?resolver schema =
         | None, None, Optional -> path
       in
       let rec child plan = function
-        | arg, Optional_arg { item; _ } -> child plan (arg, item)
+        | arg, (Optional_arg { item; _ } | Or_token { item; _ }) -> child plan (arg, item)
         | arg, Block id ->
           let nested = scope schema id in
           let prefix =

@@ -100,10 +100,8 @@ let
             assert (lookup at value.symbol).form.id == "root.define" && lib.any inside arg.ranges
             || throw "Constant ${value.symbol} is invalid for ${at}";
             ref value.symbol
-          else if arg.kind == "named_choice" then
-            if builtins.isString value then literal at value else
-              assert (lookup at value.filter).form.id == "root.filter" || throw "${at} requires a filter";
-              literal at arg.prefix ++ ref value.filter
+          else if arg.kind == "variant" then child value
+          else if arg.kind == "series" then lib.concatMap child value
           else [ ]
         );
     in

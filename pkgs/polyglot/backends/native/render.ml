@@ -19,7 +19,6 @@ and argument spell = function
   | Quoted s -> "\"" ^ s ^ "\""
   | Token s -> s
   | Identifier s -> spell s
-  | Reference { prefix; name; _ } -> prefix ^ spell name
   | Block doc -> document doc
   | Variant item -> occurrence spell item
   | Series { entries; separator; terminator } ->

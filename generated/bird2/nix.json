@@ -507,6 +507,13 @@
     },
     "order": "order"
   },
+  "policy": {
+    "fields": {
+      "filter": { "inline": "value" },
+      "inline": { "inline": "value" },
+      "where": { "inline": "value" }
+    }
+  },
   "radv": {
     "fields": {
       "disabled": { "inline": "value" },

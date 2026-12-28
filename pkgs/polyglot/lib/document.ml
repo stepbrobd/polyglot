@@ -25,11 +25,6 @@ and value =
   | Quoted of string
   | Token of string
   | Identifier of string
-  | Reference of
-      { tag : string
-      ; prefix : string
-      ; name : string
-      }
   | Block of t
   | Variant of occurrence
   | Series of
@@ -61,12 +56,6 @@ let integer at ranges value =
   Integer n
 ;;
 
-let reference schema at ~tag ~prefix value =
-  let get = Json.record at [ tag ] value in
-  let name = identifier schema (at ^ "." ^ tag) (get tag) in
-  Reference { tag; prefix; name }
-;;
-
 let rec argument schema program at (kind : Schema.kind) value =
   match kind with
   | Optional_arg { item; _ } -> argument schema program at item value
@@ -78,7 +67,9 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Integer ranges -> integer at ranges value
   | Integer_expr ranges ->
     (match value with
-     | `Assoc _ -> reference schema at ~tag:"symbol" ~prefix:"" value
+     | `Assoc _ ->
+       let get = Json.record at [ "symbol" ] value in
+       Identifier (identifier schema (at ^ ".symbol") (get "symbol"))
      | _ -> integer at ranges value)
   | Quoted { min_length; max_length; forbid } ->
     let valid s =
@@ -115,10 +106,6 @@ let rec argument schema program at (kind : Schema.kind) value =
     Token ("{" ^ token at "text with balanced braces" Lexical.balanced value ^ "}")
   | Word -> Token (token at "an unquoted word" Schema.word value)
   | Identifier | Symbol _ -> Identifier (identifier schema at value)
-  | Named_choice { tokens; tag; prefix } ->
-    (match value with
-     | `String _ -> argument schema program at (Enum tokens) value
-     | _ -> reference schema at ~tag ~prefix value)
   | Parameters -> Parameters (Lazy.force program)
   | Locals -> Locals (Lazy.force program)
   | Commands _ -> Commands (Lazy.force program)

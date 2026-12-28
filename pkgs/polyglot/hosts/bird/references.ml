@@ -100,23 +100,21 @@ let declarations doc =
         literal at suffix;
         check item
       | Boolean { value; yes; no }, _ -> literal at (if value then yes else no)
-      | Token name, (Enum _ | Named_choice _) -> literal at name
+      | Token name, Enum _ -> literal at name
       | Token name, Or_token { tokens; _ } when List.mem name tokens -> literal at name
       | Identifier name, Symbol targets ->
         let kind = symbol at name in
         if not (List.mem (doc.scope.id ^ "." ^ kind) targets)
         then Source.fail "%s cannot reference %s of kind %s" at name kind
-      | Reference { name; _ }, Integer_expr ranges ->
+      | Identifier name, Integer_expr ranges ->
         let binding = lookup at name in
         (match binding.form.name, List.assoc_opt "value" binding.args with
          | "define", Some (Integer n) ->
            if not (List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges)
            then Source.fail "%s constant %s is outside the permitted range" at name
          | _ -> Source.fail "%s requires an integer definition of %s" at name)
-      | Reference { name; tag = "filter"; prefix }, Named_choice _ ->
-        literal at prefix;
-        if (lookup at name).form.name <> "filter"
-        then Source.fail "%s requires a filter named %s" at name
+      | Variant choice, _ -> check_arguments choice
+      | Series { entries; _ }, _ -> List.iter check_arguments entries
       | Block nested, _ ->
         if List.mem nested.scope.id [ "channel"; "bgp.channel"; "bgp.flow" ]
         then List.iter (check_table item.form.name) nested.items;

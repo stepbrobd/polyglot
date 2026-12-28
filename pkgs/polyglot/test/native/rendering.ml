@@ -69,9 +69,7 @@ let schema =
         "auto"
         (Or_token { item = Boolean { yes = "yes"; no = "no" }; tokens = [ "auto" ] })
     ; field "tag" (Enum [ "a"; "b" ])
-    ; field
-        "import"
-        (Named_choice { tokens = [ "all"; "none" ]; tag = "filter"; prefix = "filter " })
+    ; field "import" (Or_token { tokens = [ "all"; "none" ]; item = Variant "policy" })
     ; field "enable" (Boolean { yes = "on"; no = "off" })
     ]
   in
@@ -87,6 +85,11 @@ let schema =
     ; program = None
     ; scopes =
         [ variants
+        ; { id = "policy"
+          ; forms =
+              [ form "filter" [ "ref", Identifier ] [ Literal "filter "; Argument "ref" ]
+              ]
+          }
         ; { id = "root"; forms = [ member ] }
         ; { id = "fields"; forms = fields }
         ]
@@ -112,7 +115,7 @@ let decode scope items =
 let render scope items = Result.map Polyglot_native.Render.document (decode scope items)
 
 let structure () =
-  let policy = field "import" (`Assoc [ "filter", `String "edge" ]) in
+  let policy = field "import" (item "policy.filter" [ "ref", `String "edge" ]) in
   let fields = [ field "port" (`Int 30); policy ] in
   let doc = decode "root" [ member "a" []; member "b" fields ] |> ok in
   match doc.items with
@@ -131,7 +134,7 @@ let structure () =
       policy.at;
     (match port.args, policy.args with
      | ( [ ("value", Integer 30L) ]
-       , [ ("value", Reference { tag = "filter"; name = "edge"; _ }) ] ) -> ()
+       , [ ("value", Variant { args = [ ("ref", Identifier "edge") ]; _ }) ] ) -> ()
      | _ -> Alcotest.fail "lost literal or reference");
     Alcotest.(check string)
       "printer"
@@ -281,8 +284,8 @@ let invalid () =
     (bad "fields")
     [ [ field "port" (`Float 3.) ]
     ; [ field "enable" (`String "true") ]
-    ; [ field "import" (`Assoc [ "filter", `String "bad name" ]) ]
-    ; [ field "import" (`Assoc [ "wrong", `String "edge" ]) ]
+    ; [ field "import" (item "policy.filter" [ "ref", `String "bad name" ]) ]
+    ; [ field "import" (item "fields.tag" [ "value", `String "a" ]) ]
     ; [ field "port" (`Int 0); field "port" (`Int 0) ]
     ; [ item "fields.word" [ "value", `String "a"; "value", `String "b" ] ]
     ; [ item "fields.word" [ "value", `String "a"; "extra", `Int 0 ] ]

@@ -222,7 +222,7 @@ let write constants name state (index, item) =
     match argument key with
     | Omitted -> field
     | Integer n -> set field key n
-    | Reference { tag = "symbol"; name; _ } -> set field key (lookup at constants name)
+    | Identifier name -> set field key (lookup at constants name)
     | _ -> invalid key
   in
   let address ~neighbor key field =

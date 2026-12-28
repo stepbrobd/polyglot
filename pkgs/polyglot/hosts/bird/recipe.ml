@@ -154,24 +154,6 @@ let project source build docs (evidence : Evidence.t) grammar =
     let channels = List.map channel (Families.channels source build allowed) in
     session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
   in
-  let policy name token action =
-    let all, accept = keyword "ALL" in
-    let none, reject = keyword "NONE" in
-    scalar
-      name
-      ("proto-" ^ name)
-      [ token ]
-      ([ rule "channel_item_" (token ^ " imexport") ~action
-       ; rule "channel_item" "channel_item_"
-       ; rule "imexport" "ALL" ~action:"$$ = FILTER_ACCEPT;"
-       ; rule "imexport" "NONE" ~action:"$$ = FILTER_REJECT;"
-       ; accept
-       ; reject
-       ]
-       @ Functions.filter_ref build
-       @ evidence.bounds)
-      (Named_choice { tokens = [ all; none ]; tag = "filter"; prefix = "filter " })
-  in
   let root =
     [ rule "config" "conf_entries END"
     ; rule "conf_entries" ""
@@ -366,10 +348,9 @@ let project source build docs (evidence : Evidence.t) grammar =
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
-  let import = policy "import" "IMPORT" "this_channel->in_filter = $2;" in
-  let export = policy "export" "EXPORT" "this_channel->out_filter = $2;" in
+  let policy, policies = Channels.policies build evidence docs in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
-  let known = [ table_ref; import; export ] in
+  let known = table_ref :: policies in
   let channel prefix ids =
     let statements, extra = Language.statements grammar (prefix ^ "channel_opts") in
     let scope id =
@@ -444,6 +425,7 @@ let project source build docs (evidence : Evidence.t) grammar =
           @ peer_defaults
       }
     ; fragment
+    ; policy
     ]
     @ common
     @ specific

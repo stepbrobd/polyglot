@@ -36,6 +36,7 @@ let claims : Json.t =
 let access f =
   let rec restriction = function
     | name, Optional_arg { item; _ } -> restriction (name, item)
+    | _, Or_token { item = Variant _; _ } -> None
     | _, Or_token _ ->
       Some "Only the listed tokens and the declared scalar domain are represented."
     | _, Integer_expr _ ->
@@ -72,7 +73,7 @@ let structure f =
     | Block _ -> "block"
     | Syntax _ -> "tree"
     | Series _ -> "series"
-    | Variant _ -> "variant"
+    | Variant _ | Or_token { item = Variant _; _ } -> "variant"
     | Parameters | Locals | Commands _ -> "program"
     | _ -> "leaf"
   in
@@ -84,6 +85,7 @@ let structure f =
 
 let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
+  | Or_token { item = Variant _; _ } -> "variant_or_token"
   | Or_token _ -> "scalar_or_token"
   | Boolean _ | Enum _ | Ip { prefix = None; _ } -> "semantic"
   | Ip { prefix = Some _; _ } -> "address_or_prefix"
@@ -94,7 +96,6 @@ let rec typedness = function
   | Symbol _ -> "reference"
   | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"
-  | Named_choice _ -> "enum_or_reference"
   | Syntax _ -> "syntax"
   | Block _ -> "child_scope"
   | Parameters | Locals | Commands _ -> "program"

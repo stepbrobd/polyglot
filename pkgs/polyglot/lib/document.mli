@@ -29,11 +29,6 @@ and value = private
   | Quoted of string
   | Token of string
   | Identifier of string
-  | Reference of
-      { tag : string
-      ; prefix : string
-      ; name : string
-      }
   | Block of t
   | Variant of occurrence
   | Series of

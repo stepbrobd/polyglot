@@ -1,3 +1,4 @@
+val format : int
 val encode : Schema.t -> Json.t
 val decode : Json.t -> (Schema.t, string) result
 

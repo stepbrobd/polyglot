@@ -129,3 +129,114 @@ let fields build (evidence : Evidence.t) ~read ~manual ~known ~flow start =
   in
   List.filter_map project (directives build start)
 ;;
+
+let policies build (evidence : Evidence.t) manual =
+  let word = Build.keyword build in
+  let rule = Build.rule build in
+  let token (r : Grammar.rule) =
+    match r.rhs with
+    | [ key ] when Build.is_keyword build key ->
+      let text, at = word key in
+      Some (text, [ Build.checked build r; at ])
+    | _ -> None
+  in
+  let tokens, origins =
+    List.filter_map token (Build.branches build "imexport") |> List.split
+  in
+  let policy = Or_token { item = Variant "policy"; tokens } in
+  let operators =
+    (rule "imexport" "ALL" ~action:"$$ = FILTER_ACCEPT;"
+     :: rule "imexport" "NONE" ~action:"$$ = FILTER_REJECT;"
+     :: List.concat origins)
+    @ evidence.word
+  in
+  let branch name keyword origins item =
+    let prefix, at = word keyword in
+    form
+      ~origins:(origins @ (at :: evidence.word))
+      name
+      [ "value", item ]
+      [ Literal (prefix ^ " "); Argument "value" ]
+  in
+  let filter =
+    branch
+      "filter"
+      "FILTER"
+      (Functions.filter_ref build @ evidence.bounds)
+      (Symbol [ "root.filter" ])
+  in
+  let inline =
+    branch
+      "inline"
+      "FILTER"
+      [ rule "imexport" "FILTER filter"; rule "filter" "$@ filter_body" ]
+      (Syntax "filter_body")
+  in
+  let where =
+    Build.branches build "where_filter"
+    |> List.filter (fun (r : Grammar.rule) ->
+      List.filter (( <> ) "$@") r.rhs = [ "WHERE"; "term" ])
+    |> Build.unique "channel where expression"
+    |> Build.checked build
+  in
+  let where =
+    branch
+      "where"
+      "WHERE"
+      [ Build.plain build "imexport" "where_filter"; where ]
+      (Syntax "term")
+  in
+  let make ?assigns name tokens origins args tail =
+    let words, spellings = List.split (List.map word tokens) in
+    let origins =
+      origins
+      @ [ Build.plain build "channel_item" "channel_item_" ]
+      @ spellings
+      @ operators
+    in
+    let docs = Manual.lookup manual ("proto-" ^ List.hd words) in
+    let head = Literal (String.concat " " words ^ " ") in
+    form ?assigns ~origins ~docs name args ((head :: tail) @ [ Literal ";" ])
+  in
+  let prefix = [ "EXPORT"; "IN"; "net_any"; "imexport" ] in
+  let subnet =
+    Build.branches build "channel_item_"
+    |> List.filter_map (fun (r : Grammar.rule) ->
+      if r.rhs <> prefix
+      then None
+      else (
+        Build.check build r;
+        if
+          not
+            (String.ends_with
+               ~suffix:"this_channel->out_subprefix=$3;this_channel->out_filter=$4;"
+               (Build.code r))
+        then Source.fail "unknown BIRD export prefilter action";
+        Some
+          (make
+             ~assigns:"out_filter"
+             "export-in"
+             [ "EXPORT"; "IN" ]
+             [ r.origin ]
+             [ "network", Syntax "net_any"; "policy", policy ]
+             [ Argument "network"; Literal " "; Argument "policy" ])))
+  in
+  let direction ?assigns token action =
+    let name = fst (word token) in
+    make
+      ?assigns
+      name
+      [ token ]
+      [ rule "channel_item_" (token ^ " imexport") ~action ]
+      [ "value", policy ]
+      [ Argument "value" ]
+  in
+  let import = direction "IMPORT" "this_channel->in_filter = $2;" in
+  let export =
+    direction
+      ?assigns:(if subnet = [] then None else Some "out_filter")
+      "EXPORT"
+      "this_channel->out_filter = $2;"
+  in
+  { id = "policy"; forms = [ filter; inline; where ] }, import :: export :: subnet
+;;

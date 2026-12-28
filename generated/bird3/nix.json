@@ -194,6 +194,7 @@
       "table": { "inline": "value" },
       "import": { "inline": "value" },
       "export": { "inline": "value" },
+      "export-in": {},
       "receive-limit": { "inline": "value" },
       "import-limit": { "inline": "value" },
       "export-limit": { "inline": "value" },
@@ -235,6 +236,7 @@
       "table": { "inline": "value" },
       "import": { "inline": "value" },
       "export": { "inline": "value" },
+      "export-in": {},
       "receive-limit": { "inline": "value" },
       "import-limit": { "inline": "value" },
       "export-limit": { "inline": "value" },
@@ -308,6 +310,7 @@
       "table": { "inline": "value" },
       "import": { "inline": "value" },
       "export": { "inline": "value" },
+      "export-in": {},
       "receive-limit": { "inline": "value" },
       "import-limit": { "inline": "value" },
       "export-limit": { "inline": "value" },
@@ -490,6 +493,13 @@
       "statements": { "inline": "value" }
     },
     "order": "order"
+  },
+  "policy": {
+    "fields": {
+      "filter": { "inline": "value" },
+      "inline": { "inline": "value" },
+      "where": { "inline": "value" }
+    }
   },
   "radv": {
     "fields": {

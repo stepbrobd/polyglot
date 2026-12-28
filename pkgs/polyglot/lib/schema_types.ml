@@ -40,11 +40,6 @@ type kind =
       ; forbid : string
       }
   | Enum of string list
-  | Named_choice of
-      { tokens : string list
-      ; tag : string
-      ; prefix : string
-      }
   | Word
   | Lexeme of string
   | Escaped of string option

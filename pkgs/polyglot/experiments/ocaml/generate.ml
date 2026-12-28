@@ -68,8 +68,6 @@ let rec codec program = function
     , "(function `Number n -> Builder.integer n | `Symbol x -> `Assoc [\"symbol\", \
        `String x])" )
   | Enum tokens -> choice tokens
-  | Named_choice { tokens; tag; _ } ->
-    choice ~extra:(tag, "string", sprintf "`Assoc [%S, `String x]" tag) tokens
   | Or_token { tokens; item } ->
     let t, f = codec program item in
     let f =
