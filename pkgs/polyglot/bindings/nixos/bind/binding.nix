@@ -7,12 +7,7 @@ let
   value = x: fallback: if x == null then fallback else x;
   global = value settings.options { };
 
-  # the settings are the whole file, so an option that only shapes the stock file has no effect
-  explicit = name:
-    let option = options.services.bind.${name}; in
-    option.highestPrio != (lib.mkOptionDefault null).priority
-    || builtins.length option.definitions != 1;
-  conflicts = builtins.filter explicit [
+  replaced = [
     "configFile"
     "extraOptions"
     "extraConfig"
@@ -68,14 +63,12 @@ let
     controls + api.render (extend { options = { }; } settings // { options = clauses // { inherit directory; }; });
 
   file =
-    assert conflicts == [ ]
-      || throw "services.bind.settings replaces the file that services.bind.{${lib.concatStringsSep "," conflicts}} configures";
     assert !lib.any selectsFile cfg.extraArgs
       || throw "services.bind.extraArgs selects another configuration with -c";
     assert builtins.elem (global.directory or null) [ null cfg.directory ]
       || throw "set services.bind.directory instead of services.bind.settings.options.directory";
     assert builtins.match "/[^\n\r\"\\]*" cfg.directory != null || throw "Invalid services.bind.directory";
-    pkgs.writeTextFile {
+    api.owns options.services.bind replaced (pkgs.writeTextFile {
       name = "named.conf";
       text = text cfg.directory;
       # check a copy that uses a writable directory and a temporary key
@@ -88,7 +81,7 @@ let
         ${cfg.preCheckConfig}
         ${lib.getExe' cfg.package "named-checkconf"} -z "$target"
       '';
-    };
+    });
 in
 assert schema.host.name == "bind" && schema.root == "named";
 {

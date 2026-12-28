@@ -4,42 +4,36 @@ let
   listener.settings.directives = lib.mkBefore [{ listen.address = "127.0.0.1"; }];
   sys = eval [ peers listener { extraOptions = "-v"; } ];
   file = system: system.config.environment.etc."ntpd.conf";
-  check = opts: (eval [ peers { extraOptions = opts; } ]).config.systemd.services.openntpd.serviceConfig.ExecStart;
-  stock = eval [{ servers = [ "192.0.2.15" ]; extraConfig = "listen on ::1"; }];
-  triggers = system: system.config.systemd.services.openntpd.restartTriggers;
-  empty = eval [{ settings.directives = [ ]; }];
-  disabled = (eval [
-    peers
-    { enable = lib.mkForce false; servers = [ "192.0.2.15" ]; extraConfig = "listen on ::1"; }
-  ]).config;
-  expected = ''
-
-    listen on "127.0.0.1"
-    query from "192.0.2.1"
-    server "192.0.2.10" weight 3 trusted
-    query from "2001:db8::1"
-    servers "2001:db8::10"
-  '';
+  text = defs: (file (eval defs)).source.text;
+  handwritten = { servers = [ "192.0.2.15" ]; extraConfig = "listen on ::1"; };
+  stock = eval [ handwritten { extraOptions = "-f /etc/other.conf"; } ];
+  unit = system: system.config.systemd.services.openntpd;
+  disabled = (eval [ peers handwritten { enable = lib.mkForce false; } ]).config;
 in
-assert (file sys).text == expected;
-assert triggers sys == [ (file sys).source ];
-assert triggers sys != triggers empty;
-assert (file empty).text == "\n\n";
-assert triggers stock == [ ];
-assert !(disabled.systemd.services ? openntpd);
-assert disabled.services.openntpd.servers == [ "192.0.2.15" ];
-assert disabled.services.openntpd.extraConfig == "listen on ::1";
-assert (file stock).text == "server 192.0.2.15\nlisten on ::1\n";
-assert rejects (file (eval [ peers { servers = [ "192.0.2.15" ]; } ])).text;
-assert rejects (file (eval [ peers { extraConfig = "listen on ::1"; } ])).text;
-assert lib.all (arg: rejects (check arg)) [ "-f /tmp/test" "-v -sf/etc/ntpd.conf" ''"-f" /tmp/test'' ];
-assert lib.hasSuffix " -v" (check "-v");
+assert (file sys).source.text == ''
+  listen on "127.0.0.1"
+  query from "192.0.2.1"
+  server "192.0.2.10" weight 3 trusted
+  query from "2001:db8::1"
+  servers "2001:db8::10"
+'';
+assert (unit sys).restartTriggers == [ (file sys).source ];
+assert lib.hasSuffix " -v" (unit sys).serviceConfig.ExecStart;
+# empty settings are still the whole file, so the default servers do not apply
+assert text [{ settings = { }; }] == "" && text [{ settings.directives = [ ]; }] == "";
+# without settings the stock module keeps its file
+assert (file stock).text == "server 192.0.2.15\nlisten on ::1\n" && (unit stock).restartTriggers == [ ];
+assert !(disabled.systemd.services ? openntpd) && !(disabled.environment.etc ? "ntpd.conf");
+# an option of the stock file would have no effect
+assert lib.all (other: rejects (text [ peers other ])) [
+  { servers = [ ]; }
+  { extraConfig = ""; }
+  { extraOptions = "-f /tmp/test"; }
+  { extraOptions = "-v -sf/etc/ntpd.conf"; }
+  { extraOptions = ''"-f" /tmp/test''; }
+];
 assert documents sys "directives.*.server" "directive.server" "uses the first address";
 assert documents sys "directives.*.servers" "directive.servers" "synchronize to all of them";
 assert documents sys "directives.*.server.options.*.weight" "server.weight" "src/parse.y";
-[
-  (sys.pkgs.runCommand "openntpd-service.conf" { } ''
-    cp ${(file sys).source} "$out"
-    ${sys.pkgs.openntpd_nixos}/bin/ntpd -n -f "$out"
-  '')
-]
+# the build of the file runs ntpd on it
+[ (file sys).source ]

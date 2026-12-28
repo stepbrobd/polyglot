@@ -672,6 +672,15 @@ let
     // lib.optionalAttrs (resolver != null) {
       inherit (resolver { inherit lib document byId ipv6Words; }) resolved peers;
     };
+  # options that shape the stock file have no effect once the settings own it
+  owns = options: names: value:
+    let
+      defined = option:
+        option.highestPrio != (lib.mkOptionDefault null).priority || builtins.length option.definitions != 1;
+      ignored = map (name: lib.showOption options.${name}.loc) (builtins.filter (name: defined options.${name}) names);
+    in
+    if ignored == [ ] then value
+    else throw "The ${schema.host.name} settings replace the file that ${lib.concatStringsSep ", " ignored} would change";
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
@@ -689,7 +698,7 @@ assert builtins.attrNames definitions == builtins.attrNames plan && lib.all (id:
   inherit (selected) type;
   # check direct callers with the same option types as composed modules
   render = value: (eval [{ settings = value; }]).text;
-} // lib.optionalAttrs service { inherit fromMerged; }
+} // lib.optionalAttrs service { inherit fromMerged owns; }
 // lib.optionalAttrs hasTrees { syntax = syntax.constructors; }
   // lib.optionalAttrs (resolver != null) {
   resolve = value: (eval [{ settings = value; }]).resolved;
