@@ -67,6 +67,17 @@ jq 'del(.clauses[] | select(.scope == "options" and .name == "recursion"))' \
   "$out/descriptors.json" > "$TMPDIR/dropped.json"
 expectFailure recursion polyglot inventory --host bind --source . --descriptors "$TMPDIR/dropped.json"
 
+# raw inventory remains available when a port check needs review
+rejectPortEvidence() {
+  jq "$1" "$out/descriptors.json" > "$TMPDIR/ports.json"
+  polyglot inventory --host bind --source . --descriptors "$TMPDIR/ports.json" > /dev/null
+  expectFailure "$2" polyglot inspect --host bind --source . --descriptors "$TMPDIR/ports.json"
+}
+rejectPortEvidence 'del(.ports)' 'BIND descriptors is missing field "ports"'
+rejectPortEvidence 'del(.ports["tls-port"])' 'options.port tests is missing field "tls-port"'
+rejectPortEvidence '.ports.port.exact -= 1' 'unexpected native port results for options.port'
+rejectPortEvidence '.ports["http-port"].rejected[0] = 65534' 'unexpected native port results for options.http-port'
+
 cp doc/misc/options "$TMPDIR/options"
 sed '/^[[:space:]]*server-id /{p;s/server-id/future-id/;}' "$TMPDIR/options" > doc/misc/options
 jq '
@@ -153,15 +164,20 @@ rejectReplacement lib/isccfg/namedconf.c 'if (!has_none)' 'if (has_none)' 'in pa
 rejectReplacement lib/isccfg/namedconf.c 'if (obj->value.tuple[fn] == NULL &&' \
   'if (f->flags == 0 && obj->value.tuple[fn] == NULL &&' 'in cfg_parse_kv_tuple'
 
-rejectPortEdit() {
-  rejectReplacement "$1" "$2" "$3" "$1: stale options.port"
+rejectReplacement lib/isccfg/check.c \
+  'if (cfg_obj_asuint32(portobj) >= UINT16_MAX)' 'if (cfg_obj_asuint32(portobj) > UINT16_MAX)' \
+  'lib/isccfg/check.c: stale options.port'
+
+rejectProbeEdit() {
+  rejectReplacement "$1" "$2" "$3" "$1: stale BIND probe"
 }
-rejectPortEdit lib/isccfg/check.c \
-  'if (cfg_obj_asuint32(portobj) >= UINT16_MAX)' 'if (cfg_obj_asuint32(portobj) > UINT16_MAX)'
-rejectPortEdit lib/isccfg/parser.c \
+rejectProbeEdit lib/isccfg/namedconf.c '{ "types", &cfg_type_rrtypelist, 0 }' '{ "types", &cfg_type_ustring, 0 }'
+rejectProbeEdit lib/isccfg/parser.c \
   'pctx->line = isc_lex_getsourceline(pctx->lexer);' \
   'pctx->line = isc_lex_getsourceline(pctx->lexer); pctx->token.value.as_ulong &= 255;'
-rejectPortEdit lib/isc/lex.c 'tokenp->value.as_ulong =' 'tokenp->value.as_ulong = (uint8_t)'
-rejectPortEdit lib/isc/parseint.c '*uip = r;' '*uip = (uint8_t)r;'
+rejectProbeEdit lib/isc/lex.c 'tokenp->value.as_ulong =' 'tokenp->value.as_ulong = (uint8_t)'
+rejectProbeEdit lib/isc/parseint.c '*uip = r;' '*uip = (uint8_t)r;'
+rejectProbeEdit lib/isc/include/isc/lex.h 'unsigned long' 'unsigned char'
+rejectProbeEdit lib/isccfg/include/isccfg/grammar.h $'uint32_t\t uint32;' $'uint8_t\t uint32;'
 rejectReplacement bin/named/server.c 'if (val > UINT16_MAX)' 'if (val >= UINT16_MAX)' \
   'bin/named/server.c: stale port check'

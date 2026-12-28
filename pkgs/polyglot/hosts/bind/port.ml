@@ -1,7 +1,6 @@
 open Polyglot
 
-let sections path text directives =
-  let lines = String.split_on_char '\n' text in
+let sections path lines directives =
   let verify label expected lines =
     let actual =
       lines
@@ -19,39 +18,39 @@ let sections path text directives =
       line :: cpp (String.ends_with ~suffix:"\\" line) rest
     | _ :: rest -> cpp false rest
   in
-  verify "preprocessor directives" directives (cpp false lines);
-  let lines = Array.of_list lines in
+  verify "preprocessor directives" directives (cpp false (Array.to_list lines));
   fun name expected ->
     let origin, body = C_source.section path lines name in
     verify name expected body;
     origin, body
 ;;
 
-(* the range check relies on the value surviving tokenization and conversion *)
-let parser_file (file : C_source.t) expected =
-  if file.digest <> expected
-  then Source.fail "%s: stale options.port evidence, got %s" file.path file.digest;
-  C_source.origin file
+(* check every printable decimal and three rejected uint32 values in libisccfg *)
+let verify descriptors names =
+  let at = "BIND descriptors" in
+  let ports = Json.get at (Json.fields at descriptors) "ports" in
+  let tests = Json.record "options.port tests" names ports in
+  List.iter
+    (fun name ->
+       let test = Json.record name [ "exact"; "rejected" ] (tests name) in
+       let rejected = Json.list name (test "rejected") |> List.map (Json.int64 name) in
+       if
+         Json.int name (test "exact") <> 65538
+         || rejected <> [ 65535L; 65536L; 4294967295L ]
+       then Source.fail "unexpected native port results for options.%s" name)
+    names
 ;;
 
-let read source ~parser =
+let read source ~parser ~descriptors =
   let path = "lib/isccfg/check.c" in
+  let checker = C_source.read source path in
   let check =
     sections
       path
-      (Source.read source path)
+      checker.lines
       "f1dccd290506c5587d75fb39a8412bba0814d5b6529ad0dc8321a8951bfc8d4c"
-  and parser =
-    parser_file parser "f78d572c386beaca52675658c4cc246e5781450732ab37e8ae092b51b10ed5fd"
-  and lex =
-    parser_file
-      (C_source.read source "lib/isc/lex.c")
-      "2dd54783dabd9ae44e3ba66bb02ed69e91d9d994924f25468b477992a3fb6635"
-  and parseint =
-    parser_file
-      (C_source.read source "lib/isc/parseint.c")
-      "bb6a26b45b3bfe6a7c763dd7d570b6d7e39a9be0d2032293a0d1fbb476a88faf"
-  in
+  and lex = C_source.read source "lib/isc/lex.c"
+  and parseint = C_source.read source "lib/isc/parseint.c" in
   let options, body =
     check
       "check_options"
@@ -64,6 +63,8 @@ let read source ~parser =
   in
   let names = List.filter_map call body in
   if not (List.mem "port" names) then Source.fail "stale options.port guard";
+  verify descriptors names;
+  let parser = C_source.origin parser in
   let origins =
     [ fst
         (check
@@ -78,8 +79,8 @@ let read source ~parser =
         String.starts_with ~prefix:"&cfg_rep_uint32," (String.trim line))
     ; parser "cfg_map_get"
     ; parser "cfg_gettoken"
-    ; lex "isc_lex_gettoken"
-    ; parseint "isc_parse_uint32"
+    ; C_source.origin lex "isc_lex_gettoken"
+    ; C_source.origin parseint "isc_parse_uint32"
     ]
   in
   names, origins

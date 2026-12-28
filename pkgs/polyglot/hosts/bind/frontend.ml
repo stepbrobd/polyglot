@@ -123,7 +123,7 @@ let read ~descriptors root =
     Recipe.check_version version;
     let parser = C_source.read source "lib/isccfg/parser.c" in
     let named = C_source.read source "lib/isccfg/namedconf.c" in
-    let ports = Port.read source ~parser in
+    let ports = Port.read source ~parser ~descriptors:configured in
     let docs = Manual.read ~version source in
     let block =
       zone_form
@@ -179,6 +179,7 @@ let read ~descriptors root =
       @ Fields.scopes ~docs ~parser ~named
       @ choices
     in
+    Discovery.verify source configured;
     let excluded = List.concat excluded in
     ( Schema.
         { language = "bind"

@@ -572,7 +572,7 @@ let evidence () =
   let read source =
     Port.sections
       "check.c"
-      source
+      (String.split_on_char '\n' source |> Array.of_list)
       (Source.digest "")
       "check"
       (Source.digest "static int\ncheck(int level) {\nreturn level == 0;\n}")

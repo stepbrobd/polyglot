@@ -2,13 +2,12 @@ open Polyglot
 
 type t =
   { path : string
-  ; digest : string
   ; lines : string array
   }
 
 let read source path =
   let lines = Source.read source path |> String.split_on_char '\n' |> Array.of_list in
-  { path; digest = List.assoc path (Source.files source); lines }
+  { path; lines }
 ;;
 
 (* BIND places the return type on the line before the function name *)

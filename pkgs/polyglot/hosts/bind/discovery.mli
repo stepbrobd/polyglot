@@ -41,4 +41,5 @@ type configured =
   }
 
 val configured : origin:Schema.origin -> Source.t -> Json.t -> configured
+val verify : Source.t -> Json.t -> unit
 val read : ?configured:Json.t -> string -> (Inventory.t, string) result

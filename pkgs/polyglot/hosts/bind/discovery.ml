@@ -198,7 +198,13 @@ let zone_kind scope =
 ;;
 
 let descriptors scopes version input =
-  let get = Json.record "BIND descriptors" [ "version"; "clauses" ] input in
+  let get =
+    Json.record
+      ~defaults:[ "ports", `Null; "source", `Null ]
+      "BIND descriptors"
+      [ "version"; "clauses"; "ports"; "source" ]
+      input
+  in
   let built = Json.string "version" (get "version") in
   if built <> version
   then Source.fail "BIND descriptor version %s differs from source %s" built version;
@@ -424,6 +430,39 @@ let configured ~origin source json =
   { version; scopes; rows; headers; registrations }
 ;;
 
+let dependencies file =
+  List.map
+    (file "isccfg")
+    [ "lib/isccfg/check.c"
+    ; "lib/isccfg/namedconf.c"
+    ; "lib/isccfg/parser.c"
+    ; "lib/isccfg/include/isccfg/check.h"
+    ; "lib/isccfg/include/isccfg/grammar.h"
+    ]
+  @ List.map (file "named") [ "bin/named/config.c"; "bin/named/server.c" ]
+  @ List.map
+      (file "isc")
+      [ "lib/isc/lex.c"; "lib/isc/parseint.c"; "lib/isc/include/isc/lex.h" ]
+;;
+
+(* compare the probe and source snapshots only when deriving constructors *)
+let verify source descriptors =
+  let at = "BIND descriptors" in
+  let fields =
+    Json.record
+      "probe source"
+      [ "files" ]
+      (Json.get at (Json.fields at descriptors) "source")
+  in
+  let paths = dependencies (fun _ path -> path) in
+  let files = Json.record "probe files" paths (fields "files") in
+  List.iter
+    (fun path ->
+       if Json.string path (files path) <> Source.digest (Source.read source path)
+       then Source.fail "%s: stale BIND probe" path)
+    paths
+;;
+
 let read ?configured dir =
   Source.protect (fun () ->
     let source = Source.create dir in
@@ -437,17 +476,6 @@ let read ?configured dir =
       let hash = Source.digest (Source.read source path) in
       Inventory.entry ~kind:"source" ~scope path [ "sha256", `String hash ]
     in
-    let files =
-      List.map
-        (file "isccfg")
-        [ "lib/isccfg/check.c"
-        ; "lib/isccfg/namedconf.c"
-        ; "lib/isccfg/parser.c"
-        ; "lib/isccfg/include/isccfg/check.h"
-        ; "lib/isccfg/include/isccfg/grammar.h"
-        ]
-      @ List.map (file "named") [ "bin/named/config.c"; "bin/named/server.c" ]
-      @ List.map (file "isc") [ "lib/isc/lex.c"; "lib/isc/parseint.c" ]
-    in
+    let files = dependencies file in
     Inventory.make ~host:"bind" ~version ~features (files @ clauses))
 ;;
