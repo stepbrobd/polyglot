@@ -127,7 +127,7 @@ let
   };
   # the same zone fields when an included file chooses the discriminator
   included = kind: body: {
-    zone.included.${zoneName kind} = body // {
+    zone.block.${zoneName kind} = body // {
       include = [ (builtins.toFile "type-${kind}.inc" "type ${kind};") ] ++ (body.include or [ ]);
     };
   };

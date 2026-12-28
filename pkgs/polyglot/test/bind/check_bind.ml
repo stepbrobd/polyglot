@@ -174,6 +174,17 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
             ; {|file "file.db";|}
             ; "!192.0.2.0/24;"
             ];
+        if name = "aliases"
+        then (
+          expect [ "type master;"; "type slave;" ];
+          if
+            not
+              (String.includes
+                 ~affix:
+                   {|file "db";
+type master;|}
+                 text)
+          then failwith "explicit zone type moved");
         if name = "included"
         then expect [ "type secondary;"; "primaries {"; "192.0.2.1;" ];
         if name = "shared" then expect [ {|in-view "first";|} ];

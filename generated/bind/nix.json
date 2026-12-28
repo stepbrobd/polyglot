@@ -58,7 +58,7 @@
         "inline": "body"
       },
       "zone-redirect": { "path": [ "zone", "redirect" ], "inline": "body" },
-      "zone-included": { "path": [ "zone", "included" ], "inline": "body" },
+      "zone-block": { "path": [ "zone", "block" ], "inline": "body" },
       "include": { "inline": "value" },
       "continue": {}
     },
@@ -770,7 +770,7 @@
       },
       "zone-redirect": { "path": [ "zone", "redirect" ], "inline": "body" },
       "zone-in-view": { "path": [ "zone", "in-view" ], "inline": "body" },
-      "zone-included": { "path": [ "zone", "included" ], "inline": "body" },
+      "zone-block": { "path": [ "zone", "block" ], "inline": "body" },
       "include": { "inline": "value" },
       "continue": {}
     },
@@ -865,34 +865,7 @@
     },
     "order": "order"
   },
-  "zone.forward": {
-    "fields": {
-      "forward": { "inline": "value" },
-      "forwarders": {},
-      "include": { "inline": "value" },
-      "continue": {}
-    },
-    "order": "order"
-  },
-  "zone.hint": {
-    "fields": {
-      "check-names": { "inline": "value" },
-      "file": { "inline": "value" },
-      "include": { "inline": "value" },
-      "continue": {}
-    },
-    "order": "order"
-  },
-  "zone.in-view": {
-    "fields": {
-      "forward": { "inline": "value" },
-      "forwarders": {},
-      "include": { "inline": "value" },
-      "continue": {}
-    },
-    "order": "order"
-  },
-  "zone.included": {
+  "zone.block": {
     "fields": {
       "allow-notify": { "inline": "value" },
       "allow-query": { "inline": "value" },
@@ -972,10 +945,38 @@
       "transfer-source": { "inline": "value" },
       "transfer-source-v6": { "inline": "value" },
       "try-tcp-refresh": { "inline": "value" },
+      "type": { "inline": "value" },
       "update-check-ksk": { "inline": "value" },
       "update-policy": { "inline": "value" },
       "zero-no-soa-ttl": { "inline": "value" },
       "zone-statistics": { "inline": "value" }
+    },
+    "order": "order"
+  },
+  "zone.forward": {
+    "fields": {
+      "forward": { "inline": "value" },
+      "forwarders": {},
+      "include": { "inline": "value" },
+      "continue": {}
+    },
+    "order": "order"
+  },
+  "zone.hint": {
+    "fields": {
+      "check-names": { "inline": "value" },
+      "file": { "inline": "value" },
+      "include": { "inline": "value" },
+      "continue": {}
+    },
+    "order": "order"
+  },
+  "zone.in-view": {
+    "fields": {
+      "forward": { "inline": "value" },
+      "forwarders": {},
+      "include": { "inline": "value" },
+      "continue": {}
     },
     "order": "order"
   },

@@ -199,10 +199,16 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
       }];
     };
     included = inspect {
-      zone.included."edge.test" = {
+      zone.block."edge.test" = {
         continue = [{ file = builtins.toFile "next.inc" "include"; tail = [{ text = "/dev/null"; }]; }];
         primaries.addresses = [{ server.address = "192.0.2.1"; }];
         include = [ (builtins.toFile "type.inc" "type secondary;") ];
+      };
+    };
+    aliases = inspect {
+      zone.block = {
+        "primary.test" = { file = "db"; type = "master"; order = [ "file" "type" ]; };
+        "secondary.test" = { primaries.addresses = [{ server.address = "192.0.2.1"; }]; type = "slave"; };
       };
     };
     shared = inspect {
@@ -210,7 +216,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         { name = "first"; zone.primary."edge.test".file = "db"; }
         {
           name = "second";
-          zone.included."edge.test".include = [ (builtins.toFile "view.inc" ''in-view "first";'') ];
+          zone.block."edge.test".include = [ (builtins.toFile "view.inc" ''in-view "first";'') ];
         }
       ];
     };

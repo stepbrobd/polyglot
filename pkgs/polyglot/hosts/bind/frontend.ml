@@ -25,18 +25,29 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
   let row = Export.find scope discriminator (List.map fst entries) in
   let descriptor : Discovery.descriptor = List.assoc row entries in
   if descriptor.flags <> [] then Source.fail "disabled zone discriminator for %s" kind;
-  let fields, tag =
-    if kind = "in-view"
-    then
-      [ "view", Matches.astring ], [ Literal "in-view "; Argument "view"; Literal ";\n" ]
-    else [], [ Literal ("type " ^ kind ^ ";\n") ]
+  let fields, tag, clause =
+    match kind, descriptor.codec with
+    | "in-view", String ->
+      ( [ "view", Matches.astring ]
+      , [ Literal "in-view "; Argument "view"; Literal ";\n" ]
+      , None )
+    | _, Enum values ->
+      let clause =
+        form
+          ~origins:[ row.origin ]
+          "type"
+          [ "value", Enum values ]
+          [ Literal "type "; Argument "value"; Literal ";" ]
+      in
+      [], [ Literal ("type " ^ kind ^ ";\n") ], Some clause
+    | _ -> Source.fail "unexpected zone discriminator for %s" kind
   in
-  zone_form ~docs ~origins:[ header.origin; row.origin ] kind fields tag
+  zone_form ~docs ~origins:[ header.origin; row.origin ] kind fields tag, clause
 ;;
 
-(* when an include supplies the discriminator the remaining fields may
-   come from any zone type, but their argument types must agree *)
-let included_zone scopes =
+(* an explicit or included discriminator admits fields from any zone type
+   but their argument types must agree across the exports *)
+let zone_block types scopes =
   let open Schema in
   let add acc (f : form) =
     match List.assoc_opt f.name acc with
@@ -50,11 +61,12 @@ let included_zone scopes =
   let forms =
     List.filter (fun s -> String.starts_with ~prefix:"zone." s.id) scopes
     |> List.concat_map (fun s -> s.forms)
+    |> List.append (List.filter_map Fun.id types)
     |> List.fold_left add []
     |> List.sort compare
     |> List.map snd
   in
-  { id = "zone.included"; forms }
+  { id = "zone.block"; forms }
 ;;
 
 let alternatives zones scopes excluded registrations =
@@ -80,8 +92,10 @@ let alternatives zones scopes excluded registrations =
         (match List.find_opt (fun e -> (e.scope, e.name) = (scope, name)) excluded with
          | None -> Source.fail "unaccounted BIND registration %s.%s" scope name
          | Some { reason = "scope discriminator"; _ } ->
+           let fields = if name = "type" then [ "zone.block.type" ] else [] in
            Constructor
-             (declarations ("zone-" ^ String.sub scope 5 (String.length scope - 5)))
+             (fields
+              @ declarations ("zone-" ^ String.sub scope 5 (String.length scope - 5)))
          | Some e -> Gap e.reason)
     in
     Inventory.project entry state
@@ -111,18 +125,19 @@ let read ~descriptors root =
     let named = C_source.read source "lib/isccfg/namedconf.c" in
     let ports = Port.read source ~parser in
     let docs = Manual.read ~version source in
-    let included =
+    let block =
       zone_form
         ~docs
         ~origins:[ C_source.origin parser "cfg_parse_mapbody" ]
         ~review:
-          "Use when an included file supplies type or in-view. BIND checks the combined \
-           clauses against the resulting zone type."
-        "included"
+          "Set type here to choose its position or an alias. An include can also supply \
+           the discriminator. BIND checks the combined clauses."
+        "block"
         []
         []
     in
-    let zones = List.map (zone ~docs rows) headers @ [ included ] in
+    let zones, types = List.map (zone ~docs rows) headers |> List.split in
+    let zones = zones @ [ block ] in
     let project scope =
       match scope with
       | Export.Named | View ->
@@ -159,7 +174,7 @@ let read ~descriptors root =
       List.map (Port.header_limits source) scopes |> Callbacks.maps source ~parser
     in
     let scopes =
-      (included_zone scopes :: scopes)
+      (zone_block types scopes :: scopes)
       @ Matches.scopes ~docs ~parser
       @ Fields.scopes ~docs ~parser ~named
       @ choices
