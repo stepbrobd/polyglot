@@ -112,7 +112,8 @@ let inspect =
   in
   command
     "inspect"
-    "Report schema coverage or inspect the programs in a values document."
+    "Report schema coverage or inspect programs in a values document. With upstream \
+     input, include the individual alternatives and their projection."
     Term.(const Compiler.inspect $ input $ values)
 ;;
 

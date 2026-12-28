@@ -50,7 +50,7 @@ let excluded schema =
   "excluded", `List (List.map (Coverage.exclusion schema) t.excluded)
 ;;
 
-let inventory plan schema =
+let inventory ?cases plan schema =
   let t = data schema in
   let inspect _ info trace = trace @ List.remove_assoc "docs" info in
   let traces = entries plan t inspect in
@@ -61,7 +61,12 @@ let inventory plan schema =
        ; "selected", `List (List.map (fun (id, _) -> `String id) traces)
        ; "trace", `Assoc traces
        ; excluded schema
-       ])
+       ]
+     @
+     match cases with
+     | None -> []
+     | Some entries ->
+       [ "alternatives", `List (List.map Inventory.encode_entry (Lazy.force entries)) ])
 ;;
 
 let options plan schema =
@@ -111,10 +116,17 @@ let snapshot value =
         (List.remove_assoc "origin" fields)
     in
     let excluded = List.map exclusion (Json.list "excluded" (get "excluded")) in
+    let cases =
+      match List.assoc_opt "alternatives" fields with
+      | None -> []
+      | Some values -> List.map Inventory.decode_entry (Json.list "alternatives" values)
+    in
     let header =
       let metadata =
         List.filter
-          (fun (k, _) -> not (List.mem k [ "language"; "version"; "trace"; "excluded" ]))
+          (fun (k, _) ->
+             not
+               (List.mem k [ "language"; "version"; "trace"; "excluded"; "alternatives" ]))
           fields
       in
       Inventory.entry ~kind:"inspection" ~scope:"root" root metadata
@@ -123,5 +135,5 @@ let snapshot value =
       ~host:(Json.string "language" (get "language"))
       ~version:(Json.string "version" (get "version"))
       ~features:[]
-      (header :: (entries @ excluded)))
+      (header :: (entries @ excluded @ cases)))
 ;;

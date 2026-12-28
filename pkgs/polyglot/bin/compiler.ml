@@ -28,19 +28,26 @@ let input host source schema descriptors =
   | _ -> Error "provide either --host and --source together or --schema alone"
 ;;
 
-let load input =
+let project input =
+  let check (candidate, cases) =
+    let* schema = Schema.check candidate in
+    Ok (schema, Some cases)
+  in
   let* route = input in
   match route with
   | Bind_tree (dir, descriptors) ->
     let* candidate = Polyglot_bind.Frontend.read ~descriptors dir in
-    Schema.check candidate
+    check candidate
   | Bird_tree (major, dir) ->
     let* candidate = Polyglot_bird.Frontend.read ?major dir in
-    Schema.check candidate
+    check candidate
   | Saved file ->
     let* json = Json.read file in
-    Schema_json.decode json
+    let* schema = Schema_json.decode json in
+    Ok (schema, None)
 ;;
+
+let load input = Result.map fst (project input)
 
 let files schema target =
   match target with
@@ -127,7 +134,7 @@ let diff left right =
       Ok (`Evidence, t)
     | `Assoc fields when List.mem_assoc "inspection" fields ->
       let* t = Polyglot_docs.Index.snapshot value in
-      Ok (`Projection, t)
+      Ok (`Projection (List.mem_assoc "alternatives" fields), t)
     | _ ->
       let* schema = Schema_json.decode value in
       let* t = Inventory.of_schema schema in
@@ -135,9 +142,12 @@ let diff left right =
   in
   let* kind, before = load left in
   let* other, after = load right in
-  if kind <> other
-  then Error "compare two inventories, two schemas or two inspection reports"
-  else
+  match kind, other with
+  | `Projection a, `Projection b when a <> b ->
+    Error "compare two source inspections or two schema inspections"
+  | _ when kind <> other ->
+    Error "compare two inventories, two schemas or two inspection reports"
+  | _ ->
     let* report = Inventory.diff before after in
     print_report report
 ;;
@@ -153,12 +163,12 @@ let document schema values =
 ;;
 
 let inspect input path =
-  let* schema = load input in
+  let* schema, cases = project input in
   let* report =
     match path with
     | None ->
       let* plan = Polyglot_nix.Plan.make schema in
-      Ok (Polyglot_docs.Index.inventory plan schema)
+      Source.protect (fun () -> Polyglot_docs.Index.inventory ?cases plan schema)
     | Some path ->
       let* values = Json.read path in
       let programs = ref [] in

@@ -13,6 +13,17 @@ val entry
   -> Json.fields
   -> entry
 
+(** A citation is evidence for a form. Only a constructor supplies an
+    authoring path, which may still restrict the host's arguments. *)
+type projection =
+  | Outside of string
+  | Gap of string
+  | Cited of string list
+  | Constructor of string list
+
+val project : entry -> projection -> entry
+val encode_entry : entry -> Json.t
+val decode_entry : Json.t -> entry
 val make : host:string -> version:string -> features:string list -> entry list -> t
 val of_schema : Schema.t -> (t, string) result
 val encode : t -> Json.t

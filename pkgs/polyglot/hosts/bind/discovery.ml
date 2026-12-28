@@ -286,11 +286,44 @@ let join source version configured =
   Clauses.bindings clauses, headers
 ;;
 
+let entry
+      ((scope, name), ((row : Export.shape Export.row option), descriptor, discrepancy))
+  =
+  let origins, export =
+    match row with
+    | None -> [], `Null
+    | Some r when discrepancy = `String "hidden" -> [ r.origin ], `Null
+    | Some r ->
+      let syntax =
+        if String.ends_with ~suffix:"{ ... }" r.syntax
+        then r.name ^ " " ^ r.syntax ^ ";"
+        else r.text
+      in
+      ( [ r.origin ]
+      , `Assoc
+          [ "syntax", `String syntax
+          ; "flags", `List (List.map (fun x -> `String x) r.flags)
+          ] )
+  in
+  let native =
+    match descriptor with
+    | None -> `Null
+    | Some d -> `Assoc d.facts
+  in
+  Inventory.entry
+    ~origins
+    ~kind:"clause"
+    ~scope
+    name
+    [ "export", export; "descriptor", native; "discrepancy", discrepancy ]
+;;
+
 type configured =
   { version : string
   ; scopes : Export.scope list
   ; rows : Export.scope -> (Export.shape Export.row * descriptor) list
   ; headers : (string * Export.shape Export.row) list
+  ; registrations : ((string * string) * Inventory.entry) list Lazy.t
   ; unexported : (string * string * string) list
   }
 
@@ -330,39 +363,8 @@ let configured source json =
         | _ -> None)
       clauses
   in
-  { version; scopes; rows; headers; unexported }
-;;
-
-let entry
-      ((scope, name), ((row : Export.shape Export.row option), descriptor, discrepancy))
-  =
-  let origins, export =
-    match row with
-    | None -> [], `Null
-    | Some r when discrepancy = `String "hidden" -> [ r.origin ], `Null
-    | Some r ->
-      let syntax =
-        if String.ends_with ~suffix:"{ ... }" r.syntax
-        then r.name ^ " " ^ r.syntax ^ ";"
-        else r.text
-      in
-      ( [ r.origin ]
-      , `Assoc
-          [ "syntax", `String syntax
-          ; "flags", `List (List.map (fun x -> `String x) r.flags)
-          ] )
-  in
-  let native =
-    match descriptor with
-    | None -> `Null
-    | Some d -> `Assoc d.facts
-  in
-  Inventory.entry
-    ~origins
-    ~kind:"clause"
-    ~scope
-    name
-    [ "export", export; "descriptor", native; "discrepancy", discrepancy ]
+  let registrations = lazy (List.map (fun ((id, _) as row) -> id, entry row) clauses) in
+  { version; scopes; rows; headers; unexported; registrations }
 ;;
 
 let read ?configured dir =

@@ -34,12 +34,47 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
      @ [ Literal "\n};" ])
 ;;
 
+let alternatives scopes excluded registrations =
+  let open Schema in
+  let forms scope =
+    let s = List.find (fun s -> s.id = scope) scopes in
+    List.map (fun (f : form) -> f.name, form_id s f) s.forms
+  in
+  let account ((scope, name), entry) =
+    let declarations label =
+      [ "named"; "view" ] |> List.filter_map (fun s -> List.assoc_opt label (forms s))
+    in
+    let ids =
+      match scope, name with
+      | ("named" | "view"), "zone" ->
+        forms scope
+        |> List.filter_map (fun (k, v) ->
+          if String.starts_with ~prefix:"zone-" k then Some v else None)
+      | "zone.in-view", "in-view" -> declarations "zone-in-view"
+      | _, "type" when String.starts_with ~prefix:"zone." scope ->
+        declarations ("zone-" ^ String.sub scope 5 (String.length scope - 5))
+      | _ -> Option.to_list (List.assoc_opt name (forms scope))
+    in
+    let state =
+      if ids <> []
+      then Inventory.Constructor ids
+      else (
+        match List.find_opt (fun e -> (e.scope, e.name) = (scope, name)) excluded with
+        | None -> Source.fail "unaccounted BIND registration %s.%s" scope name
+        | Some { reason = ("ancient" | "not configured") as why; _ } -> Outside why
+        | Some e -> Gap e.reason)
+    in
+    Inventory.project entry state
+  in
+  List.map account (Lazy.force registrations)
+;;
+
 let read ~descriptors root =
   Source.protect (fun () ->
     let source = Source.create root in
     let bytes = In_channel.with_open_bin descriptors In_channel.input_all in
     let configured = Yojson.Safe.from_string ~fname:descriptors bytes in
-    let Discovery.{ version; scopes; rows; headers; unexported } =
+    let Discovery.{ version; scopes; rows; headers; unexported; registrations } =
       Discovery.configured source configured
     in
     Recipe.check_version version;
@@ -92,18 +127,20 @@ let read ~descriptors root =
     let scopes =
       scopes @ Matches.scopes ~docs ~parser @ Fields.scopes ~docs ~parser ~named
     in
-    Schema.
-      { language = "bind"
-      ; version
-      ; build =
-          build
-            4
-            ~source_url:("https://github.com/isc-projects/bind9/blob/v" ^ version)
-            ~profile:"Configured BIND maps, address match lists, views and zone kinds"
-      ; files = ("descriptors.json", Source.digest bytes) :: Source.files source
-      ; root = "named"
-      ; program = None
-      ; scopes
-      ; excluded = hidden @ List.concat excluded
-      })
+    let excluded = hidden @ List.concat excluded in
+    ( Schema.
+        { language = "bind"
+        ; version
+        ; build =
+            build
+              4
+              ~source_url:("https://github.com/isc-projects/bind9/blob/v" ^ version)
+              ~profile:"Configured BIND maps, address match lists, views and zone kinds"
+        ; files = ("descriptors.json", Source.digest bytes) :: Source.files source
+        ; root = "named"
+        ; program = None
+        ; scopes
+        ; excluded
+        }
+    , lazy (alternatives scopes excluded registrations) ))
 ;;

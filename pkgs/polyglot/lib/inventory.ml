@@ -60,6 +60,27 @@ let entry ?(origins = []) ~kind ~scope name facts =
   }
 ;;
 
+type projection =
+  | Outside of string
+  | Gap of string
+  | Cited of string list
+  | Constructor of string list
+
+let project e state =
+  let status, forms, reason =
+    match state with
+    | Outside why -> "outside", [], [ "reason", `String why ]
+    | Gap why -> "gap", [], [ "reason", `String why ]
+    | Cited [] | Constructor [] -> Source.fail "missing projection for %s" e.name
+    | Cited ids -> "cited", ids, []
+    | Constructor ids -> "constructor", ids, []
+  in
+  let ids = List.sort_uniq String.compare forms |> List.map (fun id -> `String id) in
+  let fields = [ "status", `String status; "forms", `List ids ] @ reason in
+  let facts = ("projection", `Assoc fields) :: Json.fields e.name e.facts in
+  { e with facts = canonical e.name (`Assoc facts) }
+;;
+
 let make ~host ~version ~features entries =
   let add map e =
     let id = e.kind, e.scope, e.name in
@@ -154,21 +175,20 @@ let encode t : Json.t =
     ]
 ;;
 
+let decode_entry v =
+  let f = Json.record "entry" [ "kind"; "scope"; "name"; "origins"; "facts" ] v in
+  let text k = Json.string k (f k) in
+  let origins = List.map Schema_json.Decode.origin (Json.list "origins" (f "origins")) in
+  entry
+    ~origins
+    ~kind:(text "kind")
+    ~scope:(text "scope")
+    (text "name")
+    (Json.fields "facts" (f "facts"))
+;;
+
 let decode value =
   Source.protect (fun () ->
-    let read_entry v =
-      let f = Json.record "entry" [ "kind"; "scope"; "name"; "origins"; "facts" ] v in
-      let text k = Json.string k (f k) in
-      let origins =
-        List.map Schema_json.Decode.origin (Json.list "origins" (f "origins"))
-      in
-      entry
-        ~origins
-        ~kind:(text "kind")
-        ~scope:(text "scope")
-        (text "name")
-        (Json.fields "facts" (f "facts"))
-    in
     let f =
       Json.record
         "inventory"
@@ -181,7 +201,7 @@ let decode value =
       ~host:(Json.string "host" (f "host"))
       ~version:(Json.string "version" (f "version"))
       ~features:(List.map (Json.string "feature") (Json.list "features" (f "features")))
-      (List.map read_entry (Json.list "entries" (f "entries"))))
+      (List.map decode_entry (Json.list "entries" (f "entries"))))
 ;;
 
 (* Release manuals include their version in every link. A wording, role or

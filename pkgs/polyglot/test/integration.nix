@@ -50,7 +50,7 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     mv "$TMPDIR/module" "$out"
     polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$out/${scope}"
     polyglot generate --schema "$out/schema.json" --target docs --out "$out/docs"
-    polyglot inspect --schema "$out/schema.json" > "$out/inventory.json"
+    polyglot inspect ${source "."} > "$out/inventory.json"
     cp ${evidence} "$out/evidence.json"
     ${lib.optionalString (descriptors != null) ''cp ${descriptors} "$out/descriptors.json"''}
     runHook postInstall
@@ -75,6 +75,17 @@ pkgsFinal.stdenvNoCC.mkDerivation {
       diff -u ${../backends/nix/program.nix} "$out/program.nix"
     ''}
     diff -u ${../bindings/nixos + "/${host}/binding.nix"} "$out/binding.nix"
+
+    # the projection must account for the original occurrences, including duplicate shapes
+    jq -e --slurpfile evidence "$out/evidence.json" '
+      def ordered: sort_by(.kind,.scope,.name);
+      .trace as $trace |
+      ($evidence[0].entries | map(select(.kind == "production" or .kind == "clause")) | ordered) ==
+        (.alternatives | map(del(.facts.projection)) | ordered) and
+      all(.alternatives[].facts.projection;
+        if .status == "outside" or .status == "gap" then (.reason | length > 0) and .forms == []
+        else (.forms | length > 0) and all(.forms[]; . as $id | $trace | has($id)) end)
+    ' "$out/inventory.json"
 
     # the pre-generation inventory must also cover the C dependencies of the published schema
     jq -e --slurpfile inventory "$out/evidence.json" '

@@ -22,22 +22,44 @@ let actions (r : Grammar.rule) =
     [ "final", optional digest r.action; "midrule", `List (List.map digest r.midrules) ]
 ;;
 
-let productions sources rules =
-  let entry (a : Grammar.alternative) =
-    let r = a.rule in
-    let scope = if a.active then "config" else "other" in
-    Inventory.entry
-      ~origins:[ Build.production_origin sources r ]
-      ~kind:"production"
-      ~scope
-      (Grammar.signature a)
-      [ "lhs", string r.lhs
-      ; "rhs", `List (List.map string r.rhs)
-      ; "tag", string a.tag
-      ; "actions", actions r
-      ]
-  in
-  List.map entry rules
+let production sources (a : Grammar.alternative) =
+  let r = a.rule in
+  let scope = if a.active then "config" else "other" in
+  Inventory.entry
+    ~origins:[ Build.production_origin sources r ]
+    ~kind:"production"
+    ~scope
+    (Grammar.signature a)
+    [ "lhs", string r.lhs
+    ; "rhs", `List (List.map string r.rhs)
+    ; "tag", string a.tag
+    ; "actions", actions r
+    ]
+;;
+
+let alternatives (build : Build.t) scopes =
+  let cited = Hashtbl.create 128 in
+  List.iter
+    (fun scope ->
+       List.iter
+         (fun (form : Schema.form) ->
+            List.iter
+              (fun origin -> Hashtbl.add cited origin (Schema.form_id scope form))
+              form.origins)
+         scope.Schema.forms)
+    scopes;
+  Grammar.alternatives build.rules
+  |> List.map (fun (a : Grammar.alternative) ->
+    let origin = Build.production_origin build.sources a.rule in
+    let links = Hashtbl.find_all cited origin in
+    let state =
+      if not a.active
+      then Inventory.Outside "Outside the configuration entry point."
+      else if links = []
+      then Gap "No projected form cites this production."
+      else Cited links
+    in
+    Inventory.project (production build.sources a) state)
 ;;
 
 let symbol kind (s : Report.symbol) =
@@ -144,6 +166,6 @@ let read ?major dir =
        @ dependencies
        @ initialization grammar.prelude
        @ symbols report
-       @ productions sources alternatives
+       @ List.map (production sources) alternatives
        @ keywords table))
 ;;

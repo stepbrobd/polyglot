@@ -322,6 +322,28 @@ let initializer_action () =
     read { build with initial_actions = [ 1, "other();" ] })
 ;;
 
+let alternatives () =
+  let read text =
+    let build = fixture text in
+    let entries = Discovery.alternatives build [] in
+    Inventory.make ~host:"bird" ~version:"1" ~features:[] entries
+  in
+  let before = read "setting: HOLD TIME expr;\nexpr: NUM | SYMBOL | NUM;" in
+  let after = read "\nsetting: HOLD TIME expr;\nexpr: NUM | '(' expr ')' | NUM;" in
+  let field key x = Json.get key (Json.fields key x) key in
+  match Inventory.diff before after with
+  | Error e -> Alcotest.fail e
+  | Ok diff ->
+    let names k =
+      Json.list k (field k diff) |> List.map (fun x -> Json.string k (field "name" x))
+    in
+    let check = Alcotest.(check (list string)) in
+    check "new child" [ "expr -> '(' expr ')'" ] (names "added");
+    check "deleted child" [ "expr -> SYMBOL" ] (names "removed");
+    check "parent and duplicate keep their identities" [] (names "changed");
+    Alcotest.(check int) "moved lines" 3 (Json.int "relocated" (field "relocated" diff))
+;;
+
 let inventory () =
   let header =
     {|static const struct keyword keyword_list[] = {
@@ -417,6 +439,7 @@ let () =
         ; case "MED evidence" capabilities
         ; case "filter initialization" initializer_action
         ; case "keywords and dummy token" keywords
+        ; case "projected alternatives" alternatives
         ; case "pre-projection inventory" inventory
         ] )
     ; ( "BGP"

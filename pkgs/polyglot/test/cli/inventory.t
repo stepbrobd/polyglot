@@ -110,3 +110,10 @@ A saved inspection retains paths chosen by the publishing compiler.
   $ sed 's/"local_path": \[ "item" \]/"local_path": [ "former" ]/' published > older
   $ polyglot diff older published | grep '"kind": "projection"'
         "kind": "projection",
+
+Source inspections include a denominator that is absent from a saved schema.
+
+  $ sed '1s/^{/{ "alternatives": [],/' published > from-source
+  $ polyglot diff published from-source
+  polyglot: compare two source inspections or two schema inspections
+  [1]

@@ -104,6 +104,26 @@ let missing () =
   | _ -> Alcotest.fail "generated a BIRD binding without scheduler inputs"
 ;;
 
+let alternatives () =
+  let router = form ~origins "router-id" [ "value", Ipv4 ] [ Argument "value" ] in
+  let s = schema "sample" "root" [ { id = "root"; forms = [ router ] } ] in
+  let plan = ok (Polyglot_nix.Plan.make s) in
+  let branch = Inventory.entry ~kind:"production" ~scope:"config" ~origins "router" [] in
+  let inspect state =
+    let cases = lazy [ Inventory.project branch state ] in
+    Index.inventory ~cases plan s |> Index.snapshot |> ok
+  in
+  let before = inspect (Gap "unknown shape") in
+  let after = inspect (Cited [ "root.router-id" ]) in
+  let diff = ok (Inventory.diff before after) in
+  match Json.list "changed" (field "changed" diff) with
+  | [ row ] ->
+    let status k = field k row |> field "facts" |> field "projection" |> field "status" in
+    expect "unavailable branch" (`String "gap") (status "before");
+    expect "citation alone" (`String "cited") (status "after")
+  | _ -> Alcotest.fail "expected one changed alternative"
+;;
+
 let collision () =
   let setting name = form ~origins name [ "value", Word ] [ Argument "value" ] in
   let forms = [ setting "local"; setting "local-as" ] in
@@ -119,6 +139,7 @@ let () =
     [ ( "paths"
       , [ Alcotest.test_case "BIND scopes and ownership" `Quick bind
         ; Alcotest.test_case "missing BIRD declarations" `Quick missing
+        ; Alcotest.test_case "projection change" `Quick alternatives
         ; Alcotest.test_case "prefix collision" `Quick collision
         ] )
     ]
