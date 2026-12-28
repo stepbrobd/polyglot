@@ -77,7 +77,7 @@ let select
     args @ [ "body", Block kind ], [ Literal "{\n"; Argument "body"; Literal "\n}" ]
   in
   let named kind =
-    let args, body = clauses kind [ "name", Matches.quoted ] in
+    let args, body = clauses kind [ "name", Matches.astring ] in
     let identity, review =
       if name = "dlz"
       then None, Some "BIND searches these databases in declaration order."
@@ -98,7 +98,7 @@ let select
   | Named, "acl", Tuple [ ("name", String); ("value", Aml) ], [ "multi" ], _ ->
     make
       ~identity:"name"
-      [ "name", Matches.quoted; "value", Matches.list ]
+      [ "name", Matches.astring; "value", Matches.list ]
       [ Argument "name"; Literal " { "; Argument "value"; Literal " }" ]
   | Named, "options", Map, [], _ ->
     make [ "value", Block "options" ] [ Literal "{\n"; Argument "value"; Literal "\n}" ]
@@ -112,7 +112,9 @@ let select
     , [ "multi" ]
     , _ ) ->
     let args, body =
-      clauses "view" [ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word ]
+      clauses
+        "view"
+        [ "name", Matches.astring; "class", Schema.optional ~prefix:" " Word ]
     in
     make
       ~review:"BIND uses the first matching view. Keep the list in selection order."
@@ -140,6 +142,9 @@ let select
       [ Argument "class"; Literal " "; Argument "policy" ]
   | (Options | View), "check-names", _, _, _ ->
     stale "with repeated class and policy choice groups in that order"
+  | (Options | View), "disable-empty-zone", String, [ "multi" ], [ Atom "<string>" ] ->
+    (* check_name rejects an unfinished escape at the end of a DNS name *)
+    scalar ~review:"BIND checks the DNS name in check_options." Matches.quoted
   | Options, _, codec, flags, body when List.mem name ports ->
     (match codec, flags, body with
      | Uint32, [], [ Atom "<integer>" ] ->
@@ -154,8 +159,8 @@ let select
      | None ->
        (match codec, body with
         | Aml, [ Address_match_list ] -> collection Matches.list
-        | (String | Sensitive), [ Atom "<string>" ] | Quoted, [ Atom "<quoted_string>" ]
-          -> scalar Matches.quoted
+        | (String | Sensitive), [ Atom "<string>" ] -> scalar Matches.astring
+        | Quoted, [ Atom "<quoted_string>" ] -> scalar Matches.quoted
         | List (label, item), [ Complex ] ->
           (match Fields.list_item ~label item with
            | Some name -> collection (Matches.series name)
@@ -194,7 +199,7 @@ let select
                         name
                         [ "remote-servers"; "masters"; "primaries"; "parental-agents" ] ->
               ( Some "name"
-              , [ [ "name", Matches.quoted ], [ Literal " "; Argument "name" ] ]
+              , [ [ "name", Matches.astring ], [ Literal " "; Argument "name" ] ]
               , rest )
             | _ -> None, [], fields
           in
@@ -205,7 +210,7 @@ let select
            | None -> exclude "unsupported tuple field")
         | Unquoted, [ Atom "<string>" ] -> scalar Fields.bare
         | Bracketed, [ Complex ] -> scalar Braced
-        | Other ("server_key", "<server_key>"), _ -> scalar Matches.quoted
+        | Other ("server_key", "<server_key>"), _ -> scalar Matches.astring
         | Other ("void", ""), [] -> make ~space:"" [] []
         | Other ("duration", "<duration>"), _ ->
           scalar ~review:"BIND checks the duration or TTL literal." Word
@@ -218,7 +223,7 @@ let select
         | Other ("optional_facility", "[ <syslog_facility> ]"), _ ->
           make
             ~space:""
-            [ "facility", Schema.optional ~prefix:" " Escaped ]
+            [ "facility", Schema.optional ~prefix:" " Matches.astring ]
             [ Argument "facility" ]
         | Other ("log_severity", "<log_severity>"), _ ->
           make

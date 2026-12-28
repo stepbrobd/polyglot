@@ -61,7 +61,7 @@ module Encode = struct
                | Decision -> "decision")
           ] )
       | Word -> "word", []
-      | Escaped -> "escaped", []
+      | Escaped bare -> "escaped", optional "bare" string bare
       | Braced -> "braced", []
       | Lexeme pattern -> "lexeme", [ token "pattern" pattern ]
       | Identifier { max_length } -> "identifier", [ length max_length ]
@@ -268,7 +268,10 @@ module Decode = struct
         in
         [ "finish" ], Commands finish
       | "word" -> [], Word
-      | "escaped" -> [], Escaped
+      | "escaped" ->
+        (match List.assoc_opt "bare" fields with
+         | Some v -> [ "bare" ], Escaped (Some (string at v))
+         | None -> [], Escaped None)
       | "braced" -> [], Braced
       | "lexeme" -> [ "pattern" ], Lexeme (text r "pattern")
       | "identifier" -> [ "length" ], Identifier { max_length = length r }

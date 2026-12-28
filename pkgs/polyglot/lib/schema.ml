@@ -142,22 +142,16 @@ let rec check_kind at = function
     let valid s = (not (String.contains s '\000')) && String.is_valid_utf_8 s in
     if (not (valid separator && valid terminator)) || (separator = "" && terminator = "")
     then fail "%s has invalid list punctuation" at
-  | Lexeme pattern ->
+  | Lexeme pattern | Escaped (Some pattern) ->
     text "lexeme pattern" pattern;
     let (_ : string -> bool) = Lexical.compile pattern in
     ()
   | Ip { family = V4; zone = true; _ } ->
     fail "%s does not allow zones on IPv4 addresses" at
   | Word
-  | Escaped
-  | Braced
-  | Quoted _
-  | Ip _
-  | Block _
-  | Variant _
-  | Parameters
-  | Locals
-  | Commands _ -> ()
+  | Escaped None
+  | Braced | Quoted _ | Ip _ | Block _ | Variant _ | Parameters | Locals | Commands _ ->
+    ()
 ;;
 
 let check_template id declared emit =
@@ -250,7 +244,7 @@ let check_form t scope (f : form) =
   Option.iter
     (fun key ->
        match List.assoc_opt key f.args with
-       | Some (Identifier _ | Word | Escaped) -> ()
+       | Some (Identifier _ | Word | Escaped _) -> ()
        | _ -> fail "%s identity %s must name an identifier, word or escaped string" id key)
     f.identity;
   let roles =

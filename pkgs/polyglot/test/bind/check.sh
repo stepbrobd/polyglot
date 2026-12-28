@@ -42,6 +42,10 @@ jq -e '
   forms("view";"zone-statistics") == ["view.zone-statistics"]
 ' "$out/inventory.json"
 
+# an unquoted terminal backslash is legal in an ACL name but invalid in a domain name
+echo 'options { disable-empty-zone a.example\; };' > "$TMPDIR/dangling.conf"
+expectFailure 'invalid name' named-checkconf "$TMPDIR/dangling.conf"
+
 # exercise both directions of the build discrepancy and one hidden top-level form
 echo 'primaries upstreams { 192.0.2.1; }; options { dnstap-identity "edge"; };' > "$TMPDIR/enabled.conf"
 named-checkconf -p "$TMPDIR/enabled.conf" > "$TMPDIR/normalized"

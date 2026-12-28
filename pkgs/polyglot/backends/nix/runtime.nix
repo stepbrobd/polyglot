@@ -76,6 +76,7 @@ let
   integer = arg: types.oneOf (map
     (r: types.ints.between (builtins.head r) (builtins.elemAt r 1))
     arg.ranges);
+  canQuote = x: builtins.match "([^\\\\]|\\\\[^\"])*" x != null;
   kinds = {
     inherit identifier;
     symbol = identifier;
@@ -92,7 +93,7 @@ let
         builtins.match "[^\"\n\r]*" s != null && (arg.allow.backslash || !lib.hasInfix "\\" s));
     enum = arg: types.enum arg.tokens;
     lexeme = arg: types.strMatching arg.pattern;
-    escaped = _: types.strMatching "([^\\\\]|\\\\[^\"])*";
+    escaped = arg: types.addCheck types.str (x: canQuote x || (arg ? bare && builtins.match arg.bare x != null));
     braced = _: types.addCheck types.str (s:
       let
         # only count unescaped braces, even inside quotes
@@ -324,7 +325,7 @@ let
     else if arg.kind == "named_choice" && builtins.isAttrs value then arg.prefix + value.${arg.tag}
     else if arg.kind == "integer_expr" && builtins.isAttrs value then value.symbol
     else if arg.kind == "braced" then "{${value}}"
-    else if arg.kind == "escaped" then "\"" + builtins.replaceStrings [ "\"" ] [ "\\\"" ] value + "\""
+    else if arg.kind == "escaped" then if !canQuote value then value else "\"" + builtins.replaceStrings [ "\"" ] [ "\\\"" ] value + "\""
     else if arg.kind == "quoted" then "\"${value}\""
     else toString value;
   emit = item:

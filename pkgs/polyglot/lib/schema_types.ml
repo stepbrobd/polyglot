@@ -46,7 +46,7 @@ type kind =
       }
   | Word
   | Lexeme of string
-  | Escaped
+  | Escaped of string option
   | Braced
   | Identifier of { max_length : int }
   | Symbol of

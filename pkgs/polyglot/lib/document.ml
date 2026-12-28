@@ -110,7 +110,13 @@ let rec argument schema program at (kind : Schema.kind) value =
          value)
   | Lexeme pattern ->
     Token (token at ("a token matching " ^ pattern) (Lexical.compile pattern) value)
-  | Escaped -> Quoted (token at "escapable text" Lexical.escaped value |> Lexical.quote)
+  | Escaped bare ->
+    let s = Json.string at value in
+    if Lexical.escaped s
+    then Quoted (Lexical.quote s)
+    else if Option.fold ~none:false ~some:(fun pattern -> Lexical.compile pattern s) bare
+    then Token s
+    else Json.mismatch at "escapable text" value
   | Braced ->
     Token ("{" ^ token at "text with balanced braces" Lexical.balanced value ^ "}")
   | Word -> Token (token at "an unquoted word" Schema.word value)

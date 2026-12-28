@@ -65,7 +65,7 @@ let rec typedness = function
   | Variant _ -> "tagged_choice"
   | Series _ -> "ordered_choices"
   | Braced -> "balanced_text"
-  | Lexeme _ | Escaped | Word | Quoted _ | Identifier _ -> "lexical"
+  | Lexeme _ | Escaped _ | Word | Quoted _ | Identifier _ -> "lexical"
   | Symbol _ -> "reference"
   | Integer_expr _ -> "range_or_reference"
   | Integer _ -> "range"

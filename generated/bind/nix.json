@@ -510,6 +510,7 @@
   "querysource4.none": { "fields": { "endpoint": {} } },
   "querysource6": { "fields": { "endpoint": {} } },
   "querysource6.none": { "fields": { "endpoint": {} } },
+  "quoted": { "fields": { "text": { "inline": "value" } } },
   "remote": { "fields": { "server": {}, "group": {} } },
   "rrtype": { "fields": { "type": { "inline": "value" } } },
   "sockaddr4wild": { "fields": { "endpoint": {} } },

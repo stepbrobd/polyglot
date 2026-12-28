@@ -432,7 +432,7 @@ let zone () =
       ; docs
       ; _
       }
-    ; { name = "legacy"; args = [ ("value", Escaped) ]; review = Some _; _ }
+    ; { name = "legacy"; args = [ ("value", Escaped (Some _)) ]; review = Some _; _ }
     ] ->
     check (list string) "scalar policy" [ "fail"; "ignore" ] choices;
     check bool "shared manual entry" true (docs = (project repeated).docs)

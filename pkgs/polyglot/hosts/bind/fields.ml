@@ -1,7 +1,7 @@
 open Polyglot
 open Schema
 
-let bare = Lexeme "[^ \t\r\n{};/\"!#]+"
+let bare = Lexeme Matches.word
 let boolean = Boolean { yes = "yes"; no = "no" }
 let size = Lexeme "[+-]?[0-9]+[kKmMgG]?"
 let uint32 = Integer [ 0L, 4294967295L ]
@@ -94,7 +94,8 @@ let record name = "fields." ^ name
 
 let list_item ~label (codec : Discovery.codec) =
   match codec with
-  | String | Quoted -> Some "strings"
+  | String -> Some "strings"
+  | Quoted -> Some "quoted"
   | Other ("portrange", "<portrange>") -> Some "ports"
   | Other ("netaddr", "( <ipv4_address> | <ipv6_address> )") -> Some "netaddr"
   | Other
@@ -150,7 +151,8 @@ let rec field (name, (codec : Discovery.codec)) =
     let list series = slot ~left:"{ " ~right:" }" series in
     match (item : Discovery.codec) with
     | Boolean -> slot boolean
-    | String | Quoted | Sensitive -> slot Matches.quoted
+    | String | Sensitive -> slot Matches.astring
+    | Quoted -> slot Matches.quoted
     | Unquoted -> slot bare
     | Bracketed -> slot Braced
     | Other ("fixedpoint", "<fixedpoint>") -> slot (Lexeme "[0-9]+([.][0-9]+)?")
@@ -271,8 +273,8 @@ let scopes ~docs ~parser ~named =
   let remote = named "parse_remoteselement" :: endpoint in
   let dual = named "parse_sockaddrnameport" :: endpoint in
   let port = keyword "port" port in
-  let tls = keyword "tls" Matches.quoted in
-  let key = keyword "key" Matches.quoted in
+  let tls = keyword "tls" Matches.astring in
+  let key = keyword "key" Matches.astring in
   let address = "address", Schema.address ~zone:true () in
   let bounds origin kind keyword =
     form
@@ -300,7 +302,7 @@ let scopes ~docs ~parser ~named =
         ; form
             ~origins:[ storage ]
             "store"
-            [ "value", Escaped ]
+            [ "value", Matches.astring ]
             [ Literal "key-store "; Argument "value" ]
         ]
     }
@@ -317,7 +319,7 @@ let scopes ~docs ~parser ~named =
   ; { id = "remote"
     ; forms =
         [ choice "primaries" remote "server" address [ port; key; tls ]
-        ; choice "primaries" remote "group" ("name", Matches.quoted) [ key; tls ]
+        ; choice "primaries" remote "group" ("name", Matches.astring) [ key; tls ]
         ]
     }
   ; { id = "forwarder"
@@ -333,7 +335,7 @@ let scopes ~docs ~parser ~named =
   ; { id = "dual-stack"
     ; forms =
         [ choice "dual-stack-servers" dual "server" address [ port ]
-        ; choice "dual-stack-servers" dual "host" ("name", Matches.quoted) [ port ]
+        ; choice "dual-stack-servers" dual "host" ("name", Matches.astring) [ port ]
         ]
     }
   ]

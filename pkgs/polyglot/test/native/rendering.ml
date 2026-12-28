@@ -56,7 +56,7 @@ let schema =
         ; Literal ";"
         ]
     ; field "word" Word
-    ; field "label" Escaped
+    ; field "label" (Escaped None)
     ; field "plugin" Braced
     ; field "size" (Lexeme "[0-9]+[KMG]?")
     ; field "address" (Schema.address ~family:V4 ())

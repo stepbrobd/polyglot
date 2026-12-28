@@ -37,6 +37,11 @@ assert lib.hasPrefix "acl \"zebra\"" (named ordered);
 assert options [{ settings = ordered.options; }] == ''include "${before}";
 directory "/tmp";
 include "${last}";'';
+assert rejects { options.disable-empty-zone = [ "a.example\\" ]; };
+assert rejects { acl."two words\\" = [ ]; };
+assert rejects { acl."edge;\\" = [ ]; };
+assert rejects { include = [ "part\\" ]; };
+assert rejects { options.server-id.text = "edge\\"; };
 assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
 assert rejects { logging.channel.example.file = { path = "service"; size = "1x"; }; };
 assert rejects { options.query-source = { address = "*"; port = 65536; }; };
@@ -114,6 +119,10 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
         max-journal-size = "1m";
         max-ixfr-ratio = "75%";
       };
+    };
+    bare = inspect {
+      acl."edge\\" = [{ acl = "any"; }];
+      options.allow-query = [{ acl = "edge\\"; }];
     };
     public = inspect {
       key."test.example" = { algorithm = "hmac-sha256"; secret = ""; };

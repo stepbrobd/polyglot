@@ -65,7 +65,11 @@
         "name": "host",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "port",
             "kind": "integer",
@@ -196,7 +200,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           }
         ],
         "emit": [ { "arg": "address" }, { "arg": "port" }, { "arg": "tls" } ],
@@ -222,7 +227,11 @@
         "name": "deny",
         "cardinality": "optional",
         "args": [
-          { "name": "identity", "kind": "escaped" },
+          {
+            "name": "identity",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "match",
             "kind": "enum",
@@ -237,7 +246,8 @@
           {
             "name": "name",
             "kind": "escaped",
-            "optional": { "prefix": " " }
+            "optional": { "prefix": " " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "types",
@@ -267,7 +277,11 @@
         "name": "grant",
         "cardinality": "optional",
         "args": [
-          { "name": "identity", "kind": "escaped" },
+          {
+            "name": "identity",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "match",
             "kind": "enum",
@@ -282,7 +296,8 @@
           {
             "name": "name",
             "kind": "escaped",
-            "optional": { "prefix": " " }
+            "optional": { "prefix": " " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "types",
@@ -314,7 +329,11 @@
         "name": "zone",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "default-masters",
             "kind": "variant",
@@ -365,7 +384,11 @@
         "name": "entry",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "rdata1",
             "kind": "integer",
@@ -479,7 +502,11 @@
         "name": "entry",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "anchortype",
             "kind": "enum",
@@ -530,7 +557,11 @@
         "name": "zone",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "add-soa",
             "kind": "boolean",
@@ -685,7 +716,13 @@
       {
         "name": "acl",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "", { "arg": "value" }, "" ],
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
@@ -707,7 +744,13 @@
       {
         "name": "key",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "key ", { "arg": "value" }, "" ],
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
@@ -782,7 +825,11 @@
         "name": "acl",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "value",
             "kind": "series",
@@ -830,7 +877,11 @@
         "name": "dlz",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "named.dlz" }
         ],
         "emit": [
@@ -855,7 +906,11 @@
         "name": "dnssec-policy",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "named.dnssec-policy" }
         ],
         "emit": [
@@ -884,7 +939,11 @@
         "name": "dyndb",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "library", "kind": "escaped" },
           { "name": "parameters", "kind": "braced" }
         ],
@@ -904,7 +963,11 @@
         "name": "http",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "named.http" }
         ],
         "emit": [
@@ -933,7 +996,11 @@
         "name": "key",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "named.key" }
         ],
         "emit": [
@@ -962,7 +1029,11 @@
         "name": "key-store",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "named.key-store" }
         ],
         "emit": [
@@ -1026,7 +1097,11 @@
         "name": "masters",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "port",
             "kind": "integer",
@@ -1095,7 +1170,11 @@
         "name": "parental-agents",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "port",
             "kind": "integer",
@@ -1146,7 +1225,11 @@
         "cardinality": "many",
         "args": [
           { "name": "type", "kind": "enum", "tokens": [ "query" ] },
-          { "name": "library", "kind": "escaped" },
+          {
+            "name": "library",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "parameters",
             "kind": "braced",
@@ -1168,7 +1251,11 @@
         "name": "primaries",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "port",
             "kind": "integer",
@@ -1228,7 +1315,11 @@
         "name": "remote-servers",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "port",
             "kind": "integer",
@@ -1344,7 +1435,11 @@
         "name": "tls",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "named.tls" }
         ],
         "emit": [
@@ -1416,7 +1511,11 @@
         "name": "view",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "view" }
         ],
@@ -1449,7 +1548,11 @@
         "name": "zone-primary",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.primary" }
         ],
@@ -1482,7 +1585,11 @@
         "name": "zone-secondary",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.secondary" }
         ],
@@ -1515,7 +1622,11 @@
         "name": "zone-mirror",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.mirror" }
         ],
@@ -1548,7 +1659,11 @@
         "name": "zone-forward",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.forward" }
         ],
@@ -1581,7 +1696,11 @@
         "name": "zone-hint",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.hint" }
         ],
@@ -1614,7 +1733,11 @@
         "name": "zone-stub",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.stub" }
         ],
@@ -1647,7 +1770,11 @@
         "name": "zone-static-stub",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.static-stub" }
         ],
@@ -1680,7 +1807,11 @@
         "name": "zone-redirect",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.redirect" }
         ],
@@ -1713,7 +1844,11 @@
         "name": "zone-included",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.included" }
         ],
@@ -1895,7 +2030,13 @@
       {
         "name": "database",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "database ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 9 } ],
         "docs": {
@@ -2341,7 +2482,7 @@
           {
             "name": "value",
             "kind": "series",
-            "scope": "strings",
+            "scope": "quoted",
             "separator": " ",
             "terminator": ";"
           }
@@ -2420,7 +2561,13 @@
       {
         "name": "algorithm",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "algorithm ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 44 } ],
         "docs": {
@@ -2437,7 +2584,13 @@
       {
         "name": "secret",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "secret ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 45 } ],
         "docs": {
@@ -2466,7 +2619,13 @@
       {
         "name": "directory",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "directory ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 49 } ],
         "docs": {
@@ -2503,7 +2662,11 @@
         "name": "category",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "destinations",
             "kind": "series",
@@ -2537,7 +2700,11 @@
         "name": "channel",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "body",
             "kind": "block",
@@ -2777,7 +2944,8 @@
           {
             "name": "facility",
             "kind": "escaped",
-            "optional": { "prefix": " " }
+            "optional": { "prefix": " " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           }
         ],
         "emit": [ "syslog", { "arg": "facility" }, ";" ],
@@ -2894,7 +3062,13 @@
       {
         "name": "keys",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "keys ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 345 } ],
         "docs": {
@@ -3381,7 +3555,13 @@
       {
         "name": "cipher-suites",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "cipher-suites ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 373 } ],
         "docs": {
@@ -3398,7 +3578,13 @@
       {
         "name": "ciphers",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "ciphers ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 374 } ],
         "docs": {
@@ -3825,7 +4011,8 @@
           {
             "name": "transport",
             "kind": "escaped",
-            "optional": { "prefix": " transport " }
+            "optional": { "prefix": " transport " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "aml",
@@ -3986,7 +4173,13 @@
       {
         "name": "attach-cache",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "attach-cache ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 86 } ],
         "docs": {
@@ -4423,7 +4616,13 @@
       {
         "name": "cookie-secret",
         "cardinality": "many",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "cookie-secret ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 106 } ],
         "docs": {
@@ -4567,7 +4766,11 @@
         "name": "disable-algorithms",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "algorithms",
             "kind": "series",
@@ -4601,7 +4804,11 @@
         "name": "disable-ds-digests",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "digests",
             "kind": "series",
@@ -4646,7 +4853,8 @@
             "line": 5035,
             "last": 5037
           }
-        }
+        },
+        "review": "BIND checks the DNS name in check_options."
       },
       {
         "name": "dns64",
@@ -4681,7 +4889,13 @@
       {
         "name": "dns64-contact",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dns64-contact ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 122 } ],
         "docs": {
@@ -4698,7 +4912,13 @@
       {
         "name": "dns64-server",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dns64-server ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 123 } ],
         "docs": {
@@ -4783,7 +5003,11 @@
         "name": "dnssec-must-be-secure",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
         ],
         "emit": [
@@ -4810,7 +5034,13 @@
       {
         "name": "dnssec-policy",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 132 } ],
         "docs": {
@@ -5074,7 +5304,13 @@
       {
         "name": "empty-contact",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "empty-contact ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 143 } ],
         "docs": {
@@ -5091,7 +5327,13 @@
       {
         "name": "empty-server",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "empty-server ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 144 } ],
         "docs": {
@@ -5296,7 +5538,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -5654,7 +5897,13 @@
       {
         "name": "ipv4only-contact",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "ipv4only-contact ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 167 } ],
         "docs": {
@@ -5691,7 +5940,13 @@
       {
         "name": "ipv4only-server",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "ipv4only-server ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 169 } ],
         "docs": {
@@ -5796,17 +6051,20 @@
           {
             "name": "proxy",
             "kind": "escaped",
-            "optional": { "prefix": " proxy " }
+            "optional": { "prefix": " proxy " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "http",
             "kind": "escaped",
-            "optional": { "prefix": " http " }
+            "optional": { "prefix": " http " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "acl",
@@ -5855,17 +6113,20 @@
           {
             "name": "proxy",
             "kind": "escaped",
-            "optional": { "prefix": " proxy " }
+            "optional": { "prefix": " proxy " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "http",
             "kind": "escaped",
-            "optional": { "prefix": " http " }
+            "optional": { "prefix": " http " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "acl",
@@ -7054,7 +7315,13 @@
       {
         "name": "nxdomain-redirect",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "nxdomain-redirect ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 230 } ],
         "docs": {
@@ -7159,7 +7426,13 @@
       {
         "name": "preferred-glue",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "preferred-glue ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 235 } ],
         "docs": {
@@ -7903,7 +8176,13 @@
       {
         "name": "session-keyalg",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "session-keyalg ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 280 } ],
         "docs": {
@@ -7939,7 +8218,13 @@
       {
         "name": "session-keyname",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "session-keyname ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 282 } ],
         "docs": {
@@ -9603,7 +9888,13 @@
       {
         "name": "cname",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "cname ", { "arg": "value" } ],
         "origins": [
           { "path": "lib/isccfg/namedconf.c", "line": 1784, "last": 1811 }
@@ -9746,6 +10037,18 @@
         "review": "BIND deprecates the optional source port. Use * for the wildcard address."
       }
     ],
+    "quoted": [
+      {
+        "name": "text",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
+          { "path": "lib/isccfg/parser.c", "line": 1284, "last": 1301 }
+        ]
+      }
+    ],
     "remote": [
       {
         "name": "server",
@@ -9761,12 +10064,14 @@
           {
             "name": "key",
             "kind": "escaped",
-            "optional": { "prefix": " key " }
+            "optional": { "prefix": " key " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           }
         ],
         "emit": [
@@ -9795,16 +10100,22 @@
         "name": "group",
         "cardinality": "optional",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "key",
             "kind": "escaped",
-            "optional": { "prefix": " key " }
+            "optional": { "prefix": " key " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           }
         ],
         "emit": [ { "arg": "name" }, { "arg": "key" }, { "arg": "tls" } ],
@@ -9884,7 +10195,13 @@
       {
         "name": "store",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "key-store ", { "arg": "value" } ],
         "origins": [
           { "path": "lib/isccfg/namedconf.c", "line": 584, "last": 607 }
@@ -9895,11 +10212,17 @@
       {
         "name": "text",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ { "arg": "value" } ],
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
-          { "path": "lib/isccfg/parser.c", "line": 1284, "last": 1301 }
+          { "path": "lib/isccfg/parser.c", "line": 1320, "last": 1333 }
         ]
       }
     ],
@@ -10302,7 +10625,8 @@
           {
             "name": "transport",
             "kind": "escaped",
-            "optional": { "prefix": " transport " }
+            "optional": { "prefix": " transport " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "aml",
@@ -10443,7 +10767,13 @@
       {
         "name": "attach-cache",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "attach-cache ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 402 } ],
         "docs": {
@@ -10851,7 +11181,11 @@
         "name": "disable-algorithms",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "algorithms",
             "kind": "series",
@@ -10885,7 +11219,11 @@
         "name": "disable-ds-digests",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "digests",
             "kind": "series",
@@ -10930,13 +11268,18 @@
             "line": 5035,
             "last": 5037
           }
-        }
+        },
+        "review": "BIND checks the DNS name in check_options."
       },
       {
         "name": "dlz",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "view.dlz" }
         ],
         "emit": [
@@ -10992,7 +11335,13 @@
       {
         "name": "dns64-contact",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dns64-contact ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 434 } ],
         "docs": {
@@ -11009,7 +11358,13 @@
       {
         "name": "dns64-server",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dns64-server ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 435 } ],
         "docs": {
@@ -11094,7 +11449,11 @@
         "name": "dnssec-must-be-secure",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
         ],
         "emit": [
@@ -11121,7 +11480,13 @@
       {
         "name": "dnssec-policy",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 443 } ],
         "docs": {
@@ -11254,7 +11619,11 @@
         "name": "dyndb",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "library", "kind": "escaped" },
           { "name": "parameters", "kind": "braced" }
         ],
@@ -11296,7 +11665,13 @@
       {
         "name": "empty-contact",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "empty-contact ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 451 } ],
         "docs": {
@@ -11313,7 +11688,13 @@
       {
         "name": "empty-server",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "empty-server ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 452 } ],
         "docs": {
@@ -11498,7 +11879,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -11535,7 +11917,13 @@
       {
         "name": "ipv4only-contact",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "ipv4only-contact ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 459 } ],
         "docs": {
@@ -11572,7 +11960,13 @@
       {
         "name": "ipv4only-server",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "ipv4only-server ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 461 } ],
         "docs": {
@@ -11615,7 +12009,11 @@
         "name": "key",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "view.key" }
         ],
         "emit": [
@@ -12798,7 +13196,13 @@
       {
         "name": "nxdomain-redirect",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "nxdomain-redirect ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 521 } ],
         "docs": {
@@ -12856,7 +13260,11 @@
         "cardinality": "many",
         "args": [
           { "name": "type", "kind": "enum", "tokens": [ "query" ] },
-          { "name": "library", "kind": "escaped" },
+          {
+            "name": "library",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           {
             "name": "parameters",
             "kind": "braced",
@@ -12877,7 +13285,13 @@
       {
         "name": "preferred-glue",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "preferred-glue ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 525 } ],
         "docs": {
@@ -14041,7 +14455,11 @@
         "name": "zone-primary",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.primary" }
         ],
@@ -14074,7 +14492,11 @@
         "name": "zone-secondary",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.secondary" }
         ],
@@ -14107,7 +14529,11 @@
         "name": "zone-mirror",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.mirror" }
         ],
@@ -14140,7 +14566,11 @@
         "name": "zone-forward",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.forward" }
         ],
@@ -14173,7 +14603,11 @@
         "name": "zone-hint",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.hint" }
         ],
@@ -14206,7 +14640,11 @@
         "name": "zone-stub",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.stub" }
         ],
@@ -14239,7 +14677,11 @@
         "name": "zone-static-stub",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.static-stub" }
         ],
@@ -14272,7 +14714,11 @@
         "name": "zone-redirect",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.redirect" }
         ],
@@ -14305,9 +14751,17 @@
         "name": "zone-in-view",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
-          { "name": "view", "kind": "escaped" },
+          {
+            "name": "view",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "body", "kind": "block", "scope": "zone.in-view" }
         ],
         "emit": [
@@ -14341,7 +14795,11 @@
         "name": "zone-included",
         "cardinality": "many",
         "args": [
-          { "name": "name", "kind": "escaped" },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          },
           { "name": "class", "kind": "word", "optional": { "prefix": " " } },
           { "name": "body", "kind": "block", "scope": "zone.included" }
         ],
@@ -14384,7 +14842,13 @@
       {
         "name": "database",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "database ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 423 } ],
         "docs": {
@@ -14571,7 +15035,13 @@
       {
         "name": "algorithm",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "algorithm ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 464 } ],
         "docs": {
@@ -14588,7 +15058,13 @@
       {
         "name": "secret",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "secret ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 465 } ],
         "docs": {
@@ -15059,7 +15535,13 @@
       {
         "name": "keys",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "keys ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 566 } ],
         "docs": {
@@ -15483,7 +15965,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -15616,7 +16099,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -15768,7 +16252,8 @@
           {
             "name": "transport",
             "kind": "escaped",
-            "optional": { "prefix": " transport " }
+            "optional": { "prefix": " transport " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "aml",
@@ -16167,7 +16652,13 @@
       {
         "name": "database",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "database ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 10 },
@@ -16221,7 +16712,13 @@
       {
         "name": "dlz",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dlz ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "doc/misc/primary.zoneopt", "line": 21 },
@@ -16288,7 +16785,13 @@
       {
         "name": "dnssec-policy",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "doc/misc/primary.zoneopt", "line": 25 },
@@ -16395,7 +16898,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -17869,7 +18373,8 @@
           {
             "name": "transport",
             "kind": "escaped",
-            "optional": { "prefix": " transport " }
+            "optional": { "prefix": " transport " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "aml",
@@ -18011,7 +18516,13 @@
       {
         "name": "database",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "database ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 10 } ],
         "docs": {
@@ -18905,7 +19416,8 @@
           {
             "name": "transport",
             "kind": "escaped",
-            "optional": { "prefix": " transport " }
+            "optional": { "prefix": " transport " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "aml",
@@ -19261,7 +19773,13 @@
       {
         "name": "database",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "database ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 19 } ],
         "docs": {
@@ -19306,7 +19824,13 @@
       {
         "name": "dlz",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dlz ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 21 } ]
       },
@@ -19360,7 +19884,13 @@
       {
         "name": "dnssec-policy",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 25 } ],
         "docs": {
@@ -19447,7 +19977,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -20262,7 +20793,13 @@
       {
         "name": "dlz",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dlz ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/redirect.zoneopt", "line": 5 } ]
       },
@@ -20645,7 +21182,8 @@
           {
             "name": "transport",
             "kind": "escaped",
-            "optional": { "prefix": " transport " }
+            "optional": { "prefix": " transport " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "aml",
@@ -20812,7 +21350,13 @@
       {
         "name": "database",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "database ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 11 } ],
         "docs": {
@@ -20857,7 +21401,13 @@
       {
         "name": "dlz",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dlz ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 13 } ]
       },
@@ -20911,7 +21461,13 @@
       {
         "name": "dnssec-policy",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "dnssec-policy ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 17 } ],
         "docs": {
@@ -20988,7 +21544,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -22159,7 +22716,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",
@@ -22425,7 +22983,13 @@
       {
         "name": "database",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "escaped" } ],
+        "args": [
+          {
+            "name": "value",
+            "kind": "escaped",
+            "bare": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
         "emit": [ "database ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 6 } ],
         "docs": {
@@ -22516,7 +23080,8 @@
           {
             "name": "tls",
             "kind": "escaped",
-            "optional": { "prefix": " tls " }
+            "optional": { "prefix": " tls " },
+            "bare": "[^ \t\r\n{};/\"!#]+"
           },
           {
             "name": "addresses",

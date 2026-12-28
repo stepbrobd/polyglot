@@ -9,7 +9,7 @@ let zone_form ~docs ~origins ?review kind fields tag =
     ~origins
     ?review
     ("zone-" ^ kind)
-    ([ "name", Matches.quoted; "class", Schema.optional ~prefix:" " Word ]
+    ([ "name", Matches.astring; "class", Schema.optional ~prefix:" " Word ]
      @ fields
      @ [ "body", Block ("zone." ^ kind) ])
     ([ Literal "zone "; Argument "name"; Argument "class"; Literal " {\n" ]
@@ -28,7 +28,7 @@ let zone ~docs rows (kind, (header : _ Export.row)) =
   let fields, tag =
     if kind = "in-view"
     then
-      [ "view", Matches.quoted ], [ Literal "in-view "; Argument "view"; Literal ";\n" ]
+      [ "view", Matches.astring ], [ Literal "in-view "; Argument "view"; Literal ";\n" ]
     else [], [ Literal ("type " ^ kind ^ ";\n") ]
   in
   zone_form ~docs ~origins:[ header.origin; row.origin ] kind fields tag

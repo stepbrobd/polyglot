@@ -30,7 +30,7 @@ let file syntax =
     let required =
       List.map
         (fun (name, kind) -> [ name, kind ], [ Literal " "; Argument name ])
-        (mode @ [ "path", Escaped ])
+        (mode @ [ "path", Matches.quoted ])
     in
     Fields.join (required @ List.map key rest)
   | _ -> fail ()
@@ -64,7 +64,7 @@ let policy named syntax =
   { id = "policy"
   ; forms =
       [ tag "action" (Enum (List.filter (( <> ) "cname") keys)) ""
-      ; tag "cname" Escaped "cname "
+      ; tag "cname" Matches.astring "cname "
       ]
   }
 ;;
@@ -105,9 +105,9 @@ let update named syntax =
       ~origins
       ~review:"Omit the name with zonesub. Other match types require a name."
       mode
-      [ "identity", Escaped
+      [ "identity", Matches.astring
       ; "match", Enum matches
-      ; "name", optional ~prefix:" " Escaped
+      ; "name", optional ~prefix:" " Matches.astring
       ; ( "types"
         , optional
             ~prefix:" "
@@ -235,7 +235,7 @@ let maps source ~parser scopes =
         "BIND reads each file at this point. Earlier directory settings affect relative \
          paths."
       "include"
-      [ "value", Escaped ]
+      [ "value", Matches.quoted ]
       [ Literal "include "; Argument "value"; Literal ";" ]
   in
   let add s = { s with forms = s.forms @ [ include_file ] } in
