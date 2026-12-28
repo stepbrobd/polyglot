@@ -28,16 +28,35 @@ let read_types source =
     Polyglot_c.active ~keep_literals:true ~path:names (Source.read source names)
   in
   let sets = {|\(\(t == (T_SET)\) \|\| \(t == (T_PREFIX_SET)\)\)\s*return "(set)";|} in
+  let table =
+    List.map (fun g -> get g 1) (matches {|\bf_type_str\[\] = \{([^{}]*)\};|} text)
+  in
   List.map
     (fun g -> get g 1, get g 2)
-    (matches {|^\s*\[(T_[A-Z0-9_]+)\]\s*=\s*"([^"]+)",|} text)
+    (matches {|^\s*\[(T_[A-Z0-9_]+)\]\s*=\s*"([^"]+)",|} (String.concat "" table))
   @ List.concat_map (fun g -> [ get g 1, get g 3; get g 2, get g 3 ]) (matches sets text)
 ;;
 
-(* only a single unconditional constant states a type *)
-let stated types pattern text =
-  match matches ("^(.*)" ^ pattern) text with
-  | [ g ] when get g 1 = "" -> List.assoc_opt (get g 2) types
+(* blank the contents of nested blocks in a function body and its preprocessor lines *)
+let outer body =
+  let depth = ref 0 in
+  let keep = function
+    | '{' ->
+      incr depth;
+      '{'
+    | '}' ->
+      decr depth;
+      '}'
+    | c -> if !depth > 1 then ' ' else c
+  in
+  Re.replace_string (Re.Perl.compile_pat ~opts:[ `Multiline ] {|^\s*#.*$|}) ~by:"" body
+  |> String.map keep
+;;
+
+(* one unconditional statement states a type if the body has no similar one *)
+let stated types ~similar statement body =
+  match matches similar body, matches ({|[;}]\s*|} ^ statement) (outer body) with
+  | [ _ ], [ g ] -> List.assoc_opt (get g 1) types
   | _ -> None
 ;;
 
@@ -52,15 +71,24 @@ let constructor types chunk =
     let parameter text =
       match List.map String.trim (String.split_on_char '*' text) with
       | [ "struct f_inst"; name ] ->
-        let operand = {|if \(|} ^ name ^ {|->type && \(|} ^ name ^ "->type != " in
-        stated types (operand ^ {|\(([^)]+)\)|}) body
+        let mismatch = name ^ {|->type != \(|} in
+        let promoted = {|f_const_promotion\(|} ^ name ^ {|, \([^()]+\)\)|} in
+        stated
+          types
+          ~similar:mismatch
+          (Printf.sprintf
+             {|if \(%s->type && \(%s([^()]+)\)\) && !%s\)\s*cf_error\(|}
+             name
+             mismatch
+             promoted)
+          body
       | _ -> None
     in
     let line = {|^\s*#line ([0-9]+) "|} ^ definitions ^ {|"$|} in
     Some
       ( get g 1
       , { args = List.tl (String.split_on_char ',' (get g 2)) |> List.map parameter
-        ; result = stated types "what->type = ([^;]+);" body
+        ; result = stated types ~similar:"what->type =" "what->type = ([^;]+);" body
         ; origin =
             List.nth_opt (matches line body) 0
             |> Option.map (fun g -> Schema.origin definitions (int_of_string (get g 1)))
@@ -71,16 +99,18 @@ let constructor types chunk =
 (* a registration has the types of the receiver and the arguments *)
 let registrations types constructors text =
   let pattern =
-    {|method->new_inst = f_new_method_(FI_[A-Za-z0-9_]+);\s*method->arg_num = ([1-9][0-9]*);\s*((method->args_type\[[0-9]+\] = T_[A-Z0-9_]+;\s*)*)f_register_method\((T_[A-Z0-9_]+), "(!for_next|[A-Za-z_][A-Za-z0-9_]*)", method\);|}
+    {|method->new_inst = f_new_method_(FI_[A-Za-z0-9_]+);\s*method->arg_num = ([1-9][0-9]*);\s*((method->[^;]*;\s*)*)f_register_method\((T_[A-Z0-9_]+), "(!for_next|[A-Za-z_][A-Za-z0-9_]*)", method\);|}
   in
   let read g =
     let name = get g 6 in
     let checks =
-      matches {|\[([0-9]+)\] = (T_[A-Z0-9_]+);|} (get g 3)
+      matches {|->args_type\[([0-9]+)\] = (T_[A-Z0-9_]+);|} (get g 3)
       |> List.map (fun g -> int_of_string (get g 1), get g 2)
     in
-    if List.assoc_opt 0 checks <> Some (get g 5)
+    let receiver = get g 5 in
+    if Option.value ~default:receiver (List.assoc_opt 0 checks) <> receiver
     then Source.fail "%s: unexpected receiver of %s" path name;
+    let checks = (0, receiver) :: checks in
     let arg i = Option.bind (List.assoc_opt i checks) (Fun.flip List.assoc_opt types) in
     let args = List.init (int_of_string (get g 2)) arg in
     let instruction = List.assoc_opt (get g 1) constructors in
@@ -135,6 +165,8 @@ let production t (build : Build.t) (grammar : Schema.grammar) (a : Grammar.alter
     {|^\$\$=f_new_inst\(FI_CONSTANT,\(structf_val\)\{\.type=(T_[A-Z0-9_]+),[^;]*\}\);$|}
   in
   match matches call code, matches constant code with
+  (* a midrule action can replace an operand *)
+  | _ when a.rule.midrules <> [] -> None
   | [ g ], _ ->
     Option.bind
       (List.assoc_opt (get g 1) t.constructors)

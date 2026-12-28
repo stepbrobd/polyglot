@@ -259,7 +259,7 @@ typesAfter() {
 }
 typesAfter filter/data.c '"enum roa"' '"roa state"' '[["any","prefix","int"],"roa state"]'
 typesAfter obj/filter/inst-gen.c 'what->type = T_ENUM_ROA;' 'what->type = rtc->type;' '[["any","prefix","int"],null]'
-typesAfter obj/filter/inst-gen.c 'what->type = T_ENUM_ROA;' 'what->type = T_ENUM_ASPA + 0;' '[["any","prefix","int"],null]'
+typesAfter obj/filter/inst-gen.c 'what->type = T_ENUM_ROA;' 'if (rtc) what->type = T_ENUM_ROA;' '[["any","prefix","int"],null]'
 rejectAction() {
   local files=("$1" obj/conf/cf-parse.y)
   local replacement=${4:-'unknown_assignment();'}

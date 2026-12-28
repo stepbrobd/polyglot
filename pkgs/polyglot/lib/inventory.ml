@@ -119,13 +119,6 @@ let file (path, hash) =
   entry ~kind:"source" ~scope:"files" path [ "sha256", `String hash ]
 ;;
 
-let rec group same = function
-  | [] -> []
-  | x :: xs ->
-    let near, rest = List.partition (same x) xs in
-    (x :: near) :: group same rest
-;;
-
 let grammar (g : Schema.grammar) =
   let branch lhs tag = lhs ^ " ->" ^ if tag = "" then "" else " " ^ tag in
   let token (name, k) =
@@ -149,22 +142,22 @@ let grammar (g : Schema.grammar) =
       branches
   in
   (* a method has one entry for all its receivers *)
-  let signature overloads =
-    let (s : Schema.signature) = List.hd overloads in
+  let overload (s : Schema.signature) =
+    Entries.add_to_list ("signature", s.symbol, branch s.symbol s.tag) s
+  in
+  let signature ((kind, scope, name), overloads) =
+    let types s = `Assoc (Schema_json.Encode.types s) in
     entry
-      ~kind:"signature"
-      ~scope:s.symbol
+      ~kind
+      ~scope
       ~origins:(List.map (fun (s : Schema.signature) -> s.origin) overloads)
-      (branch s.symbol s.tag)
-      [ "types", `List (List.map (fun s -> `Assoc (Schema_json.Encode.types s)) overloads)
-      ]
+      name
+      [ "types", `List (List.map types overloads) ]
   in
-  let same (a : Schema.signature) (b : Schema.signature) =
-    a.symbol = b.symbol && a.tag = b.tag
-  in
+  let signatures = List.fold_right overload g.signatures Entries.empty in
   List.map token g.tokens
   @ List.concat_map rule g.rules
-  @ List.map signature (group same g.signatures)
+  @ List.map signature (Entries.bindings signatures)
 ;;
 
 let of_schema schema =

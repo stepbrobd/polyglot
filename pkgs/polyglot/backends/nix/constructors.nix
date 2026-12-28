@@ -39,13 +39,7 @@ let
         let key = signature info; in
         if builtins.length labels.${key} == 1 && !(lib.hasPrefix "@" key) then key else "@${info.tag}";
     in
-    builtins.listToAttrs (map
-      (info: lib.nameValuePair (name info) ({
-        inherit (info) tag args;
-      } // lib.optionalAttrs (signatures ? ${symbol}.${info.tag}) {
-        signature = builtins.head signatures.${symbol}.${info.tag};
-      }))
-      records);
+    builtins.listToAttrs (map (info: lib.nameValuePair (name info) { inherit (info) tag args; }) records);
   rules = lib.mapAttrs choices grammar.rules;
   # check one edge at a time so building a chain does not re-render each prefix
   constructor = { tag, args, ... }:

@@ -104,7 +104,7 @@ let unfinished table =
 (* a signature has one type for each child of its production, or belongs to a spelling *)
 let check_signatures ~check tokens table signatures =
   let name (s : signature) =
-    s.symbol, s.tag, if Index.mem s.symbol table then [] else s.args
+    s.symbol, s.tag, if Index.mem s.symbol table then None else Some s
   in
   let named t = valid t && String.trim t <> "" && t <> "any" in
   List.iter

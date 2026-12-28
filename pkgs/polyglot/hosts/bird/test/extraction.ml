@@ -587,7 +587,7 @@ let signatures () =
   let checked i name =
     Printf.sprintf
       "if (f%d->type && (f%d->type != (T_%s)) && !f_const_promotion(f%d, (T_%s)))\n\
-      \  error();\n"
+      \  cf_error(\"\");\n"
       i
       i
       name
@@ -604,6 +604,7 @@ let signatures () =
         ^ String.concat "" parameters
       ; ")"
       ; "{ // what->type = T_NONE;"
+      ; "  struct f_inst *what = fi_new(fi_code);"
       ; "  #define whati (&(what->i_" ^ name ^ "))"
       ; "  #line 7 \"filter/f-inst.c\""
       ; body
@@ -641,7 +642,10 @@ let signatures () =
     |> String.concat "\n"
   in
   let names =
-    {|const char *f_type_str[] = {
+    {|const char *f_type_short[] = {
+  [T_INT] = "i",
+};
+const char *f_type_str[] = {
   [T_INT] = "int",
   /* [T_BOOL] = "wrong", */
   [T_BOOL] = "bool",
@@ -704,10 +708,34 @@ let signatures () =
   let without =
     List.filter (fun line -> not (String.starts_with ~prefix:"FI_len" line))
   in
+  List.iter
+    (fun length ->
+       check
+         "conditional result"
+         ([ mask; "FI_len(prefix) - filter/f-inst.c:7" ] @ productions)
+         (show (table ~length ())))
+    [ "T_INT; if (f1) what->type = T_BOOL"; "T_INT; }\nelse what->type = T_BOOL" ];
+  let net = checked 1 "NET" in
+  let conditional by =
+    check
+      "conditional operand"
+      ([ mask; "FI_len(prefix) int filter/f-inst.c:7" ]
+       @ ("CHECK NAME expr expr(any, int, any) - filter/f-inst.c:7" :: List.tl productions)
+      )
+      (show (changed net by))
+  in
+  let either = "(f1->type != (T_NET)) && (f1->type != (T_INT))" in
+  List.iter
+    conditional
+    [ "if (rtc)\n" ^ net
+    ; "if (rtc) { log();\n" ^ net ^ "}\n"
+    ; Re.replace_string (Re.compile (Re.str "(f1->type != (T_NET))")) ~by:either net
+    ; Re.replace_string (Re.compile (Re.str "cf_error")) ~by:"cf_warn" net
+    ];
   check
-    "conditional result"
-    ([ mask; "FI_len(prefix) - filter/f-inst.c:7" ] @ productions)
-    (show (table ~length:"T_INT; if (f1) what->type = T_BOOL" ()));
+    "unconditional block"
+    (show (table ()))
+    (show (changed "what->type = T_INT;" "do { log(); } while (0);\nwhat->type = T_INT;"));
   check
     "unknown instruction"
     (without (show (table ())))
@@ -721,6 +749,11 @@ let signatures () =
     ([ "FI_len" ], [ "FI_mask" ])
     (Instructions.spellings (read (table ())));
   let rejected word text = rejects [ word ] (fun () -> read text) in
+  check
+    "another field of a method"
+    (show (table ()))
+    (show
+       (changed "method->arg_num = 1;" "method->arg_num = 1;\nmethod->flags[1] = T_INT;"));
   rejected "unexpected receiver" (changed "args_type[0] = T_NET" "args_type[0] = T_INT");
   rejected "unrecognized method registration" (changed "arg_num = 2" "arg_num = count");
   (* a merged section could give a type to the wrong instruction *)

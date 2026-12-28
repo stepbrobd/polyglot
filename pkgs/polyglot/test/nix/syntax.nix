@@ -115,8 +115,8 @@ let
 in
 assert (builtins.fromJSON (builtins.toJSON api.syntax.rules)) == api.syntax.rules;
 assert api.syntax.rules.conf."let" == { inherit tag; args = [ "NAME" "mode" ]; };
-assert typed.rules.conf.conf == { tag = "pair"; args = [ "conf" "conf" ]; signature.args = [ "int" "any" ]; };
-assert typed.rules.conf."let" == api.syntax.rules.conf."let" && api.syntax.signatures == { };
+assert typed.rules == api.syntax.rules && api.syntax.signatures == { };
+assert typed.signatures.conf.pair == [{ args = [ "int" "any" ]; }];
 assert typed.signatures.MODE.on == [{ args = [ "any" ]; result = "bool"; } { args = [ "int" ]; }];
 assert typed.build.conf.conf first second == nested;
 assert build.conf."let" "x" build.mode.empty == first;
