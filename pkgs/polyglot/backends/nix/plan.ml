@@ -173,15 +173,9 @@ let make ?resolver schema =
       let plan =
         Fields.add id { field with paths = public @ field.paths; service_paths } plan
       in
-      let payload =
-        match owner, f.identity, f.cardinality with
-        | Some _, _, _ -> parent
-        | None, Some _, _ -> path @ [ "<name>" ]
-        | None, None, Many -> path @ [ "*" ]
-        | None, None, Optional -> path
-      in
-      let rec child plan = function
-        | arg, (Optional_arg { item; _ } | Or_token { item; _ }) -> child plan (arg, item)
+      let rec child path payload plan = function
+        | arg, (Optional_arg { item; _ } | Or_token { item; _ }) ->
+          child path payload plan (arg, item)
         | arg, Block id ->
           let nested = scope schema id in
           let prefix =
@@ -227,7 +221,18 @@ let make ?resolver schema =
             walk ?owner ancestors plan prefix exposed nested)
         | _ -> plan
       in
-      List.fold_left child plan f.args
+      let descend path plan =
+        (* each ordered write already names one payload within the sequence *)
+        let payload =
+          match owner, f.identity, f.cardinality with
+          | Some _, _, _ -> parent
+          | None, Some _, _ -> path @ [ "<name>" ]
+          | None, None, Many when field.sequence = None -> path @ [ "*" ]
+          | _ -> path
+        in
+        List.fold_left (child path payload) plan f.args
+      in
+      List.fold_right descend public plan
     in
     List.fold_left visit plan s.forms
   in

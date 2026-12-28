@@ -242,6 +242,34 @@ let mixed () =
   assert (choice.inline = None && choice.paths = [ [ "limit"; "value" ] ])
 ;;
 
+let ordered_payload () =
+  let choice name = form ~origins name [ "value", Word ] [ Argument "value" ] in
+  let port =
+    form
+      ~origins
+      ~cardinality:Many
+      ~assigns:"local_port"
+      "local-port"
+      [ "value", Variant "port" ]
+      [ Argument "value" ]
+  in
+  let plan =
+    schema
+      "bird"
+      "bgp"
+      [ { id = "bgp"; forms = [ port ] }
+      ; { id = "port"; forms = [ choice "decimal"; choice "service" ] }
+      ]
+    |> Polyglot_nix.Plan.make
+    |> ok
+  in
+  let choice = Polyglot_nix.Plan.find plan "port.service" in
+  Alcotest.(check (list (list string)))
+    "one payload per placement"
+    [ [ "local"; "port"; "service" ]; [ "updates"; "*"; "local-port"; "service" ] ]
+    choice.paths
+;;
+
 let collision () =
   let setting name = form ~origins name [ "value", Word ] [ Argument "value" ] in
   let forms = [ setting "local"; setting "local-as" ] in
@@ -262,6 +290,7 @@ let () =
         ; Alcotest.test_case "BIND scopes and ownership" `Quick bind
         ; Alcotest.test_case "missing BIRD declarations" `Quick missing
         ; Alcotest.test_case "projection change" `Quick alternatives
+        ; Alcotest.test_case "ordered payload paths" `Quick ordered_payload
         ; Alcotest.test_case "prefix collision" `Quick collision
         ] )
     ]
