@@ -120,6 +120,9 @@ substituteInPlace proto/bgp/bgp.h --replace-fail 'uint send_hold_time;' 'int sen
 rejectReplacement proto/bgp/attrs.c 'allow_local_as + 1' 'allow_local_as + 2' \
   "proto/bgp/attrs.c section int num = p->cf->allow_local_as"
 
+rejectReplacement proto/bgp/config.Y 'bgp_proto:' 'previous_bgp_proto:' \
+  "does not match the assembled bgp_proto ->"
+
 # a new production acquires a field and documentation without a recipe case
 files=(proto/bgp/config.Y obj/conf/cf-parse.y)
 passive="bgp_proto PASSIVE bool ';' { BGP_CFG->passive = \$3; }"

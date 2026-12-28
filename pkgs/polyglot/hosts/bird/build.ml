@@ -61,7 +61,8 @@ let originals ~required dir source rules =
     else Some (path, Array.of_list (lines (Source.read source path)))
   in
   rules
-  |> List.map (fun ((r : Grammar.rule), _) -> r.origin.path)
+  |> List.concat_map (fun ((r : Grammar.rule), _) ->
+    [ (fst r.heading).path; r.origin.path ])
   |> List.sort_uniq String.compare
   |> List.filter_map read
 ;;
@@ -90,27 +91,37 @@ let keyword build token =
   spelling, origin
 ;;
 
-let matches_source sources (rule : Grammar.rule) =
-  let { Schema.path; line; last } = rule.origin in
-  match List.assoc_opt path sources with
-  | Some file when line > 0 && line <= last && last <= Array.length file ->
-    let lines = Array.sub file (line - 1) (last - line + 1) in
-    rule.lines = String.concat "\n" (Array.to_list lines)
-  | _ -> false
+let mismatch sources (rule : Grammar.rule) =
+  let matches ({ Schema.path; line; last } : Schema.origin) text =
+    match List.assoc_opt path sources with
+    | Some file when line > 0 && line <= last && last <= Array.length file ->
+      let lines = Array.sub file (line - 1) (last - line + 1) in
+      text = String.concat "\n" (Array.to_list lines)
+    | _ -> false
+  in
+  let heading, text = rule.heading in
+  if not (matches heading text)
+  then Some heading
+  else if not (matches rule.origin rule.lines)
+  then Some rule.origin
+  else None
 ;;
 
 (* m4 can emit new productions under a line directive from an unrelated file *)
 let production_origin sources (rule : Grammar.rule) =
-  if matches_source sources rule then rule.origin else rule.physical
+  match mismatch sources rule with
+  | None -> rule.origin
+  | Some _ -> rule.physical
 ;;
 
 let verify_source sources (rule : Grammar.rule) expectation =
-  if not (matches_source sources rule)
-  then
+  match mismatch sources rule with
+  | None -> ()
+  | Some at ->
     Source.fail
       "%s:%d does not match the assembled %s%s"
-      rule.origin.path
-      rule.origin.line
+      at.path
+      at.line
       (Grammar.describe rule)
       expectation
 ;;

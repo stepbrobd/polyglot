@@ -273,6 +273,10 @@ let keywords () =
     [ "proto/bgp/config.Y", 1; "fixture.y", 4 ]
     (List.map (fun (o : Schema.origin) -> o.path, o.line) locations);
   rejects [ "does not match" ] (fun () -> Build.rule build "extra" "HOLD");
+  let stale =
+    fixture ~original:"previous:\n   NUM\n | IDENT;" "expr:\n   NUM\n | IDENT;"
+  in
+  rejects [ "config.Y:1"; "expr -> IDENT" ] (fun () -> Build.rule stale "expr" "IDENT");
   let same_line = fixture "symbol: CF_SYM_UNDEFINED | CF_SYM_KNOWN | KEYWORD ;" in
   let first = Build.rule same_line "symbol" "CF_SYM_UNDEFINED" in
   let selected = Schema.form ~origins:[ first ] "symbol" [] [ Literal "x" ] in

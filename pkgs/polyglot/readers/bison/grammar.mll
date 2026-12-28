@@ -16,6 +16,7 @@ type region = Prologue | Braces of int
 
 type rule =
   { lhs : string
+  ; heading : Schema.origin * string
   ; rhs : string list
   ; precedence : string option
   ; midrules : string list
@@ -165,14 +166,15 @@ let read ?(require_epilogue = false) ~filename text =
       if c = '\n' then Hashtbl.add lines (i + 1) (1 + Hashtbl.length lines)) text;
     fun p -> Hashtbl.find lines p.pos_bol
   in
-  let finish lhs first last parts precedence =
+  let span first last =
+    let stop = Option.value (String.index_from_opt text last.pos_bol '\n') ~default:(String.length text) in
+    String.sub text first.pos_bol (stop - first.pos_bol)
+  in
+  let finish (lhs, heading) first last parts precedence =
     let column = first.pos_cnum - first.pos_bol + 1 in
     let origin = Schema.origin ~column first.pos_fname first.pos_lnum ~last:last.pos_lnum in
     let physical = Schema.origin ~column filename (physical_line first) ~last:(physical_line last) in
-    let lines =
-      let stop = Option.value (String.index_from_opt text last.pos_bol '\n') ~default:(String.length text) in
-      String.sub text first.pos_bol (stop - first.pos_bol)
-    in
+    let lines = span first last in
     let action, parts =
       match parts with
       | [Empty; Action a] -> Some a, []
@@ -187,32 +189,37 @@ let read ?(require_epilogue = false) ~filename text =
         | _ -> fail lexbuf "unexpected %empty in a nonempty rule") parts
     in
     let midrules = List.rev parts |> List.filter_map (function Action a -> Some a | _ -> None) in
-    { lhs; rhs; precedence = Option.map canonical precedence; midrules; action; origin; physical; lines }
+    { lhs; heading; rhs; precedence = Option.map canonical precedence; midrules; action; origin; physical; lines }
   in
-  let rec loop acc lhs start last parts prec =
+  let rec loop acc head start last parts prec =
     let token = next text lexbuf in
     let here = lexeme_start_p lexbuf in
     let first = Option.value start ~default:here in
     match token with
-    | (Symbol _ | Action _ | Empty | Prec _ | Bar) when lhs = "" ->
+    | (Symbol _ | Action _ | Empty | Prec _ | Bar) when head = None ->
       fail lexbuf "expected a production"
     | Symbol _ | Action _ | Empty ->
-      loop acc lhs (Some first) (lexeme_end_p lexbuf) (token :: parts) prec
-    | Prec p -> loop acc lhs (Some first) (lexeme_end_p lexbuf) parts (Some p)
+      loop acc head (Some first) (lexeme_end_p lexbuf) (token :: parts) prec
+    | Prec p -> loop acc head (Some first) (lexeme_end_p lexbuf) parts (Some p)
     | Head _ | Stop | Bar | End ->
       let acc =
-        if lhs = "" then acc
-        else
-          let first = Option.value start ~default:last in
-          finish lhs first last parts prec :: acc
+        match head with
+        | None -> acc
+        | Some label -> finish label (Option.value start ~default:last) last parts prec :: acc
       in
       match token with
       | End -> List.rev acc
       | _ ->
-        let lhs = match token with Head h -> h | Bar -> lhs | _ -> "" in
-        loop acc lhs None here [] None
+        let head = match token with
+          | Head name ->
+            let at = Schema.origin here.pos_fname here.pos_lnum in
+            Some (name, (at, span here here))
+          | Bar -> head
+          | _ -> None
+        in
+        loop acc head None here [] None
   in
-  let rules = loop [] "" None lexbuf.lex_curr_p [] None in
+  let rules = loop [] None None lexbuf.lex_curr_p [] None in
   if require_epilogue && lexeme lexbuf = "" then fail lexbuf "missing epilogue delimiter";
   let stop = lexeme_end lexbuf in
   let epilogue = String.sub text stop (String.length text - stop) in

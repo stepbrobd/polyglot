@@ -2,6 +2,7 @@
 
 type rule =
   { lhs : string
+  ; heading : Polyglot.Schema.origin * string
   ; rhs : string list
   ; precedence : string option
   ; midrules : string list
