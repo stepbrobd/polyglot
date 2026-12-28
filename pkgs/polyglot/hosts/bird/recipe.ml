@@ -48,7 +48,7 @@ let project source build docs (evidence : Evidence.t) =
   let program = program max_length in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
-  let number = [ Build.plain build "expr" "NUM"; evidence.number ] in
+  let integer = Scalars.integer_expression build evidence in
   let address = evidence.address in
   let make ?identity ?cardinality ?review name anchor tokens origins args body =
     let words, spellings = List.split (List.map keyword tokens) in
@@ -70,9 +70,10 @@ let project source build docs (evidence : Evidence.t) =
   let bgp = bgp build in
   ignore (bgp "HOLD TIME expr");
   ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
-  let scalars = Scalars.derive source build evidence docs in
+  let scalars = Scalars.derive source build evidence docs ~integer in
   let flags = Scalars.flags build evidence docs scalars in
   let wait =
+    let bound, origins = integer Scalars.uint32 in
     make
       "error-wait-time"
       "bgp-error-wait-time"
@@ -80,11 +81,11 @@ let project source build docs (evidence : Evidence.t) =
       ~review:
         "The action assigns slot 5 to error_delay_time_min and slot 7 to \
          error_delay_time_max."
-      (error_wait_time build :: number)
-      [ "lower", uint32; "upper", uint32 ]
+      (error_wait_time build :: origins)
+      [ "lower", bound; "upper", bound ]
       [ Argument "lower"; Literal ", "; Argument "upper"; Literal ";" ]
   in
-  let session = Peer.derive source build evidence ~manual in
+  let session = Peer.derive source build evidence ~manual ~integer in
   let disabled =
     let spelling, word = keyword "DISABLED" in
     let kind, switches = Scalars.switch build in

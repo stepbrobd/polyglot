@@ -4,7 +4,7 @@
   "version": "3.4.1",
   "build": {
     "compiler": "2026.1227.0",
-    "recipe": 6,
+    "recipe": 7,
     "profile": "Tables, devices, BGP templates, peers, channels and straight-line integer functions and filters",
     "source_url": "https://gitlab.nic.cz/labs/bird/-/blob/v3.4.1"
   },
@@ -4087,13 +4087,15 @@
           "args": [
             {
               "name": "lower",
-              "kind": "integer",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
             },
             {
               "name": "upper",
-              "kind": "integer",
-              "ranges": [ [ 0, 4294967295 ] ]
+              "kind": "integer_expr",
+              "ranges": [ [ 0, 4294967295 ] ],
+              "max_length": 64
             }
           ],
           "emit": [
@@ -4124,6 +4126,26 @@
               "column": 4
             },
             { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+            {
+              "path": "conf/confbase.Y",
+              "line": 256,
+              "last": 256,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 241,
+              "last": 244,
+              "column": 4
+            },
+            {
+              "path": "conf/confbase.Y",
+              "line": 249,
+              "last": 249,
+              "column": 15
+            },
+            { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+            { "path": "conf/conf.h", "line": 218, "last": 218 },
             { "path": "obj/conf/keywords.h", "line": 264, "last": 264 },
             { "path": "obj/conf/keywords.h", "line": 562, "last": 562 },
             { "path": "obj/conf/keywords.h", "line": 586, "last": 586 },

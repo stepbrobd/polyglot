@@ -204,7 +204,10 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
       }
   in
   let manual = Manual.parse ~version:"test" "<label id=\"bgp\">\nBGP settings." in
-  let derive build = Scalars.derive (Source.create "fixture") build evidence manual in
+  let derive build =
+    let integer = Scalars.integer_expression build evidence in
+    Scalars.derive (Source.create "fixture") build evidence manual ~integer
+  in
   let f = Build.unique "new scalar" (derive build) in
   Alcotest.(check string) "lexer spelling" "new-switch" f.name;
   assert (f.emit = [ Literal "new switch "; Argument "value"; Literal ";" ]);

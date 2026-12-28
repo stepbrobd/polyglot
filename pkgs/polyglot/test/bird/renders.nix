@@ -24,7 +24,16 @@ let
   symbolic = n: evaluate root [
     { settings = base; }
     { settings.define.SESSION_HOLD = n; }
-    { settings.protocol.bgp.transit4 = session // { hold-time.symbol = "SESSION_HOLD"; }; }
+    { settings.define.RETRY_MAX = 90; }
+    {
+      settings.protocol.bgp.transit4 = session // {
+        hold-time.symbol = "SESSION_HOLD";
+        error-wait-time = {
+          lower.symbol = "SESSION_HOLD";
+          upper.symbol = "RETRY_MAX";
+        };
+      };
+    }
   ];
   invalid = exec: rejects (root.render { function.adjusted_med = adjusted_med // { inherit exec; }; });
   base = {
@@ -158,6 +167,8 @@ assert bgp.render { allow-local-as = 2147483646; } == "allow local as 2147483646
 assert rejects (bgp.render { send-hold-time = 2147483648; });
 assert rejects (bgp.render { allow-local-as = 2147483647; });
 assert rejects (peer (session // { hold-time.symbol = "MISSING"; }));
+assert rejects (peer (session // { error-wait-time = { lower.symbol = "MISSING"; upper = 90; }; }));
+assert rejects (peer (session // { error-wait-time = { lower = 30; upper.symbol = "MISSING"; }; }));
 assert rejects (bgp.render { hold-time = "SESSION_HOLD"; });
 assert rejects (bgp.render { hold-time.symbol = "invalid;"; });
 assert rejects (bgp.render { interface = "uplink\"; passive on;"; });

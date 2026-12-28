@@ -587,8 +587,16 @@ let () =
     (doc "root" [ router; device "links"; peer ~import:"none" session ])
     (lines
        [ header; links; block ~policy:"none" [ remote; "hold time 30;"; "passive on;" ] ]);
-  let define n = item "root.define" [ "name", `String "SESSION_HOLD"; "value", `Int n ] in
-  let reference = value "bgp.hold-time" (`Assoc [ "symbol", `String "SESSION_HOLD" ]) in
+  let bind name n = item "root.define" [ "name", `String name; "value", `Int n ] in
+  let define = bind "SESSION_HOLD" in
+  let symbol name = `Assoc [ "symbol", `String name ] in
+  let reference = value "bgp.hold-time" (symbol "SESSION_HOLD") in
+  let retry = bind "RETRY_MAX" 90 in
+  let wait =
+    item
+      "bgp.error-wait-time"
+      [ "lower", symbol "SESSION_HOLD"; "upper", symbol "RETRY_MAX" ]
+  in
   (* both spellings write connect_delay_time, so explicit order matters *)
   let delays =
     doc
@@ -606,6 +614,8 @@ let () =
     [ [ use ]
     ; [ use; definition ]
     ; [ define 2; use ]
+    ; [ definition; peer [ neighbor; wait ] ]
+    ; [ retry; peer [ neighbor; wait ] ]
     ; [ definition; definition; use ]
     ; [ device "SESSION_HOLD"; use ]
     ];
@@ -622,12 +632,19 @@ let () =
     [ "send-hold-time", 2147483647; "allow-local-as", 2147483646 ];
   check
     "symbolic"
-    (doc "root" [ router; definition; device "links"; peer [ neighbor; reference ] ])
+    (doc
+       "root"
+       [ router; retry; definition; device "links"; peer [ neighbor; reference; wait ] ])
     (lines
        [ header
+       ; "define RETRY_MAX = 90;"
        ; "define SESSION_HOLD = 30;"
        ; links
-       ; block [ remote; "hold time SESSION_HOLD;" ]
+       ; block
+           [ remote
+           ; "hold time SESSION_HOLD;"
+           ; "error wait time SESSION_HOLD, RETRY_MAX;"
+           ]
        ]);
   List.iter
     (fun s -> invalid (doc "bgp" [ value "bgp.interface" (`String s) ]))

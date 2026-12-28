@@ -14,7 +14,7 @@ let read ?major dir =
       ; version
       ; build =
           build
-            6
+            7
             ~source_url:("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
             ~profile:
               "Tables, devices, BGP templates, peers, channels and straight-line integer \

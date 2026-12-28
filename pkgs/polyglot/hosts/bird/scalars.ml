@@ -17,7 +17,7 @@ let definition build =
   | _ -> Source.fail "stale BIRD action for %s" (Grammar.describe rule)
 ;;
 
-let expression build (evidence : Evidence.t) =
+let expression_origins build (evidence : Evidence.t) =
   let rule = Build.rule build in
   [ Build.plain build "expr" "NUM"
   ; evidence.number
@@ -31,6 +31,12 @@ let expression build (evidence : Evidence.t) =
   ; Build.plain build "symbol_known" "CF_SYM_KNOWN"
   ]
   @ evidence.bounds
+;;
+
+let integer_expression build (evidence : Evidence.t) =
+  let origins = lazy (expression_origins build evidence) in
+  fun ranges ->
+    Integer_expr { ranges; max_length = evidence.max_length }, Lazy.force origins
 ;;
 
 let switch build =
@@ -206,8 +212,7 @@ let candidate build ((rule : Grammar.rule), active) =
   | _ -> None
 ;;
 
-let derive source build (evidence : Evidence.t) manual =
-  let reference = lazy (expression build evidence) in
+let derive source build (evidence : Evidence.t) manual ~integer =
   let boolean = lazy (switch build) in
   let field (rule, tokens, arg) =
     let words, spellings = List.split (List.map (Build.keyword build) tokens) in
@@ -243,9 +248,8 @@ let derive source build (evidence : Evidence.t) manual =
             "Use a decimal literal or a named integer constant. BIRD checks the peer \
              context."
         in
-        ( Integer_expr { ranges; max_length = evidence.max_length }
-        , origins @ Lazy.force reference
-        , review )
+        let kind, children = integer ranges in
+        kind, origins @ children, review
       | Address ->
         direct build rule tokens;
         ( Ip

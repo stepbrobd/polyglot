@@ -3,17 +3,15 @@ open Schema
 
 (* The local options are independent writes. The address and trailing options
    on a neighbor share one declaration, including address-free overrides. *)
-let derive source build (evidence : Evidence.t) ~manual =
+let derive source build (evidence : Evidence.t) ~manual ~integer =
   let rule = Build.rule build in
   let keyword = Build.keyword build in
   let statement tail = "bgp_proto " ^ tail ^ " ';'" in
   let addresses =
     rule "ipa_scope" "" ~action:"$$ = NULL;" :: Evidence.addresses build evidence
   in
-  let integer ranges = Integer_expr { ranges; max_length = evidence.max_length } in
-  let numbers = Scalars.expression build evidence in
-  let port = integer [ 1L, 65535L ] in
-  let asn = integer Scalars.uint32 in
+  let port, numbers = integer [ 1L, 65535L ] in
+  let asn, _ = integer Scalars.uint32 in
   let options lhs side =
     let prefix = "BGP_CFG->" ^ side ^ "_" in
     let field token action =
