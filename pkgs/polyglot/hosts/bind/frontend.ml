@@ -122,10 +122,11 @@ let read ~descriptors root =
         Schema.{ s with forms = s.forms @ available }, List.map omit blocked @ excluded
       | _ -> Recipe.project ~docs ~ports scope (rows scope)
     in
+    let choices = Fields.text_scopes (List.concat_map rows scopes) in
     let scopes, excluded = List.split (List.map project scopes) in
     let scopes = List.map (Port.header_limits source) scopes in
     let scopes =
-      scopes @ Matches.scopes ~docs ~parser @ Fields.scopes ~docs ~parser ~named
+      scopes @ Matches.scopes ~docs ~parser @ Fields.scopes ~docs ~parser ~named @ choices
     in
     let excluded = hidden @ List.concat excluded in
     ( Schema.
@@ -133,7 +134,7 @@ let read ~descriptors root =
         ; version
         ; build =
             build
-              4
+              5
               ~source_url:("https://github.com/isc-projects/bind9/blob/v" ^ version)
               ~profile:"Configured BIND maps, address match lists, views and zone kinds"
         ; files = ("descriptors.json", Source.digest bytes) :: Source.files source

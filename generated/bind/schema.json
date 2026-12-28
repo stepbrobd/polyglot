@@ -4,7 +4,7 @@
   "version": "9.20.32",
   "build": {
     "compiler": "2026.1227.0",
-    "recipe": 4,
+    "recipe": 5,
     "profile": "Configured BIND maps, address match lists, views and zone kinds",
     "source_url": "https://github.com/isc-projects/bind9/blob/v9.20.32"
   },
@@ -3966,6 +3966,58 @@
           ]
         },
         {
+          "name": "dnstap-identity",
+          "id": "options.dnstap-identity",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "variant",
+              "scope": "text.none.hostname"
+            }
+          ],
+          "emit": [ "dnstap-identity ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies an ``identity`` string to send in `dnstap` messages.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnstap-identity",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1325,
+              "last": 1327
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 137, "last": 137 }
+          ]
+        },
+        {
+          "name": "dnstap-version",
+          "id": "options.dnstap-version",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "variant", "scope": "text.none" }
+          ],
+          "emit": [ "dnstap-version ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies a `version` string to send in `dnstap` messages.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnstap-version",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1333,
+              "last": 1335
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 139, "last": 139 }
+          ]
+        },
+        {
           "name": "dual-stack-servers",
           "id": "options.dual-stack-servers",
           "identity": null,
@@ -4520,6 +4572,30 @@
           "review": "BIND checks the duration or TTL literal.",
           "origins": [
             { "path": "doc/misc/options", "line": 158, "last": 158 }
+          ]
+        },
+        {
+          "name": "hostname",
+          "id": "options.hostname",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "variant", "scope": "text.none" }
+          ],
+          "emit": [ "hostname ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the hostname of the server to return in response to a ``hostname.bind`` query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-hostname",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4844,
+              "last": 4846
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 161, "last": 161 }
           ]
         },
         {
@@ -6253,6 +6329,30 @@
           ]
         },
         {
+          "name": "pid-file",
+          "id": "options.pid-file",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "variant", "scope": "text.none" }
+          ],
+          "emit": [ "pid-file ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the pathname of the file where the server writes its process ID.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-pid-file",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1487,
+              "last": 1489
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 233, "last": 233 }
+          ]
+        },
+        {
           "name": "port",
           "id": "options.port",
           "identity": null,
@@ -6967,6 +7067,34 @@
           ]
         },
         {
+          "name": "server-id",
+          "id": "options.server-id",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "variant",
+              "scope": "text.none.hostname"
+            }
+          ],
+          "emit": [ "server-id ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the ID of the server to return in response to a ``ID.SERVER`` query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-server-id",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4856,
+              "last": 4858
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 278, "last": 278 }
+          ]
+        },
+        {
           "name": "servfail-ttl",
           "id": "options.servfail-ttl",
           "identity": null,
@@ -7015,6 +7143,30 @@
           "review": null,
           "origins": [
             { "path": "doc/misc/options", "line": 280, "last": 280 }
+          ]
+        },
+        {
+          "name": "session-keyfile",
+          "id": "options.session-keyfile",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "variant", "scope": "text.none" }
+          ],
+          "emit": [ "session-keyfile ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the pathname of the file where a TSIG session key is written, when generated by `named` for use by ``nsupdate -l``.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-session-keyfile",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 1532,
+              "last": 1534
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 281, "last": 281 }
           ]
         },
         {
@@ -8084,6 +8236,30 @@
           ]
         },
         {
+          "name": "version",
+          "id": "options.version",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "variant", "scope": "text.none" }
+          ],
+          "emit": [ "version ", { "arg": "value" }, ";" ],
+          "docs": {
+            "text": "Specifies the version number of the server to return in response to a ``version.bind`` query.",
+            "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-version",
+            "relation": "direct",
+            "origin": {
+              "path": "doc/arm/reference.rst",
+              "line": 4832,
+              "last": 4834
+            }
+          },
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 330, "last": 330 }
+          ]
+        },
+        {
           "name": "zero-no-soa-ttl",
           "id": "options.zero-no-soa-ttl",
           "identity": null,
@@ -8870,6 +9046,98 @@
           "origins": [
             { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
             { "path": "lib/isccfg/parser.c", "line": 1284, "last": 1301 }
+          ]
+        }
+      ]
+    },
+    "text.none": {
+      "forms": [
+        {
+          "name": "text",
+          "id": "text.none.text",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "quoted",
+              "allow_backslash": false,
+              "nonempty": false
+            }
+          ],
+          "emit": [ { "arg": "value" } ],
+          "docs": null,
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 139, "last": 139 },
+            { "path": "doc/misc/options", "line": 161, "last": 161 },
+            { "path": "doc/misc/options", "line": 233, "last": 233 },
+            { "path": "doc/misc/options", "line": 281, "last": 281 },
+            { "path": "doc/misc/options", "line": 330, "last": 330 }
+          ]
+        },
+        {
+          "name": "keyword",
+          "id": "text.none.keyword",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            { "name": "value", "kind": "enum", "tokens": [ "none" ] }
+          ],
+          "emit": [ { "arg": "value" } ],
+          "docs": null,
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 139, "last": 139 },
+            { "path": "doc/misc/options", "line": 161, "last": 161 },
+            { "path": "doc/misc/options", "line": 233, "last": 233 },
+            { "path": "doc/misc/options", "line": 281, "last": 281 },
+            { "path": "doc/misc/options", "line": 330, "last": 330 }
+          ]
+        }
+      ]
+    },
+    "text.none.hostname": {
+      "forms": [
+        {
+          "name": "text",
+          "id": "text.none.hostname.text",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "quoted",
+              "allow_backslash": false,
+              "nonempty": false
+            }
+          ],
+          "emit": [ { "arg": "value" } ],
+          "docs": null,
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 137, "last": 137 },
+            { "path": "doc/misc/options", "line": 278, "last": 278 }
+          ]
+        },
+        {
+          "name": "keyword",
+          "id": "text.none.hostname.keyword",
+          "identity": null,
+          "cardinality": "optional",
+          "args": [
+            {
+              "name": "value",
+              "kind": "enum",
+              "tokens": [ "none", "hostname" ]
+            }
+          ],
+          "emit": [ { "arg": "value" } ],
+          "docs": null,
+          "review": null,
+          "origins": [
+            { "path": "doc/misc/options", "line": 137, "last": 137 },
+            { "path": "doc/misc/options", "line": 278, "last": 278 }
           ]
         }
       ]
@@ -20958,21 +21226,9 @@
     },
     {
       "scope": "options",
-      "name": "dnstap-identity",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 137, "last": 137 }
-    },
-    {
-      "scope": "options",
       "name": "dnstap-output",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 138, "last": 138 }
-    },
-    {
-      "scope": "options",
-      "name": "dnstap-version",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 139, "last": 139 }
     },
     {
       "scope": "options",
@@ -20991,12 +21247,6 @@
       "name": "heartbeat-interval",
       "reason": "deprecated",
       "origin": { "path": "doc/misc/options", "line": 160, "last": 160 }
-    },
-    {
-      "scope": "options",
-      "name": "hostname",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 161, "last": 161 }
     },
     {
       "scope": "options",
@@ -21060,12 +21310,6 @@
     },
     {
       "scope": "options",
-      "name": "pid-file",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 233, "last": 233 }
-    },
-    {
-      "scope": "options",
       "name": "response-policy",
       "reason": "unsupported syntax",
       "origin": { "path": "doc/misc/options", "line": 269, "last": 269 }
@@ -21075,18 +21319,6 @@
       "name": "rrset-order",
       "reason": "unsupported list element",
       "origin": { "path": "doc/misc/options", "line": 273, "last": 273 }
-    },
-    {
-      "scope": "options",
-      "name": "server-id",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 278, "last": 278 }
-    },
-    {
-      "scope": "options",
-      "name": "session-keyfile",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 281, "last": 281 }
     },
     {
       "scope": "options",
@@ -21141,12 +21373,6 @@
       "name": "use-v6-udp-ports",
       "reason": "deprecated",
       "origin": { "path": "doc/misc/options", "line": 327, "last": 327 }
-    },
-    {
-      "scope": "options",
-      "name": "version",
-      "reason": "unsupported alternative",
-      "origin": { "path": "doc/misc/options", "line": 330, "last": 330 }
     },
     {
       "scope": "view",

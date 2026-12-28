@@ -14,13 +14,18 @@ let
   };
   run = followUp: scope: fields:
     let
-      inherit (runtime { inherit lib schema scope; }) render;
+      inherit (runtime { inherit lib schema scope; }) eval;
       sample = field: value:
-        let result = builtins.tryEval (render { ${field} = value; }); in
+        let
+          settings.${field} = value;
+          output = eval [{ inherit settings; }];
+          result = builtins.tryEval output.text;
+        in
         {
           inherit scope field value followUp;
           rendered = if result.success then result.value else null;
-        };
+        } // lib.optionalAttrs (builtins.isAttrs value)
+          (assert output.declared == settings; { inherit (output) document; });
     in
     lib.concatLists (lib.mapAttrsToList (field: map (sample field)) fields);
 in

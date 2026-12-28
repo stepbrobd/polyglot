@@ -112,6 +112,8 @@ let native_clause scope field value =
     | `Int n -> string_of_int n
     | `String s when bgp && field <> "source-address" -> sprintf "%S" s
     | `String s -> s
+    | `Assoc [ ("keyword", `String s) ] -> s
+    | `Assoc [ ("text", `String s) ] -> sprintf "%S" s
     | _ -> failwith ("Unexpected argument for " ^ field)
   in
   sprintf "%s %s;" keyword argument
@@ -132,9 +134,14 @@ let check schema profile context sample =
     else bind scope field value
   in
   let id = scope ^ "." ^ field in
-  let args = `Assoc [ "value", value ] in
-  let item = `Assoc [ "form", `String id; "args", args ] in
-  let input = `Assoc [ "scope", `String scope; "items", `List [ item ] ] in
+  let input =
+    match member "document" sample with
+    | `Null ->
+      let args = `Assoc [ "value", value ] in
+      let item = `Assoc [ "form", `String id; "args", args ] in
+      `Assoc [ "scope", `String scope; "items", `List [ item ] ]
+    | document -> document
+  in
   let rendered =
     Document.decode schema input |> Result.map Polyglot_native.Render.document
   in
@@ -225,7 +232,7 @@ let () =
     "profile\tseries\tcontext\tfield\tclause\tconstruction\tnative\tdiagnostic";
   match profile with
   | "bind" ->
-    run "options" "options" 112 354 332 3;
+    run "options" "options" 119 379 357 3;
     run "zone.primary" "zone.primary" 29 86 80 2
   | "bird2" | "bird3" ->
     let fields, total = if profile = "bird2" then 65, 170 else 66, 174 in

@@ -13,6 +13,9 @@ let
   checkNames = entries: options [{ settings.check-names = entries; }];
   rejects = settings: !(builtins.tryEval (builtins.deepSeq (named settings) true)).success;
 in
+assert rejects { options.server-id = "hostname"; };
+assert rejects { options.hostname.keyword = "hostname"; };
+assert rejects { options.server-id = { text = "none"; keyword = "none"; }; };
 assert rejects { options.listen-on = [{ port = 65535; acl = [ ]; }]; };
 assert rejects { options.dual-stack-servers = { port = 65536; addresses = [ ]; }; };
 assert rejects { options.forwarders = { port = 70000; addresses = [ ]; }; };

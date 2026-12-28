@@ -6,6 +6,37 @@ let uint32 = Integer [ 0L, 4294967295L ]
 let port = Integer [ 0L, 65535L ]
 let wildcard item = Or_token { item; tokens = [ "*" ] }
 
+let text_keywords (row : Export.shape Export.row) (descriptor : Discovery.descriptor) =
+  match descriptor.codec, descriptor.flags, row.body with
+  | Other (_, syntax), [], [ Choices choices ] when syntax = row.syntax ->
+    let keyword s = word s && not (String.contains s '.') in
+    (match List.partition keyword choices with
+     | (_ :: _ as words), [ "<quoted_string>" ] -> Some words
+     | _ -> None)
+  | _ -> None
+;;
+
+let text_id words = String.concat "." ("text" :: words)
+
+let text_scopes rows =
+  let collect (row, desc) =
+    Option.map (fun words -> words, row.Export.origin) (text_keywords row desc)
+  in
+  let choices = List.filter_map collect rows in
+  let scope words =
+    let origins =
+      List.filter_map
+        (fun (keys, origin) -> if keys = words then Some origin else None)
+        choices
+    in
+    let tag name kind = form ~origins name [ "value", kind ] [ Argument "value" ] in
+    { id = text_id words
+    ; forms = [ tag "text" Matches.quoted; tag "keyword" (Enum words) ]
+    }
+  in
+  List.map fst choices |> List.sort_uniq compare |> List.map scope
+;;
+
 (* A printed alternation can supply keywords around one known scalar parser. *)
 let alternatives choices =
   let literal s = word s || s = "*" in

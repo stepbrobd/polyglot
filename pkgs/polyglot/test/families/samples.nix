@@ -3,6 +3,8 @@
 let
   booleans = fields: lib.genAttrs fields (_: [ true false ]);
   numbers = fields: lib.genAttrs fields (_: [ 30 3 1 0 ]);
+  textOr = words: fields: lib.genAttrs fields (_:
+    [{ text = "edge"; }] ++ lib.concatMap (word: [{ keyword = word; } { text = word; }]) words);
   bgp = booleans [
     "advertise-hostname"
     "allow-as-sets"
@@ -185,7 +187,13 @@ let
     "udp-send-buffer"
     "update-quota"
     "v6-bias"
-  ] // {
+  ] // textOr [ "none" ] [
+    "dnstap-version"
+    "hostname"
+    "pid-file"
+    "session-keyfile"
+    "version"
+  ] // textOr [ "none" "hostname" ] [ "dnstap-identity" "server-id" ] // {
     cookie-algorithm = [ "siphash24" ];
     fstrm-set-output-queue-model = [ "mpsc" "spsc" ];
     qname-minimization = [ "strict" "relaxed" "disabled" "off" ];

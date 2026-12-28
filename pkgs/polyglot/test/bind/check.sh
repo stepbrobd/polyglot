@@ -34,6 +34,21 @@ jq 'del(.clauses[] | select(.scope == "options" and .name == "recursion"))' \
   "$out/descriptors.json" > "$TMPDIR/dropped.json"
 expectFailure recursion polyglot inventory --host bind --source . --descriptors "$TMPDIR/dropped.json"
 
+cp doc/misc/options "$TMPDIR/options"
+sed '/^[[:space:]]*server-id /{p;s/server-id/future-id/;}' "$TMPDIR/options" > doc/misc/options
+jq '.clauses += [.clauses[] | select(.scope == "options" and .name == "server-id") | .name = "future-id"]' \
+  "$out/descriptors.json" > "$TMPDIR/future.json"
+polyglot inspect --host bind --source . --descriptors "$TMPDIR/future.json" > "$TMPDIR/extra.json"
+jq -e '
+  .trace["options.future-id"] as $new |
+  $new.args == .trace["options.server-id"].args and
+  $new.nixos.status == "generated" and
+  (.trace[$new.args[0].scope + ".keyword"].nixos.paths | any(.[-2] == "future-id"))
+' "$TMPDIR/extra.json"
+substituteInPlace doc/misc/options --replace-fail 'future-id ( <quoted_string> | none | hostname )' 'future-id ( <quoted_string> | none )'
+expectFailure 'options.future-id disagrees with configured syntax' polyglot inspect --host bind --source . --descriptors "$TMPDIR/future.json"
+mv "$TMPDIR/options" doc/misc/options
+
 # compare all direct names with the upstream converter, including exclusions
 compareNames() {
   python3 doc/misc/parsegrammar.py "doc/misc/$1" \
@@ -63,7 +78,7 @@ jq -e '
   .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
   $o.docs.anchor == $z.docs.anchor and $o.source != $z.source and
   ($o.args | length) == 2 and ($z.args | length) == 1 and
-  .coverage.options.direct == 188 and .coverage["zone.primary"].direct == 47 and
+  .coverage.options.direct == 195 and .coverage["zone.primary"].direct == 47 and
   .options["options.forward"].trace.nixos.status == "delegated" and
   .options["zone.primary.check-names"].trace.nixos.status == "generated" and
   (.options["zone.primary.file"].trace.nixos.paths | length) == 2 and

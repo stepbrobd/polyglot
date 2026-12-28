@@ -52,6 +52,7 @@ assert (get [ custom ]).configFile == custom.configFile;
 assert rejects (get [ common custom ]).configFile;
 assert rejects (get [ common handwritten ]).extraOptions;
 assert rejects (get [{ settings.options.forward = "first"; }]).extraOptions;
+assert rejects (get [{ settings.options.pid-file.keyword = "none"; }]).extraOptions;
 assert rejects (get [{ settings.options.blackhole = [ ]; }]).extraOptions;
 assert rejects (get [{ settings.options.allow-query-cache = [ ]; }]).extraOptions;
 assert rejects (get [{ settings.options.forwarders.addresses = [ ]; }]).extraOptions;

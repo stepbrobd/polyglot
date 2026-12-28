@@ -841,6 +841,18 @@
     "inline": "value",
     "delegated": null
   },
+  "options.dnstap-identity": {
+    "path": [ "dnstap-identity" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.dnstap-version": {
+    "path": [ "dnstap-version" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.dual-stack-servers": {
     "path": [ "dual-stack-servers" ],
     "key": null,
@@ -945,6 +957,12 @@
   },
   "options.fstrm-set-reopen-interval": {
     "path": [ "fstrm-set-reopen-interval" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.hostname": {
+    "path": [ "hostname" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1315,6 +1333,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.pid-file": {
+    "path": [ "pid-file" ],
+    "key": null,
+    "inline": "value",
+    "delegated": [ "services", "bind", "configFile" ]
+  },
   "options.port": {
     "path": [ "port" ],
     "key": null,
@@ -1561,6 +1585,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.server-id": {
+    "path": [ "server-id" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.servfail-ttl": {
     "path": [ "servfail-ttl" ],
     "key": null,
@@ -1569,6 +1599,12 @@
   },
   "options.session-keyalg": {
     "path": [ "session-keyalg" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "options.session-keyfile": {
+    "path": [ "session-keyfile" ],
     "key": null,
     "inline": "value",
     "delegated": null
@@ -1807,6 +1843,12 @@
     "inline": "value",
     "delegated": null
   },
+  "options.version": {
+    "path": [ "version" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
   "options.zero-no-soa-ttl": {
     "path": [ "zero-no-soa-ttl" ],
     "key": null,
@@ -1838,6 +1880,30 @@
     "delegated": null
   },
   "strings.text": {
+    "path": [ "text" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "text.none.hostname.keyword": {
+    "path": [ "keyword" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "text.none.hostname.text": {
+    "path": [ "text" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "text.none.keyword": {
+    "path": [ "keyword" ],
+    "key": null,
+    "inline": "value",
+    "delegated": null
+  },
+  "text.none.text": {
     "path": [ "text" ],
     "key": null,
     "inline": "value",
