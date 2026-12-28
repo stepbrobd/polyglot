@@ -72,7 +72,7 @@ let supports scopes =
   helper "parameter" [ parameter ] && helper "instruction" [ command; variable ]
 ;;
 
-let derive build (evidence : Evidence.t) ~manual ~root =
+let derive build (evidence : Evidence.t) (syntax : Functions.syntax) ~manual ~root =
   let rule = Build.rule build in
   let named kind origins =
     let identity, args, emit = layout kind in
@@ -103,46 +103,10 @@ let derive build (evidence : Evidence.t) ~manual ~root =
       emit
   in
   let define = named Define [ Scalars.definition build; rule "conf" "definition" ] in
-  let argument = rule "function_argsn" "function_argsn type symbol ';'" in
   let local = rule "function_vars" "function_vars type symbol ';'" in
-  let commands =
-    [ rule "cmds" ""
-    ; rule "cmds" "cmds_int"
-    ; rule "cmds_int" "cmd_prep"
-    ; rule "cmds_int" "cmds_int cmd_prep"
-    ; rule "cmd_prep" "cmd_var"
-    ]
-  in
-  let body =
-    [ rule "function_body" "function_vars '{' cmds '}'"; rule "function_vars" ""; local ]
-    @ commands
-  in
-  let fn =
-    named
-      Function
-      ([ rule
-           "function_def"
-           "FUNCTION symbol $@ function_args function_type $@ function_body"
-       ; rule "conf" "function_def"
-       ; rule "function_args" "'(' ')'"
-       ; rule "function_args" "'(' function_argsn type symbol ')'"
-       ; rule "function_argsn" ""
-       ; argument
-       ; rule "function_type" ""
-       ; rule "function_type" "IMP type"
-       ; Lexer.implication evidence.lexer
-       ]
-       @ body)
-  in
-  let filter =
-    named
-      Filter
-      ([ rule "filter_def" "FILTER symbol $@ filter_body"
-       ; rule "conf" "filter_def"
-       ; rule "filter_body" "function_body"
-       ]
-       @ body)
-  in
+  let body = syntax.body @ [ local ] @ syntax.commands in
+  let fn = named Function (syntax.fn @ body) in
+  let filter = named Filter (syntax.filter @ body) in
   let helper (name, (args, emit)) origins = form name ~origins args emit in
   let alternatives lhs forms =
     if List.compare_lengths (Build.branches build lhs) forms <> 0
@@ -155,12 +119,12 @@ let derive build (evidence : Evidence.t) ~manual ~root =
   , fn
   , filter
   , [ { id = "parameter"
-      ; forms = [ helper parameter ([ argument; local ] @ evidence.bounds) ]
+      ; forms = [ helper parameter ([ syntax.parameter; local ] @ evidence.bounds) ]
       }
     ; { id = "instruction"
       ; forms =
-          [ helper command (commands @ wrapper)
-          ; helper variable (commands @ wrapper @ vars @ evidence.bounds)
+          [ helper command (syntax.commands @ wrapper)
+          ; helper variable (syntax.commands @ wrapper @ vars @ evidence.bounds)
           ]
       }
     ] )

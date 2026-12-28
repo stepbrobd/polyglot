@@ -384,10 +384,10 @@ let project source build docs (evidence : Evidence.t) grammar =
       rules = grammar.rules @ table_rules @ common_rules @ bgp_rules @ List.concat extra
     }
   in
+  let syntax, functions, filters = Functions.read source build ~evidence ~manual in
   let constant, function_syntax, filter_syntax, helpers =
-    Declarations.derive build evidence ~manual ~root
+    Declarations.derive build evidence syntax ~manual ~root
   in
-  let functions, filters = Functions.read source build ~evidence ~manual in
   let definition name origins review fields header finish =
     form
       ~identity:"name"

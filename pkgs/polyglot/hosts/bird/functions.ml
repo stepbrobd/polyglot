@@ -76,6 +76,16 @@ let integer_constant build =
   ]
 ;;
 
+(* the two presentations share binders and command order. only grammar bodies
+   admit a preamble, an omitted result type or an empty command sequence *)
+type syntax =
+  { fn : Schema.origin list
+  ; filter : Schema.origin list
+  ; parameter : Schema.origin
+  ; body : Schema.origin list
+  ; commands : Schema.origin list
+  }
+
 let read source build ~(evidence : Evidence.t) ~manual =
   let symbol = filter_symbol build in
   let direct = symbol = "symbol_known" in
@@ -179,72 +189,81 @@ let read source build ~(evidence : Evidence.t) ~manual =
       ; rule "cmd" "lvalue '=' term ';'" ~action:"$$ = f_lval_setter(&$1, $3);"
       ]
   in
+  let body =
+    [ rule
+        "function_body"
+        "function_vars '{' cmds '}'"
+        ~action:"$$ = f_linearize($3, 0);\n     $$->vars = $1;"
+    ; rule "function_vars" "" ~action:"$$ = 0;"
+    ]
+  in
+  let commands =
+    [ rule "cmds" "cmds_int" ~action:"$$ = $1.begin;"
+    ; rule "cmds_int" "cmd_prep"
+    ; rule "cmds_int" "cmds_int cmd_prep"
+    ; rule "cmd_prep" "cmd_var"
+    ]
+  in
   let common =
     [ rule "symbol" "CF_SYM_UNDEFINED"
     ; word "INT"
     ; evidence.number
     ; snd evidence.lexer.punctuation
     ; rule "type" "INT" ~action:"$$ = T_INT;"
-    ; rule
-        "function_body"
-        "function_vars '{' cmds '}'"
-        ~action:"$$ = f_linearize($3, 0);\n     $$->vars = $1;"
-    ; rule "function_vars" "" ~action:"$$ = 0;"
-    ; rule "cmds" "cmds_int" ~action:"$$ = $1.begin;"
-    ; rule "cmds_int" "cmd_prep"
-    ; rule "cmds_int" "cmds_int cmd_prep"
-    ; rule "cmd_prep" "cmd_var"
-    ; parser
-        "cmd_prep: cmd_var {"
-        20
-        "b762dc4607ad95f8613bd5398480f9c688809dfe342670c10dbcc8fbb3fd9bfa"
-    ; rule "cmd_var" "var"
-    ; rule "cmd_var" "cmd"
-    ; rule
-        "var"
-        "type symbol ';'"
-        ~action:
-          {|struct symbol *sym = cf_define_symbol(new_config, $2, SYM_VARIABLE | $1, offset, f_new_var(sym_->scope));
+    ]
+    @ body
+    @ commands
+    @ [ parser
+          "cmd_prep: cmd_var {"
+          20
+          "b762dc4607ad95f8613bd5398480f9c688809dfe342670c10dbcc8fbb3fd9bfa"
+      ; rule "cmd_var" "var"
+      ; rule "cmd_var" "cmd"
+      ; rule
+          "var"
+          "type symbol ';'"
+          ~action:
+            {|struct symbol *sym = cf_define_symbol(new_config, $2, SYM_VARIABLE | $1, offset, f_new_var(sym_->scope));
      $$ = f_new_inst(FI_VAR_INIT0, sym);|}
-    ; instruction
-        "INST(FI_VAR_SET, 1, 0) {"
-        15
-        "b67d98f1c7cd55138ba98ed15f0005c7f890320ff7ccd99bb559e6d517bdb6a6"
-    ; rule "term" "'(' term ')'" ~action:"$$ = $2;"
-    ; rule "term" "term '+' term" ~action:"$$ = f_new_inst(FI_ADD, $1, $3);"
-    ; rule "term" "term '/' term" ~action:"$$ = f_new_inst(FI_DIVIDE, $1, $3);"
-    ; instruction
-        "INST(FI_ADD, 2, 1) {"
-        5
-        "89a8cada577deb6e6f8ec1aba44f823675b2e7fc31e5d143325e275aec967ebe"
-    ; instruction
-        "INST(FI_DIVIDE, 2, 1) {"
-        6
-        "c1df75286c946f60592c0735ad9665ba60857eff8594548155be4fef13767ccd"
-    ; rule "term" "function_call"
-    ; rule
-        "function_call"
-        (symbol ^ " '(' var_list ')'")
-        ~action:
-          {|if ($1->class != SYM_FUNCTION)
+      ; instruction
+          "INST(FI_VAR_SET, 1, 0) {"
+          15
+          "b67d98f1c7cd55138ba98ed15f0005c7f890320ff7ccd99bb559e6d517bdb6a6"
+      ; rule "term" "'(' term ')'" ~action:"$$ = $2;"
+      ; rule "term" "term '+' term" ~action:"$$ = f_new_inst(FI_ADD, $1, $3);"
+      ; rule "term" "term '/' term" ~action:"$$ = f_new_inst(FI_DIVIDE, $1, $3);"
+      ; instruction
+          "INST(FI_ADD, 2, 1) {"
+          5
+          "89a8cada577deb6e6f8ec1aba44f823675b2e7fc31e5d143325e275aec967ebe"
+      ; instruction
+          "INST(FI_DIVIDE, 2, 1) {"
+          6
+          "c1df75286c946f60592c0735ad9665ba60857eff8594548155be4fef13767ccd"
+      ; rule "term" "function_call"
+      ; rule
+          "function_call"
+          (symbol ^ " '(' var_list ')'")
+          ~action:
+            {|if ($1->class != SYM_FUNCTION)
        cf_error("You can't call something which is not a function. Really.");
 
      $$ = f_new_inst(FI_CALL, $3, $1);|}
-    ; rule "var_list" "var_list_r"
-    ; rule "var_list_r" ""
-    ; rule "var_list_r" "term"
-    ; rule "var_list_r" "var_list_r ',' term"
-    ; parser
-        "var_list_r:"
-        20
-        "b745df7f40c88511db774cf443401f02a1c4c32b647824c3e7329831481fe07d"
-    ; instruction
-        "INST(FI_CALL, 0, 1) {"
-        25
-        (if direct
-         then "3c4192e3c47a5994b3e898efc410d7d9b5834a12ba3ea9025a8c3e00e7ab58d2"
-         else "8ca6d112a3d99c6eea8ad10c99d281e62950c97618c3c9b36c8dd43208d5fc8d")
-    ]
+      ; rule "var_list" "var_list_r"
+      ; rule "var_list_r" ""
+      ; rule "var_list_r" "term"
+      ; rule "var_list_r" "var_list_r ',' term"
+      ; parser
+          "var_list_r:"
+          20
+          "b745df7f40c88511db774cf443401f02a1c4c32b647824c3e7329831481fe07d"
+      ; instruction
+          "INST(FI_CALL, 0, 1) {"
+          25
+          (if direct
+           then "3c4192e3c47a5994b3e898efc410d7d9b5834a12ba3ea9025a8c3e00e7ab58d2"
+           else "8ca6d112a3d99c6eea8ad10c99d281e62950c97618c3c9b36c8dd43208d5fc8d")
+      ]
     @ variables
     @ attributes
     @ integer_constant build
@@ -252,69 +271,94 @@ let read source build ~(evidence : Evidence.t) ~manual =
     @ evidence.word
     @ evidence.bounds
   in
-  let functions =
+  let function_header =
     [ rule
         "function_def"
         "FUNCTION symbol $@ function_args function_type $@ function_body"
     ; rule "conf" "function_def"
-    ; word "FUNCTION"
-    ; word "RETURN"
-    ; (match direct, initial with
-       | true, [] -> Source.fail "missing BIRD filter initialization"
-       | true, _ ->
-         parser
-           "function_def:"
-           30
-           "eca39da0673996edbcbc04227a620963b5b6f3e1ef40c2a77323baa1649dbf6e"
-       | false, [] ->
-         parser
-           "function_def:"
-           31
-           "136a1e25dc0b5ca1215e2aa581c48996bf5ae1504efe77d1288122b8f5440e6d"
-       | false, _ ->
-         parser
-           "function_def:"
-           32
-           "436426da49bc903f029e61f8560ce6dd4552a3bff292f6e64655d3e97ca39cbf")
-    ; rule "function_args" "'(' ')'"
+    ]
+  in
+  let filter_header =
+    [ rule "filter_def" "FILTER symbol $@ filter_body"; rule "conf" "filter_def" ]
+  in
+  let parameter = rule "function_argsn" "function_argsn type symbol ';'" in
+  let parameters =
+    [ rule "function_args" "'(' ')'"
     ; rule "function_args" "'(' function_argsn type symbol ')'"
     ; rule "function_argsn" ""
-    ; rule "function_argsn" "function_argsn type symbol ';'"
-    ; rule "function_type" "IMP type" ~action:"$$ = $2;"
+    ; parameter
+    ]
+  in
+  let returns =
+    [ rule "function_type" "IMP type" ~action:"$$ = $2;"
     ; Lexer.implication evidence.lexer
-    ; parser
-        "function_argsn:"
-        31
-        "2180e793f86a2dcf3dede1801e888757ddfe6cb1b872bc864bd0c4a5b3338b13"
-    ; rule "cmd" "RETURN term ';'"
-    ; parser
-        "| RETURN term ';' {"
-        16
-        "24954773d1b1a07a0c179df51c751238ed12a84320fa543aab4ebe86d0fcfbaa"
     ]
   in
+  let functions =
+    function_header
+    @ [ word "FUNCTION"
+      ; word "RETURN"
+      ; (match direct, initial with
+         | true, [] -> Source.fail "missing BIRD filter initialization"
+         | true, _ ->
+           parser
+             "function_def:"
+             30
+             "eca39da0673996edbcbc04227a620963b5b6f3e1ef40c2a77323baa1649dbf6e"
+         | false, [] ->
+           parser
+             "function_def:"
+             31
+             "136a1e25dc0b5ca1215e2aa581c48996bf5ae1504efe77d1288122b8f5440e6d"
+         | false, _ ->
+           parser
+             "function_def:"
+             32
+             "436426da49bc903f029e61f8560ce6dd4552a3bff292f6e64655d3e97ca39cbf")
+      ]
+    @ parameters
+    @ returns
+    @ [ parser
+          "function_argsn:"
+          31
+          "2180e793f86a2dcf3dede1801e888757ddfe6cb1b872bc864bd0c4a5b3338b13"
+      ; rule "cmd" "RETURN term ';'"
+      ; parser
+          "| RETURN term ';' {"
+          16
+          "24954773d1b1a07a0c179df51c751238ed12a84320fa543aab4ebe86d0fcfbaa"
+      ]
+  in
+  let filter_body = rule "filter_body" "function_body" in
   let filters =
-    [ rule "filter_def" "FILTER symbol $@ filter_body"
-    ; rule "conf" "filter_def"
-    ; word "FILTER"
-    ; word "ACCEPT"
-    ; word "REJECT"
-    ; (if direct
-       then
-         parser
-           "filter_def:"
-           13
-           "8ac916f755cd17396f305efcdd6443aead3d8752f440ffc9cb28502d28717655"
-       else
-         parser
-           "filter_def:"
-           15
-           "99c556586283aa0d659823c08c34e8b9ef6dabef4113e7a0eb6174e6e6f2c7ba")
-    ; rule "filter_body" "function_body"
-    ; rule "cmd" "break_command var_list_r ';'" ~action:"$$ = f_print($2, !!$2, $1);"
-    ; rule "break_command" "ACCEPT" ~action:"$$ = F_ACCEPT;"
-    ; rule "break_command" "REJECT" ~action:"$$ = F_REJECT;"
-    ]
+    filter_header
+    @ [ word "FILTER"
+      ; word "ACCEPT"
+      ; word "REJECT"
+      ; (if direct
+         then
+           parser
+             "filter_def:"
+             13
+             "8ac916f755cd17396f305efcdd6443aead3d8752f440ffc9cb28502d28717655"
+         else
+           parser
+             "filter_def:"
+             15
+             "99c556586283aa0d659823c08c34e8b9ef6dabef4113e7a0eb6174e6e6f2c7ba")
+      ; filter_body
+      ; rule "cmd" "break_command var_list_r ';'" ~action:"$$ = f_print($2, !!$2, $1);"
+      ; rule "break_command" "ACCEPT" ~action:"$$ = F_ACCEPT;"
+      ; rule "break_command" "REJECT" ~action:"$$ = F_REJECT;"
+      ]
   in
-  functions @ common, filters @ common
+  let syntax =
+    { fn = function_header @ parameters @ [ rule "function_type" "" ] @ returns
+    ; filter = filter_header @ [ filter_body ]
+    ; parameter
+    ; body
+    ; commands = rule "cmds" "" :: commands
+    }
+  in
+  syntax, functions @ common, filters @ common
 ;;
