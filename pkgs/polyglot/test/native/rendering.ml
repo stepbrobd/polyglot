@@ -58,6 +58,7 @@ let schema =
     ; field "word" Word
     ; field "label" (Escaped None)
     ; field "plugin" Braced
+    ; field "character" (Lexeme "[^a]")
     ; field "size" (Lexeme "[0-9]+[KMG]?")
     ; field "address" (Schema.address ~family:V4 ())
     ; field "peer" (Schema.address ())
@@ -290,6 +291,7 @@ let lexical () =
   check "label" "text \"value\"\n" "\"text \\\"value\\\"\n\"";
   check "label" {|\\|} {|"\\"|};
   check "plugin" {| x{body}\} |} {|{ x{body}\} }|};
+  check "character" "\n" "\n";
   check "size" "130M" "130M";
   let reject (name, value) =
     Alcotest.(check bool) name true (Result.is_error (print name value))
@@ -302,6 +304,7 @@ let lexical () =
     ; "plugin", {|\|}
     ; "plugin", "{"
     ; "size", "20M;"
+    ; "character", "a"
     ; "size", "ten"
     ]
 ;;

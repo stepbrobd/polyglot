@@ -49,6 +49,7 @@ let
       (form "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
     ];
     scopes.file = [
+      (scalar "character" "optional" { kind = "lexeme"; pattern = "[^a]"; })
       (scalar "size" "optional" { kind = "lexeme"; pattern = "[0-9]+[KMG]?"; })
       (scalar "label" "optional" { kind = "escaped"; })
       (scalar "plugin" "optional" { kind = "braced"; })
@@ -210,6 +211,7 @@ assert evaluate body [ ] == "";
 assert file.render { label = "text \"value\"\n"; } == "label \"text \\\"value\\\"\n\";";
 assert file.render { label = "\\\\"; } == "label \"\\\\\";";
 assert file.render { plugin = " x{body}\\} "; } == "plugin { x{body}\\} };";
+assert file.render { character = "\n"; } == "character \n;";
 assert file.render { size = "130M"; } == "size 130M;";
 assert lib.all (v: rejects (file.render v)) [
   { label = "\\"; }
@@ -218,6 +220,7 @@ assert lib.all (v: rejects (file.render v)) [
   { plugin = "\\"; }
   { plugin = "{"; }
   { size = "20M;"; }
+  { character = "a"; }
   { size = "ten"; }
 ];
 assert body.render null == "";

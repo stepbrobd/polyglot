@@ -1,12 +1,21 @@
 (* Patterns come from the compiler. Both printers use the common POSIX subset. *)
 let compile pattern =
   try
-    let re = Re.compile (Re.whole_string (Re.no_group (Re.Posix.re pattern))) in
+    (* Re.Posix excludes LF from negated classes even without REG_NEWLINE *)
+    let posix = Re.Posix.re pattern in
+    let expr =
+      if String.includes ~affix:"[^" pattern
+      then Re.Perl.re ~opts:[ `Dotall; `Dollar_endonly ] pattern
+      else posix
+    in
+    let re = Re.compile (Re.whole_string (Re.no_group expr)) in
     if Re.execp re "" then Source.fail "empty lexeme admitted by %S" pattern;
     fun s -> Re.execp re s
   with
-  | Re.Posix.Parse_error | Re.Posix.Not_supported ->
-    Source.fail "invalid lexeme pattern %S" pattern
+  | Re.Posix.Parse_error
+  | Re.Posix.Not_supported
+  | Re.Perl.Parse_error
+  | Re.Perl.Not_supported -> Source.fail "invalid lexeme pattern %S" pattern
 ;;
 
 (* Backslashes are preserved except for the one immediately escaping a quote.
