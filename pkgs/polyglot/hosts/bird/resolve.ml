@@ -110,11 +110,13 @@ let supported schema =
            @ [ Literal ";" ]
     | _ -> false
   in
-  let shared =
+  let derived start =
     match data.grammar with
     | None -> Fun.const false
-    | Some grammar -> Globals.compatible schema grammar Protocols.common
+    | Some grammar -> Globals.compatible schema grammar start
   in
+  let shared = derived Protocols.common
+  and own = derived "bgp_proto.item" in
   let accepts (scope : scope) =
     let find = find scope in
     let matches (name, (dest, kind)) =
@@ -129,7 +131,7 @@ let supported schema =
         List.mem_assoc f.name writes
       | Some _ ->
         (match input f with
-         | `Other -> shared f
+         | `Other -> shared f || own f
          | kind -> f.emit = spelling f.name kind)
       | None ->
         (match f.name, f.args with

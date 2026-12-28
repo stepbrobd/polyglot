@@ -73,205 +73,23 @@ let operands source build evidence ~integer ~table =
   | _ -> None
 ;;
 
-let assignment =
-  Re.Perl.compile_pat {|^BGP_CFG->[A-Za-z_][A-Za-z0-9_]*[ \t]*=[ \t]*\$([0-9]+);$|}
-;;
-
-let peer_store = Re.Perl.compile_pat {|BGP_CFG->([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[^=]|}
-
-(* Only read destinations after checking the whole action. *)
-let assigns (rule : Grammar.rule) =
-  match Re.all peer_store (Option.value ~default:"" rule.action) with
-  | [ group ] -> Re.Group.get group 1
-  | _ -> Source.fail "expected one BIRD assignment for %s" (Grammar.describe rule)
-;;
-
-let direct build (rule : Grammar.rule) slot =
-  Build.check build rule;
-  match Option.bind rule.action (Re.exec_opt assignment) with
-  | Some groups when Re.Group.get groups 1 = string_of_int slot -> ()
-  | _ ->
-    Source.fail
-      "stale BIRD action for %s, expected a direct assignment of $%d to a BGP_CFG field"
-      (Grammar.describe rule)
-      slot
-;;
-
-let quoted source build (evidence : Evidence.t) rule tokens slot =
-  let kind, origins = Limits.text source build evidence rule in
-  let review = "Use a single-line string without double quotes." in
-  match tokens with
-  | [ "DYNAMIC"; "NAME" ] ->
-    Build.check
-      build
-      rule
-      ~action:
-        {|if (strchr($4, '%')) cf_error("Forbidden character '%%' in dynamic name");
-     if (strlen($4) > (SYM_MAX_LEN - 16)) cf_error("Dynamic name too long");
-     BGP_CFG->dynamic_name = $4;|};
-    ( kind
-    , origins
-    , Printf.sprintf
-        "%s BIRD rejects %% and names longer than %d bytes."
-        review
-        (evidence.max_length - 16) )
-  | [ "INTERFACE" ] -> kind, origins, "A longer name would be truncated by BIRD."
-  | _ ->
-    direct build rule slot;
-    kind, origins, review
-;;
-
-type child =
-  | Switch
-  | Expr
-  | Address
-  | Text
-
-let directives build =
-  let bfd = List.mem "bfd" (Build.features build.Build.rules) in
-  Directive.derive build
-  |> List.filter (fun (d : Directive.t) ->
-    d.branch.rule.lhs = "bgp_proto"
-    && d.branch.rule.midrules = []
-    && (bfd || not (List.mem "BFD" d.tokens)))
-;;
-
-let candidate (d : Directive.t) =
-  match d.body with
-  | [ (slot, Child arg); (_, Punctuation ';') ] ->
-    let found child = Some (d, slot, child) in
-    (match arg with
-     | "bool" -> found Switch
-     | "expr" -> found Expr
-     | "ipa" -> found Address
-     | "text" -> found Text
-     | _ -> None)
-  | _ -> None
-;;
-
-let derive source build (evidence : Evidence.t) manual ~integer directives =
-  let boolean = lazy (switch build) in
-  let field ((d : Directive.t), slot, arg) =
-    let rule, tokens = d.branch.rule, d.tokens in
-    let words, spellings = List.split (List.map (Build.keyword build) tokens) in
-    let prefix = String.concat " " words in
-    let name = String.concat "-" words in
-    let docs = Manual.bgp manual prefix in
-    let kind, children, review =
-      match arg with
-      | Switch ->
-        (match tokens with
-         | [ "BFD" ] ->
-           Build.check
-             build
-             rule
-             ~action:"if ($3) init_bfd_opts(&BGP_CFG->bfd); else BGP_CFG->bfd = NULL;"
-         | _ -> direct build rule slot);
-        let kind, children = Lazy.force boolean in
-        kind, children, "Use an explicit switch. BIRD checks the peer context."
-      | Expr ->
-        Build.check build rule;
-        let review =
-          match tokens with
-          | [ "HOLD"; "TIME" ] ->
-            "Use zero or 3 through 65535, as a decimal literal or a named integer \
-             constant."
-          | [ "SEND"; "HOLD"; "TIME" ] ->
-            "Polyglot limits the value to 2147483647 because BIRD stores it in a signed \
-             int."
-          | [ "ALLOW"; "LOCAL"; "AS" ] ->
-            "Polyglot limits the value to 2147483646 because BIRD adds one to the signed \
-             int when checking the AS path."
-          | _ ->
-            "Use a decimal literal or a named integer constant. BIRD checks the peer \
-             context."
-        in
-        let kind, children = number build ~integer rule slot in
-        kind, children, review
-      | Address ->
-        direct build rule slot;
-        ( Schema.address ()
-        , Evidence.addresses build evidence
-        , "Use a literal IPv4 or IPv6 address. BIRD checks the peer context." )
-      | Text -> quoted source build evidence rule tokens slot
-    in
-    let review =
-      match rule.action with
-      | Some action when String.includes ~affix:"deprecated" action ->
-        "BIRD deprecates this spelling. " ^ review
-      | _ -> review
-    in
-    form
-      ~assigns:(assigns rule)
-      ~cardinality:Many
-      ~origins:((rule.origin :: children) @ spellings @ evidence.word)
-      ~docs
-      ~review
-      name
-      [ "value", kind ]
-      (Directive.pieces build d ~name:(fun _ _ -> "value"))
-  in
-  List.filter_map candidate directives |> List.map field
-;;
-
-(* An empty payload denotes a statement, as distinct from an absent option.
-   A keyword-only alternative may share the prefix of a numeric one. *)
-let flags build (evidence : Evidence.t) manual scalars directives =
-  let constant = Re.Perl.compile_pat {|^BGP_CFG->(\w+) = (-?[0-9]+|BGP_\w+);$|} in
-  let project (rule : Grammar.rule) tokens =
-    let words, spellings = List.split (List.map (Build.keyword build) tokens) in
-    let prefix = String.concat " " words in
-    let name = String.concat "-" words in
-    let name =
-      if List.exists (fun (f : form) -> f.name = name) scalars
-      then name ^ "-default"
-      else name
-    in
-    let assigns, review =
-      match tokens, Option.bind rule.action (Re.exec_opt constant) with
-      | [ "BFD"; "GRACEFUL" ], _ ->
-        Build.check
-          build
-          rule
-          ~action:"init_bfd_opts(&BGP_CFG->bfd); BGP_CFG->bfd->mode = BGP_BFD_GRACEFUL;";
-        "bfd", "Enable graceful BFD mode."
-      | _, Some groups ->
-        Build.check build rule;
-        let field = Re.Group.get groups 1
-        and value = Re.Group.get groups 2 in
-        field, Printf.sprintf "Assign %s to %s." value field
-      | _ -> Source.fail "unknown BIRD keyword action for %s" (Grammar.describe rule)
-    in
-    form
-      ~assigns
-      ~cardinality:Many
-      ~review
-      ~origins:((rule.origin :: spellings) @ evidence.word)
-      ~docs:(Manual.bgp manual prefix)
-      name
-      []
-      [ Literal (prefix ^ ";") ]
-  in
-  List.filter_map
-    (fun (d : Directive.t) ->
-       match d.body with
-       | [ (_, Punctuation ';') ] -> Some (project d.branch.rule d.tokens)
-       | _ -> None)
-    directives
-;;
-
-(* the first unconditional store identifies a shared destination, unless another
-   operand has its own *)
+(* the first unconditional store identifies a shared destination, unless another operand
+   has its own. Otherwise an action that names a single field writes it *)
 let destination =
   let store =
     Re.Perl.compile_pat {|^(?:if\([^;]*\)cf_error\([^;]*\);)*(\w+)->(\w+)=[^=;]+;(.*)$|}
   in
   let operand = Re.Perl.compile_pat {|->\w+=[^=;]*\$|} in
+  let named = Re.Perl.compile_pat {|([A-Z0-9_]+_CFG)->(\w+)|} in
+  let target m = Re.Group.get m 1, Re.Group.get m 2 in
   fun rule ->
-    match Re.exec_opt store (Build.code rule) with
-    | Some m when not (Re.execp operand (Re.Group.get m 3)) ->
-      Some (Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
-    | _ -> None
+    let code = Build.code rule in
+    match Re.exec_opt store code with
+    | Some m -> if Re.execp operand (Re.Group.get m 3) then None else Some (target m)
+    | None ->
+      (match Re.all named code |> List.map target |> List.sort_uniq compare with
+       | [ target ] -> Some target
+       | _ -> None)
 ;;
 
 let field build (evidence : Evidence.t) operand =
@@ -294,7 +112,7 @@ let field build (evidence : Evidence.t) operand =
         let review = Limits.description rule name in
         Some
           (form
-             ?assigns:(destination rule)
+             ?assigns:(Option.map snd (destination rule))
              ?review
              ~origins:(sources @ evidence.word)
              name

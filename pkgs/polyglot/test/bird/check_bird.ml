@@ -11,8 +11,8 @@ let hold time = value "bgp.hold-time" (`Int time)
 
 let timers passive =
   [ hold 30
-  ; value "bgp.passive" (`Bool passive)
   ; item "bgp.error-wait-time" [ "lower", `Int 5; "upper", `Int 60 ]
+  ; value "bgp.passive" (`Bool passive)
   ]
 ;;
 
@@ -845,7 +845,7 @@ let () =
     ; "error wait time RETRY_MIN 90;"
     ; "error wait time RETRY_MIN;"
     ];
-  let full = file [ remote; "hold time 30;"; "passive on;"; delay ] in
+  let full = file [ remote; "hold time 30;"; delay; "passive on;" ] in
   check "full" (root (neighbor :: timers true)) full;
   let session = [ neighbor; hold 30; value "bgp.passive" (`Bool true) ] in
   check
@@ -987,7 +987,7 @@ return (total_med / 2);
     ~wrap:enclose
     "disabled"
     (doc "bgp" (timers false))
-    (lines [ "hold time 30;"; "passive off;"; delay ]);
+    (lines [ "hold time 30;"; delay; "passive off;" ]);
   List.iter
     (fun (name, n) -> check ~wrap:enclose name (doc "bgp" [ hold n ]) (hold_line n))
     [ "zero", 0; "minimum", 3; "maximum", 65535 ];
@@ -1011,8 +1011,8 @@ return (total_med / 2);
     (fun changed ->
        native changed;
        if String.equal full changed then failwith ("Missed mutation\n" ^ changed))
-    [ file [ "neighbor 192.0.2.11 as 64514;"; "hold time 30;"; "passive on;"; delay ]
-    ; file [ remote; "hold time 30;"; "passive on;"; "error wait time 60, 5;" ]
+    [ file [ "neighbor 192.0.2.11 as 64514;"; "hold time 30;"; delay; "passive on;" ]
+    ; file [ remote; "hold time 30;"; "error wait time 60, 5;"; "passive on;" ]
     ];
   print_endline "BIRD passed peer, channel, program, ordering and mutation tests"
 ;;

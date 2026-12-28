@@ -190,17 +190,17 @@ let option manual lhs words =
 ;;
 
 (* one entry can describe several alternatives of a setting *)
-let rec shared manual words =
-  match entry ~whole:true manual manual.shared (String.concat " " words) with
+let rec setting ?whole manual labels words =
+  match entry ?whole manual labels (String.concat " " words) with
   | None when List.compare_length_with words 1 > 0 ->
-    shared manual (List.take (List.length words - 1) words)
+    setting ?whole manual labels (List.take (List.length words - 1) words)
   | doc -> doc
 ;;
 
+let shared manual = setting ~whole:true manual manual.shared
+
 let bgp manual words =
-  match entry manual manual.labels words with
-  | None when List.mem words [ "hold time"; "passive" ] ->
-    Source.fail "missing BIRD manual entry for %s" words
-  | None -> lookup manual "bgp"
+  match setting manual manual.labels words with
   | Some doc -> doc
+  | None -> lookup manual "bgp"
 ;;

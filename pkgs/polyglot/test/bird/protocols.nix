@@ -234,6 +234,15 @@ assert lib.all (v: rejects (root.render v)) [
       debug = "off";
       vrf-default = { };
     };
+    template.bgp.fabric = {
+      strict-bind = true;
+      interface-range.iface_patt_list = [{
+        iface_patt_node = [{
+          "iface_patt_node_init iface_negate iface_patt_node_body" = [ empty empty { TEXT = [ "\"eth*\"" ]; } ];
+        }];
+      }];
+      disable-after-cease."'{' bgp_cease_list '}'" = [{ bgp_cease_flag = [{ "PREFIX LIMIT HIT" = [ ]; }]; }];
+    };
   });
   copies = evaluate {
     template.static.base_routes.ipv4 = { };

@@ -10,30 +10,23 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
   let addresses =
     rule "ipa_scope" "" ~action:"$$ = NULL;" :: Evidence.addresses build evidence
   in
-  let options lhs side =
-    let prefix = "BGP_CFG->" ^ side ^ "_" in
-    let field token action =
-      let rule =
-        Build.find build lhs (lhs ^ " " ^ token ^ " expr") ~action:(prefix ^ action)
-      in
+  let options lhs =
+    let field token =
+      let rule = Build.find build lhs (lhs ^ " " ^ token ^ " expr") in
       let kind, origins = Scalars.number build ~integer rule 3 in
-      kind, rule.origin :: origins
+      (kind, Option.map snd (Scalars.destination rule)), rule.origin :: origins
     in
-    let port, a =
-      field
-        "PORT"
-        {|port = $3; if (($3<1) || ($3>65535)) cf_error("Invalid port number");|}
-    in
-    let asn, b = field "AS" "as = $3;" in
+    let port, a = field "PORT" in
+    let asn, b = field "AS" in
     port, asn, Build.plain build lhs "" :: (a @ b)
   in
   let local =
     let local, spelling = keyword "LOCAL" in
-    let port, asn, trailing = options "bgp_loc_opts" "local" in
+    let port, asn, trailing = options "bgp_loc_opts" in
     let fields = [ Build.plain build "bgp_proto" (statement "LOCAL bgp_loc_opts") ] in
-    let field name assigns kind body origins =
+    let field name (kind, assigns) body origins =
       form
-        ~assigns
+        ?assigns
         ~cardinality:Many
         ~origins:(origins @ trailing @ (spelling :: evidence.word))
         ~docs:(manual "bgp-local")
@@ -41,10 +34,9 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
         [ "value", kind ]
         [ Literal (local ^ body ^ " "); Argument "value"; Literal ";" ]
     in
-    let number token kind =
+    let number token write =
       let word, origin = keyword token in
-      let slot = String.lowercase_ascii token in
-      field slot ("local_" ^ slot) kind (" " ^ word) (origin :: fields)
+      field (String.lowercase_ascii token) write (" " ^ word) (origin :: fields)
     in
     let address =
       rule
@@ -54,14 +46,14 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
           {|BGP_CFG->local_ip = $3;
      if ($4) BGP_CFG->iface = $4;|}
     in
-    [ field "address" "local_ip" (Schema.address ()) "" (address :: addresses)
+    [ field "address" (Schema.address (), Some "local_ip") "" (address :: addresses)
     ; number "PORT" port
     ; number "AS" asn
     ]
   in
   let neighbor =
     let spelling, origin = keyword "NEIGHBOR" in
-    let port, asn, trailing = options "bgp_nbr_opts" "remote" in
+    let (port, _), (asn, _), trailing = options "bgp_nbr_opts" in
     let make token kind =
       let word, spelling = keyword token in
       ( (String.lowercase_ascii token, Schema.optional ~prefix:(" " ^ word ^ " ") kind)

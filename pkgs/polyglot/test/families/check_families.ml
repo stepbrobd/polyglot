@@ -27,6 +27,10 @@ let bird context clause =
   | "bfd on;", "internal" -> Reject "requires specified local address"
   | "enforce first as on;", "internal" -> Reject "Enforce first AS"
   | "require roles on;", _ -> Reject "Local role must be set"
+  | clause, "internal" when String.starts_with ~prefix:"local role " clause ->
+    Reject "Local role cannot be set on IBGP sessions"
+  | "authentication md5;", _ -> Reject "MD5"
+  | "authentication ao;", _ -> Reject "AO"
   | _ -> Accept
 ;;
 
@@ -110,7 +114,8 @@ let native_clause scope field value =
     | `Bool true -> if bgp then "on" else "yes"
     | `Bool false -> if bgp then "off" else "no"
     | `Int n -> string_of_int n
-    | `String s when bgp && field <> "source-address" -> sprintf "%S" s
+    | `String s when List.mem field [ "interface"; "dynamic-name"; "password" ] ->
+      sprintf "%S" s
     | `String s -> s
     | `Assoc [ ("keyword", `String s) ] -> s
     | `Assoc [ ("text", `String s) ] -> sprintf "%S" s
@@ -235,9 +240,9 @@ let () =
     run "options" "options" 119 379 357 3;
     run "zone.primary" "zone.primary" 29 86 80 2
   | "bird2" | "bird3" ->
-    let fields, total = if profile = "bird2" then 65, 170 else 66, 174 in
+    let fields, total = if profile = "bird2" then 68, 179 else 69, 183 in
     List.iter
       (fun (context, rejected) -> run context "bgp" fields total (total - rejected) 0)
-      [ "template", 4; "external", 12; "internal", 16 ]
+      [ "template", 4; "external", 14; "internal", 23 ]
   | _ -> failwith ("Unknown profile " ^ profile)
 ;;

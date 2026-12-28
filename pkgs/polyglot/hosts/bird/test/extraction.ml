@@ -191,85 +191,6 @@ let configured () =
   Alcotest.(check bool) "BGP unavailable" false (Build.has_bgp static_rules)
 ;;
 
-let wait first second =
-  Printf.sprintf
-    "bgp_proto: bgp_proto ERROR WAIT TIME expr ',' expr ';' { \
-     BGP_CFG->error_delay_time_min = $%d; BGP_CFG->error_delay_time_max = $%d; };"
-    first
-    second
-;;
-
-let assignment () =
-  let fixture ?original lines =
-    let keywords =
-      {|{ "error", ERROR },
-{ "wait", WAIT },
-{ "time", TIME },|}
-    in
-    let complete s = "expr: NUM;\n" ^ s in
-    fixture ~keywords ?original:(Option.map complete original) (complete lines)
-  in
-  let read build = Recipe.error_wait_time build (Scalars.directives build) in
-  let valid = wait 5 7 in
-  let swapped = wait 7 5 in
-  let d, lo, hi = read (fixture valid) in
-  Alcotest.(check (pair int int)) "retry bounds" (5, 7) (lo, hi);
-  assert (Directive.arguments d = [ 5, "expr"; 7, "expr" ]);
-  List.iter
-    (fun build -> rejects [ "bgp_proto"; "$5"; "$7" ] (fun () -> read build))
-    [ fixture ~original:swapped valid; fixture swapped; fixture ~original:valid swapped ];
-  rejects [ "ambiguous"; "bgp_proto" ] (fun () -> read (fixture (valid ^ "\n" ^ valid)))
-;;
-
-let directives () =
-  let keywords =
-    {|{ "multihop", HOPS },
-{ "new", FIRST },
-{ "interval", SECOND },|}
-  in
-  let lines =
-    {|expr: NUM;
-proto: %empty
- | proto HOPS ';'
- | proto HOPS expr ';'
- | proto FIRST SECOND expr ',' expr ';'
- ;|}
-  in
-  let inspect text = Directive.derive (fixture ~keywords text) in
-  let base = inspect lines in
-  let describe (field : Directive.t) = field.tokens, Directive.arguments field in
-  Alcotest.(check (list (pair (list string) (list (pair int string)))))
-    "overloaded directive and both expression slots"
-    [ [ "HOPS" ], []
-    ; [ "HOPS" ], [ 3, "expr" ]
-    ; [ "FIRST"; "SECOND" ], [ 4, "expr"; 6, "expr" ]
-    ]
-    (List.map describe base);
-  let pair = Build.unique "pair" (List.drop 2 base) in
-  assert (
-    pair.body
-    = [ 4, Child "expr"; 5, Punctuation ','; 6, Child "expr"; 7, Punctuation ';' ]);
-  let duplicate = inspect (lines ^ "\nproto: proto HOPS expr ';';") in
-  let repeated = Build.unique "duplicate" (List.drop 3 duplicate) in
-  Alcotest.(check string)
-    "same spelling with a distinct identity"
-    "proto -> proto HOPS expr ';' #2"
-    (Grammar.signature repeated.branch);
-  let added =
-    lines ^ "\nformula: NUM;\nproto: proto SECOND { start(); } formula ':' formula ';';"
-  in
-  let build = fixture ~keywords added in
-  let after = Directive.derive build in
-  let last = Build.unique "added field" (List.drop 3 after) in
-  assert (List.take 3 after = base);
-  assert (Directive.arguments last = [ 4, "formula"; 6, "formula" ]);
-  assert (
-    Directive.pieces build last ~name:(fun i _ -> string_of_int i)
-    = [ Literal "interval "; Argument "4"; Literal ": "; Argument "6"; Literal ";" ]);
-  let inactive = { build with rules = List.map (fun (r, _) -> r, false) build.rules } in
-  assert (Directive.derive inactive = [])
-;;
-
 let test_lexer =
   let at = Schema.origin "test" 1 in
   Evidence.
@@ -293,62 +214,87 @@ let test_lexer =
     }
 ;;
 
-let scalar () =
+(* peer settings use the rules of any other protocol *)
+let peer () =
   let keywords =
     {|{ "new", FIRST },
 { "switch", SECOND },
+{ "multihop", HOPS },
+{ "bfd", BFD },
+{ "error", ERROR },
+{ "wait", WAIT },
+{ "time", TIME },
 { "on", ON },
 { "off", OFF },|}
   in
-  let build =
-    fixture
-      ~keywords
-      {|bool: ON { $$ = 1; } | OFF { $$ = 0; };
-bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
- | bgp_proto FIRST SECOND expr ',' expr ';'
- | bgp_proto FIRST other bool ';'
+  let fields ?(first = 5) ?(keywords = keywords) () =
+    let build =
+      fixture
+        ~keywords
+        (Printf.sprintf
+           {|bool: ON { $$ = 1; } | OFF { $$ = 0; };
+expr: NUM;
+prepare: { reset(); };
+bgp_proto: bgp_proto_start proto_name '{'
+ | bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
+ | bgp_proto HOPS ';' { BGP_CFG->hops = 64; }
+ | bgp_proto HOPS expr ';' { BGP_CFG->hops = $3; if ($3 < 1) cf_error("low"); }
+ | bgp_proto BFD bool ';' { if ($3) enable(&BGP_CFG->bfd); else BGP_CFG->bfd = NULL; }
+ | bgp_proto ERROR WAIT TIME expr ',' expr ';'
+   { BGP_CFG->error_delay_time_min = $%d; BGP_CFG->error_delay_time_max = $%d; }
+ | bgp_proto SECOND prepare bool ';' { BGP_CFG->second = $4; }
+ | bgp_proto FIRST other ';'
  | bgp_proto bool ';'
- | bgp_proto FIRST SECOND block ';'
  ;|}
-  in
-  let evidence = test_lexer in
-  let at = evidence.number in
-  let manual = Manual.parse ~version:"test" "<label id=\"bgp\">\nBGP settings." in
-  let derive build =
-    let integer = Scalars.integer_expression build evidence in
-    Scalars.derive
+           first
+           (12 - first))
+    in
+    let read =
+      Scalars.operands
+        (Source.create "fixture")
+        build
+        test_lexer
+        ~integer:(fun ranges -> Integer ranges, [])
+        ~table:(Symbol [ "root.table" ], [])
+    in
+    Protocols.body
       (Source.create "fixture")
       build
-      evidence
-      manual
-      ~integer
-      (Scalars.directives build)
+      test_lexer
+      ~read
+      ~manual:(Manual.parse ~version:"test" "<label id=\"bgp\">\nBGP settings.")
+      ~channels:(fun _ _ -> None)
+      { words = [ "bgp" ]
+      ; id = "bgp"
+      ; sequence = "bgp_proto"
+      ; network = None
+      ; origins = []
+      }
   in
-  let f = Build.unique "new scalar" (derive build) in
-  Alcotest.(check string) "lexer spelling" "new-switch" f.name;
-  assert (f.emit = [ Literal "new switch "; Argument "value"; Literal ";" ]);
-  Alcotest.(check (option string)) "assigned field" (Some "enabled") f.assigns;
-  assert (f.args = [ "value", Boolean { yes = "on"; no = "off" } ]);
-  assert (Option.map (fun d -> d.Schema.relation) f.docs = Some Enclosing);
-  let without = { build with rules = List.map (fun (r, _) -> r, false) build.rules } in
-  assert (derive without = []);
-  let wrong = { build with keywords = ("SECOND", "other", at) :: build.keywords } in
-  rejects [ "ambiguous"; "SECOND" ] (fun () -> derive wrong);
-  let missing = { build with rules = List.tl build.rules } in
-  rejects [ "missing"; "bool -> ON" ] (fun () -> derive missing);
-  List.iter
-    (fun action ->
-       let lines =
-         "bool: ON;\nbgp_proto: bgp_proto FIRST SECOND bool ';' " ^ action ^ ";"
-       in
-       rejects [ "stale"; "FIRST SECOND"; "$4" ] (fun () ->
-         derive (fixture ~keywords lines)))
-    [ ""
-    ; "{ BGP_CFG->enabled = $3; }"
-    ; "{ BGP_CFG->enabled = !$4; }"
-    ; "{ BGP_CFG->enabled = $4; other(); }"
-    ; "{ OTHER_CFG->enabled = $4; }"
+  let base = fields () in
+  Alcotest.(check (list (pair string (option string))))
+    "names and destinations"
+    [ "new-switch", Some "enabled"
+    ; "multihop-default", Some "hops"
+    ; "multihop", Some "hops"
+    ; "bfd", Some "bfd"
+    ; "error-wait-time", None
+    ; "switch", Some "second"
     ]
+    (List.map (fun (f : Schema.form) -> f.name, f.assigns) base);
+  let find name fields = List.find (fun (f : Schema.form) -> f.name = name) fields in
+  let switch = find "new-switch" base in
+  assert (switch.emit = [ Literal "new switch "; Argument "value"; Literal ";" ]);
+  assert (switch.args = [ "value", Boolean { yes = "on"; no = "off" } ]);
+  assert (Option.map (fun d -> d.Schema.relation) switch.docs = Some Enclosing);
+  let slots fields = List.map fst (find "error-wait-time" fields).args in
+  Alcotest.(check (list string)) "ordered bounds" [ "lower"; "upper" ] (slots base);
+  Alcotest.(check (list string))
+    "unknown order"
+    [ "value"; "value2" ]
+    (slots (fields ~first:7 ()));
+  rejects [ "ambiguous"; "SECOND" ] (fun () ->
+    fields ~keywords:(keywords ^ "\n{ \"other\", SECOND },") ())
 ;;
 
 let protocols () =
@@ -416,7 +362,7 @@ channel_end: ;|}
     (fun (h : Protocols.t) ->
        match fields h with
        | [ flag; pair; channel; timer ] ->
-         assert (timer.name = "retry" && timer.assigns = Some "SAMPLE_timer");
+         assert (timer.name = "retry" && timer.assigns = Some "timer");
          Alcotest.(check string) "channel family" "ipv8" channel.name;
          assert (channel.args = [ "value", Block "channel" ]);
          Alcotest.(check string) "overload" "retry-default" flag.name;
@@ -530,7 +476,7 @@ Channel <m/scope/.
 <tag><label id="bgp-second">new switch <m/switch/</tag>
 Common scope.|}
   in
-  let doc = Manual.bgp manual "new switch" in
+  let doc = Manual.bgp manual [ "new"; "switch" ] in
   Alcotest.(check string) "source text" "Enable new switch (e.g. for RFC 4271)." doc.text;
   assert (doc.relation = Direct);
   assert (String.ends_with ~suffix:"#bgp-first" doc.anchor);
@@ -549,7 +495,8 @@ Common scope.|}
   check true 5 "Channel scope.";
   check false 8 "Common scope.";
   let duplicate = { manual with labels = manual.labels @ manual.labels } in
-  rejects [ "ambiguous"; "new switch" ] (fun () -> Manual.bgp duplicate "new switch")
+  rejects [ "ambiguous"; "new switch" ] (fun () ->
+    Manual.bgp duplicate [ "new"; "switch" ])
 ;;
 
 let capabilities () =
@@ -558,21 +505,6 @@ let capabilities () =
   assert (named (fixture "filter: CF_SYM_KNOWN;") = "CF_SYM_KNOWN");
   rejects [ "ambiguous"; "named filter" ] (fun () ->
     named (fixture "filter: symbol_known | CF_SYM_KNOWN;"));
-  let bgp =
-    {|bool: ON; bgp_proto: bgp_proto BFD bool ';' | bgp_proto BFD GRACEFUL ';';|}
-  in
-  let fields text =
-    let keywords =
-      {|{ "bfd", BFD },
-{ "graceful", GRACEFUL },|}
-    in
-    Scalars.directives (fixture ~keywords text) |> List.length
-  in
-  Alcotest.(check int) "BGP without BFD" 0 (fields bgp);
-  Alcotest.(check int)
-    "BGP with BFD"
-    2
-    (fields (bgp ^ "\n#line 1 \"proto/bfd/config.Y\"\nbfd_start: proto_start BFD;"));
   let registration = "bgp_register_attrs(void)" in
   let direct = fixture "dynamic_attr: BGP_MED;" in
   let indirect = fixture "lvalue: CF_SYM_KNOWN;" in
@@ -815,9 +747,7 @@ let () =
         ; case "pre-projection inventory" inventory
         ] )
     ; ( "BGP"
-      , [ case "slot assignments" assignment
-        ; case "directive syntax" directives
-        ; case "new scalar" scalar
+      , [ case "peer settings" peer
         ; case "channel alternatives" channel
         ; case "protocol documentation" documentation
         ] )

@@ -4,34 +4,6 @@ open Schema
 
 let uint32 = Integer Scalars.uint32
 
-let bgp_rule build ?action tail =
-  Build.rule build ?action "bgp_proto" ("bgp_proto " ^ tail ^ " ';'")
-;;
-
-let error_wait_time build directives =
-  let select (d : Directive.t) =
-    match d.tokens, d.body with
-    | ( [ "ERROR"; "WAIT"; "TIME" ]
-      , [ (lo, Child "expr")
-        ; (_, Punctuation ',')
-        ; (hi, Child "expr")
-        ; (_, Punctuation ';')
-        ] ) -> Some (d, lo, hi)
-    | _ -> None
-  in
-  let d, lo, hi =
-    List.filter_map select directives |> Build.unique "bgp_proto ERROR WAIT TIME"
-  in
-  let action =
-    Printf.sprintf
-      "BGP_CFG->error_delay_time_min = $%d; BGP_CFG->error_delay_time_max = $%d;"
-      lo
-      hi
-  in
-  Build.check build ~action d.branch.rule;
-  d, lo, hi
-;;
-
 let program ~bgp =
   let infix symbol nonzero =
     { emit =
@@ -83,56 +55,13 @@ let project source build docs (evidence : Evidence.t) grammar =
       [ "value", kind ]
       [ Argument "value"; Literal ";" ]
   in
-  let bgp_fields read allowed =
-    let bgp = bgp_rule build in
-    ignore (bgp "HOLD TIME expr");
-    ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
-    let directives = Scalars.directives build in
-    let scalars = Scalars.derive source build evidence docs ~integer directives in
-    let flags = Scalars.flags build evidence docs scalars directives in
-    let wait =
-      let d, lo, hi = error_wait_time build directives in
-      let slots = [ lo, "lower"; hi, "upper" ] in
-      let bounds, origins =
-        List.map
-          (fun (slot, name) ->
-             let kind, at = Scalars.number build ~integer d.branch.rule slot in
-             (name, kind), at)
-          slots
-        |> List.split
-      in
-      let spellings = List.map (fun t -> snd (keyword t)) d.tokens in
-      let review =
-        Printf.sprintf
-          "The action assigns slot %d to error_delay_time_min and slot %d to \
-           error_delay_time_max."
-          lo
-          hi
-      in
-      form
-        ~review
-        ~docs:(manual "bgp-error-wait-time")
-        ~origins:
-          ((d.branch.rule.origin :: List.concat origins) @ spellings @ evidence.word)
-        "error-wait-time"
-        bounds
-        (Directive.pieces build d ~name:(fun slot _ -> List.assoc slot slots))
-    in
+  let bgp_fields allowed fields =
     let session = Peer.derive source build evidence ~manual ~integer in
-    (* peers order their writes, so an inherited setting can change again *)
-    let shared =
-      let ordered (f : form) =
-        let field id =
-          match String.split_first ~sep:"this_proto_" id with
-          | Some ("", name) -> name
-          | _ -> id
-        in
-        let assigns = Option.map field f.assigns in
-        let docs = Some (Option.value f.docs ~default:(manual "bgp")) in
-        { f with cardinality = Many; assigns; docs }
-      in
-      Protocols.shared source build evidence ~read ~manual:docs "bgp_proto"
-      |> List.map ordered
+    (* a peer can write a setting again after copying it from its parent *)
+    let setting (f : form) =
+      let docs = Option.value f.docs ~default:(manual "bgp") in
+      let cardinality = if f.assigns = None then Optional else Many in
+      { f with cardinality; docs = Some docs }
     in
     let channel (name, tokens, afi, scope, mapping) =
       let args, body = Families.bgp_body scope in
@@ -158,7 +87,7 @@ let project source build docs (evidence : Evidence.t) grammar =
         body
     in
     let channels = List.map channel (Families.channels source build allowed) in
-    session @ shared @ scalars @ flags @ [ wait ] @ channels
+    session @ List.map setting fields @ channels
   in
   let root =
     [ rule "config" "conf_entries END"
@@ -342,7 +271,7 @@ let project source build docs (evidence : Evidence.t) grammar =
         h.sequence
     in
     let fields =
-      if id = "bgp" then bgp_fields read (allowed (registration "bgp")) else body h
+      if id = "bgp" then bgp_fields (allowed (registration "bgp")) (body h) else body h
     in
     { id; forms = fields @ [ statements ] }, extra
   in

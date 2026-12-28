@@ -108,7 +108,17 @@ let distinct forms =
 let common = "proto_item"
 
 (* a setting without a codec for its operand keeps the grammar tree *)
-let setting source build evidence ~read ~manual (rule : Grammar.rule) origins tokens =
+let setting
+      source
+      build
+      evidence
+      ~read
+      ~manual
+      ?labels
+      (rule : Grammar.rule)
+      origins
+      tokens
+  =
   let tree = lazy (Limits.setting build rule) in
   let operand name =
     match read name with
@@ -121,23 +131,25 @@ let setting source build evidence ~read ~manual (rule : Grammar.rule) origins to
     let docs =
       match rule.lhs with
       | lhs when lhs = common -> Manual.shared manual words
+      | "bgp_proto" -> Some (Manual.bgp manual words)
       | "channel_item" | "channel_item_" ->
         Manual.option manual rule.lhs (String.concat " " words)
       | _ -> None
     in
     { f with docs }
   in
-  Scalars.field build evidence operand rule origins tokens |> Option.map document
-;;
-
-(* settings that every protocol accepts *)
-let shared source build evidence ~read ~manual parent =
-  let origin = Build.plain build parent (Printf.sprintf "%s %s ';'" parent common) in
-  let project (rule : Grammar.rule) =
-    let origins = [ Build.checked build rule; origin ] in
-    setting source build evidence ~read ~manual rule origins rule.rhs
+  (* a rule that only prepares state has no spelling *)
+  let silent, actions =
+    List.filter_map
+      (fun name ->
+         match Build.branches build name with
+         | [ ({ rhs = []; _ } as r) ] -> Some (name, Build.checked build r)
+         | _ -> None)
+      tokens
+    |> List.split
   in
-  Build.branches build common |> List.filter_map project |> distinct
+  Scalars.field build evidence operand ?labels ~silent rule (origins @ actions) tokens
+  |> Option.map document
 ;;
 
 let body source build (evidence : Evidence.t) ~read ~manual ~channels (proto : t) =
@@ -182,6 +194,12 @@ let body source build (evidence : Evidence.t) ~read ~manual ~channels (proto : t
       if proto.network = None
       then Option.to_list (field rule (guard @ origins) tokens)
       else []
+    | [ "ERROR"; "WAIT"; "TIME"; "expr"; "','"; "expr" ] ->
+      let ordered =
+        String.starts_with ~prefix:"BGP_CFG->error_delay_time_min=$5;" (Build.code rule)
+      in
+      let labels = if ordered then [ "lower"; "upper" ] else [] in
+      field ~labels rule origins tokens |> Option.to_list
     | [ start; "channel_opt_list"; "channel_end" ] ->
       let origins =
         [ Build.rule build "channel_opt_list" "'{' channel_opts '}'"

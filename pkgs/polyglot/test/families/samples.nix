@@ -70,7 +70,12 @@ let
     "startup-hold-time"
   ] ++ lib.optional (name == "bird3") "tx-size-warning")
   // lib.genAttrs [ "interface" "dynamic-name" "password" ] (_: [ "uplink" ])
-  // { source-address = [ "192.0.2.10" ]; };
+  // {
+    authentication = [ "none" "md5" "ao" ];
+    local-role = [ "peer" "provider" "customer" "rs_server" "rs_client" ];
+    rr-cluster-id = [ "192.0.2.1" ];
+    source-address = [ "192.0.2.10" ];
+  };
 
   policy = [ "fail" "warn" "ignore" ];
   shared = booleans [

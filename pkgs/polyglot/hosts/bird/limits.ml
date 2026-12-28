@@ -152,6 +152,10 @@ let description (rule : Grammar.rule) name =
        is named express."
   | "rip_proto_item", "infinity" ->
     Some "BIRD stores the metric in an unsigned byte. RIPng reserves 255 for next hops."
+  | _
+    when String.includes
+           ~affix:"option is deprecated"
+           (Option.value ~default:"" rule.action) -> Some "BIRD deprecates this spelling."
   | _ -> None
 ;;
 
@@ -162,26 +166,27 @@ let text source build (evidence : Evidence.t) (rule : Grammar.rule) =
     Schema.Quoted { min_length; max_length; forbid }, origins @ extra
   in
   let code = Build.code rule in
-  let check allowed =
-    if not (List.mem code allowed)
-    then Source.fail "unknown text assignment for %s" (Grammar.describe rule)
+  (* an unknown action keeps the grammar tree and claims no length *)
+  let known allowed bound =
+    if List.mem code allowed then bound () else Schema.Syntax "text", []
   in
   let interface allowed =
-    check allowed;
-    make
-      15
-      [ Evidence.member source "nest/iface.h" "iface" "char name[16];"
-      ; Evidence.excerpt
-          source
-          "nest/iface.c"
-          "strncpy(i->name, name, sizeof(i->name)-1);"
-      ]
+    known allowed (fun () ->
+      make
+        15
+        [ Evidence.member source "nest/iface.h" "iface" "char name[16];"
+        ; Evidence.excerpt
+            source
+            "nest/iface.c"
+            "strncpy(i->name, name, sizeof(i->name)-1);"
+        ])
   in
   match rule.lhs, rule.rhs with
   | "cli", [ "CLI"; "text"; "cli_opts" ] ->
-    check
+    known
       [ "this_cli_config->name=$2;cli_config_add_tail(&new_config->cli,this_cli_config);this_cli_config=NULL;"
-      ];
+      ]
+    @@ fun () ->
     let path = "sysdep/unix/main.c" in
     let call =
       Evidence.uncomment path (Source.read source path)
@@ -205,15 +210,19 @@ let text source build (evidence : Evidence.t) (rule : Grammar.rule) =
           "ASSERT_DIE(strlen(name) < sizeof(sa.sun_path));"
       ]
   | "bgp_proto", [ "bgp_proto"; "DYNAMIC"; "NAME"; "text"; "';'" ] ->
-    make ~forbid:"%" (evidence.max_length - 16) evidence.bounds
+    known
+      [ "if(strchr($4,))cf_error();if(strlen($4)>(SYM_MAX_LEN-16))cf_error();BGP_CFG->dynamic_name=$4;"
+      ]
+      (fun () -> make ~forbid:"%" (evidence.max_length - 16) evidence.bounds)
   | ( "bmp_proto"
     , [ "bmp_proto"; "SYSTEM"; (("NAME" | "DESCRIPTION") as field); "text"; "';'" ] ) ->
     let target = if field = "NAME" then "sys_name" else "sys_descr" in
-    check
+    known
       [ "if(!$4||(strlen($4)==0))cf_error();elseif(strlen($4)>MIB_II_STR_LEN)cf_error();BMP_CFG->"
         ^ target
         ^ "=$4;"
-      ];
+      ]
+    @@ fun () ->
     let limit, at = Evidence.bound source "proto/bmp/bmp.h" "MIB_II_STR_LEN" in
     make ~min_length:1 limit [ at ]
   | "proto_item", [ "VRF"; "text" ] ->
@@ -223,7 +232,6 @@ let text source build (evidence : Evidence.t) (rule : Grammar.rule) =
     interface [ "KBR_CFG->bridge_dev=if_get_by_name($3);" ]
   | "bgp_proto", [ "bgp_proto"; "INTERFACE"; "text"; "';'" ] ->
     interface [ "BGP_CFG->iface=if_get_by_name($3);" ]
-  | _ when String.includes ~affix:"if_get_by_name(" code ->
-    Source.fail "unreviewed interface field in %s" (Grammar.describe rule)
+  | _ when String.includes ~affix:"if_get_by_name(" code -> interface []
   | _ -> make evidence.text_length []
 ;;

@@ -186,8 +186,8 @@ let derive source build evidence ~read ~manual ~root ~grammar =
         in
         (* writes to the current log or socket belong to distinct list entries *)
         let assigns =
-          match f.assigns with
-          | Some id when String.starts_with ~prefix:"new_config_" id -> Some id
+          match Scalars.destination r with
+          | Some ("new_config", field) -> Some field
           | _ -> None
         in
         let cardinality =

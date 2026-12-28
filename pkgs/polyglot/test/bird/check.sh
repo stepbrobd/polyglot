@@ -122,7 +122,7 @@ jq -e '
   (.coverage.bgp | .missing == 0 and (.direct + .enclosing == .forms)) and
   ([.options[] | select(.scope == "bgp" and .docs.relation == "enclosing")
      | select(all(.args[]; .kind != "block" and .kind != "syntax")) | .name] | sort)
-  == ["bfd-graceful","direct","disable-rx","graceful-restart-aware","long-lived-graceful-restart-aware"]
+  == ["direct","disable-rx"]
     + (if .options["bgp.restart-time"] then ["restart-time"] else [] end) + ["start-delay-time"]
 ' "$out/docs/options.json"
 jq -e '
@@ -348,7 +348,7 @@ treeAfter() {
   if [[ $1 == *.Y ]]; then files+=(obj/conf/cf-parse.y); fi
   substituteInPlace "${files[@]}" --replace-fail "$2" "$3"
   polyglot inspect --host "$profile" --source . |
-    jq -e --arg form "$4" '.trace[$form].args[0] | (.start // "" | startswith("expr")) and (has("ranges") | not)'
+    jq -e --arg form "$4" '.trace[$form].args[0] | (.start // "" | test("^(expr|text)")) and (has("ranges") | not)'
   substituteInPlace "${files[@]}" --replace-fail "$3" "$2"
 }
 treeAfter sysdep/unix/config.Y '($3 + 999999) TO_S' '($3 & 255)' root.global-watchdog-timeout
@@ -359,8 +359,9 @@ preference='this_channel->preference = $2; check_u16($2);'
 treeAfter nest/config.Y "$preference" "\$2 = 0; $preference" channel.preference
 treeAfter nest/config.Y "$preference" "$preference this_channel->preference = 99;" channel.preference
 rangeAfter nest/config.Y "$preference" 'this_channel->preference = $2;' channel.preference '[[0,65535]]'
-rejectAction proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'unknown text assignment'
-rejectAction nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'unknown text assignment'
+treeAfter proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'BMP_CFG->sys_name = trim($4);' bmp.system-name
+treeAfter nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'this_proto->vrf = if_find($2);' bgp.vrf
+treeAfter proto/bgp/config.Y 'BGP_CFG->dynamic_name = $4;' 'BGP_CFG->dynamic_name = trim($4);' bgp.dynamic-name
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
 rejectAction proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'unexpected peer access' 'this_proto->disabled = !!$2;'
 rejectAction filter/config.Y 'tmp->next = dummy->arg_list;' 'unexpected BIRD actions for function_def'
@@ -415,9 +416,7 @@ mv "$TMPDIR/original.xml" obj/conf/cf-parse.xml
 substituteInPlace "${files[@]}" --replace-fail "$extended" "$passive"
 
 # edit both the assembly and its source without changing the Bison report
-substituteInPlace "${files[@]}" --replace-fail 'rr_client = $4;' 'rr_client = !$4;'
-expectRejection "stale BIRD action for bgp_proto -> bgp_proto RR CLIENT"
-substituteInPlace "${files[@]}" --replace-fail 'rr_client = !$4;' 'rs_client = $4;'
+substituteInPlace "${files[@]}" --replace-fail 'rr_client = $4;' 'rs_client = $4;'
 polyglot inspect --host "$profile" --source . > redirected.json
 polyglot diff "$out/inventory.json" redirected.json > changes.json
 jq -e 'any(.changed[]; .name == "rr-client" and .before.facts.assigns == "rr_client"
@@ -435,7 +434,8 @@ jq -e '
 substituteInPlace "${files[@]}" --replace-fail '$4<4' '$4<3' \
   --replace-fail 'error_delay_time_min = $5; BGP_CFG->error_delay_time_max = $7' \
                  'error_delay_time_min = $7; BGP_CFG->error_delay_time_max = $5'
-expectRejection "stale BIRD action for bgp_proto -> bgp_proto ERROR WAIT TIME"
+polyglot inspect --host "$profile" --source . |
+  jq -e '.trace["bgp.error-wait-time"].args | map(.name) == ["value", "value2"]'
 
 sed -i '/{ "hold", HOLD },/d' obj/conf/keywords.h
 expectFailure HOLD polyglot inventory --host "$profile" --source .
