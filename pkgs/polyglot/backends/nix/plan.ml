@@ -141,6 +141,12 @@ let make ?resolver schema =
       Fields.add (form_id s f) field plan
     in
     let plan = List.fold_left add plan s.forms in
+    let write (f : form) =
+      let id = form_id s f in
+      let field = Fields.find id plan in
+      Option.map (fun key -> [ key; String.concat "-" field.path ], id) field.sequence
+    in
+    check_paths (List.filter_map write s.forms);
     check_paths (public_fields plan s);
     plan
   in
@@ -156,7 +162,7 @@ let make ?resolver schema =
       let public =
         match field.sequence with
         | None -> [ path ]
-        | Some name -> [ path; parent @ [ name; "*"; f.name ] ]
+        | Some name -> [ path; parent @ [ name; "*"; String.concat "-" field.path ] ]
       in
       let service_paths =
         match service with

@@ -2,7 +2,9 @@
 let
   inherit (lib) mkOption types;
 
-  byName = f: entries: builtins.listToAttrs (map (x: lib.nameValuePair x.name (f x)) entries);
+  indexBy = key: f: entries: builtins.listToAttrs (map (x: lib.nameValuePair (key x) (f x)) entries);
+  byName = indexBy (x: x.name);
+  writeTag = form: lib.concatStringsSep "-" form.path;
   template = parts: slots:
     lib.concatMapStrings (p: if builtins.isString p then p else slots.${p.arg}) parts;
   validTemplate = names: parts:
@@ -451,13 +453,15 @@ let
         && (f.inline == null || (inline != null && !(inline ? optional) && (
           headers == [ ] || (inline.kind == "block" && !(builtins.elem (plan.${inline.scope}.order or null) headers) && lib.all distinct definitions.${inline.scope})
         )));
-      groups = lib.groupBy (f: f.assigns) (builtins.filter (f: f ? assigns && f ? sequence) fields);
+      ordered = builtins.filter (f: f ? assigns && f ? sequence) fields;
+      groups = lib.groupBy (f: f.assigns) ordered;
       sequences = lib.unique (lib.concatMap (p: lib.optional (p ? sequence) [ p.sequence ]) fields);
       paths = builtins.sort builtins.lessThan (map (p: p.path) fields ++ sequences ++ ordering);
       separate = prev: path: lib.take (builtins.length prev) path != prev;
     in
     lib.all valid fields
     && lib.all validPath ordering
+    && lib.allUnique (map (f: [ f.sequence (writeTag f) ]) ordered)
     && lib.all (xs: lib.all (f: f.sequence == (builtins.head xs).sequence) xs) (builtins.attrValues groups)
     && (paths == [ ] || lib.all lib.id (lib.zipListsWith separate paths (builtins.tail paths)));
 
@@ -501,7 +505,7 @@ let
       forms = builtins.filter (form: !(service && form.delegated != null)) configured;
       groups = lib.groupBy (f: f.sequence) (builtins.filter (f: f ? sequence) forms);
       sequence = _: group: mkOption {
-        type = types.nullOr (types.listOf (types.attrTag (byName
+        type = types.nullOr (types.listOf (types.attrTag (indexBy writeTag
           (f: mkOption {
             type = payloadType [ ] f;
             inherit (formOption f) description;
@@ -536,7 +540,7 @@ let
           explicit = lib.concatLists (lib.mapAttrsToList
             (name: group:
               let
-                tags = byName lib.id group;
+                tags = indexBy writeTag lib.id group;
                 update = entry:
                   let tag = builtins.head (builtins.attrNames entry); in
                   { form = tags.${tag}; name = null; sequence = name; value = entry.${tag}; };

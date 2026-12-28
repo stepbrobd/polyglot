@@ -74,6 +74,21 @@ let
   file = runtime { inherit lib schema; };
   body = runtime { inherit lib schema; scope = "body"; };
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
+  writes = second:
+    let
+      data = schema // {
+        root = "body";
+        scopes.body = [ word (word // { name = "other"; }) ];
+      };
+    in
+    runtime {
+      inherit lib;
+      schema = data;
+      plan = lib.recursiveUpdate (plan data) {
+        body.fields.item = { sequence = "changes"; path = [ "default" "metric" ]; };
+        body.fields.other = { sequence = "changes"; path = second; };
+      };
+    };
   unsupported = change: rejects (runtime {
     inherit lib;
     schema = schema // { scopes.body = [ (switch // change) ]; root = "body"; };
@@ -101,6 +116,9 @@ assert !rejects file.settings.description;
 assert lib.all (format: rejects (runtime { inherit lib; schema = schema // { inherit format; }; }).settings.description)
   [ 0 1 2 3 4 5 7 6.0 "6" ];
 assert rejects (runtime { inherit lib schema; scope = "typo"; }).settings.description;
+assert (writes [ "metric" ]).render { changes = [{ default-metric = "a"; } { metric = "b"; }]; }
+  == "item a;\nitem b;";
+assert rejects (writes [ "default-metric" ]).settings.description;
 assert rejects (runtime {
   inherit lib schema;
   plan = lib.recursiveUpdate (plan schema) { match.fields.network.path = [ "host" ]; };
