@@ -125,12 +125,26 @@ let rec check_kind at = function
   | Or_token { item; tokens } ->
     if tokens = [] || not (List.for_all (fun t -> word t || t = "*") tokens)
     then fail "%s has invalid alternatives" at;
+    let exclude matches =
+      if List.exists matches tokens then fail "%s has overlapping token alternatives" at;
+      tokens
+    in
     let disjoint =
       match item with
       | Boolean { yes; no } -> yes :: no :: tokens
-      | Ip { prefix = false; _ } | Integer _ -> tokens
-      | Lexeme pattern when not (List.exists (Lexical.compile pattern) tokens) -> tokens
-      | _ -> fail "%s requires a Boolean, address or integer with token alternatives" at
+      | Ip { family; prefix = false; zone } ->
+        exclude (Lexical.address ~family ~zone ~prefix:false)
+      | Integer ranges ->
+        exclude (fun s ->
+          match Int64.of_string_opt s with
+          | Some n when Int64.to_string n = s ->
+            List.exists (fun (lo, hi) -> lo <= n && n <= hi) ranges
+          | _ -> false)
+      | Lexeme pattern -> exclude (Lexical.compile pattern)
+      | _ ->
+        fail
+          "%s requires a Boolean, address, integer or lexeme with token alternatives"
+          at
     in
     distinct (at ^ " alternative") disjoint;
     check_kind at item

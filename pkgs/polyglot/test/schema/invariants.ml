@@ -112,6 +112,9 @@ let test_candidate () =
   kind "does not allow zones" (Schema.address ~family:V4 ~zone:true ());
   kind "invalid alternatives" (alternative (Schema.address ()) []);
   kind "invalid alternatives" (alternative (Schema.address ()) [ "*;" ]);
+  kind "overlapping" (alternative (Schema.address ()) [ "192.0.2.1" ]);
+  kind "overlapping" (alternative (Integer [ 0L, 3L ]) [ "1" ]);
+  kind "overlapping" (alternative (Lexeme "[a-z]+") [ "default" ]);
   kind "duplicate" (alternative (Boolean { yes = "yes"; no = "no" }) [ "yes" ]);
   kind "token alternatives" (alternative Word [ "different" ]);
   kind "reversed" (Integer [ 3L, 1L ]);
