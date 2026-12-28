@@ -52,6 +52,10 @@ let advance lexbuf =
       let p = lexbuf.lex_curr_p in
       lexbuf.lex_curr_p <- {p with pos_bol = start + i + 1; pos_lnum = p.pos_lnum + 1})
     (lexeme lexbuf)
+let hide buffer first last =
+  for i = first to last - 1 do
+    if Bytes.get buffer i <> '\n' then Bytes.set buffer i ' '
+  done
 }
 
 let space = [' ' '\t' '\r']
@@ -126,6 +130,24 @@ and code region = parse
   | eof | ['\'' '"'] { fail lexbuf "unfinished C code or string" }
   | _ { code region lexbuf }
 
+and mask buffer = parse
+  | "/*" {
+      let start = lexeme_start lexbuf in
+      comment lexbuf;
+      hide buffer start (lexeme_end lexbuf);
+      mask buffer lexbuf
+    }
+  | line_comment {
+      hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
+      advance lexbuf;
+      mask buffer lexbuf
+    }
+  | literal { advance lexbuf; mask buffer lexbuf }
+  | '\n' { new_line lexbuf; mask buffer lexbuf }
+  | ['\'' '"'] { fail lexbuf "unfinished C literal" }
+  | eof { () }
+  | _ { mask buffer lexbuf }
+
 and initial text = parse
   | "/*" { comment lexbuf; initial text lexbuf }
   | line_comment | literal { advance lexbuf; initial text lexbuf }
@@ -150,6 +172,11 @@ and initial_body text = parse
   | eof | _ { fail lexbuf "expected a body for %initial-action" }
 
 {
+let without_comments text =
+  let buffer = Bytes.of_string text in
+  mask buffer (from_string text);
+  Bytes.to_string buffer
+
 let initial_actions text = initial text (from_string text)
 
 let read ?(require_epilogue = false) ~filename text =

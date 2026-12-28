@@ -152,10 +152,15 @@ let read ?major dir =
           ]
         else []
       in
-      let protocols = List.map (fun id -> fst (Protocols.implementation id)) features in
+      let protocols =
+        List.map (fun id -> fst (Registration.implementation id)) features
+      in
       List.sort_uniq String.compare (files @ protocols)
       |> List.map (fun path ->
-        section "host" path (string (Source.digest (Source.read source path))))
+        if Sys.file_exists (Filename.concat dir path)
+        then section "host" path (string (Source.digest (Source.read source path)))
+        else
+          Inventory.entry ~kind:"source" ~scope:"host" path [ "state", string "missing" ])
     in
     (* Changing rule order can affect Bison's resolution of reduce/reduce conflicts *)
     let alternatives = Grammar.alternatives rules in

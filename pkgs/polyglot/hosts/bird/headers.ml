@@ -167,6 +167,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
   (* variants with the same grammar share one body in the schema *)
   let bodies =
     List.map (fun (p : Protocols.t) -> p.sequence, p.id) headers
+    |> List.sort (fun (_, a) (_, b) -> compare (String.length a, a) (String.length b, b))
     |> List.sort_uniq (fun (a, _) (b, _) -> String.compare a b)
   in
   let declarations (proto : Protocols.t) =
@@ -183,7 +184,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       | "bgp" ->
         ( Many
         , []
-        , (match Protocols.copy source word with
+        , (match (Registration.read source word).copy with
            | Some at -> Some (at :: copy)
            | None -> Source.fail "missing BGP configuration copy callback")
         , "Copy a named BGP protocol or template before applying the body. Protocols \
@@ -191,7 +192,7 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       | _ ->
         ( Many
         , []
-        , Option.map (fun at -> [ at ]) (Protocols.copy source word)
+        , Option.map (fun at -> [ at ]) (Registration.read source word).copy
         , "Selected protocol options are printed in grammar order. BIRD checks the \
            required companions, ranges and protocol context." )
     in

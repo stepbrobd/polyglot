@@ -75,35 +75,6 @@ let features rules =
   |> List.sort_uniq String.compare
 ;;
 
-let implementation = function
-  | "direct" -> "nest/rt-dev.c", "device"
-  | "kernel" -> "sysdep/unix/krt.c", "unix_kernel"
-  | "device" -> "sysdep/unix/krt.c", "unix_iface"
-  | word -> Printf.sprintf "proto/%s/%s.c" word word, word
-;;
-
-(* BIRD rejects FROM when the protocol has no copy callback *)
-let copy source word =
-  let file, name = implementation word in
-  let start = "struct protocol proto_" ^ name ^ " = {" in
-  let lines = Source.read source file |> Build.lines |> List.map String.trim in
-  let first =
-    List.mapi (fun n line -> n + 1, line) lines
-    |> List.filter_map (fun (n, line) -> if line = start then Some n else None)
-    |> Build.unique start
-  in
-  let hook = Re.Perl.compile_pat {|^\.copy_config\s*=\s*[a-z_][a-z0-9_]*,?$|} in
-  let rec scan line = function
-    | [] -> Source.fail "unterminated %s in %s" start file
-    | "};" :: _ -> None
-    | field :: _ when Re.execp hook field -> Some (origin file first ~last:line)
-    | field :: _ when String.starts_with ~prefix:".copy_config" field ->
-      Source.fail "unexpected BIRD copy callback at %s:%d" file line
-    | _ :: rest -> scan (line + 1) rest
-  in
-  scan (first + 1) (List.drop first lines)
-;;
-
 let body build (evidence : Evidence.t) ~integer ~table =
   let boolean = lazy (Scalars.switch build) in
   let ip = lazy (Evidence.addresses build evidence) in
@@ -124,7 +95,8 @@ let body build (evidence : Evidence.t) ~integer ~table =
       | [] when names <> [] ->
         let name = String.concat "-" (List.rev names) in
         let assigns =
-          Option.bind rule.Grammar.action (Re.exec_opt assignment)
+          Option.bind rule.Grammar.action (fun code ->
+            Re.exec_opt assignment (String.trim (Grammar.without_comments code)))
           |> Option.map (fun m -> Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
         in
         let emit = List.rev (Literal ";" :: emit) in
@@ -226,12 +198,17 @@ let body build (evidence : Evidence.t) ~integer ~table =
     let forms = List.concat_map statement (rules build sequence) in
     List.map
       (fun (f : form) ->
-         if
-           f.args = []
-           && List.exists
-                (fun (other : form) -> other.name = f.name && other.args <> [])
-                forms
-         then { f with name = f.name ^ "-default" }
+         let shorter (g : form) =
+           f.name = g.name
+           && g.args <> []
+           && (f.args = [] || List.compare_lengths g.args f.args < 0)
+         in
+         if List.exists shorter forms
+         then (
+           let suffix =
+             if f.args = [] then "default" else string_of_int (List.length f.args)
+           in
+           { f with name = f.name ^ "-" ^ suffix })
          else f)
       forms
 ;;

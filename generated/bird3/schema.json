@@ -5355,7 +5355,8 @@
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ]
+        ],
+        "assigns": "THIS_KIF_scan_time"
       },
       {
         "name": "statements",
@@ -6960,7 +6961,8 @@
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
           { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
-        ]
+        ],
+        "assigns": "THIS_KRT_scan_time"
       },
       {
         "name": "graceful-restart",

@@ -333,7 +333,8 @@ versions: FIRST | FIRST V3;
 nested: start proto_name '{' items '}';
 start: proto_start OTHER;
 items: | items shared ';';
-shared: choice | RETRY expr ',' expr | channel;
+shared: choice | RETRY expr ',' expr | channel
+  | RETRY expr { /* select timer */ SAMPLE->timer = $2; };
 choice: shared | RETRY;
 channel: channel_start channel_opt_list channel_end;
 channel_start: net_type_base;
@@ -353,11 +354,12 @@ channel_end: ;|}
   List.iter
     (fun (h : Protocols.t) ->
        match fields h.sequence with
-       | [ flag; pair; channel ] ->
+       | [ flag; pair; channel; timer ] ->
+         assert (timer.name = "retry" && timer.assigns = Some "SAMPLE_timer");
          Alcotest.(check string) "channel family" "ipv8" channel.name;
          assert (channel.args = [ "value", Block "channel" ]);
          Alcotest.(check string) "overload" "retry-default" flag.name;
-         Alcotest.(check string) "two arguments" "retry" pair.name;
+         Alcotest.(check string) "two arguments" "retry-2" pair.name;
          assert (
            pair.emit
            = [ Literal "retry"
@@ -368,7 +370,7 @@ channel_end: ;|}
              ; Argument "value2"
              ; Literal ";"
              ])
-       | _ -> Alcotest.fail "expected two retry forms and one channel")
+       | _ -> Alcotest.fail "expected three retry forms and one channel")
     headers
 ;;
 
@@ -456,11 +458,18 @@ let copy_hook () =
   let derive line =
     let text = "struct protocol proto_static = {\n  " ^ line ^ "\n};\n" in
     write "proto/static/static.c" text;
-    Protocols.copy (Source.create "fixture") "static"
+    (Registration.read (Source.create "fixture") "static").copy
   in
   assert (derive ".start = start," = None);
   assert (Option.is_some (derive ".copy_config = static_copy_config,"));
-  rejects [ "unexpected"; "copy callback" ] (fun () -> derive ".copy_config = pick(),")
+  assert (derive "/*\n.copy_config = discarded,\n*/" = None);
+  assert (derive ".copy_config = NULL," = None);
+  let reject line =
+    rejects [ "ambiguous"; "protocol registration" ] (fun () -> derive line)
+  in
+  reject ".copy_config = pick(),";
+  reject ".copy_config = one,\n.copy_config = two,";
+  reject "#if 0\n.copy_config = disabled,\n#endif"
 ;;
 
 let initializer_action () =
