@@ -27,8 +27,31 @@ let literal source = function
 
 (* Only unconditional single-slot comparisons with cf_error restrict a value.
    A conjunction or a condition on another argument needs a different model. *)
-let guard = Re.Perl.compile_pat {|(?:^|;)if\(([\$0-9A-Z_()=<>|]+)\)cf_error\(|}
-let checked16 = Re.Perl.compile_pat {|(?:^|;)check_u16\(\$(\d+)\);|}
+let guard = Re.Perl.compile_pat {|^if\(([\$0-9A-Z_()=<>|]+)\)cf_error\([^;]*\)$|}
+
+(* The helper lives in the prelude, outside the joined Bison productions. *)
+let check_u16 source =
+  let check path sep =
+    let header =
+      match String.split_first ~sep (Source.read source path) with
+      | None -> Source.fail "missing BIRD prelude in %s" path
+      | Some (text, _) -> Polyglot_c.active text
+    in
+    let branch = Re.Perl.compile_pat {|^\s*#\s*(?:if|(?:define|undef)\s+check_u16\b)|} in
+    if List.exists (Re.execp branch) (Build.lines header)
+    then Source.fail "conditional BIRD check_u16 in %s" path;
+    Evidence.fragment
+      path
+      header
+      {|check_u16(uint val)
+{
+  if (val > 0xFFFF)
+    cf_error( , val);
+}|}
+  in
+  ignore (check Build.grammar_path "\n%}");
+  check "conf/confbase.Y" "\nCF_DECLS"
+;;
 
 let comparison =
   Re.Perl.compile_pat
@@ -51,7 +74,7 @@ let straight_line code =
   else action
 ;;
 
-let restrict source slot action =
+let restrict ?complete source slot action =
   let lower = 0L
   and upper = 4294967295L in
   let comparison condition =
@@ -74,32 +97,35 @@ let restrict source slot action =
       | _ -> lo, min hi (Int64.pred n), at @ origins)
     else lo, hi, origins
   in
-  let start =
-    if Re.all checked16 action |> List.exists (fun m -> Re.Group.get m 1 = slot)
-    then
-      ( lower
-      , 65535L
-      , [ Evidence.excerpt
-            source
-            "conf/confbase.Y"
-            {|check_u16(uint val)
-{
-  if (val > 0xFFFF)
-    cf_error("Value %u out of range (0-65535)", val);
-}|}
-        ] )
-    else lower, upper, []
+  let unknown acc =
+    match complete with
+    | None -> acc
+    | Some rule -> Source.fail "unrecognized channel bound in %s" (Grammar.describe rule)
   in
-  let test acc m =
-    let terms =
-      Re.split (Re.compile (Re.str "||")) (Re.Group.get m 1) |> List.map comparison
-    in
-    (* an unrecognized term can change the truth value of the whole condition *)
-    if List.for_all Option.is_some terms
-    then List.fold_left bound acc (List.map Option.get terms)
-    else acc
+  let test ((lo, hi, origins) as acc) statement =
+    if statement = ""
+    then acc
+    else if statement = "check_u16($" ^ slot ^ ")"
+    then lo, min hi 65535L, check_u16 source :: origins
+    else (
+      match Re.exec_opt guard statement with
+      | None -> unknown acc
+      | Some m ->
+        let terms =
+          Re.split (Re.compile (Re.str "||")) (Re.Group.get m 1) |> List.map comparison
+        in
+        (* an unrecognized term can change the truth value of the whole condition *)
+        let known = function
+          | None -> false
+          | Some m -> Option.is_none complete || Re.Group.get m 1 = slot
+        in
+        if List.for_all known terms
+        then List.fold_left bound acc (List.map Option.get terms)
+        else unknown acc)
   in
-  let lo, hi, origins = List.fold_left test start (Re.all guard action) in
+  let lo, hi, origins =
+    List.fold_left test (lower, upper, []) (String.split_on_char ';' action)
+  in
   [ lo, hi ], origins
 ;;
 
@@ -129,10 +155,12 @@ let integer source (rule : Grammar.rule) slot =
     , Evidence.excerpt source "sysdep/config.h" "typedef uint8_t u8;" :: origins )
   in
   let bounded target ~fits storage =
-    let prefix = Printf.sprintf "%s=$%d;" target slot in
-    if not (String.starts_with ~prefix (Build.compact code))
-    then Source.fail "stale channel assignment in %s" (Grammar.describe rule);
-    let ranges, at = restrict source (string_of_int slot) (straight_line code) in
+    let rest =
+      match String.split_first ~sep:";" (straight_line code) with
+      | Some (assign, rest) when assign = Printf.sprintf "%s=$%d" target slot -> rest
+      | _ -> Source.fail "stale channel assignment in %s" (Grammar.describe rule)
+    in
+    let ranges, at = restrict ~complete:rule source (string_of_int slot) rest in
     if not (List.for_all fits ranges)
     then Source.fail "unrecognized channel bound in %s" (Grammar.describe rule);
     ranges, at @ storage

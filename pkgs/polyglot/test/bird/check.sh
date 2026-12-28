@@ -293,7 +293,10 @@ rejectAction proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'unknown text assignme
 rejectAction nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'unknown text assignment'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'
 rejectAction proto/bgp/config.Y 'BGP_CC->mandatory = $2;' 'unexpected peer access' 'this_proto->disabled = !!$2;'
+rejectReplacement obj/conf/cf-parse.y 'if (val > 0xFFFF)' 'if (val > 31)' 'section check_u16'
 rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound'
+rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound' '$2 = 0; check_u16($2);'
+rejectAction nest/config.Y 'check_u16($2);' 'unrecognized channel bound' 'check_u16($2); this_channel->preference = 99;'
 cp conf/cf-lex.l "$TMPDIR/scanner"
 sed -i '/^#define QUOTED_BUFFER_SIZE /s/4096/1024/' conf/cf-lex.l
 polyglot inspect --host "$profile" --source . | jq -e '
