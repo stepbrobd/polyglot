@@ -26,6 +26,7 @@ let
     { openFirewall = true; settings.global.https_port = 8443; }
     { openFirewall = true; settings.global.http_port = 8080; }
     { settings.global.admin.args = [ "\"off\"" ]; }
+    { settings.global.admin.args = [ "`off`" ]; }
     { settings.global.admin.args = [ "off" ]; }
     { virtualHosts."http://edge.example.test" = { }; }
     { virtualHosts.alt.hostName = "http://edge.example.test"; }
@@ -60,6 +61,10 @@ assert global [{ settings = { }; }] == "" && global [{ settings.global.email = "
 assert global [{ httpPort = 8080; httpsPort = 8443; settings.global.https_port = 8443; }] == "http_port 8080\nhttps_port 8443";
 assert global [{ settings.global.log = [{ block = [{ name = "level"; args = [ "INFO" ]; }]; }]; }] == "log {\nlevel INFO\n}";
 assert cfg.adapter == "caddyfile";
+# only the settings are checked, since the stock options never were
+assert lib.hasInfix "Caddyfile-checked" cfg.configFile;
+assert lib.all (defs: !lib.hasInfix "checked" (toString (settings defs).configFile))
+  [ [ edge { checkConfig = false; } ] [{ extraConfig = "localhost"; }] ];
 assert cfg.extraConfig == (settings [ early edge ]).extraConfig;
 assert documents sys "global.grace_period" "global.grace_period" "httpcaddyfile/options.go";
 assert documents sys "site.<name>.*.route" "directive.route" "httpcaddyfile/builtins.go";

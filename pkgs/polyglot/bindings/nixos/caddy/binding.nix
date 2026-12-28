@@ -1,6 +1,6 @@
 { runtime, schema }:
 let path = "services/web-servers/caddy/default.nix"; in
-{ config, lib, options, modulesPath, ... }:
+{ config, lib, options, modulesPath, pkgs, ... }:
 let
   # NixOS uses settings for the JSON of Caddy. Load its module without that option
   module = { config, lib, options, pkgs, ... }@args:
@@ -34,15 +34,27 @@ let
     > (if stock.globalConfig.highestPrio < lib.modules.defaultOverridePriority then 0 else 1);
   addresses = lib.concatMap (host: [ host.hostName ] ++ host.serverAliases) (builtins.attrValues cfg.virtualHosts);
   repeated = builtins.filter (name: sites.declared ? site.${name}) addresses;
-  check =
+  # Caddy knows the directives of its plugins and reads the file without starting a server
+  adapted = file:
+    if !cfg.checkConfig || !(pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform) then file
+    else
+      let
+        checked = pkgs.runCommand "Caddyfile-checked" { } ''
+          export HOME=$TMPDIR
+          ${lib.getExe cfg.package} adapt --config ${file} --adapter caddyfile > /dev/null
+          install -Dm644 ${file} $out/Caddyfile
+        '';
+      in
+      "${checked}/Caddyfile";
+  check = file:
     assert !extended || throw "services.caddy.settings.global replaces services.caddy.globalConfig";
     assert mismatched == [ ]
       || throw "services.caddy.settings.global.${builtins.head mismatched} differs from services.caddy.${ports.${builtins.head mismatched}}";
     assert repeated == [ ] || throw "services.caddy.settings.site repeats the virtual host ${builtins.head repeated}";
     assert !cfg.resume || throw "services.caddy.resume can bypass the settings";
-    assert !cfg.enableReload || !builtins.elem (declared.admin.args or null) [ [ "off" ] [ ''"off"'' ] ]
+    assert !cfg.enableReload || !builtins.elem (declared.admin.args or null) [ [ "off" ] [ ''"off"'' ] [ "`off`" ] ]
       || throw "Set services.caddy.enableReload to false when disabling the admin API";
-    root.owns stock [ "configFile" "extraConfig" "email" "acmeCA" "logFormat" ];
+    root.owns stock [ "configFile" "extraConfig" "email" "acmeCA" "logFormat" ] (adapted file);
   replace = change: lib.mkOption { apply = value: if input == null then value else change value; };
 in
 assert schema.host.name == "caddy" && schema.root == "root";
@@ -56,8 +68,17 @@ assert schema.host.name == "caddy" && schema.root == "root";
 
         The stock module limits the default logger to errors. With these settings it keeps the level of Caddy unless `global.log` changes it. The file contains `httpPort` and `httpsPort` when they are defined and `global` does not set them.
 
+        Give a directive of a plugin by name with `directive`, and its global option with `option`. Native text cannot use heredocs or `{$NAME}`, which Caddy replaces before it reads the file. Use `{env.NAME}` instead.
+
+        The build runs `caddy adapt` with the package of the service, which knows the directives of its plugins. Set `checkConfig` to false when the file imports one that only exists at runtime.
+
         Caddy sorts handlers outside routes. Keep secrets out of the Nix store.
       '';
+    };
+    checkConfig = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether the build checks the Caddyfile from `settings` with `caddy adapt`. It starts no server.";
     };
     globalConfig = replace (_: global.render (lib.mapAttrs (_: name: cfg.${name}) missing) + "\n" + globals.text);
     extraConfig = replace (_: sites.text);
