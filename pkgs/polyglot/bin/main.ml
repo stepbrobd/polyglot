@@ -8,10 +8,20 @@ let required_arg name parser docv doc =
   Arg.(required & opt (some parser) None & info [ name ] ~docv ~doc)
 ;;
 
-let hosts =
-  Arg.enum
-    Compiler.
-      [ "bind", Bind; "bird", Bird None; "bird2", Bird (Some 2); "bird3", Bird (Some 3) ]
+let adapters =
+  Compiler.
+    [ "bind", Bind
+    ; "bird", Prepared (Bird None)
+    ; "bird2", Prepared (Bird (Some 2))
+    ; "bird3", Prepared (Bird (Some 3))
+    ; "openntpd", Prepared Openntpd
+    ]
+;;
+
+let hosts = Arg.enum adapters
+
+let host_doc =
+  "Use " ^ Arg.doc_alts_enum adapters ^ ". $(b,bird) detects the major from VERSION."
 ;;
 
 let descriptors =
@@ -24,20 +34,13 @@ let descriptors =
 ;;
 
 let input =
-  let host =
-    optional
-      "host"
-      hosts
-      "HOST"
-      "Use $(b,bind), $(b,bird2) or $(b,bird3) with --source. $(b,bird) detects the \
-       major from VERSION."
-  in
+  let host = optional "host" hosts "HOST" host_doc in
   let source =
     optional
       "source"
       Arg.dir
       "DIR"
-      "Path to a BIND release or prepared BIRD build with Bison XML."
+      "Path to a BIND release or a prepared host source tree."
   in
   let schema =
     optional
@@ -118,7 +121,7 @@ let inspect =
 ;;
 
 let inventory =
-  let host = required_arg "host" hosts "HOST" "Use bind, bird, bird2 or bird3." in
+  let host = required_arg "host" hosts "HOST" host_doc in
   let source = required_arg "source" Arg.dir "DIR" "Release or configured source tree." in
   command
     "inventory"

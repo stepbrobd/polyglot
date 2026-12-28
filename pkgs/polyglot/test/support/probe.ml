@@ -47,7 +47,10 @@ let check_documents schema cases =
     let doc = member "document" sample in
     let text = member "text" sample |> to_string in
     match render schema doc with
-    | Ok output when output = if text = "" then "" else text ^ "\n" -> ()
+    | Ok output
+      when output
+           = if text = "" || String.ends_with ~suffix:"\n" text then text else text ^ "\n"
+      -> ()
     | Ok output -> failwith (sprintf "%s rendered differently\n%s\n%s" name output text)
     | Error (out, err) -> failwith (sprintf "%s did not reload\n%s%s" name out err))
 ;;

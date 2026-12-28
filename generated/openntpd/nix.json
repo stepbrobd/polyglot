@@ -1,0 +1,32 @@
+{
+  "directive": {
+    "fields": {
+      "listen": {},
+      "query": { "inline": "value" },
+      "servers": {},
+      "server": {},
+      "constraints": { "inline": "value" },
+      "constraint": {},
+      "sensor": {},
+      "syntax": { "inline": "value" }
+    }
+  },
+  "listen": { "fields": { "rtable": { "inline": "value" } } },
+  "root": {
+    "fields": {
+      "directives": { "inline": "value" },
+      "file": { "inline": "value" }
+    }
+  },
+  "sensor": {
+    "fields": {
+      "correction": { "inline": "value" },
+      "refid": { "inline": "value" },
+      "stratum": { "inline": "value" },
+      "weight": { "inline": "value" },
+      "trusted": {}
+    }
+  },
+  "server": { "fields": { "weight": { "inline": "value" }, "trusted": {} } },
+  "target": { "fields": { "address": { "inline": "value" } } }
+}

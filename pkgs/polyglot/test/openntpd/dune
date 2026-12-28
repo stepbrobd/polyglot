@@ -1,0 +1,3 @@
+(executable
+ (name check_openntpd)
+ (libraries probe polyglot yojson))

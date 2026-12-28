@@ -6,6 +6,7 @@
   polyglot
   polyglot_bind
   polyglot_bird
+  polyglot_openntpd
   polyglot_docs
   polyglot_native
   polyglot_nix

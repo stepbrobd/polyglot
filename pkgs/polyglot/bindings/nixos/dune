@@ -5,4 +5,5 @@
   (pps ppx_blob))
  (preprocessor_deps
   (file bind/binding.nix)
-  (file bird/binding.nix)))
+  (file bird/binding.nix)
+  (file openntpd/binding.nix)))

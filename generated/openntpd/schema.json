@@ -1,0 +1,731 @@
+{
+  "format": 6,
+  "compiler": "2026.1227.0",
+  "host": { "name": "openntpd", "version": "7.9p1" },
+  "source": {
+    "files": {
+      "VERSION": "2b152250e19008dd100df1c62cb77c54c88078f7be6f25b5532c6d7eb742e39d",
+      "src/parse.y": "fe62a22ceff6959a1404c451434f7a107be0d079112e1c715f796715d010d906"
+    }
+  },
+  "root": "root",
+  "scopes": {
+    "directive": [
+      {
+        "name": "listen",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 255 },
+            "forbid": "\\"
+          },
+          {
+            "name": "rtables",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "listen",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "listen on ", { "arg": "address" }, { "arg": "rtables" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 109, "last": 136, "column": 9 },
+          { "path": "src/parse.y", "line": 335, "last": 341, "column": 12 },
+          { "path": "src/parse.y", "line": 407, "column": 5 },
+          { "path": "src/parse.y", "line": 404, "last": 406, "column": 15 },
+          { "path": "src/parse.y", "line": 410, "column": 5 },
+          { "path": "src/parse.y", "line": 409, "column": 17 },
+          { "path": "src/parse.y", "line": 543 },
+          { "path": "src/parse.y", "line": 544 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ],
+        "review": "Routing tables require operating system support. The host checks any platform-specific limit."
+      },
+      {
+        "name": "query",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "ip" } ],
+        "emit": [ "query from ", "\"", { "arg": "value" }, "\"" ],
+        "origins": [
+          { "path": "src/parse.y", "line": 137, "last": 162, "column": 5 },
+          { "path": "src/parse.y", "line": 545 },
+          { "path": "src/parse.y", "line": 542 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ],
+        "review": "Select the source address for subsequent servers of this address family."
+      },
+      {
+        "name": "servers",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 255 },
+            "forbid": "\\"
+          },
+          {
+            "name": "options",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "server",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "servers ", { "arg": "address" }, { "arg": "options" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 163, "last": 205, "column": 5 },
+          { "path": "src/parse.y", "line": 335, "last": 341, "column": 12 },
+          { "path": "src/parse.y", "line": 418, "column": 5 },
+          { "path": "src/parse.y", "line": 415, "last": 417, "column": 15 },
+          { "path": "src/parse.y", "line": 421, "column": 5 },
+          { "path": "src/parse.y", "line": 420, "column": 17 },
+          { "path": "src/parse.y", "line": 550 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "server",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 255 },
+            "forbid": "\\"
+          },
+          {
+            "name": "options",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "server",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "server ", { "arg": "address" }, { "arg": "options" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 206, "last": 243, "column": 5 },
+          { "path": "src/parse.y", "line": 335, "last": 341, "column": 12 },
+          { "path": "src/parse.y", "line": 418, "column": 5 },
+          { "path": "src/parse.y", "line": 415, "last": 417, "column": 15 },
+          { "path": "src/parse.y", "line": 421, "column": 5 },
+          { "path": "src/parse.y", "line": 420, "column": 17 },
+          { "path": "src/parse.y", "line": 549 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "constraints",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 255 },
+            "forbid": "\\"
+          }
+        ],
+        "emit": [ "constraints from ", { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 244, "last": 283, "column": 5 },
+          { "path": "src/parse.y", "line": 374, "last": 401, "column": 8 },
+          { "path": "src/parse.y", "line": 540 },
+          { "path": "src/parse.y", "line": 542 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "constraint",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "url",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 255 },
+            "forbid": "\\"
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "target",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "constraint from ", { "arg": "url" }, { "arg": "addresses" }
+        ],
+        "origins": [
+          { "path": "src/parse.y", "line": 284, "last": 318, "column": 5 },
+          { "path": "src/parse.y", "line": 369, "last": 371, "column": 5 },
+          { "path": "src/parse.y", "line": 344, "last": 368, "column": 12 },
+          { "path": "src/parse.y", "line": 374, "last": 401, "column": 8 },
+          { "path": "src/parse.y", "line": 539 },
+          { "path": "src/parse.y", "line": 542 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "sensor",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "device",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 255 },
+            "forbid": "\\"
+          },
+          {
+            "name": "options",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "sensor",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [ "sensor ", { "arg": "device" }, { "arg": "options" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 319, "last": 332, "column": 5 },
+          { "path": "src/parse.y", "line": 430, "column": 5 },
+          { "path": "src/parse.y", "line": 427, "last": 429, "column": 15 },
+          { "path": "src/parse.y", "line": 433, "column": 5 },
+          { "path": "src/parse.y", "line": 432, "column": 17 },
+          { "path": "src/parse.y", "line": 548 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ],
+        "review": "Sensor support depends on the operating system."
+      },
+      {
+        "name": "syntax",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "main" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 109, "last": 136, "column": 9 },
+          { "path": "src/parse.y", "line": 137, "last": 162, "column": 5 },
+          { "path": "src/parse.y", "line": 163, "last": 205, "column": 5 },
+          { "path": "src/parse.y", "line": 206, "last": 243, "column": 5 },
+          { "path": "src/parse.y", "line": 244, "last": 283, "column": 5 },
+          { "path": "src/parse.y", "line": 284, "last": 318, "column": 5 },
+          { "path": "src/parse.y", "line": 319, "last": 332, "column": 5 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ],
+        "review": "Supply double-quoted STRING leaves with 1 to 255 bytes from the grammar's ASCII character set. NUMBER accepts 1 to 18 digits with an optional minus sign. OpenNTPD checks argument values."
+      }
+    ],
+    "listen": [
+      {
+        "name": "rtable",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ 0, 2147483647 ] ]
+          }
+        ],
+        "emit": [ "rtable ", { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 481, "last": 490, "column": 11 },
+          { "path": "src/parse.y", "line": 412, "column": 14 },
+          { "path": "src/parse.y", "line": 547 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      }
+    ],
+    "root": [
+      {
+        "name": "directives",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "directive",
+            "separator": "",
+            "terminator": "\n"
+          }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 103, "column": 1 },
+          { "path": "src/parse.y", "line": 105, "column": 5 }
+        ],
+        "review": "Directives retain their order, including repeated options. Each directive ends with a newline."
+      },
+      {
+        "name": "file",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "syntax", "start": "grammar" } ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 103, "column": 1 },
+          { "path": "src/parse.y", "line": 104, "column": 5 },
+          { "path": "src/parse.y", "line": 105, "column": 5 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ],
+        "review": "Supply double-quoted STRING leaves with 1 to 255 bytes from the grammar's ASCII character set. NUMBER accepts 1 to 18 digits with an optional minus sign. OpenNTPD checks argument values."
+      }
+    ],
+    "sensor": [
+      {
+        "name": "correction",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer",
+            "ranges": [ [ -127000000, 127000000 ] ]
+          }
+        ],
+        "emit": [ "correction ", { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 442, "last": 449, "column": 14 },
+          { "path": "src/parse.y", "line": 435, "column": 14 },
+          { "path": "src/parse.y", "line": 541 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "refid",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 4 },
+            "forbid": "\\"
+          }
+        ],
+        "emit": [ "refid ", { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 452, "last": 461, "column": 10 },
+          { "path": "src/parse.y", "line": 436, "column": 5 },
+          { "path": "src/parse.y", "line": 546 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "stratum",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "integer", "ranges": [ [ 1, 15 ] ] }
+        ],
+        "emit": [ "stratum ", { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 464, "last": 471, "column": 12 },
+          { "path": "src/parse.y", "line": 437, "column": 5 },
+          { "path": "src/parse.y", "line": 551 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "weight",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "integer", "ranges": [ [ 1, 10 ] ] }
+        ],
+        "emit": [ "weight ", { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 474, "last": 480, "column": 11 },
+          { "path": "src/parse.y", "line": 438, "column": 5 },
+          { "path": "src/parse.y", "line": 553 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "trusted",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "trusted" ],
+        "origins": [
+          { "path": "src/parse.y", "line": 493, "last": 495, "column": 12 },
+          { "path": "src/parse.y", "line": 439, "column": 5 },
+          { "path": "src/parse.y", "line": 552 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      }
+    ],
+    "server": [
+      {
+        "name": "weight",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "integer", "ranges": [ [ 1, 10 ] ] }
+        ],
+        "emit": [ "weight ", { "arg": "value" } ],
+        "origins": [
+          { "path": "src/parse.y", "line": 474, "last": 480, "column": 11 },
+          { "path": "src/parse.y", "line": 423, "column": 14 },
+          { "path": "src/parse.y", "line": 553 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      },
+      {
+        "name": "trusted",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "trusted" ],
+        "origins": [
+          { "path": "src/parse.y", "line": 493, "last": 495, "column": 12 },
+          { "path": "src/parse.y", "line": 424, "column": 5 },
+          { "path": "src/parse.y", "line": 552 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      }
+    ],
+    "target": [
+      {
+        "name": "address",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "ip" } ],
+        "emit": [ "\"", { "arg": "value" }, "\"" ],
+        "origins": [
+          { "path": "src/parse.y", "line": 344, "last": 368, "column": 12 },
+          { "path": "src/parse.y", "line": 335, "last": 341, "column": 12 },
+          { "path": "src/parse.y", "line": 529, "last": 783 }
+        ]
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "scope": "root",
+      "name": "grammar -> grammar error '\\n'",
+      "reason": "parser or lexer error recovery",
+      "origin": { "path": "src/parse.y", "line": 106, "column": 5 }
+    }
+  ],
+  "grammar": {
+    "tokens": {
+      "$@": "",
+      "'\\n'": "\n",
+      "CONSTRAINT": "constraint",
+      "CONSTRAINTS": "constraints",
+      "CORRECTION": "correction",
+      "FROM": "from",
+      "LISTEN": "listen",
+      "NUMBER": { "pattern": "-?[0-9]{1,18}" },
+      "ON": "on",
+      "QUERY": "query",
+      "REFID": "refid",
+      "RTABLE": "rtable",
+      "SENSOR": "sensor",
+      "SERVER": "server",
+      "SERVERS": "servers",
+      "STRATUM": "stratum",
+      "STRING": { "pattern": "\"[a-zA-Z0-9.:/_#%* -]{1,255}\"" },
+      "TRUSTED": "trusted",
+      "WEIGHT": "weight"
+    },
+    "rules": {
+      "address": [
+        {
+          "symbols": [ "STRING" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 335,
+            "last": 341,
+            "column": 12
+          }
+        }
+      ],
+      "correction": [
+        {
+          "symbols": [ "CORRECTION", "NUMBER" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 442,
+            "last": 449,
+            "column": 14
+          }
+        }
+      ],
+      "grammar": [
+        {
+          "symbols": [],
+          "origin": { "path": "src/parse.y", "line": 103, "column": 1 }
+        },
+        {
+          "symbols": [ "grammar", "'\\n'" ],
+          "origin": { "path": "src/parse.y", "line": 104, "column": 5 }
+        },
+        {
+          "symbols": [ "grammar", "main", "'\\n'" ],
+          "origin": { "path": "src/parse.y", "line": 105, "column": 5 }
+        }
+      ],
+      "listen_opt": [
+        {
+          "symbols": [ "rtable" ],
+          "origin": { "path": "src/parse.y", "line": 412, "column": 14 }
+        }
+      ],
+      "listen_opts": [
+        {
+          "symbols": [ "$@", "listen_opts_l" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 404,
+            "last": 406,
+            "column": 15
+          }
+        },
+        {
+          "symbols": [],
+          "origin": { "path": "src/parse.y", "line": 407, "column": 5 }
+        }
+      ],
+      "listen_opts_l": [
+        {
+          "symbols": [ "listen_opts_l", "listen_opt" ],
+          "origin": { "path": "src/parse.y", "line": 409, "column": 17 }
+        },
+        {
+          "symbols": [ "listen_opt" ],
+          "origin": { "path": "src/parse.y", "line": 410, "column": 5 }
+        }
+      ],
+      "main": [
+        {
+          "symbols": [ "LISTEN", "ON", "address", "listen_opts" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 109,
+            "last": 136,
+            "column": 9
+          }
+        },
+        {
+          "symbols": [ "QUERY", "FROM", "STRING" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 137,
+            "last": 162,
+            "column": 5
+          }
+        },
+        {
+          "symbols": [ "SERVERS", "address", "server_opts" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 163,
+            "last": 205,
+            "column": 5
+          }
+        },
+        {
+          "symbols": [ "SERVER", "address", "server_opts" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 206,
+            "last": 243,
+            "column": 5
+          }
+        },
+        {
+          "symbols": [ "CONSTRAINTS", "FROM", "url" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 244,
+            "last": 283,
+            "column": 5
+          }
+        },
+        {
+          "symbols": [ "CONSTRAINT", "FROM", "urllist" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 284,
+            "last": 318,
+            "column": 5
+          }
+        },
+        {
+          "symbols": [ "SENSOR", "STRING", "sensor_opts" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 319,
+            "last": 332,
+            "column": 5
+          }
+        }
+      ],
+      "refid": [
+        {
+          "symbols": [ "REFID", "STRING" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 452,
+            "last": 461,
+            "column": 10
+          }
+        }
+      ],
+      "rtable": [
+        {
+          "symbols": [ "RTABLE", "NUMBER" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 481,
+            "last": 490,
+            "column": 11
+          }
+        }
+      ],
+      "sensor_opt": [
+        {
+          "symbols": [ "correction" ],
+          "origin": { "path": "src/parse.y", "line": 435, "column": 14 }
+        },
+        {
+          "symbols": [ "refid" ],
+          "origin": { "path": "src/parse.y", "line": 436, "column": 5 }
+        },
+        {
+          "symbols": [ "stratum" ],
+          "origin": { "path": "src/parse.y", "line": 437, "column": 5 }
+        },
+        {
+          "symbols": [ "weight" ],
+          "origin": { "path": "src/parse.y", "line": 438, "column": 5 }
+        },
+        {
+          "symbols": [ "trusted" ],
+          "origin": { "path": "src/parse.y", "line": 439, "column": 5 }
+        }
+      ],
+      "sensor_opts": [
+        {
+          "symbols": [ "$@", "sensor_opts_l" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 427,
+            "last": 429,
+            "column": 15
+          }
+        },
+        {
+          "symbols": [],
+          "origin": { "path": "src/parse.y", "line": 430, "column": 5 }
+        }
+      ],
+      "sensor_opts_l": [
+        {
+          "symbols": [ "sensor_opts_l", "sensor_opt" ],
+          "origin": { "path": "src/parse.y", "line": 432, "column": 17 }
+        },
+        {
+          "symbols": [ "sensor_opt" ],
+          "origin": { "path": "src/parse.y", "line": 433, "column": 5 }
+        }
+      ],
+      "server_opt": [
+        {
+          "symbols": [ "weight" ],
+          "origin": { "path": "src/parse.y", "line": 423, "column": 14 }
+        },
+        {
+          "symbols": [ "trusted" ],
+          "origin": { "path": "src/parse.y", "line": 424, "column": 5 }
+        }
+      ],
+      "server_opts": [
+        {
+          "symbols": [ "$@", "server_opts_l" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 415,
+            "last": 417,
+            "column": 15
+          }
+        },
+        {
+          "symbols": [],
+          "origin": { "path": "src/parse.y", "line": 418, "column": 5 }
+        }
+      ],
+      "server_opts_l": [
+        {
+          "symbols": [ "server_opts_l", "server_opt" ],
+          "origin": { "path": "src/parse.y", "line": 420, "column": 17 }
+        },
+        {
+          "symbols": [ "server_opt" ],
+          "origin": { "path": "src/parse.y", "line": 421, "column": 5 }
+        }
+      ],
+      "stratum": [
+        {
+          "symbols": [ "STRATUM", "NUMBER" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 464,
+            "last": 471,
+            "column": 12
+          }
+        }
+      ],
+      "trusted": [
+        {
+          "symbols": [ "TRUSTED" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 493,
+            "last": 495,
+            "column": 12
+          }
+        }
+      ],
+      "url": [
+        {
+          "symbols": [ "STRING" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 374,
+            "last": 401,
+            "column": 8
+          }
+        }
+      ],
+      "urllist": [
+        {
+          "symbols": [ "urllist", "address" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 344,
+            "last": 368,
+            "column": 12
+          }
+        },
+        {
+          "symbols": [ "url" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 369,
+            "last": 371,
+            "column": 5
+          }
+        }
+      ],
+      "weight": [
+        {
+          "symbols": [ "WEIGHT", "NUMBER" ],
+          "origin": {
+            "path": "src/parse.y",
+            "line": 474,
+            "last": 480,
+            "column": 11
+          }
+        }
+      ]
+    }
+  }
+}

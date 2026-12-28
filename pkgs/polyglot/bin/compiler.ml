@@ -1,12 +1,21 @@
 open Polyglot
 
+type prepared =
+  | Bird of int option
+  | Openntpd
+
+let readers = function
+  | Bird major -> Polyglot_bird.Discovery.read ?major, Polyglot_bird.Frontend.read ?major
+  | Openntpd -> Polyglot_openntpd.Discovery.read, Polyglot_openntpd.Frontend.read
+;;
+
 type host =
   | Bind
-  | Bird of int option
+  | Prepared of prepared
 
 type input =
   | Bind_tree of string * string
-  | Bird_tree of int option * string
+  | Tree of prepared * string
   | Saved of string
 
 type target =
@@ -22,7 +31,7 @@ let input host source schema descriptors =
   | Some Bind, Some dir, None, Some metadata -> Ok (Bind_tree (dir, metadata))
   | Some Bind, Some _, None, None ->
     Error "BIND generation requires --descriptors from the matching library"
-  | Some (Bird major), Some dir, None, None -> Ok (Bird_tree (major, dir))
+  | Some (Prepared host), Some dir, None, None -> Ok (Tree (host, dir))
   | None, None, Some file, None -> Ok (Saved file)
   | _, _, _, Some _ -> Error "--descriptors requires --host bind and --source"
   | _ -> Error "provide either --host and --source together or --schema alone"
@@ -38,8 +47,9 @@ let project input =
   | Bind_tree (dir, descriptors) ->
     let* candidate = Polyglot_bind.Frontend.read ~descriptors dir in
     check candidate
-  | Bird_tree (major, dir) ->
-    let* candidate = Polyglot_bird.Frontend.read ?major dir in
+  | Tree (host, dir) ->
+    let _, read = readers host in
+    let* candidate = read dir in
     check candidate
   | Saved file ->
     let* json = Json.read file in
@@ -124,8 +134,10 @@ let inventory host source descriptors =
     | Bind, Some path ->
       let* configured = Json.read path in
       Polyglot_bind.Discovery.read ~configured source
-    | Bird major, None -> Polyglot_bird.Discovery.read ?major source
-    | Bird _, Some _ -> Error "--descriptors requires --host bind"
+    | Prepared host, None ->
+      let discover, _ = readers host in
+      discover source
+    | Prepared _, Some _ -> Error "--descriptors requires --host bind"
   in
   print_report (Inventory.encode evidence)
 ;;
@@ -212,6 +224,7 @@ let render input path =
   let* values = Json.read path in
   let* document = document schema values in
   let fragment = Polyglot_native.Render.document document in
-  if fragment <> "" then print_endline fragment;
+  print_string fragment;
+  if fragment <> "" && not (String.ends_with ~suffix:"\n" fragment) then print_newline ();
   Ok ()
 ;;

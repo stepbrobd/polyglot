@@ -97,7 +97,8 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     ' "$out/schema.json"
 
     jq -se --slurpfile plan "$out/nix.json" '
-      all(.[]; .nix == ($plan[0] | map_values(del(.fields) | select(. != {}))))
+      ($plan[0] | map_values(del(.fields) | select(. != {}))) as $extras |
+      all(.[]; if $extras == {} then has("nix") | not else .nix == $extras end)
     ' "$out/inventory.json" "$out/docs/options.json"
 
     # the projection must account for the original occurrences, including duplicate shapes

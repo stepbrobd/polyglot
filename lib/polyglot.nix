@@ -11,4 +11,4 @@ let
     in
     runtime { inherit lib schema; } // { nixosModule = binding { inherit runtime schema; }; };
 in
-lib.genAttrs [ "bind" "bird2" "bird3" ] profile
+lib.genAttrs [ "bind" "bird2" "bird3" "openntpd" ] profile
