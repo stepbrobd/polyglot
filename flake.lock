@@ -26,6 +26,49 @@
         "type": "github"
       }
     },
+    "ixx": {
+      "inputs": {
+        "flake-utils": [
+          "utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787325934,
+        "narHash": "sha256-NNf3vnTI9j+Zjliy/oQrrhQ1meyXt2I05aXjDE3VfJ0=",
+        "owner": "nuschtos",
+        "repo": "ixx",
+        "rev": "1b3c8be72baf29a225e21715a941f48b520d5281",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nuschtos",
+        "repo": "ixx",
+        "type": "github"
+      }
+    },
+    "nix-index-database": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797756384,
+        "narHash": "sha256-Bv8nKtl0ILD7Eat593E3jH4DOqHkiimDMb+G9YbQN5A=",
+        "owner": "Mic92",
+        "repo": "nix-index-database",
+        "rev": "4894db370ace3c3b695b176365a012301beff053",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "nix-index-database",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798263493,
@@ -65,9 +108,39 @@
     "root": {
       "inputs": {
         "autopilot": "autopilot",
+        "ixx": "ixx",
         "nixpkgs": "nixpkgs",
         "parts": "parts",
-        "systems": "systems"
+        "search": "search",
+        "systems": "systems",
+        "utils": "utils"
+      }
+    },
+    "search": {
+      "inputs": {
+        "flake-utils": [
+          "utils"
+        ],
+        "ixx": [
+          "ixx"
+        ],
+        "nix-index-database": "nix-index-database",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797807901,
+        "narHash": "sha256-gPIFH20Yd4aSyzWeMIp+PJ6JRMReDej82Ccj9PhNTiI=",
+        "owner": "nuschtos",
+        "repo": "search",
+        "rev": "cb5882da4bf32c9c96bafeda7060dd16e2b411fe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nuschtos",
+        "repo": "search",
+        "type": "github"
       }
     },
     "systems": {
@@ -82,6 +155,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "triplet",
+        "type": "github"
+      }
+    },
+    "utils": {
+      "inputs": {
+        "systems": [
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794427683,
+        "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "cd489559845d81f673a12885576016c65cbe9363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
         "type": "github"
       }
     }
