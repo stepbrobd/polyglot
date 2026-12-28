@@ -63,7 +63,7 @@ assert check [ late early ] == sample (site sequence);
     cases "directive" [ "directive" "matcher" ] (import ./http.nix { inherit lib; })
     // cases "global" [ ] (import ./global.nix { inherit lib; })
     // {
-      example = sample (import ../../../../examples/caddy/edge.nix).services.caddy.caddyfile;
+      example = sample (import ../../../../examples/caddy/edge.nix).services.caddy.settings;
       sorted = check [ late early ];
       ordered = sample (site [{ route = sequence; }]);
       explicit = sample {

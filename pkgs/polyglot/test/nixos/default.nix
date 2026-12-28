@@ -1,4 +1,4 @@
-{ nixpkgs, system, name, host, module, option ? "settings" }:
+{ nixpkgs, system, name, host, module }:
 let
   lib = import (nixpkgs + "/lib");
   pkgs = import nixpkgs { inherit system; };
@@ -11,6 +11,7 @@ let
   # a complete system takes five times the memory, which CI limits. Cases that only read the
   # options of the service evaluate its stock module and ignore what that sets elsewhere
   evalOnly = stock: definitions: lib.evalModules {
+    specialArgs.modulesPath = nixpkgs + "/nixos/modules";
     modules = [ (nixpkgs + "/nixos/modules/${stock}") { _module = { args = { inherit pkgs; }; check = false; }; } ]
       ++ modules definitions;
   };
@@ -18,9 +19,9 @@ let
   documents = sys: path: id: origin:
     let
       docs = lib.optionAttrSetToDocList {
-        services.${host}.${option} = sys.options.services.${host}.${option};
+        services.${host}.settings = sys.options.services.${host}.settings;
       };
-      field = lib.findFirst (o: o.name == "services.${host}.${option}.${path}") null docs;
+      field = lib.findFirst (o: o.name == "services.${host}.settings.${path}") null docs;
     in
     field != null && lib.hasInfix id field.description && lib.hasInfix origin field.description;
 in

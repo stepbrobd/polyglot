@@ -11,7 +11,6 @@
 let
   fixture = import (./. + "/${host}") { inherit pkgsFinal name package src; };
   inherit (fixture) scope;
-  option = fixture.option or "settings";
   source = dir: "--host ${name} --source ${dir}" + lib.optionalString (descriptors != null) " --descriptors ${descriptors}";
   # keep the pre-generation inventory available when a candidate fails review
   evidence = pkgsFinal.runCommand "polyglot-${name}-evidence-${package.version}" { nativeBuildInputs = [ polyglot ]; } ''
@@ -26,14 +25,14 @@ let
   renders = import (./. + "/${host}/renders.nix") { inherit lib runtime schema; };
   platform = pkgsFinal.stdenv.hostPlatform;
   options = (lib.evalModules {
-    modules = [{ options.services.${host}.${option} = (runtime { inherit lib schema; service = true; }).settings; }];
+    modules = [{ options.services.${host}.settings = (runtime { inherit lib schema; service = true; }).settings; }];
   }).options;
   docs = lib.listToAttrs (map (o: lib.nameValuePair (builtins.toJSON o.loc) o.description)
     (lib.optionAttrSetToDocList options));
   files = import ./nixos {
     nixpkgs = pkgsFinal.path;
     system = platform.system;
-    inherit host name option;
+    inherit host name;
     module = (import ../../../modules/flake/modules.nix { inherit lib; }).flake.nixosModules.${name};
   };
 in

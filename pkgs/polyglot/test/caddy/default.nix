@@ -1,7 +1,6 @@
 { package, ... }:
 {
   scope = "global";
-  option = "caddyfile";
   inputs = [ ];
   setup = ''
     export HOME=$TMPDIR

@@ -1,5 +1,5 @@
 {
-  services.caddy.caddyfile = {
+  services.caddy.settings = {
     global = {
       grace_period = "10s";
       servers = [{ block = [{ name = "protocols"; args = [ "h1" "h2" ]; }]; }];
