@@ -42,7 +42,7 @@ let
         { name = "address"; kind = "ip"; }
         (number // { name = "port"; optional.prefix = " port "; })
       ] [ (slot "address") (slot "port") ])
-      (form "network" "optional" [{ name = "value"; kind = "network"; }] [ (slot "value") ])
+      (form "network" "optional" [{ name = "value"; kind = "ip"; prefix = true; zone = true; }] [ (slot "value") ])
       (form "negate" "optional" [{ name = "value"; kind = "variant"; scope = "match"; }] [ "!" (slot "value") ])
       (form "group" "optional" [ matches ] [ "{ " (slot "value") " }" ])
     ];
@@ -58,10 +58,10 @@ let
         (matches // { name = "allow"; optional = { prefix = " allow { "; suffix = " }"; }; })
       ] [ "listen " (slot "address") (slot "port") (slot "allow") ";" ])
       (form "empty" "many" [ name ] [ "empty " (slot "name") " { }" ])
-      (scalar "via" "optional" { kind = "ipv6"; alternatives = [ "*" "none" ]; })
+      (scalar "via" "optional" { kind = "ip"; family = 6; alternatives = [ "*" "none" ]; })
       (scalar "mode" "optional" { kind = "boolean"; yes = "yes"; no = "no"; alternatives = [ "auto" ]; })
       (scalar "peer" "optional" { kind = "ip"; })
-      (form "address" "optional" [{ name = "value"; kind = "ipv4"; }]
+      (form "address" "optional" [{ name = "value"; kind = "ip"; family = 4; }]
         [ "address " (slot "value") ";" ])
       (form "group" "many" [ name { name = "body"; kind = "block"; scope = "body"; } ]
         [ "group " (slot "name") " {\n" (slot "body") "\n}" ])
@@ -124,6 +124,8 @@ assert unsupported { docs = null; };
 assert unsupported { assigns = null; };
 assert unsupported { cardinality = "required"; };
 assert unsupported { args = [{ name = "value"; kind = "raw"; }]; };
+assert unsupported { args = [{ name = "value"; kind = "ip"; family = 4; zone = true; }]; };
+assert unsupported { args = [{ name = "value"; kind = "ip"; family = 7; }]; };
 assert unsupported { emit = [{ expression = "value"; }]; };
 assert unsupported { emit = [ (slot "missing") ]; };
 assert unsupported { emit = [ (slot "value") (slot "value") ]; };
@@ -155,6 +157,8 @@ assert file.render { accept = [{ negate.group = [{ network = "::1/128"; }]; } { 
   == "accept { !{ ::1/128; }; 192.0.2.0/24; };";
 assert lib.all (network: file.render { accept = [{ inherit network; }]; } == "accept { ${network}; };") [
   "::/0"
+  "fe80::%vlan.7/64"
+  "fe80::1%1"
   "2001:db8:8000::/33"
   "::ffff:192.0.2.0/120"
   "192.0.2.128/25"
@@ -166,6 +170,11 @@ assert lib.all (v: rejects (file.render { accept = [ v ]; })) [
   { negate.group = [{ network = "::1/129"; }]; }
   { network = "192.0.2.0/033"; }
   { network = "192.0.2.1/24"; }
+  { network = "fe80::1%1/64"; }
+  { network = "fe80::1%"; }
+  { network = "fe80::1%vlan;deny"; }
+  { network = "fe80::1%1%2"; }
+  { network = "192.0.2.1%1"; }
   { network = "2001:db8::1/32"; }
   { network = "::ffff:192.0.2.1/120"; }
   { network = "2001:db8:8080::/33"; }

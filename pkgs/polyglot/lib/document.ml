@@ -99,12 +99,24 @@ let aligned address prefix =
   check prefix words
 ;;
 
-let network s =
-  match String.split_on_char '/' s with
-  | [ address ] -> ip address
-  | [ address; prefix ] when ip address ->
-    (match int_of_string_opt prefix with
-     | Some n -> string_of_int n = prefix && n >= 0 && n <= 128 && aligned address n
+let address ~family ~zone ~prefix s =
+  let parts = String.split_on_char '/' s in
+  let host = List.hd parts in
+  let zones = String.split_on_char '%' host in
+  let addr = List.hd zones in
+  let v6 = String.contains addr ':' in
+  (family = Schema.Both || family = if v6 then Schema.V6 else Schema.V4)
+  && ip addr
+  && (match zones with
+      | [ _ ] -> true
+      | [ _; id ] -> zone && v6 && Schema.word id
+      | _ -> false)
+  &&
+  match parts with
+  | [ _ ] -> true
+  | [ _; length ] when prefix ->
+    (match int_of_string_opt length with
+     | Some n -> string_of_int n = length && n >= 0 && n <= 128 && aligned addr n
      | None -> false)
   | _ -> false
 ;;
@@ -190,11 +202,15 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Parameters -> Parameters (Lazy.force program)
   | Locals -> Locals (Lazy.force program)
   | Commands _ -> Commands (Lazy.force program)
-  | Ip -> Token (token at "an IPv4 or IPv6 address" ip value)
-  | Ipv6 ->
-    Token (token at "an IPv6 address" (fun s -> String.contains s ':' && ip s) value)
-  | Ipv4 -> Token (token at "an IPv4 address in dotted decimal" ipv4 value)
-  | Network -> Token (token at "an IP address or network prefix" network value)
+  | Ip { family; prefix; zone } ->
+    let expected =
+      match family, prefix with
+      | _, true -> "an IP address or network prefix"
+      | V4, _ -> "an IPv4 address in dotted decimal"
+      | V6, _ -> "an IPv6 address"
+      | Both, _ -> "an IPv4 or IPv6 address"
+    in
+    Token (token at expected (address ~family ~prefix ~zone) value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
   | Series { scope; separator; terminator } ->
     let scope = Schema.scope schema scope in

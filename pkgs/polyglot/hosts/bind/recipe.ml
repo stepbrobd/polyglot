@@ -167,7 +167,11 @@ let select
         | Tuple [ ("name", String); ("options", Map) ], [ Atom "<string>"; Complex ]
         | Named_map, [ Atom "<string>"; Complex ] -> named (id ^ "." ^ name)
         | Prefix_map, [ Atom "<netprefix>"; Complex ] ->
-          let args, body = clauses (id ^ "." ^ name) [ "prefix", Network ] in
+          let args, body =
+            clauses
+              (id ^ "." ^ name)
+              [ "prefix", Schema.address ~prefix:true ~zone:true () ]
+          in
           make args ([ Argument "prefix"; Literal " " ] @ body)
         | Uint32, [ Atom "<integer>" ] -> scalar (Integer [ 0L, 4294967295L ])
         | Boolean, [ Atom "<boolean>" ] ->
@@ -205,7 +209,8 @@ let select
         | Other ("void", ""), [] -> make ~space:"" [] []
         | Other ("duration", "<duration>"), _ ->
           scalar ~review:"BIND checks the duration or TTL literal." Word
-        | Other ("netaddr6", "<ipv6_address>"), _ -> scalar Ipv6
+        | Other ("netaddr6", "<ipv6_address>"), _ ->
+          scalar (Schema.address ~family:V6 ~zone:true ())
         | Other ("update_policy", _), _ -> scalar (Variant "update")
         | Other (("dnstapoutput" | "log_file"), syntax), _ ->
           let args, emit = Callbacks.file syntax in

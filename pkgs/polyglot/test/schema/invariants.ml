@@ -105,8 +105,9 @@ let test_candidate () =
   kind "argument suffix" (Schema.optional ~suffix:"\000" Word);
   kind "no interval" (Integer []);
   let alternative item tokens = Or_token { item; tokens } in
-  kind "invalid alternatives" (alternative Ip []);
-  kind "invalid alternatives" (alternative Ip [ "*;" ]);
+  kind "does not allow zones" (Schema.address ~family:V4 ~zone:true ());
+  kind "invalid alternatives" (alternative (Schema.address ()) []);
+  kind "invalid alternatives" (alternative (Schema.address ()) [ "*;" ]);
   kind "duplicate" (alternative (Boolean { yes = "yes"; no = "no" }) [ "yes" ]);
   kind "token alternatives" (alternative Word [ "different" ]);
   kind "reversed" (Integer [ 3L, 1L ]);

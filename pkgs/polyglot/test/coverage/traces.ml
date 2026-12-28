@@ -98,7 +98,13 @@ let bind () =
 ;;
 
 let missing () =
-  let router = form ~origins "router-id" [ "value", Ipv4 ] [ Argument "value" ] in
+  let router =
+    form
+      ~origins
+      "router-id"
+      [ "value", Schema.address ~family:V4 () ]
+      [ Argument "value" ]
+  in
   let s = schema "bird" "root" [ { id = "root"; forms = [ router ] } ] in
   match Polyglot_nix.Plan.make s with
   | Error e when String.starts_with ~prefix:"missing BIRD scheduler input" e -> ()
@@ -106,7 +112,13 @@ let missing () =
 ;;
 
 let alternatives () =
-  let router = form ~origins "router-id" [ "value", Ipv4 ] [ Argument "value" ] in
+  let router =
+    form
+      ~origins
+      "router-id"
+      [ "value", Schema.address ~family:V4 () ]
+      [ Argument "value" ]
+  in
   let s = schema "sample" "root" [ { id = "root"; forms = [ router ] } ] in
   let plan = ok (Polyglot_nix.Plan.make s) in
   let branch = Inventory.entry ~kind:"production" ~scope:"config" ~origins "router" [] in

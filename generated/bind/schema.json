@@ -36,7 +36,7 @@
         "name": "server",
         "cardinality": "optional",
         "args": [
-          { "name": "address", "kind": "ip" },
+          { "name": "address", "kind": "ip", "zone": true },
           {
             "name": "port",
             "kind": "integer",
@@ -104,15 +104,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -149,15 +152,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -186,7 +192,7 @@
         "name": "server",
         "cardinality": "optional",
         "args": [
-          { "name": "address", "kind": "ip" },
+          { "name": "address", "kind": "ip", "zone": true },
           {
             "name": "port",
             "kind": "integer",
@@ -660,7 +666,9 @@
       {
         "name": "network",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "network" } ],
+        "args": [
+          { "name": "value", "kind": "ip", "prefix": true, "zone": true }
+        ],
         "emit": [ "", { "arg": "value" }, "" ],
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 1698, "last": 1754 },
@@ -1033,15 +1041,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -1102,15 +1113,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -1175,15 +1189,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -1235,15 +1252,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -1285,7 +1305,7 @@
         "name": "server",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "network" },
+          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
           { "name": "body", "kind": "block", "scope": "named.server" }
         ],
         "emit": [
@@ -1713,7 +1733,12 @@
         "name": "inet",
         "cardinality": "many",
         "args": [
-          { "name": "address", "kind": "ip", "alternatives": [ "*" ] },
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "zone": true
+          },
           {
             "name": "port",
             "kind": "integer",
@@ -2806,7 +2831,12 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 347 } ],
@@ -2825,7 +2855,13 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 348 } ],
@@ -2887,7 +2923,12 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 351 } ],
@@ -2906,7 +2947,13 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 352 } ],
@@ -3088,7 +3135,12 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 361 } ],
@@ -3107,7 +3159,13 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 362 } ],
@@ -3151,7 +3209,12 @@
         "name": "inet",
         "cardinality": "many",
         "args": [
-          { "name": "address", "kind": "ip", "alternatives": [ "*" ] },
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "zone": true
+          },
           {
             "name": "port",
             "kind": "integer",
@@ -3379,7 +3442,7 @@
       {
         "name": "address",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "ip" } ],
+        "args": [ { "name": "value", "kind": "ip", "zone": true } ],
         "emit": [ { "arg": "value" } ],
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 3078, "last": 3093 }
@@ -3756,15 +3819,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -4488,7 +4554,7 @@
         "name": "dns64",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "network" },
+          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
           { "name": "body", "kind": "block", "scope": "options.dns64" }
         ],
         "emit": [
@@ -6787,7 +6853,12 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 224 } ],
@@ -6806,7 +6877,13 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 225 } ],
@@ -6909,7 +6986,12 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 231 } ],
@@ -6928,7 +7010,13 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 232 } ],
@@ -7089,8 +7177,9 @@
         "args": [
           {
             "name": "value",
-            "kind": "ipv4",
-            "alternatives": [ "*", "none" ]
+            "kind": "ip",
+            "alternatives": [ "*", "none" ],
+            "family": 4
           }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
@@ -7112,8 +7201,10 @@
         "args": [
           {
             "name": "value",
-            "kind": "ipv6",
-            "alternatives": [ "*", "none" ]
+            "kind": "ip",
+            "alternatives": [ "*", "none" ],
+            "family": 6,
+            "zone": true
           }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
@@ -8498,7 +8589,12 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 315 } ],
@@ -8517,7 +8613,13 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 316 } ],
@@ -9024,7 +9126,9 @@
       {
         "name": "suffix",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "ipv6" } ],
+        "args": [
+          { "name": "value", "kind": "ip", "family": 6, "zone": true }
+        ],
         "emit": [ "suffix ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 120 } ],
         "docs": {
@@ -9445,7 +9549,7 @@
         "name": "server",
         "cardinality": "optional",
         "args": [
-          { "name": "address", "kind": "ip" },
+          { "name": "address", "kind": "ip", "zone": true },
           {
             "name": "port",
             "kind": "integer",
@@ -10036,15 +10140,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -10602,7 +10709,7 @@
         "name": "dns64",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "network" },
+          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
           { "name": "body", "kind": "block", "scope": "view.dns64" }
         ],
         "emit": [
@@ -12334,7 +12441,12 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 515 } ],
@@ -12353,7 +12465,13 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 516 } ],
@@ -12456,7 +12574,12 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 522 } ],
@@ -12475,7 +12598,13 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 523 } ],
@@ -12610,8 +12739,9 @@
         "args": [
           {
             "name": "value",
-            "kind": "ipv4",
-            "alternatives": [ "*", "none" ]
+            "kind": "ip",
+            "alternatives": [ "*", "none" ],
+            "family": 4
           }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
@@ -12633,8 +12763,10 @@
         "args": [
           {
             "name": "value",
-            "kind": "ipv6",
-            "alternatives": [ "*", "none" ]
+            "kind": "ip",
+            "alternatives": [ "*", "none" ],
+            "family": 6,
+            "zone": true
           }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
@@ -13080,7 +13212,7 @@
         "name": "server",
         "cardinality": "many",
         "args": [
-          { "name": "prefix", "kind": "network" },
+          { "name": "prefix", "kind": "ip", "prefix": true, "zone": true },
           { "name": "body", "kind": "block", "scope": "view.server" }
         ],
         "emit": [
@@ -13438,7 +13570,12 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 601 } ],
@@ -13457,7 +13594,13 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 602 } ],
@@ -14125,7 +14268,9 @@
       {
         "name": "suffix",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "ipv6" } ],
+        "args": [
+          { "name": "value", "kind": "ip", "family": 6, "zone": true }
+        ],
         "emit": [ "suffix ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 432 } ],
         "docs": {
@@ -14653,7 +14798,12 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 568 } ],
@@ -14672,7 +14822,13 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 569 } ],
@@ -14734,7 +14890,12 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 572 } ],
@@ -14753,7 +14914,13 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 573 } ],
@@ -14935,7 +15102,12 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 582 } ],
@@ -14954,7 +15126,13 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 583 } ],
@@ -15266,15 +15444,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -15457,15 +15638,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -15922,7 +16106,12 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 34 } ],
@@ -15941,7 +16130,13 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 35 } ],
@@ -15968,15 +16163,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -16055,7 +16253,12 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 39 } ],
@@ -16074,7 +16277,13 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 40 } ],
@@ -16290,15 +16499,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -17174,7 +17386,12 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 48 } ],
@@ -17193,7 +17410,13 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 49 } ],
@@ -17250,15 +17473,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -17287,7 +17513,12 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 53 } ],
@@ -17306,7 +17537,13 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 54 } ],
@@ -17641,15 +17878,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -17781,15 +18021,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -18012,15 +18255,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -18444,15 +18690,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -18909,7 +19158,12 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 46 } ],
@@ -18928,7 +19182,13 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 47 } ],
@@ -18985,15 +19245,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -19022,7 +19285,12 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 51 } ],
@@ -19041,7 +19309,13 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 52 } ],
@@ -19068,15 +19342,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -19250,7 +19527,12 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 60 } ],
@@ -19269,7 +19551,13 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 61 } ],
@@ -19878,15 +20166,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -20186,15 +20477,18 @@
           },
           {
             "name": "source",
-            "kind": "ipv4",
+            "kind": "ip",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 4
           },
           {
             "name": "source-v6",
-            "kind": "ipv6",
+            "kind": "ip",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ]
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
           },
           {
             "name": "addresses",
@@ -20233,7 +20527,12 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv4", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 25 } ],
@@ -20252,7 +20551,13 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          { "name": "value", "kind": "ipv6", "alternatives": [ "*" ] }
+          {
+            "name": "value",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 26 } ],

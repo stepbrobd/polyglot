@@ -95,6 +95,7 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     };
     staff = inspect staff;
     secondary = inspect secondary;
+    scoped = inspect { acl.local = [{ network = "fe80::1%1"; }]; };
     recursive = inspect { acl.nested = [{ negate.group = [{ network = "::1/128"; }]; }]; };
   };
   staff = evaluate "named" [{ settings = staff; }];

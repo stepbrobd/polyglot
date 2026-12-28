@@ -252,7 +252,7 @@ let derive source build (evidence : Evidence.t) manual ~integer =
         kind, origins @ children, review
       | Address ->
         direct build rule tokens;
-        ( Ip
+        ( Schema.address ()
         , Evidence.addresses build evidence
         , "Use a literal IPv4 or IPv6 address. BIRD checks the peer context." )
       | Text -> quoted build evidence rule tokens

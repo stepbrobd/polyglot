@@ -30,7 +30,7 @@ let schema =
     in
     { id = "match"
     ; forms =
-        [ tag "network" Network "" ""
+        [ tag "network" (Schema.address ~prefix:true ~zone:true ()) "" ""
         ; tag "negate" (Variant "match") "!" ""
         ; tag "group" matches "{ " " }"
         ]
@@ -45,7 +45,7 @@ let schema =
     ; field "port" (Integer [ 0L, 0L; 3L, 65535L ])
     ; form
         "listen"
-        [ "address", Ip
+        [ "address", Schema.address ()
         ; "port", Schema.optional ~prefix:" port " (Integer [ 0L, 65535L ])
         ; "allow", Schema.optional ~prefix:" allow { " ~suffix:" }" matches
         ]
@@ -59,9 +59,11 @@ let schema =
     ; field "label" Escaped
     ; field "plugin" Braced
     ; field "size" (Lexeme "[0-9]+[KMG]?")
-    ; field "address" Ipv4
-    ; field "peer" Ip
-    ; field "via" (Or_token { item = Ipv6; tokens = [ "*"; "none" ] })
+    ; field "address" (Schema.address ~family:V4 ())
+    ; field "peer" (Schema.address ())
+    ; field
+        "via"
+        (Or_token { item = Schema.address ~family:V6 (); tokens = [ "*"; "none" ] })
     ; field
         "auto"
         (Or_token { item = Boolean { yes = "yes"; no = "no" }; tokens = [ "auto" ] })
@@ -183,6 +185,8 @@ let variants () =
   List.iter
     (fun s -> Alcotest.(check bool) s true (Result.is_ok (render [ network s ])))
     [ "::/0"
+    ; "fe80::%vlan.7/64"
+    ; "fe80::1%1"
     ; "2001:db8:8000::/33"
     ; "::ffff:192.0.2.0/120"
     ; "192.0.2.128/25"
@@ -199,7 +203,12 @@ let variants () =
          "invalid nested variant"
          true
          (Result.is_error (render [ tag "negate" v ])))
-    [ network "192.0.2.1/24"
+    [ network "fe80::1%1/64"
+    ; network "fe80::1%"
+    ; network "fe80::1%vlan;deny"
+    ; network "fe80::1%1%2"
+    ; network "192.0.2.1%1"
+    ; network "192.0.2.1/24"
     ; network "2001:db8::1/32"
     ; network "::ffff:192.0.2.1/120"
     ; network "2001:db8:8080::/33"
@@ -220,7 +229,7 @@ let invalid () =
   let wrong key strings =
     List.iter (fun s -> bad "fields" [ field key (`String s) ]) strings
   in
-  wrong "via" [ "192.0.2.1"; "bogus"; "none;" ];
+  wrong "via" [ "192.0.2.1"; "bogus"; "none;"; "fe80::1%2" ];
   wrong "auto" [ "other"; "yes" ];
   List.iter
     (fun (value, text) ->

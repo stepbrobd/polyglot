@@ -67,10 +67,15 @@ module Encode = struct
       | Identifier { max_length } -> "identifier", [ length max_length ]
       | Symbol { max_length; targets } ->
         "symbol", [ length max_length; "targets", list string targets ]
-      | Ipv4 -> "ipv4", []
-      | Ipv6 -> "ipv6", []
-      | Ip -> "ip", []
-      | Network -> "network", []
+      | Ip { family; prefix; zone } ->
+        let family =
+          match family with
+          | Both -> []
+          | V4 -> [ "family", `Int 4 ]
+          | V6 -> [ "family", `Int 6 ]
+        in
+        let flag name x = if x then [ name, `Bool true ] else [] in
+        "ip", family @ flag "prefix" prefix @ flag "zone" zone
       | Variant scope -> "variant", [ token "scope" scope ]
       | Series { scope; separator; terminator } ->
         ( "series"
@@ -270,10 +275,19 @@ module Decode = struct
       | "symbol" ->
         ( [ "length"; "targets" ]
         , Symbol { max_length = length r; targets = items at (string at) (r "targets") } )
-      | "ipv4" -> [], Ipv4
-      | "ipv6" -> [], Ipv6
-      | "ip" -> [], Ip
-      | "network" -> [], Network
+      | "ip" ->
+        let family =
+          match List.assoc_opt "family" fields with
+          | None -> Both
+          | Some (`Int 4) -> V4
+          | Some (`Int 6) -> V6
+          | Some v -> mismatch at "IP family 4 or 6" v
+        in
+        let flag name =
+          Option.fold ~none:false ~some:(bool at) (List.assoc_opt name fields)
+        in
+        ( List.filter (fun k -> List.mem_assoc k fields) [ "family"; "prefix"; "zone" ]
+        , Ip { family; prefix = flag "prefix"; zone = flag "zone" } )
       | "variant" -> [ "scope" ], Variant (text r "scope")
       | "series" ->
         ( [ "scope"; "separator"; "terminator" ]

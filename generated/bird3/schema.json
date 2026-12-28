@@ -3305,7 +3305,7 @@
       {
         "name": "router-id",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "ipv4" } ],
+        "args": [ { "name": "value", "kind": "ip", "family": 4 } ],
         "emit": [ "router id ", { "arg": "value" }, ";" ],
         "origins": [
           { "path": "nest/config.Y", "line": 206, "column": 7 },

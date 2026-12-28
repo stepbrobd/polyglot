@@ -29,11 +29,13 @@ let access f =
     | _, Quoted { allow_backslash = false; _ } ->
       Some "Only single-line text without double quotes or backslashes is represented."
     | _, Quoted _ -> Some "Only single-line text without double quotes is represented."
-    | _, Network ->
+    | _, Ip { prefix = true; _ } ->
       Some "Only literal addresses and numeric prefix lengths are represented."
-    | _, Ip -> Some "Only literal IPv4 and IPv6 addresses are represented."
-    | _, Ipv6 -> Some "Only literal IPv6 addresses are represented."
-    | _, Ipv4 -> Some "Only dotted decimal IPv4 literals are represented."
+    | _, Ip { family = Both; _ } ->
+      Some "Only literal IPv4 and IPv6 addresses are represented."
+    | _, Ip { family = V6; _ } -> Some "Only literal IPv6 addresses are represented."
+    | _, Ip { family = V4; _ } ->
+      Some "Only dotted decimal IPv4 literals are represented."
     | _, Braced -> Some "The host or plugin interprets the text inside balanced braces."
     | _, Lexeme _ -> Some "Only spellings matching the lexical pattern are represented."
     | _, Word ->
@@ -58,8 +60,8 @@ let structure f =
 let rec typedness = function
   | Optional_arg { item; _ } -> typedness item
   | Or_token _ -> "scalar_or_token"
-  | Boolean _ | Enum _ | Ipv4 | Ipv6 | Ip -> "semantic"
-  | Network -> "address_or_prefix"
+  | Boolean _ | Enum _ | Ip { prefix = false; _ } -> "semantic"
+  | Ip { prefix = true; _ } -> "address_or_prefix"
   | Variant _ -> "tagged_choice"
   | Series _ -> "ordered_choices"
   | Braced -> "balanced_text"

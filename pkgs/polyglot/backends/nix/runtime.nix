@@ -33,7 +33,6 @@ let
     in
     ((builtins.length parts == 1 && size == 8) || (builtins.length parts == 2 && size < 8))
     && lib.all (f: builtins.match "[0-9a-fA-F]{1,4}" f != null) fields;
-  ip = s: builtins.match ipv4 s != null || ipv6 s;
   octets = s: map builtins.fromJSON (lib.splitString "." s);
   ipv6Words = address:
     let
@@ -57,14 +56,21 @@ let
         builtins.bitAnd value mask == 0;
     in
     prefix <= (if v6 then 128 else 32) && lib.all lib.id (lib.imap0 check words);
-  network = s:
+  ip = arg: s:
     let
       pieces = lib.splitString "/" s;
-      address = builtins.head pieces;
+      zones = lib.splitString "%" (builtins.head pieces);
+      address = builtins.head zones;
       length = lib.last pieces;
+      v6 = lib.hasInfix ":" address;
     in
-    ip address && (builtins.length pieces == 1 || (
-      builtins.length pieces == 2 && builtins.match "(0|[1-9][0-9]{0,2})" length != null
+    (!(arg ? family) || arg.family == (if v6 then 6 else 4))
+    && (if v6 then ipv6 address else builtins.match ipv4 address != null)
+    && (builtins.length zones == 1 || (
+      arg.zone or false && v6 && builtins.length zones == 2 && builtins.match "[a-zA-Z0-9._-]+" (lib.last zones) != null
+    ))
+    && (builtins.length pieces == 1 || (
+      arg.prefix or false && builtins.length pieces == 2 && builtins.match "(0|[1-9][0-9]{0,2})" length != null
       && aligned address (builtins.fromJSON length)
     ));
   integer = arg: types.oneOf (map
@@ -107,20 +113,13 @@ let
         description = "Name of the referenced `${arg.tag}`.";
       };
     });
-    ip = _: types.addCheck types.str ip // {
-      description = "IPv4 or IPv6 address";
-    };
-    network = _: types.addCheck types.str network // {
-      description = "IPv4 or IPv6 address with optional prefix length";
+    ip = arg: types.addCheck types.str (ip arg) // {
+      description = (if arg ? family then "IPv${toString arg.family}" else "IPv4 or IPv6") + " address"
+        + lib.optionalString (arg.zone or false) " with optional IPv6 zone"
+        + lib.optionalString (arg.prefix or false) " with optional prefix length";
     };
     variant = arg: variantType [ ] arg.scope;
     series = arg: types.listOf (variantType [ ] arg.scope);
-    ipv6 = _: types.addCheck types.str ipv6 // {
-      description = "IPv6 address";
-    };
-    ipv4 = _: types.strMatching ipv4 // {
-      description = "IPv4 address in canonical dotted decimal";
-    };
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (program != null) program.kinds;
   argType = arg:
@@ -199,6 +198,13 @@ let
     && form.cardinality == "optional" && !(form ? sequence);
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
+    && lib.all
+      (arg: arg.kind != "ip" || (
+        (!(arg ? family) || builtins.elem arg.family [ 4 6 ])
+        && builtins.isBool (arg.zone or false) && builtins.isBool (arg.prefix or false)
+        && (!(arg.zone or false) || (arg.family or null) != 4)
+      ))
+      form.args
     && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || lib.all validVariant definitions.${arg.scope})

@@ -26,7 +26,7 @@ let scopes ~docs ~parser =
         [ tag
             ~extra:[ origin "cfg_lookingat_netaddr"; origin "cfg_parse_netprefix" ]
             "network"
-            Network
+            (Schema.address ~prefix:true ~zone:true ())
             ""
             ""
             "Match this IP address or network prefix."

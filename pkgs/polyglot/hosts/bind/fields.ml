@@ -51,8 +51,8 @@ let alternatives choices =
   | [ "<percentage>" ], _ -> domain (Lexeme "[+-]?[0-9]+%")
   | [ "<sizeval>"; "<percentage>" ], _ -> domain (Lexeme "[+-]?[0-9]+[kKmMgG%]?")
   | [ "<duration>" ], _ -> domain (Lexeme "[Pp0-9][a-zA-Z0-9.]*")
-  | [ "<ipv4_address>" ], _ -> domain Ipv4
-  | [ "<ipv6_address>" ], _ -> domain Ipv6
+  | [ "<ipv4_address>" ], _ -> domain (Schema.address ~family:V4 ())
+  | [ "<ipv6_address>" ], _ -> domain (Schema.address ~family:V6 ~zone:true ())
   | [], [ "yes"; "no"; "auto" ] -> Some (Or_token { item = boolean; tokens = [ "auto" ] })
   | [], _ :: _ when List.for_all word tokens -> Some (Enum tokens)
   | _ -> None
@@ -139,8 +139,10 @@ let rec field (name, (codec : Discovery.codec)) =
     | Other ("policy tuple", _) -> slot (Variant "policy")
     | List (label, elem) ->
       Option.bind (list_item ~label elem) (fun id -> list (Matches.series id))
-    | Other ("sockaddr4wild", "( <ipv4_address> | * )") -> slot (wildcard Ipv4)
-    | Other ("v6addrportwild", "( <ipv6_address> | * )") -> slot (wildcard Ipv6)
+    | Other ("sockaddr4wild", "( <ipv4_address> | * )") ->
+      slot (wildcard (Schema.address ~family:V4 ()))
+    | Other ("v6addrportwild", "( <ipv6_address> | * )") ->
+      slot (wildcard (Schema.address ~family:V6 ~zone:true ()))
     | _ -> None
   in
   match codec with
@@ -154,7 +156,8 @@ let rec field (name, (codec : Discovery.codec)) =
       , "( <ipv4_address> | <ipv6_address> | * ) [ port ( <integer> | * ) ]" ) ->
     Some
       (join
-         [ [ name, wildcard Ip ], [ Literal " "; Argument name ]
+         [ ( [ name, wildcard (Schema.address ~zone:true ()) ]
+           , [ Literal " "; Argument name ] )
          ; keyword "port" (wildcard port)
          ])
   | Other ("void", "") -> Some ([], [])
@@ -249,7 +252,7 @@ let scopes ~docs ~parser ~named =
   let port = keyword "port" port in
   let tls = keyword "tls" Matches.quoted in
   let key = keyword "key" Matches.quoted in
-  let address = "address", Ip in
+  let address = "address", Schema.address ~zone:true () in
   let bounds origin kind keyword =
     form
       ~origins:[ origin ]
@@ -281,7 +284,14 @@ let scopes ~docs ~parser ~named =
         ]
     }
   ; { id = "netaddr"
-    ; forms = [ choice "server-addresses" netaddr "address" ("value", Ip) [] ]
+    ; forms =
+        [ choice
+            "server-addresses"
+            netaddr
+            "address"
+            ("value", Schema.address ~zone:true ())
+            []
+        ]
     }
   ; { id = "remote"
     ; forms =

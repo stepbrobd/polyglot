@@ -20,7 +20,7 @@ let supported schema =
   let input (form : form) =
     match form.args with
     | [] -> `Flag
-    | [ ("value", Ip) ] -> `Address
+    | [ ("value", Ip { family = Both; zone = false; prefix = false }) ] -> `Address
     | [ ("value", Boolean _) ] -> `Switch
     | [ ("value", Integer_expr _) ] -> `Number
     | _ -> `Other
@@ -39,7 +39,9 @@ let supported schema =
     | Some
         { assigns = None
         ; args =
-            [ ("address", Optional_arg { item = Ip; _ })
+            [ ( "address"
+              , Optional_arg
+                  { item = Ip { family = Both; zone = false; prefix = false }; _ } )
             ; ("port", Optional_arg { item = Integer_expr _; _ })
             ; ("as", Optional_arg { item = Integer_expr _; _ })
             ; ("peer-type", Optional_arg { item = Enum [ "internal"; "external" ]; _ })

@@ -9,6 +9,11 @@ type finish =
   | Return
   | Decision
 
+type family =
+  | V4
+  | V6
+  | Both
+
 type kind =
   | Optional_arg of
       { prefix : string
@@ -48,10 +53,11 @@ type kind =
       { max_length : int
       ; targets : string list
       }
-  | Ipv4
-  | Ipv6
-  | Ip
-  | Network
+  | Ip of
+      { family : family
+      ; prefix : bool
+      ; zone : bool
+      }
   | Variant of string
   | Series of
       { scope : string

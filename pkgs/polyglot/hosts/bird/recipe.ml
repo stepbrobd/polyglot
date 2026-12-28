@@ -254,7 +254,7 @@ let project source build docs (evidence : Evidence.t) =
        ; address
        ]
        @ root)
-      Ipv4
+      (Schema.address ~family:V4 ())
   in
   let devices, peers = Headers.derive source build evidence ~manual ~root in
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in

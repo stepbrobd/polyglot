@@ -22,6 +22,11 @@ let form
 
 let data t = t
 let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
+
+let address ?(family = Both) ?(prefix = false) ?(zone = false) () =
+  Ip { family; prefix; zone }
+;;
+
 let form_id scope (form : form) = scope.id ^ "." ^ form.name
 
 let scope t id =
@@ -110,7 +115,7 @@ let rec check_kind at = function
     let disjoint =
       match item with
       | Boolean { yes; no } -> yes :: no :: tokens
-      | Ipv4 | Ipv6 | Ip | Integer _ -> tokens
+      | Ip { prefix = false; _ } | Integer _ -> tokens
       | Lexeme pattern when not (List.exists (Lexical.compile pattern) tokens) -> tokens
       | _ -> fail "%s requires a Boolean, address or integer with token alternatives" at
     in
@@ -148,14 +153,13 @@ let rec check_kind at = function
     text "lexeme pattern" pattern;
     let (_ : string -> bool) = Lexical.compile pattern in
     ()
+  | Ip { family = V4; zone = true; _ } ->
+    fail "%s does not allow zones on IPv4 addresses" at
   | Word
   | Escaped
   | Braced
   | Quoted _
-  | Ipv4
-  | Ipv6
-  | Ip
-  | Network
+  | Ip _
   | Block _
   | Variant _
   | Parameters

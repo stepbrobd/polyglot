@@ -53,7 +53,7 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
           {|BGP_CFG->local_ip = $3;
      if ($4) BGP_CFG->iface = $4;|}
     in
-    [ field "address" "local_ip" Ip "" (address :: addresses)
+    [ field "address" "local_ip" (Schema.address ()) "" (address :: addresses)
     ; number "PORT" port
     ; number "AS" asn
     ]
@@ -85,7 +85,7 @@ let derive source build (evidence : Evidence.t) ~manual ~integer =
      if ($4) BGP_CFG->iface = $4;|}
     in
     let args =
-      [ "address", Schema.optional ~prefix:" " Ip
+      [ "address", Schema.optional ~prefix:" " (Schema.address ())
       ; port
       ; asn
       ; "peer-type", Schema.optional ~prefix:" " (Enum modes)

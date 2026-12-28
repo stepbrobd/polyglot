@@ -57,8 +57,8 @@ jq '(.scopes.bgp[].args[] | select(.kind == "integer_expr")) |=
 polyglot diff literal.json "$out/schema.json" > additions.json
 jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
 
-jq '(.scopes.root[] | select(.name == "router-id") | .args[0]) +=
-  {kind:"integer_expr", length:{max:64}, ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
+jq '(.scopes.root[] | select(.name == "router-id") | .args[0]) =
+  {name:"value", kind:"integer_expr", length:{max:64}, ranges:[[0, 65535]]}' "$out/schema.json" > symbolic.json
 expectFailure 'unsupported BIRD integer reference in root.router-id' polyglot inspect --schema symbolic.json
 
 invalidPlan() {
