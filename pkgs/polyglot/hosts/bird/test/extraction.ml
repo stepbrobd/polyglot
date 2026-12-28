@@ -462,6 +462,24 @@ let write path text =
     output_string ch text)
 ;;
 
+let limits () =
+  let check body slot ranges =
+    let rule = List.hd (parse ("pair: RETRY expr ',' expr { " ^ body ^ " };")) in
+    let actual, _ = Limits.integer (Source.create "fixture") rule slot in
+    Alcotest.(check (list (pair int64 int64))) "range of expression slot" ranges actual
+  in
+  let upper = 4294967295L in
+  let test =
+    {|/* if ($2 > 3) cf_error("ignored"); */
+       if (($2 < 5) || ($2 > 600)) cf_error("bad range");
+       if ($4 <= 3) cf_error("bad upper limit");|}
+  in
+  check test 2 [ 5L, 600L ];
+  check test 4 [ 4L, upper ];
+  check {|f(";if($2>4)cf_error("); if ($2 && $2 <= 3) cf_error("bad");|} 2 Scalars.uint32;
+  check {|if ($4 >= 500) cf_error("bad");|} 4 [ 0L, 499L ]
+;;
+
 let copy_hook () =
   let derive line =
     let text = "struct protocol proto_static = {\n  " ^ line ^ "\n};\n" in
@@ -612,6 +630,7 @@ let () =
       , [ case "actions and directives" scanner
         ; case "configured report" configured
         ; case "protocol variants" protocols
+        ; case "direct integer guards" limits
         ; case "protocol copy hook" copy_hook
         ; case "shared release evidence" evidence
         ; case "MED evidence" capabilities

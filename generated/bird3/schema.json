@@ -57,11 +57,14 @@
       "proto/radv/radv.c": "b1e0e587145d367fe2e1e90ddaa487729f6c9857cb83c1f165e3290cc9e45498",
       "proto/rip/config.Y": "ec99c89af1b4f0cd691e5e4da88f6304ac7f44078fb8c03c26dce1349f592250",
       "proto/rip/rip.c": "380ef462d22bb05a60695a9a09d0c93d6a40b64b5a379300870de4c906c4b54a",
+      "proto/rip/rip.h": "a84c65ce4daa6ca2f04deb1a6f415c358c7e0af7bc925979b3e788ba97806fa0",
       "proto/rpki/config.Y": "935e308a876fea98141d51aeb07b6c3ae73dbcd017d392e954a9d262fa3efa97",
       "proto/rpki/rpki.c": "9b0e57fee6b0d1a4ef74939e90de543ce0b013a4d7f88ed1dd382bf53d270e2e",
+      "proto/rpki/rpki.h": "41b3e4b60c9db9418f7661590a456bac07ec09efee48ed537f2367e4fe2bd995",
       "proto/static/config.Y": "f76955cff37fd2b52760664146f242b5374e158916d503efba4f4902c8bf5ba6",
       "proto/static/static.c": "9319a8ec71657efba8c0c76f19a3de972121445cd4ba037e209ddde774e09f6f",
       "sysdep/cf/linux.h": "51a013df63b643f121884b390ca9b409dad0d1d89bdf8284a148cca91ae70f29",
+      "sysdep/config.h": "10c7491325e3e6266f27b698e720d1fbf3604e537b6a53090a963b8c503fadba",
       "sysdep/linux/netlink.Y": "58219cb7b3f3f7acb0f3f8330fd3cbb77cba339b84754901e174aac2d654af3b",
       "sysdep/unix/config.Y": "03c4a5fa148d8c3fb5cbe4f0b65011b5bc92d6c46ec9ab984bbe79a8259c1919",
       "sysdep/unix/krt.Y": "c0b7757f18bb58c565bfef7e0e5f39ddde6c66c17e8979132cadd47ae34d6e7d",
@@ -221,7 +224,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 65535 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -231,6 +234,7 @@
           { "path": "proto/aggregator/config.Y", "line": 41, "column": 4 },
           { "path": "proto/aggregator/config.Y", "line": 85, "column": 38 },
           { "path": "obj/conf/keywords.h", "line": 394 },
+          { "path": "conf/confbase.Y", "line": 35, "last": 39 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -4292,7 +4296,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 1, 4294967295 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -5386,7 +5390,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 4095 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -6645,7 +6649,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 1, 1800 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -6782,7 +6786,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 1, 4294967295 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -6816,7 +6820,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -7141,7 +7145,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 1, 1800 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -7278,7 +7282,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 1, 4294967295 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -7312,7 +7316,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -7535,7 +7539,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 65535 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -7544,6 +7548,7 @@
           { "path": "nest/config.Y", "line": 378, "column": 4 },
           { "path": "proto/pipe/config.Y", "line": 44, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 394 },
+          { "path": "conf/confbase.Y", "line": 35, "last": 39 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -7654,7 +7659,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 1, 254 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -8065,7 +8070,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -8088,6 +8093,9 @@
           { "path": "obj/conf/keywords.h", "line": 154 },
           { "path": "obj/conf/keywords.h", "line": 156 },
           { "path": "obj/conf/keywords.h", "line": 448 },
+          { "path": "proto/rip/rip.h", "line": 47, "last": 53 },
+          { "path": "proto/rip/config.Y", "line": 19 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -8113,7 +8121,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -8122,6 +8130,9 @@
           { "path": "proto/rip/config.Y", "line": 72, "column": 4 },
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1292 },
+          { "path": "proto/rip/rip.h", "line": 47, "last": 54 },
+          { "path": "proto/rip/config.Y", "line": 19 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -8327,7 +8338,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -8350,6 +8361,9 @@
           { "path": "obj/conf/keywords.h", "line": 154 },
           { "path": "obj/conf/keywords.h", "line": 156 },
           { "path": "obj/conf/keywords.h", "line": 448 },
+          { "path": "proto/rip/rip.h", "line": 47, "last": 53 },
+          { "path": "proto/rip/config.Y", "line": 19 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -8375,7 +8389,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -8384,6 +8398,9 @@
           { "path": "proto/rip/config.Y", "line": 72, "column": 4 },
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1292 },
+          { "path": "proto/rip/rip.h", "line": 47, "last": 54 },
+          { "path": "proto/rip/config.Y", "line": 19 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -12190,7 +12207,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 65535 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -12200,6 +12217,7 @@
           { "path": "proto/rpki/config.Y", "line": 67, "column": 4 },
           { "path": "proto/rpki/config.Y", "line": 59, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 168 },
+          { "path": "conf/confbase.Y", "line": 35, "last": 39 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -12270,7 +12288,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 2 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -12285,6 +12303,8 @@
           { "path": "proto/rpki/config.Y", "line": 59, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 576 },
           { "path": "obj/conf/keywords.h", "line": 1300 },
+          { "path": "proto/rpki/rpki.h", "line": 33 },
+          { "path": "proto/rpki/rpki.h", "line": 32 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },
@@ -12309,7 +12329,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 2 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -12324,6 +12344,8 @@
           { "path": "proto/rpki/config.Y", "line": 59, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 180 },
           { "path": "obj/conf/keywords.h", "line": 1300 },
+          { "path": "proto/rpki/rpki.h", "line": 33 },
+          { "path": "proto/rpki/rpki.h", "line": 32 },
           { "path": "conf/confbase.Y", "line": 255, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
           { "path": "conf/confbase.Y", "line": 256, "column": 4 },

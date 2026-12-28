@@ -500,6 +500,11 @@ let () =
       ; "body", `List [ value "aggregator.table" (`String name) ]
       ]
   in
+  let distance metric =
+    item
+      "root.template-ripng"
+      [ "name", `String "distance_v6"; "body", `List [ value "ripng.infinity" metric ] ]
+  in
   accepted [ table "ipv4" "master4"; table "ipv6" "master6" ];
   accepted [ explicit; implicit ];
   accepted [ implicit; prior ];
@@ -544,6 +549,10 @@ let () =
     ; [ bgp ~name:"master4" "template" [] ]
     ; [ table "ipv6" "master4" ]
     ; [ report "missing" ]
+    ; [ distance (`Int 272) ]
+    ; [ item "root.define" [ "name", `String "RIP_HIGH"; "value", `Int 272 ]
+      ; distance (`Assoc [ "symbol", `String "RIP_HIGH" ])
+      ]
     ; [ report "backup"; table "ipv4" "backup" ]
     ; [ device "backup"; report "backup" ]
     ; [ bgp

@@ -20,7 +20,7 @@ let read source word =
   let header = "struct protocol proto_" ^ name ^ " = {" in
   let lines =
     Source.read source path
-    |> Grammar.without_comments
+    |> Grammar.c_code
     |> Build.lines
     |> List.mapi (fun n line -> n + 1, String.trim line)
   in
@@ -92,7 +92,7 @@ if (proto->net_type && (net_type != proto->net_type) && (net_type != NET_MPLS) &
   let definitions =
     let define = Re.Perl.compile_pat {|^#define\s+(NB_\w+)\s+(.+)$|} in
     Source.read source net
-    |> Grammar.without_comments
+    |> Grammar.c_code
     |> Build.lines
     |> List.filter_mapi (fun n line ->
       Option.map

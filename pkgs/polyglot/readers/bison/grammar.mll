@@ -137,12 +137,11 @@ and mask buffer = parse
       hide buffer start (lexeme_end lexbuf);
       mask buffer lexbuf
     }
-  | line_comment {
+  | line_comment | literal {
       hide buffer (lexeme_start lexbuf) (lexeme_end lexbuf);
       advance lexbuf;
       mask buffer lexbuf
     }
-  | literal { advance lexbuf; mask buffer lexbuf }
   | '\n' { new_line lexbuf; mask buffer lexbuf }
   | ['\'' '"'] { fail lexbuf "unfinished C literal" }
   | eof { () }
@@ -172,7 +171,8 @@ and initial_body text = parse
   | eof | _ { fail lexbuf "expected a body for %initial-action" }
 
 {
-let without_comments text =
+(* keep offsets and line numbers when matching C outside literals and comments *)
+let c_code text =
   let buffer = Bytes.of_string text in
   mask buffer (from_string text);
   Bytes.to_string buffer

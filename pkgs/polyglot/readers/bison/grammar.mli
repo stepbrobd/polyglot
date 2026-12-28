@@ -18,7 +18,7 @@ type t =
   ; epilogue : string
   }
 
-val without_comments : string -> string
+val c_code : string -> string
 val initial_actions : string -> (int * string) list
 
 (** Yacc permits an omitted epilogue. Some assemblers always emit its delimiter. *)

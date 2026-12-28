@@ -102,6 +102,15 @@ in
 assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links.scan-time = false; }
   { template.ripng.distance_v6.ipv4 = { }; }
+  { template.rip.distance_v4.infinity = 272; }
+  { template.ripng.distance_v6.ecmp-limit = { enabled = true; limit = 260; }; }
+  { template.rip.distance_v4.infinity.symbol = "RIP_HIGH"; define.RIP_HIGH = 272; }
+  { template.ospfv3.core_v6.instance-id = 256; }
+  { template.ospf.backbone.graceful-restart-time = 0; }
+  { template.ospfv2.core_v4.tick = 0; }
+  { template.evpn.overlay.vid = 4096; }
+  { template.pipe.transfer.max-generation = 255; }
+  { template.rpki.validator.port = 65536; }
   { template.rip.distance_v4.ipv6 = { }; }
   { template.bridge.fabric.ipv6 = { }; }
   { template.ospf.backbone.rfc5838 = true; }

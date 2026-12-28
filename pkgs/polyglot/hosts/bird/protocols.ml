@@ -22,7 +22,7 @@ let checked build rule =
 ;;
 
 let initial_network (start : Grammar.rule) variant =
-  let action = Option.value ~default:"" start.action |> Grammar.without_comments in
+  let action = Option.value ~default:"" start.action |> Grammar.c_code in
   let assign = Re.Perl.compile_pat {|this_proto->net_type\s*=\s*([^;]+);|} in
   let fail () = Source.fail "unknown initial network in %s" (Grammar.describe start) in
   match Re.all assign action with
@@ -112,7 +112,6 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
   let ip = lazy (Evidence.addresses build evidence) in
   let text = lazy [ Build.plain build "text" "TEXT"; evidence.quoted ] in
   let scalar = function
-    | "expr" -> Some (integer Scalars.uint32)
     | "bool" -> Some (Lazy.force boolean)
     | "ipa" -> Some (address (), Lazy.force ip)
     | "text" -> Some (Quoted { allow_backslash = true; nonempty = false }, Lazy.force text)
@@ -122,13 +121,23 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
   let keyword token = List.exists (fun (t, _, _) -> token = t) build.Build.keywords in
   (* a leading assignment identifies one shared destination *)
   let assignment = Re.Perl.compile_pat {|^(\w+)->(\w+)\s*=\s*[^=;]+;|} in
-  let field rule origins tokens =
+  let field (rule : Grammar.rule) origins tokens =
+    let arg rest token =
+      if token <> "expr"
+      then scalar token
+      else (
+        let last = List.length rule.rhs - if rule.rhs = tokens then 0 else 1 in
+        let slot = last - List.length rest in
+        let ranges, at = Limits.integer source rule slot in
+        let kind, origins = integer ranges in
+        Some (kind, at @ origins))
+    in
     let rec parts names args emit sources = function
       | [] when names <> [] ->
         let name = String.concat "-" (List.rev names) in
         let assigns =
           Option.bind rule.Grammar.action (fun code ->
-            Re.exec_opt assignment (String.trim (Grammar.without_comments code)))
+            Re.exec_opt assignment (String.trim (Grammar.c_code code)))
           |> Option.map (fun m -> Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
         in
         let emit = List.rev (Literal ";" :: emit) in
@@ -143,7 +152,7 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
         else if token = "','"
         then parts names args (Literal "," :: sep) sources rest
         else
-          Option.bind (scalar token) (fun (kind, evidence) ->
+          Option.bind (arg rest token) (fun (kind, evidence) ->
             let name =
               match args, emit with
               | [], _ when token = "bool" && rest <> [] -> "enabled"
@@ -164,7 +173,10 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
     let origins = checked build rule :: parents in
     match tokens with
     | [ child ]
-      when (not (List.mem child seen)) && (not (keyword child)) && scalar child = None ->
+      when (not (List.mem child seen))
+           && (not (keyword child))
+           && child <> "expr"
+           && scalar child = None ->
       rules build child
       |> List.concat_map (fun (r : Grammar.rule) ->
         expand (child :: seen) origins r r.rhs)
