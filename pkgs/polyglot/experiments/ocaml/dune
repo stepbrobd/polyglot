@@ -1,0 +1,44 @@
+(library
+ (name builder)
+ (modules builder)
+ (libraries polyglot))
+
+(executable
+ (name generate)
+ (modules generate)
+ (libraries builder polyglot))
+
+(rule
+ (target bind.ml)
+ (deps ../../../../generated/bind/schema.json)
+ (action
+  (with-stdout-to
+   %{target}
+   (run ./generate.exe %{deps}))))
+
+(rule
+ (target bird2.ml)
+ (deps ../../../../generated/bird2/schema.json)
+ (action
+  (with-stdout-to
+   %{target}
+   (run ./generate.exe %{deps}))))
+
+(rule
+ (target bird3.ml)
+ (deps ../../../../generated/bird3/schema.json)
+ (action
+  (with-stdout-to
+   %{target}
+   (run ./generate.exe %{deps}))))
+
+(test
+ (name exercise)
+ (modules exercise bind bird2 bird3)
+ (libraries builder polyglot polyglot_native)
+ (deps
+  ../../../../generated/bind/schema.json
+  ../../../../generated/bird2/schema.json
+  ../../../../generated/bird3/schema.json)
+ (action
+  (run %{test} %{deps})))
