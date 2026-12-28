@@ -8,6 +8,13 @@ let
   sys = eval [ edge traditional early ];
   cfg = sys.config.services.caddy;
   gateway = (settings [ (import ../../../../examples/caddy/gateway.nix) ]).configFile;
+  # `caddy fmt` would add spaces to this body
+  literal = (settings [{
+    settings.site."http://literal.example.test" = [
+      { header.args = [ "X-Unit" "it`s" ]; }
+      { respond.args = [ "`{\"a\":  {\"b\": 1}}`" ]; }
+    ];
+  }]).configFile;
   settings = defs: (evalOnly "services/web-servers/caddy/default.nix" defs).config.services.caddy;
   file = defs: let s = settings defs; in [ (toString s.configFile) s.globalConfig s.extraConfig s.adapter ];
   conflicts = [
@@ -37,6 +44,7 @@ let
     { }
     { adapter = "caddyfile"; resume = false; }
     { extraConfig = ""; globalConfig = ""; acmeCA = null; }
+    { extraConfig = lib.mkMerge [ "" "" ]; globalConfig = lib.mkMerge [ "" "" ]; }
     { globalConfig = lib.mkForce ""; }
     { openFirewall = true; settings.global.http_port = 80; }
     { openFirewall = true; httpPort = null; settings.global.http_port = 8080; }
@@ -90,5 +98,10 @@ assert documents sys "site.<name>.*.route" "directive.route" "httpcaddyfile/buil
       [.apps.http.servers[].routes[] | select(.match[0].host == ["metrics.example.test"]) | .. | .uri? // empty]
         == ["/verify?group=operators"]
     ' "$out"
+  '')
+  (sys.pkgs.runCommand "caddy-literal.json" { nativeBuildInputs = [ cfg.package sys.pkgs.jq ]; } ''
+    export HOME=$TMPDIR
+    caddy adapt --config ${literal} --adapter caddyfile > "$out"
+    jq -e '[.. | objects | .body? // empty] == ["{\"a\":  {\"b\": 1}}"]' "$out"
   '')
 ]

@@ -7,7 +7,13 @@ let
     let
       _file = "${modulesPath}/${path}";
       caddy = config.services.caddy // { settings = { }; };
-      stock = import _file (args // { config = config // { services = config.services // { inherit caddy; }; }; });
+      # it formats the file unless it builds for another platform. `caddy fmt` reads quotes and
+      # braces inside a word differently from Caddy and can change the meaning of the settings
+      stdenv = pkgs.stdenv // lib.optionalAttrs (config.services.caddy.settings != null) { hostPlatform = null; };
+      stock = import _file (args // {
+        config = config // { services = config.services // { inherit caddy; }; };
+        pkgs = pkgs // { inherit stdenv; };
+      });
     in
     stock // { inherit _file; options.services.caddy = removeAttrs stock.options.services.caddy [ "settings" ]; };
 
@@ -30,7 +36,7 @@ let
   missing = lib.filterAttrs (key: _: !declared ? ${key}) changed;
 
   # the stock module defines globalConfig itself
-  extended = builtins.length (builtins.filter (text: text != "") stock.globalConfig.definitions)
+  extended = builtins.length (builtins.filter (text: lib.trim text != "") stock.globalConfig.definitions)
     > (if stock.globalConfig.highestPrio < lib.modules.defaultOverridePriority then 0 else 1);
   addresses = lib.concatMap (host: [ host.hostName ] ++ host.serverAliases) (builtins.attrValues cfg.virtualHosts);
   repeated = builtins.filter (name: sites.declared ? site.${name}) addresses;
@@ -40,8 +46,10 @@ let
     else
       let
         checked = pkgs.runCommand "Caddyfile-checked" { } ''
-          export HOME=$TMPDIR
-          ${lib.getExe cfg.package} adapt --config ${file} --adapter caddyfile > /dev/null
+          if ! ${lib.getExe cfg.package} adapt --config ${file} --adapter caddyfile > /dev/null; then
+            echo "Set services.caddy.checkConfig to false if the file needs variables or other files that only exist at runtime" >&2
+            exit 1
+          fi
           install -Dm644 ${file} $out/Caddyfile
         '';
       in
@@ -70,7 +78,7 @@ assert schema.host.name == "caddy" && schema.root == "root";
 
         Give a directive of a plugin by name with `directive`, and its global option with `option`. Native text cannot use heredocs or `{$NAME}`, which Caddy replaces before it reads the file. Use `{env.NAME}` instead.
 
-        The build runs `caddy adapt` with the package of the service, which knows the directives of its plugins. Set `checkConfig` to false when the file imports one that only exists at runtime.
+        The build runs `caddy adapt` with the package of the service, which knows the directives of its plugins. Set `checkConfig` to false when that needs something that only exists at runtime, such as a relative path, the file of an `import` or `trusted_ca_cert_file`, or `{$NAME}` in a virtual host.
 
         Caddy sorts handlers outside routes. Keep secrets out of the Nix store.
       '';

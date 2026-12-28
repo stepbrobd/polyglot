@@ -694,8 +694,9 @@ let
   # options that shape the stock file have no effect once the settings own it
   owns = options: names: value:
     let
-      # the stock file has nothing from an option that is reset to an empty default
-      empty = value: builtins.elem value [ null "" [ ] { } ];
+      # the stock file has nothing from an option that is reset to an empty default. Merged
+      # lines are blank when every module defines an empty string
+      empty = value: builtins.elem (if builtins.isString value then lib.trim value else value) [ null "" [ ] { } ];
       reset = option: lib.all empty option.definitions && empty option.default;
       defined = option: !reset option
         && (option.highestPrio != (lib.mkOptionDefault null).priority || builtins.length option.definitions != 1);
