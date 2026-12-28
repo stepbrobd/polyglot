@@ -237,6 +237,27 @@ let describe (rule : rule) =
   Printf.sprintf "%s -> %s" rule.lhs (String.concat " " rule.rhs)
 ;;
 
+type alternative =
+  { rule : rule
+  ; active : bool
+  ; tag : string
+  }
+
+let alternatives rules =
+  let counts = Hashtbl.create 32 in
+  let name (rule, active) =
+    let shape = rule.lhs, rule.rhs, rule.precedence in
+    let n = 1 + Option.value ~default:0 (Hashtbl.find_opt counts shape) in
+    Hashtbl.replace counts shape n;
+    let suffix = if n = 1 then [] else [ "#" ^ string_of_int n ] in
+    let prec = match rule.precedence with None -> [] | Some p -> ["%prec"; p] in
+    { rule; active; tag = String.concat " " (rule.rhs @ prec @ suffix) }
+  in
+  List.map name rules
+;;
+
+let signature alt = String.trim (alt.rule.lhs ^ " -> " ^ alt.tag)
+
 let join ?keep (report : Report.t) rules =
   let reachable =
     Report.reachable ?keep report

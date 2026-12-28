@@ -33,3 +33,15 @@ val join
   -> Report.t
   -> rule list
   -> (rule * bool) list
+
+type alternative =
+  { rule : rule
+  ; active : bool
+  ; tag : string
+  }
+
+(** Use the RHS and precedence as the branch key. Equal shapes retain
+    their ordinal among occurrences of that shape, even if lines move. *)
+val alternatives : (rule * bool) list -> alternative list
+
+val signature : alternative -> string

@@ -341,10 +341,12 @@ let inventory () =
   let read () = Discovery.read ~major:3 "fixture" |> get in
   let partial = read () in
   let production = "conf_entries -> ROUTE $@ END %prec LOW" in
+  let second = production ^ " #2" in
   let origins inventory =
     list "entries" (Inventory.encode inventory)
-    |> List.find (fun e -> field "name" e = `String production)
-    |> list "origins"
+    |> List.filter (fun e ->
+      List.mem (field "name" e) [ `String production; `String second ])
+    |> List.concat_map (list "origins")
     |> List.map (fun x -> Json.string "path" (field "path" x))
   in
   Alcotest.(check (list string))
@@ -370,7 +372,10 @@ let inventory () =
     (origins base);
   assert (field "token" (facts "route") = `String "ROUTE");
   assert (field "type" (facts "NET_IP4") = `String "T_ENUM_NET_TYPE");
-  assert (field "count" (facts production) = `Int 2);
+  assert (
+    field "rhs" (facts production)
+    = `List [ `String "ROUTE"; `String "$@"; `String "END" ]);
+  assert (field "tag" (facts second) = `String "ROUTE $@ END %prec LOW #2");
   let grammar = Source.read (Source.create "fixture") Build.grammar_path in
   let trimmed = String.trim grammar in
   assert (String.ends_with ~suffix:"%%" trimmed);
@@ -395,7 +400,7 @@ let inventory () =
     (changed "conf_entries END | CLI" "CLI | conf_entries END");
   check "initializer" [ "%initial-action"; "prelude" ] (changed "prepare();" "reset();");
   check "first midrule" [ production ] (changed "a();" "prepare();");
-  check "second final action" [ production ] (changed "close();" "finish();");
+  check "second final action" [ second ] (changed "close();" "finish();");
   write Keywords.path (replace {|{ "route", ROUTE },|} "" header);
   assert (Result.is_error (Discovery.read "fixture"));
   rejects [ "keyword table entry" ] (fun () -> table {|{ "route", filter_name() },|})

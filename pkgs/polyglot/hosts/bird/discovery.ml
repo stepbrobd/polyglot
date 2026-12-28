@@ -17,43 +17,27 @@ let digest text =
   |> string
 ;;
 
-let signature (r : Grammar.rule) =
-  let name = String.trim (Grammar.describe r) in
-  match r.precedence with
-  | None -> name
-  | Some token -> name ^ " %prec " ^ token
-;;
-
 let actions (r : Grammar.rule) =
   `Assoc
     [ "final", optional digest r.action; "midrule", `List (List.map digest r.midrules) ]
 ;;
 
 let productions sources rules =
-  let module Groups = Map.Make (struct
-      type t = string * string
-
-      let compare = compare
-    end)
-  in
-  (* Keep equal shapes in source order. Synthetic symbol numbers are local
-     to an invocation, their positions survive as $@ slots in the RHS. *)
-  let add groups (rule, active) =
-    let scope = if active then "config" else "other" in
-    let key = scope, signature rule in
-    Groups.update key (fun old -> Some (rule :: Option.value ~default:[] old)) groups
-  in
-  let entry ((scope, name), occurrences) =
-    let rules = List.rev occurrences in
-    let origins = List.map (Build.production_origin sources) rules in
+  let entry (a : Grammar.alternative) =
+    let r = a.rule in
+    let scope = if a.active then "config" else "other" in
     Inventory.entry
-      ~origins
+      ~origins:[ Build.production_origin sources r ]
       ~kind:"production"
       ~scope
-      name
-      [ "count", `Int (List.length rules); "actions", `List (List.map actions rules) ]
+      (Grammar.signature a)
+      [ "lhs", string r.lhs
+      ; "rhs", `List (List.map string r.rhs)
+      ; "tag", string a.tag
+      ; "actions", actions r
+      ]
   in
-  List.fold_left add Groups.empty rules |> Groups.bindings |> List.map entry
+  List.map entry rules
 ;;
 
 let symbol kind (s : Report.symbol) =
@@ -145,7 +129,8 @@ let read ?major dir =
         files
     in
     (* Changing rule order can affect Bison's resolution of reduce/reduce conflicts *)
-    let order = List.map (fun (rule, _) -> signature rule) rules |> String.concat "\n" in
+    let alternatives = Grammar.alternatives rules in
+    let order = List.map Grammar.signature alternatives |> String.concat "\n" in
     let lexer = Source.read source Build.lexer_path in
     Inventory.make
       ~host:"bird"
@@ -159,6 +144,6 @@ let read ?major dir =
        @ dependencies
        @ initialization grammar.prelude
        @ symbols report
-       @ productions sources rules
+       @ productions sources alternatives
        @ keywords table))
 ;;

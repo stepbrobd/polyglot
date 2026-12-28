@@ -17,7 +17,7 @@ rules=$(grep -Ec '<lhs>[A-Za-z_]' obj/conf/cf-parse.xml)
 jq -e --argjson rules "$rules" --rawfile grammar obj/conf/cf-parse.y '
   ($grammar | split("\n")) as $lines |
   (.features | index("bgp") != null) and
-  ([.entries[] | select(.kind == "production") | .facts.count] | add) == $rules and
+  ([.entries[] | select(.kind == "production")] | length) == $rules and
   all(.entries[] | select(.kind == "production" and (.name | startswith("KEYWORD -> ")));
     (.name | ltrimstr("KEYWORD -> ")) as $token |
     all(.origins[]; .path == "obj/conf/cf-parse.y" and
