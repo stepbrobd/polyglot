@@ -1,4 +1,5 @@
 {
+  "argument": { "fields": { "token": { "inline": "value" } } },
   "directive": {
     "fields": {
       "abort": {},
@@ -93,8 +94,7 @@
       "storage_clean_interval": {},
       "tls_automate_names": {},
       "tls_resolvers": {},
-      "option": {},
-      "import": {}
+      "option": {}
     }
   },
   "line": { "fields": { "line": {} } },

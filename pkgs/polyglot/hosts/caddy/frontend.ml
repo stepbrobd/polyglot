@@ -41,8 +41,8 @@ let statements = series ~separator:"\n" ~text:true
 let block head = head @ [ Literal " {\n"; Argument "value"; Literal "\n}" ]
 
 (* the outer parser groups a line with its optional block before calling the directive *)
-let segment ~origins ~review name fields head =
-  let args = optional ~prefix:" " (series ~separator:" " "token") in
+let segment ?(argument = "token") ~origins ~review name fields head =
+  let args = optional ~prefix:" " (series ~separator:" " argument) in
   let body = optional ~prefix:" {\n" ~suffix:"\n}" (statements "line") in
   form
     ~origins
@@ -73,13 +73,25 @@ let text =
   }
 ;;
 
-(* one argument, where a brace belongs to a placeholder unless it is quoted *)
-let token =
+(* one argument, where a brace belongs to a placeholder unless it is quoted. Caddy puts the
+   argument of an import into the snippet without its quotes, where a newline would join
+   the next statement and a brace alone would open or close a block *)
+let operand ~spliced =
   let placeholder = "[{][]^_!#%-Z[a-z|~][]^_!#-Z[a-z|~]*[}]" in
   let first = {|[]^_!$-;=-Z[a-z|~]|<[]^_`!-;=-Z[a-z|~]|\\[!$-_a-z|~]|} in
   let after = {|[]^_`!-Z[a-z|~]|\\[!-z|~]|} in
-  let quoted = {|"([^"\\{]|\\[^{]|[{]+([^"\\{$]|\\[^{]))*[{]*"|} in
-  let raw = "`([^`{]|[{]+[^`{$])*[{]*`" in
+  let enclosed quote ~escape =
+    let newline = if spliced then "\n" else "" in
+    let char special =
+      Printf.sprintf "[^%s%s%s%s]" quote (if escape then {|\\|} else "") newline special
+      ^ if escape then Printf.sprintf {||\\[^{%s]|} newline else ""
+    in
+    let body = Printf.sprintf "(%s|[{]+(%s))*[{]*" (char "{") (char "{$") in
+    if spliced
+    then
+      Printf.sprintf "%s(([{}]*(%s)|([{}]*[}])?[$])%s)?%s" quote (char "{}$") body quote
+    else quote ^ body ^ quote
+  in
   Lexeme
     (Printf.sprintf
        "(%s|%s)(%s|%s)*|%s|%s"
@@ -87,10 +99,11 @@ let token =
        placeholder
        after
        placeholder
-       quoted
-       raw)
+       (enclosed {|"|} ~escape:true)
+       (enclosed "`" ~escape:false))
 ;;
 
+let token = operand ~spliced:false
 let value name kind = [ "value", kind ], [ Literal (name ^ " "); Argument "value" ]
 
 let invoke = function
@@ -316,10 +329,13 @@ let read dir =
     in
     let import =
       segment
+        ~argument:"argument"
         ~origins:[ parser "func (p *parser) doImport("; line ]
         ~review:
           "The first argument names a snippet or a file, which can hold any statement. \
-           The others replace its `{args[0]}` placeholders."
+           The others replace its `{args[0]}` placeholders without their quotes, so none \
+           can have a newline or be a brace. Nothing checks this for an import in the \
+           block of another directive or in native text."
         "import"
         []
         [ Literal "import" ]
@@ -371,24 +387,23 @@ let read dir =
         [ "name", token ]
         [ Argument "name" ]
     in
-    let word =
+    let word ~spliced =
       form
         ~origins:[ lexer ]
         ~review:
           "One argument. Put text with spaces in double quotes or backticks. Caddy \
            replaces `{$NAME}` before it reads the file, so use `{env.NAME}`."
         "token"
-        [ "value", token ]
+        [ "value", operand ~spliced ]
         [ Argument "value" ]
     in
     let scopes =
       [ { id = "root"; forms = (global :: snippet :: Option.to_list routes) @ [ site ] }
-      ; { id = "global"
-        ; forms = settings @ [ other_option; { import with cardinality = Many } ]
-        }
+      ; { id = "global"; forms = settings @ [ other_option ] }
       ; { id = "directive"; forms = fields @ [ other_directive; named; import ] }
       ; { id = "line"; forms = [ sub ] }
-      ; { id = "token"; forms = [ word ] }
+      ; { id = "token"; forms = [ word ~spliced:false ] }
+      ; { id = "argument"; forms = [ word ~spliced:true ] }
       ]
     in
     let grammar =

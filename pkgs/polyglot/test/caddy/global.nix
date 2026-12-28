@@ -22,7 +22,6 @@ let
     grace_period = "10s";
     http_port = 8080;
     https_port = 8443;
-    import = [ (args [ "missing.conf" ]) ];
     key_type = "ed25519";
     local_certs = true;
     log = [ (args [ "default" ]) ];

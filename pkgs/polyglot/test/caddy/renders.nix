@@ -30,6 +30,8 @@ let
     { global.option = [{ name = "import"; args = [ "base" ]; }]; }
     { snippet."a b" = [ ]; }
     (site [{ directive.name = "import"; }])
+    # a file could set a port that the service does not know
+    { global.import.args = [ "global.conf" ]; }
     { global.pki = [{ } { }]; }
     (site [{ proxy = { }; }])
     (site [{ respond.args = [ "{$SITE}" ]; }])
@@ -40,6 +42,8 @@ let
     (site [{ respond.block = [{ name = "}"; }]; }])
     (site [{ route = [{ method = "GET"; fs = "disk"; }]; }])
   ]
+  # caddy puts the argument of an import into the snippet without its quotes
+  ++ map (arg: site [{ import.args = [ "base" arg ]; }]) [ "\"}\"" "\"{\"" "`{}`" "\"a\nb\"" "`a\nb`" "\"{$SITE}\"" "\"}{$SITE}\"" ]
   # native text holds complete statements and cannot leave its block
   ++ map (text: site [ text ]) [
     ""
@@ -105,7 +109,7 @@ assert check [ late early ] == sample (site sequence);
       # a snippet can use names, text and arguments that the settings do not know
       snippets = sample {
         snippet.base = [
-          { import.args = [ "headers" "`max-age=60; preload`" ]; }
+          { import.args = [ "headers" "`max-age=60; preload`" "\"\"" "\"{a}\"" "\"}{b\"" "`$1 {`" ]; }
           "encode {\n  gzip # } \"\n  zstd\n}"
         ];
         snippet.headers = [{
@@ -142,7 +146,6 @@ assert check [ late early ] == sample (site sequence);
     global_dns = "module not registered: dns.providers.http";
     global_acme_dns = "no provider specified";
     global_filesystem = "module not registered: caddy.fs.os";
-    global_import = "File to import not found: missing.conf";
     global_option = "unrecognized global option: oidc";
     directive_directive = "unrecognized directive: sigsci";
     plugin_directive = "unrecognized directive: sigsci";
