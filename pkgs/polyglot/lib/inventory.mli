@@ -21,7 +21,7 @@ type projection =
   | Cited of string list
   | Constructor of string list
 
-val project : entry -> projection -> entry
+val project : ?citations:string list -> entry -> projection -> entry
 val encode_entry : entry -> Json.t
 val decode_projection : known:(string -> bool) -> Json.t -> entry
 

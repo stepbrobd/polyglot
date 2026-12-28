@@ -12,7 +12,7 @@ jq -e '(.features | index("bgp") == null) and
 ' static.json
 expectFailure "BGP is unavailable" polyglot inspect --host bird --source "$staticSource"
 
-# each named production is either cited or counted, including same-line alternatives
+# count each named rule once, including same-line alternatives
 rules=$(grep -Ec '<lhs>[A-Za-z_]' obj/conf/cf-parse.xml)
 jq -e --argjson rules "$rules" --rawfile grammar obj/conf/cf-parse.y '
   ($grammar | split("\n")) as $lines |
@@ -24,8 +24,11 @@ jq -e --argjson rules "$rules" --rawfile grammar obj/conf/cf-parse.y '
       ($lines[.line - 1][.column - 1:] | startswith($token))))
 ' "$out/evidence.json"
 jq -e --argjson rules "$rules" '
-  ([.scopes[][].origins[] | select(.column)] | unique | length) +
-  ([.excluded[] | .count // 1] | add) == $rules
+  # the declaration sequence implements config and both conf_entries productions
+  ((.grammar.rules | map(length) | add) + 3 + (.excluded | length)) == $rules and
+  .grammar.tokens.ROUTER == "router" and .grammar.tokens["$@"] == "" and
+  (.grammar.tokens.ENUM_TOKEN.choices | length > 0) and
+  (.grammar.tokens.CF_SYM_METHOD_ARGS.choices | index("add") != null)
 ' "$out/schema.json"
 jq -e '
   (.options["bgp.password"].trace.local.notice | contains("Nix store")) and
@@ -43,6 +46,10 @@ jq -e '
   == ["bfd-graceful","direct","disable-rx","graceful-restart-aware","long-lived-graceful-restart-aware","start-delay-time"]
 ' "$out/docs/options.json"
 jq -e '
+  .trace["root.declarations"].verification.syntax == "Derivation.render_spec" and
+  all(.alternatives[] | select(.scope == "config" and (.facts.rhs | index("INVALID_TOKEN") == null));
+    .facts.projection.status == "constructor" and
+    (.facts.projection.forms | index("root.declarations") != null)) and
   any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","protocol","bgp","<name>","local","as"]) and
   any(.trace["bgp.local-as"].nixos.paths[]; . == ["services","bird","settings","template","bgp","<name>","local","as"]) and
   .trace["bgp.hold-time"].access == "restricted" and

@@ -171,6 +171,17 @@ let project source build docs (evidence : Evidence.t) =
     ; rule "conf_entries" "conf_entries conf"
     ]
   in
+  let declarations =
+    form
+      ~origins:root
+      ~cardinality:Many
+      ~review:
+        "One tree per BIRD declaration, in order. The host checks symbol classes, parser \
+         actions and context."
+      "declarations"
+      [ "value", Syntax "conf" ]
+      [ Argument "value" ]
+  in
   let table (name, tokens, origins) =
     make
       ~identity:"name"
@@ -324,7 +335,7 @@ let project source build docs (evidence : Evidence.t) =
   ( program
   , [ { id = "root"
       ; forms =
-          [ include_file; router; define ]
+          [ include_file; router; define; declarations ]
           @ tables
           @ devices
           @ [ fn; filter ]
@@ -337,56 +348,4 @@ let project source build docs (evidence : Evidence.t) =
       }
     ; { id = "channel"; forms = [ table_ref; import; export ] }
     ] )
-;;
-
-let exclusions (build : Build.t) scopes =
-  let used =
-    List.concat_map
-      (fun scope -> List.concat_map (fun form -> form.origins) scope.forms)
-      scopes
-  in
-  (* cited rules may still have unsupported alternatives *)
-  let module Counts = Map.Make (String) in
-  let add (entries, counts) ({ Grammar.rule = r; active; _ } as alt) =
-    let origin = Build.production_origin build.sources r in
-    let exclude scope reason =
-      ( { scope; name = Grammar.signature alt; reason; origin; count = 1 } :: entries
-      , counts )
-    in
-    let count reason =
-      let key = reason ^ " in " ^ origin.path in
-      let increment = function
-        | None -> Some (1, origin, reason)
-        | Some (n, first, reason) -> Some (n + 1, first, reason)
-      in
-      entries, Counts.update key increment counts
-    in
-    if List.mem origin used
-    then entries, counts
-    else if r.lhs = "config" && not active
-    then exclude "root" "CLI branch"
-    else if not active
-    then count "outside configuration"
-    else if List.mem "INVALID_TOKEN" r.rhs
-    then exclude "root" "dummy rule without a lexer token"
-    else (
-      match r.lhs with
-      | "conf" | "proto" | "rtrid" | "kif_proto" -> exclude "root" "outside recipe"
-      | "bgp_proto" | "proto_item" | "bgp_loc_opts" | "bgp_nbr_opts" | "bgp_afi" ->
-        exclude "bgp" "outside recipe"
-      | "bool" | "expr" | "conf_expr" | "ipa" | "text" ->
-        exclude "bgp" "outside supported scalar alternatives"
-      | "bgp_channel_item" | "channel_item_" | "imexport" ->
-        exclude "channel" "outside recipe"
-      | _ -> count "grammar awaiting classification")
-  in
-  let entries, counts =
-    List.fold_left add ([], Counts.empty) (Grammar.alternatives build.rules)
-  in
-  let summaries =
-    Counts.bindings counts
-    |> List.map (fun (name, (count, origin, reason)) ->
-      { scope = "root"; name; reason; count; origin })
-  in
-  List.rev_append entries summaries
 ;;

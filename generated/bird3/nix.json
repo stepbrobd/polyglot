@@ -155,6 +155,7 @@
       "include": { "inline": "value" },
       "router-id": { "inline": "value" },
       "define": { "inline": "value" },
+      "declarations": { "inline": "value" },
       "table-ipv4": { "path": [ "table", "ipv4" ] },
       "table-ipv6": { "path": [ "table", "ipv6" ] },
       "table-ipv6-sadr": { "path": [ "table", "ipv6-sadr" ] },

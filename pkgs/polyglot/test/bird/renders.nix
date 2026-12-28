@@ -35,6 +35,11 @@ let
       };
     }
   ];
+  routeId = token: { rtrid = [{ "ROUTER ID idval ';'" = [ token ]; }]; };
+  derivation = query [
+    { settings.declarations = [ (routeId { IP4 = [ "192.0.2.10" ]; }) ]; }
+    { settings.protocol.device.links = { }; }
+  ];
   invalid = exec: rejects (root.render { function.adjusted_med = adjusted_med // { inherit exec; }; });
   base = {
     router-id = "192.0.2.10";
@@ -201,6 +206,13 @@ assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_
   == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
 assert root.render { protocol.device.links = { }; } == "protocol device links { }";
 assert root.render { } == "";
+assert derivation.resolved.membership.state == "unknown";
+assert lib.all (v: rejects (root.render { declarations = [ v ]; })) [
+  { rtrid = [ ]; }
+  (routeId { IP4 = [ "192.0.2.256" ]; })
+  (routeId { IP4 = [ "192.0.2.10; log syslog all" ]; })
+  (routeId { IP6 = [ "2001:db8::1" ]; })
+];
 assert rejects (root.render { include = [ "" ]; });
 assert rejects (root.render { include = [ "invalid\nfile" ]; });
 assert root.render { protocol.bgp = { west = { }; east = { }; }; }
@@ -268,6 +280,8 @@ assert lib.all invalid [
 ];
 {
   inherit named dependencies inherited queries;
+  syntax = derivation.text;
+  input = derivation.document;
   prelude = evaluate root [
     { settings = base; }
     { settings.include = [ "peers.conf" ]; }

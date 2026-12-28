@@ -7,6 +7,7 @@ let lexer_path = "conf/cf-lex.l"
 type t =
   { rules : (Grammar.rule * bool) list
   ; initial_actions : (int * string) list
+  ; constants : (string * string * string * Schema.origin) list
   ; keywords : (string * string * Schema.origin) list
   ; sources : (string * string array) list
   }
@@ -73,6 +74,7 @@ let read dir source =
   { rules
   ; sources
   ; keywords = table.keywords
+  ; constants = table.constants
   ; initial_actions = Grammar.initial_actions grammar.prelude
   }
 ;;

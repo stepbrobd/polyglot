@@ -37,7 +37,7 @@ let production sources (a : Grammar.alternative) =
     ]
 ;;
 
-let alternatives (build : Build.t) scopes =
+let alternatives ~(grammar : Schema.grammar) (build : Build.t) scopes =
   let cited = Hashtbl.create 128 in
   List.iter
     (fun scope ->
@@ -52,16 +52,21 @@ let alternatives (build : Build.t) scopes =
   |> List.map (fun (a : Grammar.alternative) ->
     let origin = Build.production_origin build.sources a.rule in
     let links = Hashtbl.find_all cited origin in
-    let state =
-      if not a.active
-      then Inventory.Outside "Outside the configuration entry point."
-      else if List.mem "INVALID_TOKEN" a.rule.rhs
-      then Outside "Dummy production with no lexer token."
-      else if links = []
-      then Gap "No projected form cites this production."
-      else Cited links
-    in
-    Inventory.project (production build.sources a) state)
+    let entry = production build.sources a in
+    match Language.outside a with
+    | Some why -> Inventory.project entry (Outside why)
+    | None
+      when Language.envelope a
+           || List.exists
+                (fun (p : Schema.production) -> p.tag = a.tag && p.symbols = a.rule.rhs)
+                (Option.value ~default:[] (List.assoc_opt a.rule.lhs grammar.rules)) ->
+      Inventory.project
+        ~citations:(List.filter (( <> ) "root.declarations") links)
+        entry
+        (Constructor [ "root.declarations" ])
+    | None when links = [] ->
+      Inventory.project entry (Gap "No constructor for this production.")
+    | None -> Inventory.project entry (Cited links))
 ;;
 
 let symbol kind (s : Report.symbol) =
@@ -132,7 +137,8 @@ let read ?major dir =
       let files =
         if bgp
         then
-          [ "proto/bgp/attrs.c"
+          [ Terminals.methods_path
+          ; "proto/bgp/attrs.c"
           ; "proto/bgp/bgp.c"
           ; "proto/bgp/bgp.h"
           ; "filter/f-inst.c"

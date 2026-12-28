@@ -66,7 +66,7 @@ type projection =
   | Cited of string list
   | Constructor of string list
 
-let project e state =
+let project ?(citations = []) e state =
   let status, forms, reason =
     match state with
     | Outside why -> "outside", [], [ "reason", `String why ]
@@ -75,8 +75,16 @@ let project e state =
     | Cited ids -> "cited", ids, []
     | Constructor ids -> "constructor", ids, []
   in
-  let ids = List.sort_uniq String.compare forms |> List.map (fun id -> `String id) in
-  let fields = [ "status", `String status; "forms", `List ids ] @ reason in
+  let ids xs =
+    `List (List.sort_uniq String.compare xs |> List.map (fun id -> `String id))
+  in
+  let cited =
+    match citations, state with
+    | [], _ -> []
+    | _, Constructor _ -> [ "citations", ids citations ]
+    | _ -> Source.fail "invalid additional citations for %s" e.name
+  in
+  let fields = [ "status", `String status; "forms", ids forms ] @ cited @ reason in
   let facts = ("projection", `Assoc fields) :: Json.fields e.name e.facts in
   { e with facts = canonical e.name (`Assoc facts) }
 ;;
@@ -227,10 +235,14 @@ let decode_projection ~known v =
   let fields = Json.fields e.name e.facts in
   let projection = Json.get e.name fields "projection" |> Json.fields e.name in
   let get = Json.get e.name projection in
-  let forms = Json.list e.name (get "forms") |> List.map (Json.string e.name) in
+  let links key = Json.list e.name (get key) |> List.map (Json.string e.name) in
+  let forms = links "forms" in
+  let citations =
+    if List.mem_assoc "citations" projection then links "citations" else []
+  in
   List.iter
     (fun id -> if not (known id) then Source.fail "%s cites missing form %s" e.name id)
-    forms;
+    (forms @ citations);
   let reason () = label "reason" (Json.string e.name (get "reason")) in
   let status =
     match get "status" with
@@ -241,7 +253,8 @@ let decode_projection ~known v =
     | _ -> Source.fail "unknown projection status for %s" e.name
   in
   let raw = { e with facts = `Assoc (List.remove_assoc "projection" fields) } in
-  if e <> project raw status then Source.fail "inconsistent projection for %s" e.name;
+  if e <> project ~citations raw status
+  then Source.fail "inconsistent projection for %s" e.name;
   e
 ;;
 

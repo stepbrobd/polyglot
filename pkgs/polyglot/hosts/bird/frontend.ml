@@ -8,7 +8,10 @@ let read ?major dir =
     if not (Build.has_bgp prepared.rules)
     then Source.fail "BGP is unavailable in this BIRD build";
     let manual = Manual.read ~version source in
-    let program, scopes = Recipe.project source prepared manual (Evidence.read source) in
+    let evidence = Evidence.read source in
+    let program, scopes = Recipe.project source prepared manual evidence in
+    let spell = Terminals.read source prepared ~max_length:evidence.max_length in
+    let grammar, excluded = Language.project prepared spell in
     ( Schema.
         { language = "bird"
         ; version
@@ -16,10 +19,10 @@ let read ?major dir =
         ; url = Some ("https://gitlab.nic.cz/labs/bird/-/blob/v" ^ version)
         ; files = Source.files source
         ; root = "root"
-        ; grammar = None
+        ; grammar = Some grammar
         ; program = Some program
         ; scopes
-        ; excluded = Recipe.exclusions prepared scopes
+        ; excluded
         }
-    , lazy (Discovery.alternatives prepared scopes) ))
+    , lazy (Discovery.alternatives ~grammar prepared scopes) ))
 ;;

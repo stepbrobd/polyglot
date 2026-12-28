@@ -2,4 +2,8 @@
     subset or requiring BGP in the configured protocol set. *)
 val read : ?major:int -> string -> (Polyglot.Inventory.t, string) result
 
-val alternatives : Build.t -> Polyglot.Schema.scope list -> Polyglot.Inventory.entry list
+val alternatives
+  :  grammar:Polyglot.Schema.grammar
+  -> Build.t
+  -> Polyglot.Schema.scope list
+  -> Polyglot.Inventory.entry list

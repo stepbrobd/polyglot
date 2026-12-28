@@ -298,6 +298,10 @@ let () =
     | Error ("", err) when String.trim err <> "" -> ()
     | _ -> failwith ("Expected a render error for " ^ Yojson.Safe.to_string input)
   in
+  check
+    "syntax"
+    Yojson.Safe.Util.(member "input" renders)
+    (lines [ "router id 192.0.2.10 ;"; links ]);
   invalid (doc "root" [ value "root.include" (`String "") ]);
   let bgp ?name ?parent kind body =
     let field key = function

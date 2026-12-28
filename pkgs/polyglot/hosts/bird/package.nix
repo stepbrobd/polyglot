@@ -13,10 +13,11 @@ let
     preConfigure = (old.preConfigure or "") + ''
       export BISONFLAGS="--xml=obj/conf/cf-parse.xml"
     '';
-    buildPhase = "make prepare";
+    buildPhase = "make prepare obj/filter/inst-gen.c";
     installPhase = ''
-      mkdir -p "$out/obj/conf"
+      mkdir -p "$out/obj/conf" "$out/obj/filter"
       cp obj/conf/{cf-parse.y,cf-parse.xml,keywords.h} "$out/obj/conf/"
+      cp obj/filter/inst-gen.c "$out/obj/filter/"
     '';
     dontFixup = true;
     doCheck = false;

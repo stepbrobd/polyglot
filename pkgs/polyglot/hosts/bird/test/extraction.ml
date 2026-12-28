@@ -30,6 +30,7 @@ let fixture ?original ?(keywords = "") lines =
   { Build.rules = List.map (fun r -> r, true) (parse lines)
   ; initial_actions = []
   ; sources = [ "proto/bgp/config.Y", Array.of_list (String.split_on_char '\n' source) ]
+  ; constants = (table keywords).constants
   ; keywords = (table keywords).keywords
   }
 ;;
@@ -345,18 +346,16 @@ let keywords () =
   in
   rejects [ "config.Y:1"; "expr -> IDENT" ] (fun () -> Build.rule stale "expr" "IDENT");
   let same_line = fixture "symbol: CF_SYM_UNDEFINED | CF_SYM_KNOWN | KEYWORD ;" in
-  let first = Build.rule same_line "symbol" "CF_SYM_UNDEFINED" in
-  let selected = Schema.form ~origins:[ first ] "symbol" [] [ Literal "x" ] in
-  let root = Schema.{ id = "root"; forms = [ selected ] } in
-  (match Recipe.exclusions same_line [ root ] with
-   | [ entry ] ->
-     Alcotest.(check string) "unknown role" "grammar awaiting classification" entry.reason;
-     Alcotest.(check int) "two other alternatives on the same line" 2 entry.count
-   | _ -> Alcotest.fail "missing alternatives");
+  let spell = fun name -> Schema.Fixed name in
+  let grammar, _ = Language.project same_line spell in
+  Alcotest.(check (list string))
+    "alternatives on one line"
+    [ "CF_SYM_UNDEFINED"; "CF_SYM_KNOWN"; "KEYWORD" ]
+    (List.map (fun (p : Schema.production) -> p.tag) (List.assoc "symbol" grammar.rules));
   let build = fixture ~keywords:{|{ "on", ON },|} "bfd_opts: '{' INVALID_TOKEN '}';" in
   Alcotest.(check string) "spelling" "on" (fst (Build.keyword build "ON"));
   rejects [ "missing"; "OFF" ] (fun () -> Build.keyword build "OFF");
-  match Recipe.exclusions build [] with
+  match snd (Language.project build spell) with
   | [ exclusion ] ->
     Alcotest.(check string) "dummy" "dummy rule without a lexer token" exclusion.reason
   | _ -> Alcotest.fail "unclassified dummy rule"
@@ -391,16 +390,15 @@ let initializer_action () =
 
 let alternatives () =
   let duplicated = fixture "expr: NUM | SYMBOL | NUM | NUM %prec LOW;" in
-  let exclusions =
-    Recipe.exclusions duplicated [] |> List.map (fun entry -> entry.Schema.name)
-  in
+  let project b = fst (Language.project b (fun token -> Schema.Fixed token)) in
+  let rules = List.assoc "expr" (project duplicated).rules in
   Alcotest.(check (list string))
-    "unselected alternatives"
-    [ "expr -> NUM"; "expr -> SYMBOL"; "expr -> NUM #2"; "expr -> NUM %prec LOW" ]
-    exclusions;
+    "distinct tags"
+    [ "NUM"; "SYMBOL"; "NUM #2"; "NUM %prec LOW" ]
+    (List.map (fun (p : Schema.production) -> p.tag) rules);
   let read text =
     let build = fixture text in
-    let entries = Discovery.alternatives build [] in
+    let entries = Discovery.alternatives ~grammar:(project build) build [] in
     Inventory.make ~host:"bird" ~version:"1" ~features:[] entries
   in
   let before = read "setting: HOLD TIME expr;\nexpr: NUM | SYMBOL | NUM;" in
