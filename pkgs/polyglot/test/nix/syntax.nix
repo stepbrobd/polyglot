@@ -62,7 +62,18 @@ assert lib.all (rules: invalid { grammar = grammar // { rules = grammar.rules //
   { mode = [ (rule [ ] // { tag = "outPath"; }) ]; }
   { mode = [ (rule [ ] // { tag = "__toString"; }) ]; }
 ];
-assert invalid { scopes.file = [ (declaration // { args = [ (arg // { start = "unknown"; }) ]; }) ]; };
+assert lib.all (extra: invalid { scopes.file = [ (declaration // { args = [ (arg // extra) ]; }) ]; }) [
+  { start = "unknown"; }
+  { alternatives = [ "literal" ]; }
+];
+assert lib.all (token: invalid { grammar = grammar // { tokens = grammar.tokens // { NAME = token; }; }; }) [
+  { }
+  { pattern = "[a-z]+"; choices = [ "x" ]; }
+  { pattern = "[a-z]*"; }
+  { choices = [ ]; }
+  { choices = [ "" ]; }
+  { choices = [ "x" "x" ]; }
+];
 assert lib.all bad [
   "let x ;"
   [ first ]

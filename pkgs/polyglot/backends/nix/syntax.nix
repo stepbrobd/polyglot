@@ -3,6 +3,11 @@ let
   inherit (builtins) attrNames isAttrs isList isString length;
   inherit (grammar) tokens;
 
+  validToken = token: isString token || (isAttrs token && (
+    if attrNames token == [ "pattern" ] then isString token.pattern && builtins.match token.pattern "" == null
+    else attrNames token == [ "choices" ] && isList token.choices && token.choices != [ ]
+      && lib.all (s: isString s && s != "") token.choices && lib.allUnique token.choices
+  ));
   lexeme = name: token: value:
     assert isString value && value != "" && (
       if token ? pattern then builtins.match token.pattern value != null
@@ -53,11 +58,11 @@ let
 in
 {
   inherit render;
-  valid = lib.all
+  valid = lib.all validToken (builtins.attrValues tokens) && lib.all
     (name:
       let tags = rules.${name}; in
       !(tokens ? ${name}) && tags != { } &&
-      lib.all (rule: builtins.seq rule.arity true) (builtins.attrValues tags))
+        lib.all (rule: builtins.seq rule.arity true) (builtins.attrValues tags))
     (attrNames rules);
   type = arg: lib.types.mkOptionType {
     name = "syntax-${arg.start}";

@@ -220,6 +220,7 @@ let
       ))
       form.args
     && lib.all (arg: kinds ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
+    && lib.all (arg: !(arg ? alternatives) || builtins.elem arg.kind [ "boolean" "ip" "integer" "lexeme" ]) form.args
     && lib.all (arg: arg.kind != "syntax" || (builtins.isString (arg.start or null) && schema.grammar.rules ? ${arg.start})) form.args
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
