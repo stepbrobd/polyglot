@@ -15,6 +15,9 @@ let
 in
 assert rejects { plugin = [{ type = "query"; library = "example.so"; parameters = "}; recursion no; {"; }]; };
 assert rejects { logging.channel.example.file = { path = "service"; size = "1x"; }; };
+assert rejects { options.query-source = { address = "*"; port = 65536; }; };
+assert rejects { server = [{ prefix = "192.0.2.1"; query-source.address = "none"; }]; };
+assert rejects { options.transfer-source.address = "::1"; };
 assert rejects { options.dnstap = [{ entry.type = "all"; }]; };
 assert rejects { zone.secondary."branch.test".primaries.addresses = [{ address = "192.0.2.1"; }]; };
 assert rejects { options.dnstap-output = { mode = "file"; path = "tap"; size = "default"; }; };
@@ -93,6 +96,20 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
     };
     staff = inspect staff;
     secondary = inspect secondary;
+    sockets = inspect {
+      options = {
+        query-source = { address = "*"; port = 1053; };
+        query-source-v6.address = "none";
+        notify-source-v6 = { address = "fe80::1%1"; port = 65535; };
+        transfer-source = { address = "*"; port = "*"; };
+      };
+      remote-servers.upstream = {
+        port = 53;
+        source = { address = "192.0.2.1"; port = 53; };
+        source-v6 = { address = "2001:db8::1"; port = 853; };
+        addresses = [{ server = { address = "192.0.2.1"; port = 5353; }; }];
+      };
+    };
     scoped = inspect { acl.local = [{ network = "fe80::1%1"; }]; };
     recursive = inspect { acl.nested = [{ negate.group = [{ network = "::1/128"; }]; }]; };
   };
@@ -101,8 +118,8 @@ assert lib.hasInfix "port 65535" (named { options.dual-stack-servers = { port = 
   endpoints = named (secondary // {
     options = {
       notify = "explicit";
-      query-source = "*";
-      transfer-source-v6 = "2001:db8::1";
+      query-source.address = "*";
+      transfer-source-v6.address = "2001:db8::1";
       max-cache-ttl = "2h";
       fetches-per-server = { fetches = 4; response = "fail"; };
       dual-stack-servers.addresses = [

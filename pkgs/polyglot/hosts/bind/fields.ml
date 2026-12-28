@@ -58,6 +58,29 @@ let alternatives choices =
   | _ -> None
 ;;
 
+(* the grammar printer omits the deprecated port accepted by these callbacks *)
+let socket label syntax =
+  let open Lexer in
+  let choices query tokens =
+    match Option.bind (Lexer.choices tokens) alternatives with
+    | Some (Or_token { item = Ip _; tokens } as kind) when List.mem "*" tokens ->
+      let id = label ^ if List.mem "none" tokens then ".none" else "" in
+      Some (id, query, kind)
+    | _ -> None
+  in
+  match label with
+  | "querysource4" | "querysource6" | "sockaddr4wild" | "v6addrportwild" ->
+    (match Lexer.read label syntax with
+     | [ { kind = Group ('[', [ { kind = Text "address"; _ } ]); _ }
+       ; { kind = Group ('(', tokens); _ }
+       ]
+       when String.starts_with ~prefix:"query" label -> choices true tokens
+     | [ { kind = Group ('(', tokens); _ } ]
+       when not (String.starts_with ~prefix:"query" label) -> choices false tokens
+     | _ -> None)
+  | _ -> None
+;;
+
 let product label =
   "items."
   ^ String.map
@@ -139,10 +162,8 @@ let rec field (name, (codec : Discovery.codec)) =
     | Other ("policy tuple", _) -> slot (Variant "policy")
     | List (label, elem) ->
       Option.bind (list_item ~label elem) (fun id -> list (Matches.series id))
-    | Other ("sockaddr4wild", "( <ipv4_address> | * )") ->
-      slot (wildcard (Schema.address ~family:V4 ()))
-    | Other ("v6addrportwild", "( <ipv6_address> | * )") ->
-      slot (wildcard (Schema.address ~family:V6 ~zone:true ()))
+    | Other (label, syntax) ->
+      Option.bind (socket label syntax) (fun (id, _, _) -> slot (Variant id))
     | _ -> None
   in
   match codec with

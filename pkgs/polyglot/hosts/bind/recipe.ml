@@ -225,16 +225,22 @@ let select
             ~review:"Only debug accepts an optional numeric level."
             [ "mode", Word; "level", Schema.optional ~prefix:" " Fields.uint32 ]
             [ Argument "mode"; Argument "level" ]
-        | Other _, [ Choices tokens ] ->
-          (match Fields.text_keywords row descriptor with
-           | Some words -> scalar (Variant (Fields.text_id words))
-           | None -> alternatives tokens)
-        | Other (("querysource4" | "querysource6"), syntax), [ Complex; Choices tokens ]
-          when String.starts_with ~prefix:"[ address ] " syntax -> alternatives tokens
-        | Other _, _ when List.mem Export.Complex body -> exclude "unsupported syntax"
-        | (Other _ | String | Quoted), _ -> exclude "unsupported descriptor"
-        | (Keyword _ | Sensitive | Bracketed | Optional_bracketed | Unquoted), _ ->
-          exclude "unsupported descriptor"
+        | Other (label, syntax), _ ->
+          (match Fields.socket label syntax, body with
+           | Some (id, _, _), _ -> scalar (Variant id)
+           | None, [ Choices tokens ] ->
+             (match Fields.text_keywords row descriptor with
+              | Some words -> scalar (Variant (Fields.text_id words))
+              | None -> alternatives tokens)
+           | None, _ -> exclude "unsupported descriptor")
+        | ( ( String
+            | Quoted
+            | Keyword _
+            | Sensitive
+            | Bracketed
+            | Optional_bracketed
+            | Unquoted )
+          , _ ) -> exclude "unsupported descriptor"
         | _ -> stale "to match its configured scalar descriptor"))
 ;;
 

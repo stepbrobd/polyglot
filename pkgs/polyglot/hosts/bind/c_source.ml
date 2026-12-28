@@ -55,3 +55,14 @@ let section path lines ?(last = String.equal "}") name =
 ;;
 
 let origin file ?last name = fst (section file.path file.lines ?last name)
+
+let require file name fragments =
+  let origin, body = section file.path file.lines name in
+  let body = String.concat "\n" body in
+  List.iter
+    (fun affix ->
+       if not (String.includes ~affix body)
+       then Source.fail "%s: expected %S in %s" file.path affix name)
+    fragments;
+  origin
+;;

@@ -112,7 +112,7 @@ let read ~descriptors root =
     let choices =
       Fields.text_scopes descriptors
       @ Fields.products descriptors
-      @ Callbacks.scopes ~named descriptors
+      @ Callbacks.scopes ~named ~parser descriptors
     in
     let scopes, excluded = List.split (List.map project scopes) in
     let scopes = List.map (Port.header_limits source) scopes in

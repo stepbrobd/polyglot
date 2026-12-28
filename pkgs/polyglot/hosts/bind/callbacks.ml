@@ -54,14 +54,10 @@ let policy named syntax =
     | _ -> fail ()
   in
   (* only cname consumes the trailing string in the printed grammar *)
-  let origin, body =
-    C_source.section named.C_source.path named.lines "cfg_parse_rpz_policy"
+  if not (List.mem "cname" keys) then fail ();
+  let origin =
+    C_source.require named "cfg_parse_rpz_policy" [ {|strcasecmp("cname",|} ]
   in
-  if
-    not
-      (List.mem "cname" keys
-       && List.exists (String.includes ~affix:{|strcasecmp("cname",|}) body)
-  then fail ();
   let tag name kind prefix =
     form ~origins:[ origin ] name [ "value", kind ] [ Literal prefix; Argument "value" ]
   in
@@ -142,17 +138,38 @@ let update named syntax =
   ]
 ;;
 
-let scopes ~named rows =
+let socket ~named ~parser (id, query, kind) =
+  let file, name =
+    if query then named, "parse_querysource" else parser, "parse_sockaddrsub"
+  in
+  let origin =
+    C_source.require file name [ "cfg_parse_rawaddr("; "cfg_parse_rawport(" ]
+  in
+  let port, emit = Fields.keyword "port" (Fields.wildcard Fields.port) in
+  let endpoint =
+    form
+      ~origins:[ origin; C_source.origin parser "cfg_parse_rawport" ]
+      ~review:"BIND deprecates the optional source port. Use * for the wildcard address."
+      "endpoint"
+      (("address", kind) :: port)
+      (Argument "address" :: emit)
+  in
+  { id; forms = [ endpoint ] }
+;;
+
+let scopes ~named ~parser rows =
   let rec visit (codec : Discovery.codec) =
     match codec with
     | Tuple fields | Keyed fields -> List.concat_map (fun (_, c) -> visit c) fields
     | Keyword { item; _ } | List (_, item) -> visit item
-    | Other ((("policy tuple" | "update_policy") as name), syntax) -> [ name, syntax ]
+    | Other (name, syntax) -> [ name, syntax ]
     | _ -> []
   in
   let define = function
     | "policy tuple", syntax -> [ policy named syntax ]
-    | _, syntax -> update named syntax
+    | "update_policy", syntax -> update named syntax
+    | name, syntax ->
+      Fields.socket name syntax |> Option.map (socket ~named ~parser) |> Option.to_list
   in
   List.concat_map (fun (_, d) -> visit d.Discovery.codec) rows
   |> List.sort_uniq compare

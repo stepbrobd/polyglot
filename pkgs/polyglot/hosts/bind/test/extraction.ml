@@ -470,7 +470,12 @@ let scalars () =
     let syntax = group ^ " ( <ipv4_address> | * | none )" in
     select ("query-source " ^ syntax ^ ";") (descriptor (Other ("querysource4", syntax)))
   in
-  check bool "optional keyword" true (Either.is_left (query "[ address ]"));
+  let source = selected (query "[ address ]") in
+  check
+    bool
+    "optional keyword"
+    true
+    (source.args = [ "value", Variant "querysource4.none" ]);
   check
     bool
     "mandatory prefix"

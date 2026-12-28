@@ -141,7 +141,19 @@ dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA
       match run "named-checkconf" [ "-c"; "-p"; "-x"; path ] with
       | Ok output ->
         if name = "products" && output <> native "-p" products
-        then failwith ("nested tuple values differ\n" ^ output)
+        then failwith ("nested tuple values differ\n" ^ output);
+        if name = "sockets"
+        then
+          List.iter
+            (fun affix ->
+               if not (String.includes ~affix output)
+               then failwith ("source address differs\n" ^ output))
+            [ "query-source 0.0.0.0 port 1053;"
+            ; "query-source-v6 none;"
+            ; "notify-source-v6 fe80::1%1 port 65535;"
+            ; "port 53 source 192.0.2.1 port 53 source-v6 2001:db8::1 port 853"
+            ; "192.0.2.1 port 5353;"
+            ]
       | Error (_, err) -> failwith (name ^ " was rejected\n" ^ err))
   in
   List.iter check_document (Yojson.Safe.Util.to_assoc documents);

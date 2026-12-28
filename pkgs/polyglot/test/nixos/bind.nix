@@ -59,7 +59,7 @@ assert rejects (get [{ settings.options.forwarders.addresses = [ ]; }]).extraOpt
 assert rejects (get [{ settings.zone.stub."example.test".primaries.addresses = [{ server = { address = "::1"; port = 65536; }; }]; }]).extraConfig;
 assert rejects (get [{ settings.zone.primary."example.test".allow-transfer = { port = 65535; aml = [ ]; }; }]).extraConfig;
 assert rejects (get [{ settings.zone.stub."example.test".primaries = { port = 70000; addresses = [ ]; }; }]).extraConfig;
-assert rejects (get [{ settings.options.transfer-source-v6 = "192.0.2.1"; }]).extraOptions;
+assert rejects (get [{ settings.options.transfer-source-v6.address = "192.0.2.1"; }]).extraOptions;
 assert rejects (get [ staff custom ]).configFile;
 assert rejects (get [ staff { extraConfig = "view \"other\" { };"; } ]).extraConfig;
 assert rejects (get [ staff zone ]).extraConfig;

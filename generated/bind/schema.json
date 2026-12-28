@@ -104,18 +104,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -152,18 +149,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -1041,18 +1035,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -1113,18 +1104,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -1189,18 +1177,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -1252,18 +1237,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -2831,12 +2813,7 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 347 } ],
@@ -2855,13 +2832,7 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 348 } ],
@@ -2923,12 +2894,7 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource4" }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 351 } ],
@@ -2947,13 +2913,7 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource6" }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 352 } ],
@@ -3135,12 +3095,7 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 361 } ],
@@ -3159,13 +3114,7 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 362 } ],
@@ -3819,18 +3768,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -6853,12 +6799,7 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 224 } ],
@@ -6877,13 +6818,7 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 225 } ],
@@ -6986,12 +6921,7 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 231 } ],
@@ -7010,13 +6940,7 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 232 } ],
@@ -7177,9 +7101,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*", "none" ],
-            "family": 4
+            "kind": "variant",
+            "scope": "querysource4.none"
           }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
@@ -7201,10 +7124,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*", "none" ],
-            "family": 6,
-            "zone": true
+            "kind": "variant",
+            "scope": "querysource6.none"
           }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
@@ -8589,12 +8510,7 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 315 } ],
@@ -8613,13 +8529,7 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 316 } ],
@@ -9544,6 +9454,116 @@
         ]
       }
     ],
+    "querysource4": [
+      {
+        "name": "endpoint",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ { "arg": "address" }, { "arg": "port" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 3373, "last": 3474 },
+          { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
+        ],
+        "review": "BIND deprecates the optional source port. Use * for the wildcard address."
+      }
+    ],
+    "querysource4.none": [
+      {
+        "name": "endpoint",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*", "none" ],
+            "family": 4
+          },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ { "arg": "address" }, { "arg": "port" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 3373, "last": 3474 },
+          { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
+        ],
+        "review": "BIND deprecates the optional source port. Use * for the wildcard address."
+      }
+    ],
+    "querysource6": [
+      {
+        "name": "endpoint",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ { "arg": "address" }, { "arg": "port" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 3373, "last": 3474 },
+          { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
+        ],
+        "review": "BIND deprecates the optional source port. Use * for the wildcard address."
+      }
+    ],
+    "querysource6.none": [
+      {
+        "name": "endpoint",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*", "none" ],
+            "family": 6,
+            "zone": true
+          },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ { "arg": "address" }, { "arg": "port" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 3373, "last": 3474 },
+          { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
+        ],
+        "review": "BIND deprecates the optional source port. Use * for the wildcard address."
+      }
+    ],
     "remote": [
       {
         "name": "server",
@@ -9640,6 +9660,33 @@
           { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
           { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
         ]
+      }
+    ],
+    "sockaddr4wild": [
+      {
+        "name": "endpoint",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 4
+          },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ { "arg": "address" }, { "arg": "port" } ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 3254, "last": 3319 },
+          { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
+        ],
+        "review": "BIND deprecates the optional source port. Use * for the wildcard address."
       }
     ],
     "storage": [
@@ -9778,6 +9825,34 @@
         "origins": [
           { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 }
         ]
+      }
+    ],
+    "v6addrportwild": [
+      {
+        "name": "endpoint",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "address",
+            "kind": "ip",
+            "alternatives": [ "*" ],
+            "family": 6,
+            "zone": true
+          },
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "alternatives": [ "*" ],
+            "ranges": [ [ 0, 65535 ] ]
+          }
+        ],
+        "emit": [ { "arg": "address" }, { "arg": "port" } ],
+        "origins": [
+          { "path": "lib/isccfg/parser.c", "line": 3254, "last": 3319 },
+          { "path": "lib/isccfg/parser.c", "line": 3022, "last": 3052 }
+        ],
+        "review": "BIND deprecates the optional source port. Use * for the wildcard address."
       }
     ],
     "view": [
@@ -10140,18 +10215,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -12441,12 +12513,7 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 515 } ],
@@ -12465,13 +12532,7 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 516 } ],
@@ -12574,12 +12635,7 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 522 } ],
@@ -12598,13 +12654,7 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 523 } ],
@@ -12739,9 +12789,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*", "none" ],
-            "family": 4
+            "kind": "variant",
+            "scope": "querysource4.none"
           }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
@@ -12763,10 +12812,8 @@
         "args": [
           {
             "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*", "none" ],
-            "family": 6,
-            "zone": true
+            "kind": "variant",
+            "scope": "querysource6.none"
           }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
@@ -13570,12 +13617,7 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 601 } ],
@@ -13594,13 +13636,7 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 602 } ],
@@ -14798,12 +14834,7 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 568 } ],
@@ -14822,13 +14853,7 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 569 } ],
@@ -14890,12 +14915,7 @@
         "name": "query-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource4" }
         ],
         "emit": [ "query-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 572 } ],
@@ -14914,13 +14934,7 @@
         "name": "query-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "querysource6" }
         ],
         "emit": [ "query-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 573 } ],
@@ -15102,12 +15116,7 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 582 } ],
@@ -15126,13 +15135,7 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 583 } ],
@@ -15444,18 +15447,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -15638,18 +15638,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -16106,12 +16103,7 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 34 } ],
@@ -16130,13 +16122,7 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 35 } ],
@@ -16163,18 +16149,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -16253,12 +16236,7 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 39 } ],
@@ -16277,13 +16255,7 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 40 } ],
@@ -16499,18 +16471,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -17386,12 +17355,7 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 48 } ],
@@ -17410,13 +17374,7 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 49 } ],
@@ -17473,18 +17431,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -17513,12 +17468,7 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 53 } ],
@@ -17537,13 +17487,7 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 54 } ],
@@ -17878,18 +17822,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -18021,18 +17962,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -18255,18 +18193,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -18690,18 +18625,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -19158,12 +19090,7 @@
         "name": "notify-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "notify-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 46 } ],
@@ -19182,13 +19109,7 @@
         "name": "notify-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "notify-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 47 } ],
@@ -19245,18 +19166,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -19285,12 +19203,7 @@
         "name": "parental-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "parental-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 51 } ],
@@ -19309,13 +19222,7 @@
         "name": "parental-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "parental-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 52 } ],
@@ -19342,18 +19249,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -19527,12 +19431,7 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 60 } ],
@@ -19551,13 +19450,7 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 61 } ],
@@ -20166,18 +20059,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -20477,18 +20367,15 @@
           },
           {
             "name": "source",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source " },
-            "alternatives": [ "*" ],
-            "family": 4
+            "scope": "sockaddr4wild"
           },
           {
             "name": "source-v6",
-            "kind": "ip",
+            "kind": "variant",
             "optional": { "prefix": " source-v6 " },
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
+            "scope": "v6addrportwild"
           },
           {
             "name": "addresses",
@@ -20527,12 +20414,7 @@
         "name": "transfer-source",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 4
-          }
+          { "name": "value", "kind": "variant", "scope": "sockaddr4wild" }
         ],
         "emit": [ "transfer-source ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 25 } ],
@@ -20551,13 +20433,7 @@
         "name": "transfer-source-v6",
         "cardinality": "optional",
         "args": [
-          {
-            "name": "value",
-            "kind": "ip",
-            "alternatives": [ "*" ],
-            "family": 6,
-            "zone": true
-          }
+          { "name": "value", "kind": "variant", "scope": "v6addrportwild" }
         ],
         "emit": [ "transfer-source-v6 ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 26 } ],

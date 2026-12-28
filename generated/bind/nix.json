@@ -440,8 +440,13 @@
     "cname": { "inline": "value" }
   },
   "ports": { "port": { "inline": "value" }, "range": {} },
+  "querysource4": { "endpoint": {} },
+  "querysource4.none": { "endpoint": {} },
+  "querysource6": { "endpoint": {} },
+  "querysource6.none": { "endpoint": {} },
   "remote": { "server": {}, "group": {} },
   "rrtype": { "type": { "inline": "value" } },
+  "sockaddr4wild": { "endpoint": {} },
   "storage": { "directory": {}, "store": { "inline": "value" } },
   "strings": { "text": { "inline": "value" } },
   "tags": { "range": {} },
@@ -454,6 +459,7 @@
     "keyword": { "inline": "value" }
   },
   "update": { "local": {}, "rules": { "inline": "value" } },
+  "v6addrportwild": { "endpoint": {} },
   "view": {
     "allow-new-zones": { "inline": "value" },
     "allow-notify": { "inline": "value" },
