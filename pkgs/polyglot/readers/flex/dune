@@ -1,0 +1,5 @@
+(ocamllex polyglot_flex)
+
+(library
+ (name polyglot_flex)
+ (libraries polyglot polyglot_c))

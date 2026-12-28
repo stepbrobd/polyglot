@@ -3,7 +3,10 @@ open Polyglot
 let methods_path = "obj/filter/inst-gen.c"
 
 let methods source =
-  let text = Source.read source methods_path in
+  let text =
+    Source.read source methods_path
+    |> Polyglot_c.active ~keep_literals:true ~path:methods_path
+  in
   let arity = Re.Perl.compile_pat {|^method->arg_num = ([1-9][0-9]*);$|} in
   let register =
     Re.Perl.compile_pat
@@ -35,55 +38,6 @@ let methods source =
   | None, (_ :: _ as bare), (_ :: _ as args) ->
     List.sort_uniq String.compare bare, List.sort_uniq String.compare args
   | _ -> Source.fail "incomplete method table"
-;;
-
-let operators source =
-  let lexer = Source.read source Build.lexer_path in
-  ignore
-    (Evidence.excerpt
-       source
-       Build.lexer_path
-       {|<CLI>(.|\n) {
-  BEGIN(INITIAL);
-  return CLI_MARKER;
-}|});
-  if
-    String.includes ~affix:"INVALID_TOKEN" lexer
-    || List.length (Re.all (Re.compile (Re.str "CLI_MARKER")) lexer) <> 1
-  then Source.fail "unexpected BIRD lexer dispatch for a reserved terminal";
-  let chars = Re.Perl.compile_pat {|\n(\[[^\n]+\]) \{\n  return yytext\[0\];\n\}|} in
-  let punctuation =
-    Re.all chars lexer
-    |> List.map (fun m -> Re.Group.get m 1)
-    |> Build.unique "BIRD punctuation rule"
-    |> Re.Perl.compile_pat
-  in
-  (* normalize action blocks containing just a token return *)
-  let block =
-    Re.Perl.compile_pat
-      {|\{[ \t]*\n(?:[ \t]*/\*[^\n]*\*/[ \t]*\n)*[ \t]*(return [A-Z_0-9]+;)[ \t]*\n\}|}
-  in
-  let simple = Re.replace block lexer ~f:(fun m -> Re.Group.get m 1) in
-  let direct =
-    Re.Perl.compile_pat
-      {|^((?:\\[^[:alnum:][:space:]])+|[A-Za-z]+:)[ \t]+return ([A-Z_0-9]+);$|}
-  in
-  let read line =
-    match Re.exec_opt direct (String.trim line) with
-    | None -> None
-    | Some m ->
-      let raw = Re.Group.get m 1
-      and name = Re.Group.get m 2 in
-      let word =
-        if raw.[0] = '\\'
-        then String.init (String.length raw / 2) (fun i -> raw.[(2 * i) + 1])
-        else raw
-      in
-      if String.length word = 1 && Re.execp punctuation word
-      then Source.fail "ambiguous BIRD punctuation %S for %s" word name;
-      Some (name, word)
-  in
-  punctuation, List.filter_map read (Build.lines simple)
 ;;
 
 let alt xs = "(" ^ String.concat "|" xs ^ ")"
@@ -227,7 +181,8 @@ let classify ~punctuation ~literals ~constants ~max_length ~quoted ~bare ~args
 ;;
 
 let read source (build : Build.t) (evidence : Evidence.t) =
-  let punctuation, operators = operators source in
+  let punctuation, _ = evidence.lexer.punctuation in
+  let operators = List.map (fun (t, w, _) -> t, w) evidence.lexer.operators in
   let bare, args = methods source in
   let keywords = List.map (fun (t, w, _) -> t, w) build.keywords in
   if

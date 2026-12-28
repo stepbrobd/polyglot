@@ -193,6 +193,15 @@ rejectReplacement conf/cf-lex.l '<APOSTROPHED>{ALNUM}|[-]|[.:]' '<APOSTROPHED>{A
 rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\! return NEQ;' 'ambiguous BIRD punctuation'
 rejectReplacement conf/cf-lex.l 'return ELSECOL;' 'return DDOT;' 'ambiguous'
 rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\@ return INVALID_TOKEN;' 'reserved terminal'
+rejectReplacement conf/cf-lex.l '\!\= return NEQ;' $' /*\n\\!\\= return NEQ;\n */' 'spelling for NEQ'
+rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\@ return NEQ;' 'ambiguous BIRD punctuation'
+rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\/\* return NEQ;' 'duplicate BIRD lexer pattern'
+rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '"->" return NEQ;' 'unsupported BIRD pattern'
+rejectReplacement conf/cf-lex.l 'if (check_eof()) return END;' 'return 0;' 'reserved terminal'
+rejectReplacement conf/cf-lex.l '\!\= return NEQ;' '\@\@ return END;' 'reserved terminal'
+rejectReplacement conf/cf-lex.l '\-\> return IMP;' '\-\< return IMP;' 'function return arrow'
+rejectReplacement obj/filter/inst-gen.c 'f_register_method(T_NET, "type", method);' \
+  $'/*\nf_register_method(T_NET, "type", method);\n*/' 'missing method registration'
 rejectReplacement proto/bmp/bmp.h '#define MIB_II_STR_LEN 255' '#define MIB_II_STR_LEN 0100' 'MIB_II_STR_LEN'
 rejectReplacement nest/iface.c 'strncpy(i->name, name, sizeof(i->name)-1);' \
   $'/*\nstrncpy(i->name, name, sizeof(i->name)-1);\n*/\nstrncpy(i->name, name, 12);' 'section strncpy'

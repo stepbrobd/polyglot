@@ -172,9 +172,8 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
   let keyword = Build.keyword build in
   let from, spelling = keyword "FROM" in
   let generated_name =
-    Evidence.section
-      Build.lexer_path
-      (Source.read source Build.lexer_path)
+    Evidence.lexer_section
+      evidence.lexer
       "cf_default_name(struct config *conf, char *template, int *counter)"
       17
       "312d44027b7c46a9e42ed4a8d965aa7426e8be1e3bc80d0ff582e5faaf1eaa3c"

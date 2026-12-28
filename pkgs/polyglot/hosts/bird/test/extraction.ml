@@ -287,7 +287,15 @@ let hold () =
 let test_lexer =
   let at = Schema.origin "test" 1 in
   Evidence.
-    { word = []
+    { lexer =
+        Lexer.read
+          {|%%
+<CLI>(.|\n) { BEGIN(INITIAL); return CLI_MARKER; }
+<INITIAL,COMMENT><<EOF>> { if (check_eof()) return END; }
+[;] { return yytext[0]; }
+%%
+|}
+    ; word = []
     ; number = at
     ; quoted = [ at ]
     ; text_length = 4095
@@ -488,6 +496,17 @@ let capabilities () =
 ;;
 
 let keywords () =
+  let active =
+    table
+      {|/*
+{ "debug", DEBUG },
+*/
+{ "debug2", DEBUG },|}
+  in
+  Alcotest.(check (list (pair string int)))
+    "ignore commented keyword rows and retain line numbers"
+    [ "debug2", 5 ]
+    (List.map (fun (_, word, (at : Schema.origin)) -> word, at.line) active.keywords);
   let direct = "cmd_var: cmd;" in
   let build = fixture ~original:direct (direct ^ "\nextra: HOLD;") in
   let locations =

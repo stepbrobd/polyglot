@@ -1,3 +1,10 @@
 (library
  (name polyglot_bird)
- (libraries polyglot polyglot_c polyglot_bison polyglot_extracted re unix))
+ (libraries
+  polyglot
+  polyglot_c
+  polyglot_flex
+  polyglot_bison
+  polyglot_extracted
+  re
+  unix))

@@ -249,7 +249,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   in
   let path = Lexeme "[^\"\n]+" in
   let include_file =
-    let lexer = Evidence.excerpt source Build.lexer_path in
+    let lexer = Evidence.lexer_excerpt evidence.lexer in
     let origins =
       [ lexer
           {|^{WHITE}*include{WHITE}*\" {

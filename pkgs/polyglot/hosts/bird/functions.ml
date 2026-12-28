@@ -84,7 +84,7 @@ let read source build ~(evidence : Evidence.t) ~manual =
   let word = keyword build in
   let review path = Evidence.section path (Source.read source path) in
   let parser = review "filter/config.Y" in
-  let lex = review Build.lexer_path in
+  let lex = Evidence.lexer_section evidence.lexer in
   let instruction = review "filter/f-inst.c" in
   let attributes =
     if not (Build.has_bgp build.Build.rules)
@@ -179,16 +179,11 @@ let read source build ~(evidence : Evidence.t) ~manual =
       ; rule "cmd" "lvalue '=' term ';'" ~action:"$$ = f_lval_setter(&$1, $3);"
       ]
   in
-  let punctuation =
-    if direct
-    then {|[={}:;,.()+*/%<>~\[\]?!\|-] {|}
-    else {|[={}:;,.()+*/%<>~\[\]?!\|&-] {|}
-  in
   let common =
     [ rule "symbol" "CF_SYM_UNDEFINED"
     ; word "INT"
     ; evidence.number
-    ; lex punctuation 3 (Source.digest (punctuation ^ "\n  return yytext[0];\n}"))
+    ; snd evidence.lexer.punctuation
     ; rule "type" "INT" ~action:"$$ = T_INT;"
     ; rule
         "function_body"
@@ -286,7 +281,7 @@ let read source build ~(evidence : Evidence.t) ~manual =
     ; rule "function_argsn" ""
     ; rule "function_argsn" "function_argsn type symbol ';'"
     ; rule "function_type" "IMP type" ~action:"$$ = $2;"
-    ; lex {|\-\> return IMP;|} 1 (Source.digest {|\-\> return IMP;|})
+    ; Lexer.implication evidence.lexer
     ; parser
         "function_argsn:"
         31
