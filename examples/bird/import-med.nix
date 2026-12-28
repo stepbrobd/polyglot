@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config.services.bird.settings) function filter;
+in
 {
   services.bird.settings = {
     router-id = "192.0.2.10";
@@ -18,7 +22,7 @@
     };
 
     filter.set_med.exec = [
-      { assign = [{ attribute = "bgp_med"; } { call = { name = "adjusted_med"; args = [ 10 4 ]; }; }]; }
+      { assign = [{ attribute = "bgp_med"; } (function.adjusted_med 10 4)]; }
       "accept"
     ];
 
@@ -26,7 +30,7 @@
       local.as = 64512;
       neighbor = { address = "192.0.2.11"; as = 64513; };
       ipv4 = {
-        import.filter = "set_med";
+        import = filter.set_med { };
         export = "none";
       };
     };

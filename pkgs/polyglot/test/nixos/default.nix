@@ -9,7 +9,7 @@ let
         system.stateVersion = "26.11";
         services.${host}.enable = true;
       }
-    ] ++ map (value: { services.${host} = value; }) definitions;
+    ] ++ map (value: if builtins.isFunction value then value else { services.${host} = value; }) definitions;
   };
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
   documents = sys: path: id: origin:

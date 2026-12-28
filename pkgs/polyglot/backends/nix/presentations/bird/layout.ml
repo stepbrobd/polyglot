@@ -184,13 +184,29 @@ let check_scheduler schema =
       | _ -> Source.fail "unexpected BIRD channel %s.%s" id f.name)
   in
   List.iter (fun id -> List.iter (check_channel id) (scope schema id).forms) protocols;
-  let fn = declaration "function" in
+  let callable name =
+    let f = declaration name in
+    if List.mem_assoc "__functor" f.args
+    then Source.fail "reserved Nix application field in root.%s" name;
+    f
+  in
+  let fn = callable "function" in
   slot fn "args" Parameters;
   slot fn "vars" Locals;
   slot fn "exec" (Commands Return);
-  let filter = declaration "filter" in
+  let filter = callable "filter" in
   slot filter "vars" Locals;
   slot filter "exec" (Commands Decision);
+  let grammar name =
+    let f = callable name in
+    slot f "exec" (Series { scope = "instruction"; separator = "\n"; terminator = "" });
+    f
+  in
+  ignore (grammar "syntax-filter");
+  slot
+    (grammar "syntax-function")
+    "args"
+    (optional (Series { scope = "parameter"; separator = "; "; terminator = "" }));
   let check_references channel =
     (match single channel "table" with
      | [ ("value", Symbol targets) ] when targets = tables -> ()

@@ -17,42 +17,44 @@ let
       (command { "RETURN term ';'" = [ (value "selected") ]; })
     ];
   };
-  call = name: arg:
-    let params = { var_list_r = [{ term = [ arg ]; }]; }; in
-    if separate then { "symbol_known '(' var_list ')'" = [ (known name) params ]; }
-    else { "CF_SYM_KNOWN '(' var_list ')'" = [ name params ]; };
-  acceptIf = cond: command { "IF term THEN cmd" = [{ function_call = [ cond ]; } (exit "ACCEPT")]; };
+  acceptIf = cond: command { "IF term THEN cmd" = [ cond (exit "ACCEPT") ]; };
   # explicit symbol leaves remain references when a local shadows a keyword
-  shadow.settings.syntax = {
-    function.is_allowed = {
-      args = [{ name = "true"; type.BOOL = [ ]; }];
-      return.BOOL = [ ];
-      exec = [ (command { "RETURN term ';'" = [ (value "true") ]; }) ];
+  shadow = { config, ... }: {
+    settings.syntax = {
+      function.is_allowed = {
+        args = [{ name = "true"; type.BOOL = [ ]; }];
+        return.BOOL = [ ];
+        exec = [ (command { "RETURN term ';'" = [ (value "true") ]; }) ];
+      };
+      filter.check_local.exec = [
+        { var = { name = "true"; type.BOOL = [ ]; value.constant = [{ FALSE = [ ]; }]; }; }
+        (acceptIf (config.settings.syntax.function.is_allowed (value "true")))
+        (command (exit "REJECT"))
+      ];
     };
-    filter.check_local.exec = [
-      { var = { name = "true"; type.BOOL = [ ]; value.constant = [{ FALSE = [ ]; }]; }; }
-      (acceptIf (call "is_allowed" (value "true")))
-      (command (exit "REJECT"))
-    ];
   };
   functions.settings.syntax = { define.CUSTOMER_CLASS = string "customer"; function.is_customer = predicate; };
   policies = { prefer_customer = "customer"; reject_transit = "transit"; };
-  decisions.settings.syntax.filter = lib.mapAttrs
-    (_: class: {
-      exec = [ (acceptIf (call "is_customer" (string class))) ];
-    })
-    policies;
+  decisions = { config, ... }: {
+    settings.syntax.filter = lib.mapAttrs
+      (_: class: {
+        exec = [ (acceptIf (config.settings.syntax.function.is_customer (string class))) ];
+      })
+      policies;
+  };
   fallback.settings.syntax.filter = lib.mapAttrs
     (_: _: {
       exec = lib.mkAfter [ (command (exit "REJECT")) ];
     })
     policies;
-  routes.settings = {
-    router-id = "192.0.2.10";
-    protocol.device.links = { };
-    template.bgp.base_peer.local.as = 64512;
-    template.bgp.base_peer.ipv4 = { import.filter = "prefer_customer"; export = "none"; };
-    protocol.bgp.transit4 = { from = "base_peer"; neighbor = { address = "192.0.2.11"; as = 64513; }; };
+  routes = { config, ... }: {
+    settings = {
+      router-id = "192.0.2.10";
+      protocol.device.links = { };
+      template.bgp.base_peer.local.as = 64512;
+      template.bgp.base_peer.ipv4 = { import = config.settings.syntax.filter.prefer_customer { }; export = "none"; };
+      protocol.bgp.transit4 = { from = "base_peer"; neighbor = { address = "192.0.2.11"; as = 64513; }; };
+    };
   };
 in
 [ routes fallback decisions functions shadow ]

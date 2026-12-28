@@ -499,6 +499,15 @@ let () =
   check "chain" (doc "root" chain) chain_text;
   observe "backup" fields chain_text;
   Probe.check_documents schema renders;
+  let applications =
+    Yojson.Safe.Util.(
+      renders |> member "documents" |> member "applications" |> member "text" |> to_string)
+  in
+  native applications;
+  observe
+    "admit"
+    (lines [ "- F_ACCEPT -"; "0 F_ACCEPT 0"; "7 F_ACCEPT 7"; "8 F_ACCEPT 8" ])
+    applications;
   let conditional =
     Yojson.Safe.Util.(
       renders |> member "documents" |> member "conditional" |> member "text" |> to_string)

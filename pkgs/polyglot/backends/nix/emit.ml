@@ -1,5 +1,6 @@
 let runtime = [%blob "runtime.nix"]
 let bird = [%blob "presentations/bird/default.nix"]
+let calls = [%blob "presentations/bird/calls.nix"]
 let names = [%blob "presentations/bird/names.nix"]
 let resolve = [%blob "presentations/bird/resolve.nix"]
 let program = [%blob "program.nix"]
@@ -32,8 +33,11 @@ let files ?binding plan schema =
   let scheduler, assets =
     match data.language, data.root with
     | "bird", "root" ->
-      let scheduler = "presentation = import ./bird.nix; " in
-      let files = [ "bird.nix", bird; "names.nix", names ] in
+      let scheduler =
+        "presentation.order = import ./bird.nix; presentation.calls = import \
+         ./calls.nix; "
+      in
+      let files = [ "bird.nix", bird; "names.nix", names; "calls.nix", calls ] in
       (match Plan.resolver plan with
        | Some Bgp ->
          ( scheduler ^ "resolvers.bgp = import ./resolve.nix; "

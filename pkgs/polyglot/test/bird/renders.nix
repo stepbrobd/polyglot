@@ -19,8 +19,9 @@ let
       { peers.transit4.neighbor.as = 64513; }
     ];
   };
-  example = (import ../../../../examples/bird/import-med.nix).services.bird;
-  inherit (example.settings.function) adjusted_med;
+  example = { config, ... }: (import ../../../../examples/bird/import-med.nix { config.services.bird = config; }).services.bird;
+  program = root.eval [ example ];
+  inherit (program.declared.function) adjusted_med;
   symbolic = n: evaluate root [
     { settings = base; }
     { settings.define.SESSION_HOLD = n; }
@@ -115,7 +116,7 @@ let
       { assign = [{ attribute = "bgp_med"; } (call "adjusted_med" [ 4 ])]; }
       "accept"
     ];
-    protocol.bgp.transit4 = example.settings.protocol.bgp.transit4;
+    protocol.bgp.transit4 = program.declared.protocol.bgp.transit4;
   };
   families = [
     "ipv4"
@@ -185,11 +186,24 @@ let
     let
       api = import ../../backends/nix/runtime.nix ({
         inherit lib schema plan;
-        presentation = import ../../backends/nix/presentations/bird;
+        presentation.order = import ../../backends/nix/presentations/bird;
         resolvers.bgp = import ../../backends/nix/presentations/bird/resolve.nix;
       } // change);
     in
     rejects (api.render { protocol.device.links = { }; });
+  applications = api: import ./calls.nix { inherit base lib rejects; root = api; };
+  retagged = runtime {
+    inherit lib;
+    schema = lib.recursiveUpdate schema {
+      grammar.rules = lib.mapAttrs
+        (name: rules: lib.imap0
+          (i: rule:
+            if builtins.elem name [ "function_call" "symbol_known" "var_list" "var_list_r" ] ||
+              (name == "term" && rule.symbols == [ "function_call" ]) then rule // { tag = "${name}-${toString i}"; } else rule)
+          rules)
+        schema.grammar.rules;
+    };
+  };
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
 in
 assert lib.all (n: rejects (bgp.render { hold-time = n; })) [ 1 2 65536 ];
@@ -202,8 +216,8 @@ assert malformed { plan = lib.recursiveUpdate plan { channel.fields.export.path 
 assert malformed { plan = lib.recursiveUpdate plan { bgp.fields.direct.sequence = "extra"; }; };
 assert lib.hasInfix "import all;" (relocatedPolicy "all");
 assert rejects (relocatedPolicy { filter = "absent"; });
-assert malformed { presentation = _: [ ]; };
-assert malformed { presentation = _: [ 0 0 ]; };
+assert malformed { presentation.order = _: [ ]; };
+assert malformed { presentation.order = _: [ 0 0 ]; };
 assert malformed { plan = lib.recursiveUpdate plan { bgp.fields.neighbor.path = [ "from" ]; }; };
 assert rejects (symbolic 2);
 assert bgp.render { start-delay-time = 10; } == "start delay time 10;";
@@ -435,6 +449,7 @@ assert lib.all invalid [
   documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // {
     inherit splice placed;
     conditional = { inherit (conditional) text document resolved; };
+    applications = assert (applications retagged).text == (applications root).text; applications root;
     lexical = import ./lexical.nix { inherit base schema root inspect rejects; };
     inherit (queries) forwarding directives tables;
     special =
@@ -503,7 +518,7 @@ assert lib.all invalid [
         };
       };
     }];
-    program = inspect [ example ];
+    program = { inherit (program) text document; };
     copy = inspect [ transit6 upstream ];
     calls = inspect [{ settings = base; } policy functions];
     ordered = inspect [{ settings = base; }
@@ -545,7 +560,7 @@ assert lib.all invalid [
   };
   channels = lib.genAttrs families routes;
   symbolic = symbolic 30;
-  adjusted_med = evaluate root [ example ];
+  adjusted_med = program.text;
   adjustedMedInput = lib.importJSON ../../../../examples/bird/import-med.json;
   constant = root.render (base // {
     function.maxval = { return = "int"; exec = [{ return = 4294967295; }]; };

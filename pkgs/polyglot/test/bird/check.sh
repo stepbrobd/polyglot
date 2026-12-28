@@ -153,6 +153,11 @@ invalidPlan() {
   expectFailure "$2" polyglot generate --schema invalid.json --target nix --out "$TMPDIR/invalid"
 }
 invalidPlan 'del(.identifier)' 'missing identifier syntax'
+invalidPlan '(.scopes.root[] | select(.name == "function")) |=
+  (.args += [{name:"__functor",kind:"word"}] | .emit += [{arg:"__functor"}])' 'reserved Nix application field'
+invalidPlan '(.scopes.root[] | select(.name == "syntax-filter")) |=
+  (.args = [.args[0],{name:"value",kind:"syntax",start:"filter_body"}] | .emit = ["filter ",{arg:"name"}," ",{arg:"value"}])' \
+  'unexpected BIRD scheduler slot syntax-filter.exec'
 invalidPlan '.identifier.quote = "xx"' 'invalid identifier delimiter'
 invalidPlan '.program.operators.outPath = .program.operators.plus' 'reserved Nix operator'
 invalidPlan '(.scopes.static[] | select(.name == "ipv4")).args[0].scope = "device"' \

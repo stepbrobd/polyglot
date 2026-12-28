@@ -16,15 +16,23 @@ let
       };
     }
   ];
-  example = (import ../../../../examples/bird/import-med.nix).services.bird;
+  example = import ../../../../examples/bird/import-med.nix;
   program = eval [ example ];
-  conditional = eval (import ../bird/filters.nix {
-    inherit lib;
-    schema = lib.importJSON (../../../../generated + "/${name}/schema.json");
-  });
-  declarations.settings = removeAttrs example.settings [ "function" ];
-  signature.settings.function.adjusted_med = removeAttrs example.settings.function.adjusted_med [ "exec" ];
-  body.settings.function.adjusted_med = { inherit (example.settings.function.adjusted_med) exec; };
+  conditional = eval (map
+    (layer:
+      if builtins.isFunction layer
+      then { config, ... }: { services.bird = layer { config = config.services.bird; }; }
+      else layer)
+    (import ../bird/filters.nix {
+      inherit lib;
+      schema = lib.importJSON (../../../../generated + "/${name}/schema.json");
+    }));
+  declarations = { config, ... }: {
+    services.bird.settings = removeAttrs (example { inherit config; }).services.bird.settings [ "function" ];
+  };
+  inherit (program.config.services.bird.settings.function) adjusted_med;
+  signature.settings.function.adjusted_med = { inherit (adjusted_med) return args vars; };
+  body.settings.function.adjusted_med = { inherit (adjusted_med) exec; };
   cfg = named.config.services.bird;
   peers = import ../../../../examples/bird/peers.nix { inherit lib; };
   query = defs: (eval defs).config.services.bird.resolved;
@@ -104,6 +112,8 @@ assert (get [ handwritten { settings.function.adjusted_med = lib.mkIf false { };
 assert rejects (get [ example { settings.protocol.device.adjusted_med = { }; } ]);
 assert rejects (get [ example { settings.protocol.device.set_med = { }; } ]);
 assert lib.hasInfix "import filter set_med;" program.config.services.bird.config;
+assert (adjusted_med 10 4).call == { name = "adjusted_med"; args = [ 10 4 ]; };
+assert (program.config.services.bird.settings.filter.set_med { }) == { filter = "set_med"; };
 assert get [ declarations signature body ] == program.config.services.bird.config;
 assert get [ body signature declarations ] == program.config.services.bird.config;
 assert documents program "function" "root.function" "filter/config.Y:";

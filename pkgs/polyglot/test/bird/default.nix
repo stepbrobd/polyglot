@@ -31,6 +31,7 @@ in
   inputs = [ observer pkgsFinal.bison ];
   setup = ''
     diff -u ${../../backends/nix/presentations/bird/default.nix} "$out/bird.nix"
+    diff -u ${../../backends/nix/presentations/bird/calls.nix} "$out/calls.nix"
     diff -u ${../../backends/nix/presentations/bird/names.nix} "$out/names.nix"
     profile=${name}
     staticSource=${withoutBgp}

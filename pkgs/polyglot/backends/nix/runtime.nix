@@ -1,4 +1,4 @@
-{ lib, schema, plan, scope ? schema.root, presentation ? null, resolvers ? { }, service ? false }:
+{ lib, schema, plan, scope ? schema.root, presentation ? { }, resolvers ? { }, service ? false }:
 let
   inherit (lib) mkOption types;
 
@@ -22,6 +22,7 @@ let
   syntax =
     if (schema.grammar or null) == null then null
     else import ./syntax.nix { inherit lib; inherit (schema) grammar; };
+  calls = if presentation ? calls then presentation.calls { inherit lib schema spell; } else { };
   names = schema.identifier or null;
   spelling = name:
     let
@@ -256,7 +257,8 @@ let
     );
   supported = form:
     builtins.elem form.cardinality [ "optional" "many" ]
-    && lib.all (arg: documentKey arg.name) form.args
+    && (!(calls ? ${form.id}) || (form.identity != null && form.inline == null))
+    && lib.all (arg: documentKey arg.name && (arg.name != "__functor" || !(calls ? ${form.id}))) form.args
     && lib.all
       (arg: arg.kind != "ip" || (
         (!(arg ? family) || builtins.isInt arg.family && builtins.elem arg.family [ 4 6 ])
@@ -322,7 +324,9 @@ let
         ("\n\n" + describe (only arg.scope));
   formOption = form:
     let
-      item = payloadType [ ] form;
+      payload = payloadType [ ] form;
+      copied = types.addCheck types.raw (v: builtins.isAttrs v && builtins.isFunction (v.__functor or null));
+      item = if calls ? ${form.id} then types.coercedTo copied (v: removeAttrs v [ "__functor" ]) payload else payload;
       field = if repeated form then types.listOf item else item;
       keyed = form.identity != null;
       key = lib.findFirst (arg: arg.name == form.identity) null form.args;
@@ -330,7 +334,8 @@ let
     mkOption ({
       type = if keyed then types.attrsOf item else types.nullOr field;
       default = if keyed then { } else null;
-      description = describe form + contents (payloadFields form).inline;
+      description = describe form + contents (payloadFields form).inline
+        + lib.optionalString (calls ? ${form.id}) ("\n\n" + calls.${form.id}.description);
     } // lib.optionalAttrs keyed {
       apply = instances:
         let
@@ -340,7 +345,9 @@ let
         assert invalid == null || throw "Invalid ${form.id} name '${invalid}'";
         assert form.cardinality == "many" || builtins.length names <= 1
           || throw "Polyglot expected at most one ${form.id}";
-        instances;
+        if calls ? ${form.id} then
+          lib.mapAttrs (name: body: body // { __functor = calls.${form.id}.apply name; }) instances
+        else instances;
     });
 
   lowerChoice = id: entry:
@@ -550,16 +557,15 @@ let
             placed;
           indices = map (item: item.index) items;
           order =
-            if id == scope && presentation != null
-            then presentation { inherit lib byId items syntax; spec = schema.program or null; explicit = requested != null; }
+            if id == scope && presentation ? order
+            then presentation.order { inherit lib byId items syntax calls; spec = schema.program or null; explicit = requested != null; }
             else indices;
-          valid = index: original:
-            index == original || (requested == null && (builtins.elemAt items index).name != null);
+          anonymous = builtins.filter (i: (builtins.elemAt items i).name == null);
         in
         assert requested != null || conflicts == [ ] || throw "Conflicting writes to ${lib.concatStringsSep ", " conflicts}";
         assert builtins.length placed == builtins.length original || throw "Incomplete order for ${id}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
-          && lib.all lib.id (lib.zipListsWith valid order indices)
+          && (if requested != null then order == indices else anonymous order == anonymous indices)
           || throw "Invalid declaration order for ${id}";
         map (i: (builtins.elemAt items i).entry) order;
     in
