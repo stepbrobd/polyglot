@@ -145,8 +145,13 @@ let read ?major dir =
         ; "nest/rt-table.c"
         ; "conf/conf.h"
         ]
-        @ (if List.mem "rip" features
-           then [ "proto/rip/rip.h"; "sysdep/config.h" ]
+        @ (if List.exists (fun f -> List.mem f features) [ "rip"; "ospf"; "bmp" ]
+           then [ "sysdep/config.h" ]
+           else [])
+        @ (if List.mem "rip" features then [ "proto/rip/rip.h" ] else [])
+        @ (if List.mem "ospf" features then [ "proto/ospf/ospf.h" ] else [])
+        @ (if List.mem "bmp" features
+           then [ "proto/bmp/bmp.h"; "sysdep/unix/alloc.c" ]
            else [])
         @ (if List.mem "rpki" features then [ "proto/rpki/rpki.h" ] else [])
         @

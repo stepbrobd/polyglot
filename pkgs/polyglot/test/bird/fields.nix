@@ -25,7 +25,9 @@ let
             block.table = target;
             boolean = id != "pipe" || key != "import-keep-filtered";
             integer = [ 0 ];
-            integer_expr = if lib.hasSuffix "version" key then 1 else 10;
+            integer_expr =
+              if key == "tx-buffer-limit" || key == "ecmp-limit" then builtins.elemAt (builtins.head arg.ranges) 1
+              else if lib.hasSuffix "version" key then 1 else 10;
             symbol = if key == "peer-table" then "backup" else "master4";
             ip = "192.0.2.1";
             quoted = "testcase";

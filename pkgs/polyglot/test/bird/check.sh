@@ -149,6 +149,8 @@ if [[ $profile == bird3 ]]; then
   expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
   mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
 fi
+rejectReplacement proto/ospf/ospf.c 'p->ecmp = c->ecmp;' 'p->ecmp = 1;' 'ospf.c section p->ecmp'
+rejectReplacement sysdep/unix/alloc.c 'page_size >= (1 << 10)' 'page_size >= (1 << 9)' 'alloc.c section'
 rejectReplacement proto/bgp/bgp.c '.copy_config =' '.no_copy_config =' \
   "missing BGP configuration copy callback"
 rejectReplacement lib/strtoul.c 'i<=(64/4)' 'i<=(32/4)' \

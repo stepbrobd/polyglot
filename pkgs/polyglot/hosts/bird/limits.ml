@@ -33,6 +33,22 @@ let comparison =
   Re.Perl.compile_pat {|^\$(\d+)([<>]=?)(0|[1-9][0-9]{0,9}|RPKI_MAX_VERSION)$|}
 ;;
 
+(* Ignore blocks unless the entire block is a single error call. A guard
+   inside a different conditional need not hold for every configuration. *)
+let straight_line code =
+  let blocks = Re.Perl.compile_pat {|\{(cf_error\([^;{}]*\);)\}|} in
+  let action = Re.replace blocks ~f:(fun m -> Re.Group.get m 1) (compact code) in
+  if
+    String.exists
+      (function
+        | '{' | '}' | '#' -> true
+        | _ -> false)
+      action
+    || Re.execp (Re.Perl.compile_pat {|\b(break|continue|goto|return)\b|}) code
+  then ""
+  else action
+;;
+
 let restrict source slot action =
   let lower = 0L
   and upper = 4294967295L in
@@ -76,41 +92,66 @@ let restrict source slot action =
   [ lo, hi ], origins
 ;;
 
-(* The RIP parser stores both metrics in bytes without checking for truncation. *)
-let rip source (rule : Grammar.rule) field =
-  let header = "proto/rip/rip.h" in
-  let declaration = "#define RIP_CFG ((struct rip_config *) this_proto)" in
-  let lines =
-    Source.read source header |> Grammar.c_code |> Build.lines |> List.map String.trim
-  in
-  let n = List.find_index (String.equal "struct rip_config") lines in
-  let start =
-    match n with
-    | Some i -> i
-    | None -> Source.fail "missing struct rip_config in %s" header
-  in
-  let fields = List.drop start lines |> List.take_while (fun s -> s <> "};") in
-  let at =
-    match List.find_index (String.equal ("u8 " ^ field ^ ";")) fields with
-    | Some index -> Schema.origin header (start + 1) ~last:(start + index + 1)
-    | None -> Source.fail "unknown RIP field width for %s" field
-  in
-  ( [ 0L, 255L ]
-  , [ at
-    ; Evidence.excerpt source rule.origin.path declaration
-    ; Evidence.excerpt source "sysdep/config.h" "typedef uint8_t u8;"
-    ] )
+(* Storage can be narrower than the expression accepted by the parser. *)
+let storage source (rule : Grammar.rule) family declaration =
+  let header = "proto/" ^ family ^ "/" ^ family ^ ".h" in
+  let config = family ^ "_config" in
+  [ Evidence.member source header config declaration
+  ; Evidence.excerpt
+      source
+      rule.origin.path
+      (Printf.sprintf
+         "#define %s_CFG ((struct %s *) this_proto)"
+         (String.uppercase_ascii family)
+         config)
+  ]
 ;;
 
 let integer source (rule : Grammar.rule) slot =
-  let action = Option.value ~default:"" rule.action |> Grammar.c_code |> compact in
-  match rule.lhs, rule.rhs, action with
-  | "rip_proto_item", [ "INFINITY"; "expr" ], "RIP_CFG->infinity=$2;" ->
-    rip source rule "infinity"
-  | "rip_proto_item", [ "ECMP"; "bool"; "LIMIT"; "expr" ], "RIP_CFG->ecmp=$2?$4:0;" ->
-    rip source rule "ecmp"
-  | "rip_proto_item", [ "INFINITY"; "expr" ], _
-  | "rip_proto_item", [ "ECMP"; "bool"; "LIMIT"; "expr" ], _ ->
-    Source.fail "stale RIP field width for %s" (Grammar.describe rule)
-  | _ -> restrict source (string_of_int slot) action
+  let code = Option.value ~default:"" rule.action |> Grammar.c_code in
+  let check expected =
+    if compact code <> expected
+    then Source.fail "stale field assignment for %s" (Grammar.describe rule)
+  in
+  let byte origins =
+    ( [ 0L, 255L ]
+    , Evidence.excerpt source "sysdep/config.h" "typedef uint8_t u8;" :: origins )
+  in
+  match rule.lhs, rule.rhs with
+  | "rip_proto_item", [ "INFINITY"; "expr" ] ->
+    check "RIP_CFG->infinity=$2;";
+    byte (storage source rule "rip" "u8 infinity;")
+  | "rip_proto_item", [ "ECMP"; "bool"; "LIMIT"; "expr" ] ->
+    check "RIP_CFG->ecmp=$2?$4:0;";
+    byte (storage source rule "rip" "u8 ecmp;")
+  | "ospf_proto_item", [ "ECMP"; "bool"; "LIMIT"; "expr" ] ->
+    check "OSPF_CFG->ecmp=$2?$4:0;";
+    let copy = Evidence.excerpt source "proto/ospf/ospf.c" in
+    byte
+      (Evidence.member source "proto/ospf/ospf.h" "ospf_proto" "u8 ecmp;"
+       :: copy "p->ecmp = c->ecmp;"
+       :: copy "p->ecmp = new->ecmp;"
+       :: storage source rule "ospf" "uint ecmp;")
+  | "bmp_proto", [ "bmp_proto"; "TX"; "BUFFER"; "LIMIT"; "expr"; "';'" ] ->
+    check "BMP_CFG->tx_pending_limit=$5*(u64)(1<<20)/page_size;if($5<1)cf_error();";
+    (* A MiB needs at most 1024 pages on any supported allocator. *)
+    let page = Evidence.excerpt source "sysdep/unix/alloc.c" in
+    ( [ 1L, Int64.shift_right_logical 4294967295L 10 ]
+    , page
+        "if ((u64_popcount(page_size) == 1) && (page_size >= (1 << 10)) && (page_size <= \
+         (1 << 18)))"
+      :: page "page_size = 4096;"
+      :: Evidence.excerpt source "sysdep/config.h" "typedef unsigned int uint;"
+      :: storage source rule "bmp" "uint tx_pending_limit;" )
+  | _ -> restrict source (string_of_int slot) (straight_line code)
+;;
+
+let description = function
+  | "bmp_proto", "tx-buffer-limit" ->
+    Some
+      "MiB. Limit the page count to 32 bits for all supported page sizes, including 1 \
+       KiB."
+  | ("ospf_proto_item" | "rip_proto_item"), ("ecmp-limit" | "infinity") ->
+    Some "BIRD stores this value in an unsigned byte."
+  | _ -> None
 ;;

@@ -525,7 +525,10 @@ let limits () =
   check test 2 [ 5L, 600L ];
   check test 4 [ 4L, upper ];
   check {|f(";if($2>4)cf_error("); if ($2 && $2 <= 3) cf_error("bad");|} 2 Scalars.uint32;
-  check {|if ($4 >= 500) cf_error("bad");|} 4 [ 0L, 499L ]
+  check {|if ($4 >= 500) cf_error("bad");|} 4 [ 0L, 499L ];
+  check {|if ($4 >= 500) { cf_error("bad"); }|} 4 [ 0L, 499L ];
+  check {|if (enabled()) { init(); if ($2 > 14) cf_error("bad"); }|} 2 Scalars.uint32;
+  check {|if (disabled) return; if ($4 >= 500) cf_error("bad");|} 4 Scalars.uint32
 ;;
 
 let copy_hook () =

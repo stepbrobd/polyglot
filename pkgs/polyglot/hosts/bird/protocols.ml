@@ -129,7 +129,15 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
           |> Option.map (fun m -> Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
         in
         let emit = List.rev (Literal ";" :: emit) in
-        Some (form ?assigns ~origins:(sources @ evidence.word) name (List.rev args) emit)
+        let review = Limits.description (rule.lhs, name) in
+        Some
+          (form
+             ?assigns
+             ?review
+             ~origins:(sources @ evidence.word)
+             name
+             (List.rev args)
+             emit)
       | [] -> None
       | token :: rest ->
         let sep = if emit = [] || token = "','" then emit else Literal " " :: emit in

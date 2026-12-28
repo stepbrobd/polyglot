@@ -39,6 +39,7 @@
       "proto/bgp/config.Y": "ce3045c3062586549dc4306c35529c65b3e87356fa9eadda9263248a919c30d4",
       "proto/bgp/packets.c": "926e7fab9218087c166fbe24c074c37fc1417709435e59ef1f04acb8a09b262e",
       "proto/bmp/bmp.c": "194f94a7ab70c7e631b265c08ba94af3cd029f84c275fd2c4754863701f35b81",
+      "proto/bmp/bmp.h": "99b3e6438314dd1c40ecf277322fa58452fc7165c88b064f2f9cd9bf8673595c",
       "proto/bmp/config.Y": "ea8f663f2ab5f3f570febf5647ea9cba7da680b25cbfff1bd31d8d3ffb462a3c",
       "proto/bridge/bridge.c": "f8caed3d3f748d8f25afc1654f4b8001ac9757cc4068dedba08b0c1006190276",
       "proto/bridge/config.Y": "d3e510007fc9e61cf873e46bd86f47d896043fa5c7905ffc87a0011598ea1205",
@@ -50,6 +51,7 @@
       "proto/mrt/mrt.c": "6aa818cbdaaf92e186775450fa42a1ead2fbe6d3e46ab154ac99e36d898cf409",
       "proto/ospf/config.Y": "997818ef512359b4480b6e3a436e7fc3d527dd356397c3991548f486207696c3",
       "proto/ospf/ospf.c": "7b74f0b7f401c61675c1a6c7395642062f2dc42cdcfb6bc52468c67a860beed3",
+      "proto/ospf/ospf.h": "597ab94803f4f47a26a7f830a03122ffa31b11f98f44561757f990b88356ea51",
       "proto/perf/config.Y": "2a77b92141a9be57e53be95fb4e5346b72faf0a1306eb3a8c1ab02665911aaf7",
       "proto/perf/perf.c": "7bac1f49d8a476a0dd15a3a1e001b9468fa4b95c59d806e4f0234454d49d25ed",
       "proto/pipe/config.Y": "27a649a46b66131416afa81aca233158bb43c4e5cbf57ab4da1a137c0c2de73d",
@@ -67,6 +69,7 @@
       "sysdep/cf/linux.h": "51a013df63b643f121884b390ca9b409dad0d1d89bdf8284a148cca91ae70f29",
       "sysdep/config.h": "10c7491325e3e6266f27b698e720d1fbf3604e537b6a53090a963b8c503fadba",
       "sysdep/linux/netlink.Y": "505e8051017b3fd0ab42dcd54d9922d9cf862edc7da21110e2074ffe4e79b606",
+      "sysdep/unix/alloc.c": "64c8566e6daed1439d6702fae1ffdd4b7c0ed9e91470422c47de4eeb24842df6",
       "sysdep/unix/config.Y": "6939e78ebd12dfbd63355ec7243cebd7c83dc9cc62c4cfd513893848aeb10d70",
       "sysdep/unix/krt.Y": "592e2d735dbd32bd1e9d417c02e5c62bdeeaf0cabb5eb5855c0f2204307f2c05",
       "sysdep/unix/krt.c": "249d4a192d82a3b6a6e138eedc502e4a032da141cf605086165f69d734169f69"
@@ -4268,7 +4271,7 @@
           {
             "name": "value",
             "kind": "integer_expr",
-            "ranges": [ [ 1, 4294967295 ] ],
+            "ranges": [ [ 1, 4194303 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -4285,6 +4288,11 @@
           { "path": "obj/conf/keywords.h", "line": 803 },
           { "path": "obj/conf/keywords.h", "line": 849 },
           { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "sysdep/unix/alloc.c", "line": 277 },
+          { "path": "sysdep/unix/alloc.c", "line": 295 },
+          { "path": "sysdep/config.h", "line": 46 },
+          { "path": "proto/bmp/bmp.h", "line": 43, "last": 52 },
+          { "path": "proto/bmp/config.Y", "line": 15 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -4301,7 +4309,8 @@
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "assigns": "BMP_CFG_tx_pending_limit"
+        "assigns": "BMP_CFG_tx_pending_limit",
+        "review": "MiB. Limit the page count to 32 bits for all supported page sizes, including 1 KiB."
       },
       {
         "name": "statements",
@@ -6682,7 +6691,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -6705,6 +6714,12 @@
           { "path": "obj/conf/keywords.h", "line": 159 },
           { "path": "obj/conf/keywords.h", "line": 161 },
           { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "sysdep/config.h", "line": 37 },
+          { "path": "proto/ospf/ospf.h", "line": 213, "last": 241 },
+          { "path": "proto/ospf/ospf.c", "line": 293 },
+          { "path": "proto/ospf/ospf.c", "line": 721 },
+          { "path": "proto/ospf/ospf.h", "line": 89, "last": 106 },
+          { "path": "proto/ospf/config.Y", "line": 15 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -6721,7 +6736,8 @@
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "assigns": "OSPF_CFG_ecmp"
+        "assigns": "OSPF_CFG_ecmp",
+        "review": "BIRD stores this value in an unsigned byte."
       },
       {
         "name": "merge-external",
@@ -7178,7 +7194,7 @@
           {
             "name": "limit",
             "kind": "integer_expr",
-            "ranges": [ [ 0, 4294967295 ] ],
+            "ranges": [ [ 0, 255 ] ],
             "length": { "max": 64 }
           }
         ],
@@ -7201,6 +7217,12 @@
           { "path": "obj/conf/keywords.h", "line": 159 },
           { "path": "obj/conf/keywords.h", "line": 161 },
           { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "sysdep/config.h", "line": 37 },
+          { "path": "proto/ospf/ospf.h", "line": 213, "last": 241 },
+          { "path": "proto/ospf/ospf.c", "line": 293 },
+          { "path": "proto/ospf/ospf.c", "line": 721 },
+          { "path": "proto/ospf/ospf.h", "line": 89, "last": 106 },
+          { "path": "proto/ospf/config.Y", "line": 15 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -7217,7 +7239,8 @@
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "assigns": "OSPF_CFG_ecmp"
+        "assigns": "OSPF_CFG_ecmp",
+        "review": "BIRD stores this value in an unsigned byte."
       },
       {
         "name": "merge-external",
@@ -8382,9 +8405,9 @@
           { "path": "obj/conf/keywords.h", "line": 159 },
           { "path": "obj/conf/keywords.h", "line": 161 },
           { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "proto/rip/rip.h", "line": 47, "last": 53 },
           { "path": "proto/rip/config.Y", "line": 19 },
-          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -8401,7 +8424,8 @@
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "assigns": "RIP_CFG_ecmp"
+        "assigns": "RIP_CFG_ecmp",
+        "review": "BIRD stores this value in an unsigned byte."
       },
       {
         "name": "infinity",
@@ -8419,9 +8443,9 @@
           { "path": "proto/rip/config.Y", "line": 72, "column": 4 },
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1331 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "proto/rip/rip.h", "line": 47, "last": 54 },
           { "path": "proto/rip/config.Y", "line": 19 },
-          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -8438,7 +8462,8 @@
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "assigns": "RIP_CFG_infinity"
+        "assigns": "RIP_CFG_infinity",
+        "review": "BIRD stores this value in an unsigned byte."
       },
       {
         "name": "statements",
@@ -8650,9 +8675,9 @@
           { "path": "obj/conf/keywords.h", "line": 159 },
           { "path": "obj/conf/keywords.h", "line": 161 },
           { "path": "obj/conf/keywords.h", "line": 453 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "proto/rip/rip.h", "line": 47, "last": 53 },
           { "path": "proto/rip/config.Y", "line": 19 },
-          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -8669,7 +8694,8 @@
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "assigns": "RIP_CFG_ecmp"
+        "assigns": "RIP_CFG_ecmp",
+        "review": "BIRD stores this value in an unsigned byte."
       },
       {
         "name": "infinity",
@@ -8687,9 +8713,9 @@
           { "path": "proto/rip/config.Y", "line": 72, "column": 4 },
           { "path": "proto/rip/config.Y", "line": 78, "column": 4 },
           { "path": "obj/conf/keywords.h", "line": 1331 },
+          { "path": "sysdep/config.h", "line": 37 },
           { "path": "proto/rip/rip.h", "line": 47, "last": 54 },
           { "path": "proto/rip/config.Y", "line": 19 },
-          { "path": "sysdep/config.h", "line": 37 },
           { "path": "conf/confbase.Y", "line": 249, "column": 4 },
           { "path": "conf/cf-lex.l", "line": 298, "last": 307 },
           { "path": "conf/confbase.Y", "line": 250, "column": 4 },
@@ -8706,7 +8732,8 @@
           { "path": "conf/cf-lex.l", "line": 329, "last": 331 },
           { "path": "conf/cf-lex.l", "line": 692, "last": 713 }
         ],
-        "assigns": "RIP_CFG_infinity"
+        "assigns": "RIP_CFG_infinity",
+        "review": "BIRD stores this value in an unsigned byte."
       },
       {
         "name": "statements",

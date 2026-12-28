@@ -105,6 +105,10 @@ assert lib.all (v: rejects (root.render v)) [
   { template.rip.distance_v4.infinity = 272; }
   { template.ripng.distance_v6.ecmp-limit = { enabled = true; limit = 260; }; }
   { template.rip.distance_v4.infinity.symbol = "RIP_HIGH"; define.RIP_HIGH = 272; }
+  { template.ospfv2.core_v4.ecmp-limit = { enabled = true; limit = 260; }; }
+  { template.ospfv3.core_v6.ecmp-limit = { enabled = true; limit.symbol = "PATHS_HIGH"; }; define.PATHS_HIGH = 256; }
+  { template.bmp.collector.tx-buffer-limit = 4194304; }
+  { template.bmp.collector.tx-buffer-limit.symbol = "HUGE_LIMIT"; define.HUGE_LIMIT = 16777216; }
   { template.ospfv3.core_v6.instance-id = 256; }
   { template.ospf.backbone.graceful-restart-time = 0; }
   { template.ospfv2.core_v4.tick = 0; }

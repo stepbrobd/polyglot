@@ -52,6 +52,28 @@ let excerpt source path expected =
   search 1 [] (lines (Source.read source path))
 ;;
 
+let member source path structure declaration =
+  let lines =
+    Source.read source path
+    |> Polyglot_bison.Grammar.c_code
+    |> Build.lines
+    |> List.map String.trim
+  in
+  let name = "struct " ^ structure in
+  let start =
+    List.filter_mapi
+      (fun i s -> if s = name || s = name ^ " {" then Some i else None)
+      lines
+    |> Build.unique (path ^ " " ^ name)
+  in
+  let fields = List.drop start lines |> List.take_while (fun s -> s <> "};") in
+  let offset =
+    List.filter_mapi (fun n s -> if s = declaration then Some n else None) fields
+    |> Build.unique (path ^ " " ^ name ^ " " ^ declaration)
+  in
+  origin path (start + 1) ~last:(start + offset + 1)
+;;
+
 let bound source path name =
   let pattern = Re.Perl.compile_pat ("^#define\\s+" ^ name ^ "\\s+([0-9]+)$") in
   Source.read source path
