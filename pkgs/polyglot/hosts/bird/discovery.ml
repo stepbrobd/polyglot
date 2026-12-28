@@ -129,7 +129,7 @@ let read ?major dir =
     let report, grammar, rules, table = Build.discover dir source in
     let sources = Build.originals ~required:false dir source rules in
     let bgp = Build.has_bgp rules in
-    let features = if bgp then [ "bgp" ] else [] in
+    let features = Protocols.features rules in
     let section scope name hash =
       Inventory.entry ~kind:"source" ~scope name [ "sha256", hash ]
     in
@@ -139,7 +139,6 @@ let read ?major dir =
         then
           [ Terminals.methods_path
           ; "proto/bgp/attrs.c"
-          ; "proto/bgp/bgp.c"
           ; "proto/bgp/bgp.h"
           ; "filter/f-inst.c"
           ; "lib/strtoul.c"
@@ -149,15 +148,14 @@ let read ?major dir =
           ; "nest/rt-attr.c"
           ; "nest/rt-table.c"
           ; "proto/bgp/packets.c"
-          ; "sysdep/unix/krt.c"
           ; "conf/conf.h"
           ]
         else []
       in
-      List.map
-        (fun path ->
-           section "bgp" path (string (Source.digest (Source.read source path))))
-        files
+      let protocols = List.map (fun id -> fst (Protocols.implementation id)) features in
+      List.sort_uniq String.compare (files @ protocols)
+      |> List.map (fun path ->
+        section "host" path (string (Source.digest (Source.read source path))))
     in
     (* Changing rule order can affect Bison's resolution of reduce/reduce conflicts *)
     let alternatives = Grammar.alternatives rules in

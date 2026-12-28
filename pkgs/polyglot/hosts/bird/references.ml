@@ -47,7 +47,7 @@ let declarations doc =
     | None -> Source.fail "%s requires a prior declaration of %s" at name
   in
   let builtins = [ "master4", "table-ipv4"; "master6", "table-ipv6" ] in
-  let check_table channel item =
+  let check_table scope channel item =
     match item.form.name, List.assoc_opt "value" item.args with
     | "table", Some (Identifier name) ->
       let kind =
@@ -55,12 +55,14 @@ let declarations doc =
         | Some kind -> kind
         | None -> (lookup item.at name).form.name
       in
-      let network = List.hd (String.split_on_char '-' channel) in
+      let network =
+        if scope = "bgp" then List.hd (String.split_on_char '-' channel) else channel
+      in
       if kind <> "table-" ^ network
       then Source.fail "%s requires a %s table, got %s" item.at network name
     | _ -> ()
   in
-  let rec check_argument item (slot, value) =
+  let rec check_argument scope item (slot, value) =
     let at = item.at ^ "." ^ slot in
     let rec check (kind : Schema.kind) =
       match value, kind with
@@ -86,13 +88,13 @@ let declarations doc =
         then Source.fail "%s requires a filter named %s" at name
       | Block nested, _ ->
         if nested.scope.id = "channel"
-        then List.iter (check_table item.form.name) nested.items;
-        List.iter check_arguments nested.items
+        then List.iter (check_table scope item.form.name) nested.items;
+        List.iter (check_arguments nested.scope.id) nested.items
       | Commands { body; _ }, _ -> calls at lookup body
       | _ -> ()
     in
     check (List.assoc slot item.form.args)
-  and check_arguments item = List.iter (check_argument item) item.args in
+  and check_arguments scope item = List.iter (check_argument scope item) item.args in
   let check_copy assigned_name item =
     let inherited =
       match List.assoc_opt "from" item.args with
@@ -151,7 +153,7 @@ let declarations doc =
     (* the function is in scope within its own body, a parent must already exist *)
     let recursive = item.form.name = "function" in
     if recursive then bind ();
-    check_arguments item;
+    check_arguments doc.scope.id item;
     if String.ends_with ~suffix:"-bgp" item.form.name then check_copy assigned_name item;
     if not recursive then bind ();
     assigned_name, item

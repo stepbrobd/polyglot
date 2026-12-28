@@ -4,7 +4,7 @@ let item form args = `Assoc [ "form", `String form; "args", `Assoc args ]
 let value form arg = item form [ "value", arg ]
 let doc scope items = `Assoc [ "scope", `String scope; "items", `List items ]
 let router = value "root.router-id" (`String "192.0.2.10")
-let device name = item "root.protocol-device" [ "name", `String name ]
+let device name = item "root.protocol-device" [ "name", `String name; "body", `List [] ]
 let local = value "bgp.local-as" (`Int 64512)
 let neighbor = item "bgp.neighbor" [ "address", `String "192.0.2.11"; "as", `Int 64513 ]
 let hold time = value "bgp.hold-time" (`Int time)
@@ -28,7 +28,7 @@ let peer ?(import = "all") fields =
 
 (* hand-written expectations also supply a complete file for BGP fragments *)
 let header = "router id 192.0.2.10;"
-let links = "protocol device links { }"
+let links = "protocol device links {\n\n}"
 let remote = "neighbor 192.0.2.11 as 64513;"
 let lines = String.concat "\n"
 
@@ -455,6 +455,12 @@ let () =
   check "chain" (doc "root" chain) chain_text;
   observe "backup" fields chain_text;
   Probe.check_documents schema renders;
+  List.iter
+    (fun name ->
+       native
+         Yojson.Safe.Util.(
+           renders |> member "documents" |> member name |> member "text" |> to_string))
+    [ "families"; "interfaces"; "copies" ];
   let output name = Yojson.Safe.Util.(member name renders |> to_string) in
   let headers =
     String.split_on_char '\n' (output "chain")
@@ -471,7 +477,7 @@ let () =
          [ [ "upstream"; "transit6" ]; [ "transit6"; "core" ]; [ "core"; "backup" ] ]
          headers)
   then failwith "Nix output changed BGP copy dependencies";
-  let anonymous = item "root.anonymous-protocol-device" [] in
+  let anonymous = item "root.anonymous-protocol-device" [ "body", `List [] ] in
   let implicit = bgp "template" [] in
   let explicit = bgp ~name:"bgp1" "template" [] in
   let prior =
@@ -512,7 +518,7 @@ let () =
        [ header
        ; "template bgp upstream {"
        ; body
-       ; "protocol device { }"
+       ; "protocol device {\n\n}"
        ; "template bgp {\n\n}"
        ; "template bgp from upstream {\n\n}"
        ; "protocol bgp from upstream {\n\n}"

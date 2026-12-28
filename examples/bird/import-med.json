@@ -2,7 +2,7 @@
   "scope": "root",
   "items": [
     { "form": "root.router-id", "args": { "value": "192.0.2.10" } },
-    { "form": "root.protocol-device", "args": { "name": "links" } },
+    { "form": "root.protocol-device", "args": { "name": "links", "body": [] } },
     {
       "form": "root.function",
       "args": {

@@ -22,7 +22,7 @@ let
   ];
   expected = lib.concatStringsSep "\n" [
     "router id 192.0.2.10;"
-    "protocol device links { }"
+    "protocol device links {\n\n}"
     "protocol bgp transit4 {"
     "local as 64512;"
     "neighbor 192.0.2.11 as 64513;"
@@ -49,7 +49,7 @@ assert cfg.checkConfig;
 assert inherited.config.services.bird.config == get [ transit6 upstream ];
 assert inherited.config.services.bird.config == lib.concatStringsSep "\n" [
   "router id 192.0.2.10;"
-  "protocol device links { }"
+  "protocol device links {\n\n}"
   "template bgp upstream {"
   "local as 64512;"
   "hold time 30;"

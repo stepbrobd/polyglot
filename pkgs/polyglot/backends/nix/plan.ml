@@ -131,24 +131,35 @@ let check_scheduler schema =
     then Source.fail "unexpected BIRD scheduler slot %s.%s" f.name name
   in
   ignore (declaration "protocol-device");
-  let peers = [ "template-bgp"; "protocol-bgp" ] in
-  let anonymous = List.map (fun name -> "anonymous-" ^ name) peers in
-  let targets = List.map (( ^ ) "root.") peers in
-  List.iter
-    (fun name ->
-       let f =
-         if String.starts_with ~prefix:"anonymous-" name
-         then require "root" name
-         else declaration name
-       in
-       if f.cardinality <> Many || (List.mem name anonymous && Option.is_some f.identity)
-       then Source.fail "unexpected BGP declaration shape in root.%s" name;
-       slot f "body" (Block "bgp");
-       match List.assoc_opt "from" f.args with
-       | Some (Optional_arg { item = Symbol { targets = actual; _ }; _ })
-         when actual = targets -> ()
-       | _ -> Source.fail "expected a BGP parent in root.%s" name)
-    (peers @ anonymous);
+  let root = (scope schema "root").forms in
+  let body (f : form) =
+    match List.assoc_opt "body" f.args with
+    | Some (Block id) -> Some id
+    | _ -> None
+  in
+  let protocols =
+    "bgp" :: "device" :: List.filter_map body root |> List.sort_uniq String.compare
+  in
+  let validate id =
+    let peers = [ "template-" ^ id; "protocol-" ^ id ] in
+    let targets = List.map (( ^ ) "root.") peers in
+    let header (f : form) =
+      let anonymous = String.starts_with ~prefix:"anonymous-" f.name in
+      let expected = if id = "device" then Optional else Many in
+      if f.cardinality <> expected || anonymous <> Option.is_none f.identity
+      then Source.fail "unexpected protocol declaration shape in root.%s" f.name;
+      slot f "body" (Block id);
+      match List.assoc_opt "from" f.args with
+      | None when id <> "bgp" -> ()
+      | Some (Optional_arg { item = Symbol { targets = actual; _ }; _ })
+        when actual = targets -> ()
+      | _ -> Source.fail "unsupported protocol parent in root.%s" f.name
+    in
+    List.iter (fun name -> header (declaration name)) peers;
+    if id = "device" || id = "bgp"
+    then List.iter (fun name -> header (require "root" ("anonymous-" ^ name))) peers
+  in
+  List.iter validate protocols;
   let symbolic (_, kind) =
     match kind with
     | Integer_expr _ | Optional_arg { item = Integer_expr _; _ } -> true
@@ -162,39 +173,24 @@ let check_scheduler schema =
             List.iter
               (function
                 | key, (Symbol _ | Optional_arg { item = Symbol _; _ })
-                  when scope.id <> "root"
-                       || key <> "from"
-                       || not (List.mem f.name (peers @ anonymous)) ->
+                  when scope.id <> "root" || key <> "from" || Option.is_none (body f) ->
                   Source.fail
                     "unsupported BIRD symbol reference in %s.%s"
                     (form_id scope f)
                     key
                 | _ -> ())
               f.args;
-            if uses_constant f
-            then (
-              match scope.id, f.identity, f.cardinality with
-              | "bgp", None, Optional -> ()
-              | "bgp", None, Many when Option.is_some f.assigns ->
-                (match f.args with
-                 | [ ("value", Integer_expr _) ] -> ()
-                 | _ ->
-                   Source.fail
-                     "unsupported ordered integer reference in %s"
-                     (form_id scope f))
-              | _ ->
-                Source.fail "unsupported BIRD integer reference in %s" (form_id scope f)))
+            if uses_constant f && not (List.mem scope.id protocols)
+            then Source.fail "unsupported BIRD integer reference in %s" (form_id scope f))
          scope.forms)
     (data schema).scopes;
-  let root = (scope schema "root").forms in
-  (* Only calls and copies are sorted dynamically. Their other dependencies
-     must already be earlier, and anonymous names are allocated last. *)
+  (* ordinary declarations and generated names have distinct default positions *)
   let phase (f : form) =
     match f.name with
     | "function" -> 1
     | "filter" -> 2
-    | name when List.mem name peers -> 3
     | name when String.starts_with ~prefix:"anonymous-" name -> 4
+    | _ when Option.is_some (body f) && body f <> Some "device" -> 3
     | _ -> 0
   in
   ignore
@@ -207,7 +203,7 @@ let check_scheduler schema =
        0
        root);
   if
-    List.exists uses_constant (scope schema "bgp").forms
+    List.exists (fun id -> List.exists uses_constant (scope schema id).forms) protocols
     || List.exists (fun (f : form) -> f.name = "define") root
   then (
     let define = declaration "define" in

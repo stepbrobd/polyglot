@@ -75,6 +75,15 @@ let lookup { version; lines; _ } anchor =
   lines |> List.drop first |> List.drop_while (fun (_, line) -> line = "") |> excerpt []
 ;;
 
+let protocol manual word =
+  let anchor = if word = "kernel" then "krt" else word in
+  let labels = List.map snd manual.lines in
+  let present id = List.mem (Printf.sprintf {|<label id="%s">|} id) labels in
+  let intro = List.find_opt present [ anchor ^ "-intro"; anchor ^ "-introduction" ] in
+  let doc = lookup manual (Option.value ~default:anchor intro) in
+  { doc with relation = Schema.Enclosing }
+;;
+
 let bgp manual words =
   let labels =
     List.filter_map

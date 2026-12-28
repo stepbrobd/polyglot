@@ -57,7 +57,7 @@ let
       form = byId.${entry.form};
       table = name:
         let
-          family = builtins.head (lib.splitString "-" form.name);
+          family = if lib.hasPrefix "bgp." form.id then builtins.head (lib.splitString "-" form.name) else form.name;
           kind = masters.${name} or ((lookup path name).form.name);
         in
         assert kind == "table-${family}" || throw "${path} requires a ${family} table, got ${name}";

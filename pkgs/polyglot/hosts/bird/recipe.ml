@@ -327,7 +327,9 @@ let project source build docs (evidence : Evidence.t) grammar =
        @ root)
       (Schema.address ~family:V4 ())
   in
-  let devices, peers = Headers.derive source build evidence ~manual ~root in
+  let devices, peers, protocols, bodies =
+    Headers.derive source build evidence ~manual:docs ~root ~integer
+  in
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
@@ -374,6 +376,7 @@ let project source build docs (evidence : Evidence.t) grammar =
           @ tables
           @ devices
           @ [ fn; filter ]
+          @ protocols
           @ peers
           @ device_defaults
           @ peer_defaults
@@ -383,5 +386,6 @@ let project source build docs (evidence : Evidence.t) grammar =
       }
     ; { id = "channel"; forms = [ table_ref; import; export ] }
     ; fragment
-    ] )
+    ]
+    @ bodies )
 ;;

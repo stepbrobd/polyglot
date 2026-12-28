@@ -1,4 +1,51 @@
 {
+  "aggregator": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "table": { "inline": "value" },
+      "preference": { "inline": "value" },
+      "import-keep-filtered": { "inline": "value" },
+      "rpki-reload": { "inline": "value" },
+      "peer-table": { "inline": "value" }
+    }
+  },
+  "babel": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "randomize-router-id": { "inline": "value" }
+    }
+  },
+  "bfd": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "strict-bind": { "inline": "value" },
+      "zero-udp6-checksum-rx": { "inline": "value" }
+    }
+  },
   "bgp": {
     "fields": {
       "local-address": {
@@ -143,6 +190,44 @@
       "evpn": { "inline": "value" }
     }
   },
+  "bmp": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "local-address": { "inline": "value" },
+      "system-description": { "inline": "value" },
+      "system-name": { "inline": "value" },
+      "monitoring-rib-in-pre_policy": { "inline": "value" },
+      "monitoring-rib-in-post_policy": { "inline": "value" },
+      "tx-buffer-limit": { "inline": "value" }
+    }
+  },
+  "bridge": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "bridge-device": { "inline": "value" },
+      "vlan-filtering": { "inline": "value" }
+    }
+  },
   "channel": {
     "fields": {
       "table": { "inline": "value" },
@@ -150,10 +235,281 @@
       "export": { "inline": "value" }
     }
   },
+  "device": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "scan-time": { "inline": "value" }
+    }
+  },
+  "direct": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "check-link": { "inline": "value" },
+      "host": { "inline": "value" },
+      "prefix": { "inline": "value" }
+    }
+  },
+  "evpn": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "vni": { "inline": "value" },
+      "vid": { "inline": "value" },
+      "tag": { "inline": "value" }
+    }
+  },
   "fragment": {
     "fields": {
       "token": { "inline": "value" },
       "declaration": { "inline": "value" }
+    }
+  },
+  "kernel": {
+    "fields": {
+      "kernel-table": { "inline": "value" },
+      "metric": { "inline": "value" },
+      "netlink-rx-buffer": { "inline": "value" },
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "persist": { "inline": "value" },
+      "scan-time": { "inline": "value" },
+      "graceful-restart": { "inline": "value" }
+    }
+  },
+  "l3vpn": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "import-target-all": {}
+    }
+  },
+  "mrt": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "table": { "inline": "value" },
+      "filename": { "inline": "value" },
+      "period": { "inline": "value" },
+      "always-add-path": { "inline": "value" }
+    }
+  },
+  "ospf": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "rfc1583compat": { "inline": "value" },
+      "rfc5838": { "inline": "value" },
+      "vpn-pe": { "inline": "value" },
+      "stub-router": { "inline": "value" },
+      "graceful-restart": { "inline": "value" },
+      "graceful-restart-aware": {},
+      "graceful-restart-time": { "inline": "value" },
+      "ecmp": { "inline": "value" },
+      "ecmp-limit": {},
+      "merge-external": { "inline": "value" },
+      "tick": { "inline": "value" },
+      "instance-id": { "inline": "value" },
+      "area": { "inline": "value" }
+    }
+  },
+  "ospfv2": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "rfc1583compat": { "inline": "value" },
+      "rfc5838": { "inline": "value" },
+      "vpn-pe": { "inline": "value" },
+      "stub-router": { "inline": "value" },
+      "graceful-restart": { "inline": "value" },
+      "graceful-restart-aware": {},
+      "graceful-restart-time": { "inline": "value" },
+      "ecmp": { "inline": "value" },
+      "ecmp-limit": {},
+      "merge-external": { "inline": "value" },
+      "tick": { "inline": "value" },
+      "instance-id": { "inline": "value" },
+      "area": { "inline": "value" }
+    }
+  },
+  "ospfv3": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "rfc1583compat": { "inline": "value" },
+      "rfc5838": { "inline": "value" },
+      "vpn-pe": { "inline": "value" },
+      "stub-router": { "inline": "value" },
+      "graceful-restart": { "inline": "value" },
+      "graceful-restart-aware": {},
+      "graceful-restart-time": { "inline": "value" },
+      "ecmp": { "inline": "value" },
+      "ecmp-limit": {},
+      "merge-external": { "inline": "value" },
+      "tick": { "inline": "value" },
+      "instance-id": { "inline": "value" },
+      "area": { "inline": "value" }
+    }
+  },
+  "pipe": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "table": { "inline": "value" },
+      "preference": { "inline": "value" },
+      "import-keep-filtered": { "inline": "value" },
+      "rpki-reload": { "inline": "value" },
+      "peer-table": { "inline": "value" },
+      "max-generation": { "inline": "value" }
+    }
+  },
+  "radv": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "propagate-routes": { "inline": "value" }
+    }
+  },
+  "rip": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "ecmp": { "inline": "value" },
+      "ecmp-limit": {},
+      "infinity": { "inline": "value" }
+    }
+  },
+  "ripng": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "ecmp": { "inline": "value" },
+      "ecmp-limit": {},
+      "infinity": { "inline": "value" }
     }
   },
   "root": {
@@ -177,17 +533,105 @@
       "table-evpn": { "path": [ "table", "evpn" ] },
       "table-mpls": { "path": [ "table", "mpls" ] },
       "table-neighbor": { "path": [ "table", "neighbor" ] },
-      "template-device": { "path": [ "template", "device" ] },
-      "protocol-device": { "path": [ "protocol", "device" ] },
+      "template-device": {
+        "path": [ "template", "device" ],
+        "inline": "body"
+      },
+      "protocol-device": {
+        "path": [ "protocol", "device" ],
+        "inline": "body"
+      },
       "function": {},
       "filter": {},
+      "template-direct": {
+        "path": [ "template", "direct" ],
+        "inline": "body"
+      },
+      "protocol-direct": {
+        "path": [ "protocol", "direct" ],
+        "inline": "body"
+      },
+      "template-aggregator": {
+        "path": [ "template", "aggregator" ],
+        "inline": "body"
+      },
+      "protocol-aggregator": {
+        "path": [ "protocol", "aggregator" ],
+        "inline": "body"
+      },
+      "template-bfd": { "path": [ "template", "bfd" ], "inline": "body" },
+      "protocol-bfd": { "path": [ "protocol", "bfd" ], "inline": "body" },
+      "template-babel": { "path": [ "template", "babel" ], "inline": "body" },
+      "protocol-babel": { "path": [ "protocol", "babel" ], "inline": "body" },
+      "template-bmp": { "path": [ "template", "bmp" ], "inline": "body" },
+      "protocol-bmp": { "path": [ "protocol", "bmp" ], "inline": "body" },
+      "template-bridge": {
+        "path": [ "template", "bridge" ],
+        "inline": "body"
+      },
+      "protocol-bridge": {
+        "path": [ "protocol", "bridge" ],
+        "inline": "body"
+      },
+      "template-evpn": { "path": [ "template", "evpn" ], "inline": "body" },
+      "protocol-evpn": { "path": [ "protocol", "evpn" ], "inline": "body" },
+      "template-l3vpn": { "path": [ "template", "l3vpn" ], "inline": "body" },
+      "protocol-l3vpn": { "path": [ "protocol", "l3vpn" ], "inline": "body" },
+      "template-mrt": { "path": [ "template", "mrt" ], "inline": "body" },
+      "protocol-mrt": { "path": [ "protocol", "mrt" ], "inline": "body" },
+      "template-ospf": { "path": [ "template", "ospf" ], "inline": "body" },
+      "protocol-ospf": { "path": [ "protocol", "ospf" ], "inline": "body" },
+      "template-ospfv2": {
+        "path": [ "template", "ospfv2" ],
+        "inline": "body"
+      },
+      "protocol-ospfv2": {
+        "path": [ "protocol", "ospfv2" ],
+        "inline": "body"
+      },
+      "template-ospfv3": {
+        "path": [ "template", "ospfv3" ],
+        "inline": "body"
+      },
+      "protocol-ospfv3": {
+        "path": [ "protocol", "ospfv3" ],
+        "inline": "body"
+      },
+      "template-pipe": { "path": [ "template", "pipe" ], "inline": "body" },
+      "protocol-pipe": { "path": [ "protocol", "pipe" ], "inline": "body" },
+      "template-radv": { "path": [ "template", "radv" ], "inline": "body" },
+      "protocol-radv": { "path": [ "protocol", "radv" ], "inline": "body" },
+      "template-rip": { "path": [ "template", "rip" ], "inline": "body" },
+      "protocol-rip": { "path": [ "protocol", "rip" ], "inline": "body" },
+      "template-ripng": { "path": [ "template", "ripng" ], "inline": "body" },
+      "protocol-ripng": { "path": [ "protocol", "ripng" ], "inline": "body" },
+      "template-rpki": { "path": [ "template", "rpki" ], "inline": "body" },
+      "protocol-rpki": { "path": [ "protocol", "rpki" ], "inline": "body" },
+      "template-static": {
+        "path": [ "template", "static" ],
+        "inline": "body"
+      },
+      "protocol-static": {
+        "path": [ "protocol", "static" ],
+        "inline": "body"
+      },
+      "template-kernel": {
+        "path": [ "template", "kernel" ],
+        "inline": "body"
+      },
+      "protocol-kernel": {
+        "path": [ "protocol", "kernel" ],
+        "inline": "body"
+      },
       "template-bgp": { "path": [ "template", "bgp" ], "inline": "body" },
       "protocol-bgp": { "path": [ "protocol", "bgp" ], "inline": "body" },
       "anonymous-template-device": {
-        "path": [ "anonymous", "template", "device" ]
+        "path": [ "anonymous", "template", "device" ],
+        "inline": "body"
       },
       "anonymous-protocol-device": {
-        "path": [ "anonymous", "protocol", "device" ]
+        "path": [ "anonymous", "protocol", "device" ],
+        "inline": "body"
       },
       "anonymous-template-bgp": {
         "path": [ "anonymous", "template", "bgp" ],
@@ -199,5 +643,54 @@
       }
     },
     "order": "order"
+  },
+  "rpki": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "port": { "inline": "value" },
+      "local-address": { "inline": "value" },
+      "ignore-max-length": { "inline": "value" },
+      "min-version": { "inline": "value" },
+      "max-version": { "inline": "value" }
+    }
+  },
+  "static": {
+    "fields": {
+      "disabled": { "inline": "value" },
+      "hostname": { "inline": "value" },
+      "description": { "inline": "value" },
+      "vrf": { "inline": "value" },
+      "vrf-default": {},
+      "ipv4": { "inline": "value" },
+      "ipv6": { "inline": "value" },
+      "ipv6-sadr": { "inline": "value" },
+      "vpn4": { "inline": "value" },
+      "vpn6": { "inline": "value" },
+      "roa4": { "inline": "value" },
+      "roa6": { "inline": "value" },
+      "flow4": { "inline": "value" },
+      "flow6": { "inline": "value" },
+      "eth": { "inline": "value" },
+      "aspa": { "inline": "value" },
+      "evpn": { "inline": "value" },
+      "check-link": { "inline": "value" },
+      "igp-table": { "inline": "value" }
+    }
   }
 }

@@ -67,7 +67,7 @@ jq -e '
 # require the definition only when the schema offers symbolic numbers
 jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json
 expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema missing.json
-jq '(.scopes.bgp[].args[] | select(.kind == "integer_expr")) |=
+jq '(.scopes[][].args[] | select(.kind == "integer_expr")) |=
   (.kind = "integer" | del(.length))' missing.json > literal.json
 polyglot diff literal.json "$out/schema.json" > additions.json
 jq -e 'any(.added[]; .kind == "form" and .scope == "root" and .name == "define")' additions.json
@@ -115,6 +115,8 @@ if [[ $profile == bird3 ]]; then
   expectRejection "proto/bgp/bgp.c section void bgp_build(void)"
   mv "$TMPDIR/bgp.c" proto/bgp/bgp.c
 fi
+rejectReplacement proto/bgp/bgp.c '.copy_config =' '.no_copy_config =' \
+  "missing BGP configuration copy callback"
 rejectReplacement lib/strtoul.c 'i<=(64/4)' 'i<=(32/4)' \
   "lib/strtoul.c section bstrtoul16"
 cp conf/cf-lex.l "$TMPDIR/scanner"

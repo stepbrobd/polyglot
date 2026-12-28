@@ -217,7 +217,7 @@ assert named == evaluate root [ routing transit { settings.protocol.bgp.inactive
 assert dependencies == evaluate root [ functions policy { settings = base; } ];
 assert root.render { function.transit_cost = unary (call "transit_cost" [ "link_cost" ]); }
   == "function transit_cost(int link_cost) -> int {\nreturn transit_cost(link_cost);\n}";
-assert root.render { protocol.device.links = { }; } == "protocol device links { }";
+assert root.render { protocol.device.links = { }; } == "protocol device links {\n\n}";
 assert root.render { } == "";
 assert root.render placed.declared == placed.text;
 assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
@@ -341,7 +341,7 @@ assert lib.all invalid [
     { settings.include = [ "peers.conf" ]; }
     { settings.include = lib.mkBefore [ "templates.conf" ]; }
   ];
-  documents = {
+  documents = (import ./protocols.nix { inherit lib root schema inspect rejects; }) // {
     inherit splice placed;
     late = inspect [
       { settings = base; }

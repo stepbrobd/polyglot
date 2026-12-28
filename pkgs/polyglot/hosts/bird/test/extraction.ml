@@ -243,6 +243,20 @@ let hold () =
   rejects [ "stale"; "HOLD TIME" ] (fun () -> ranges (build 2))
 ;;
 
+let test_lexer =
+  let at = Schema.origin "test" 1 in
+  Evidence.
+    { word = []
+    ; number = at
+    ; quoted = at
+    ; address = at
+    ; ipv6 = []
+    ; max_length = 64
+    ; bounds = []
+    ; device = at
+    }
+;;
+
 let scalar () =
   let keywords =
     {|{ "new", FIRST },
@@ -261,19 +275,8 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
  | bgp_proto FIRST SECOND block ';'
  ;|}
   in
-  let at = Schema.origin "test" 1 in
-  let evidence =
-    Evidence.
-      { word = []
-      ; number = at
-      ; quoted = at
-      ; address = at
-      ; ipv6 = []
-      ; max_length = 64
-      ; bounds = []
-      ; device = at
-      }
-  in
+  let evidence = test_lexer in
+  let at = evidence.number in
   let manual = Manual.parse ~version:"test" "<label id=\"bgp\">\nBGP settings." in
   let derive build =
     let integer = Scalars.integer_expression build evidence in
@@ -310,6 +313,62 @@ bgp_proto: bgp_proto FIRST SECOND bool ';' { BGP_CFG->enabled = $4; }
     ; "{ BGP_CFG->enabled = $4; other(); }"
     ; "{ OTHER_CFG->enabled = $4; }"
     ]
+;;
+
+let protocols () =
+  let keywords =
+    {|{ "new", FIRST },
+{ "v3", V3 },
+{ "item", OTHER },
+{ "ipv8", IP8 },
+{ "retry", RETRY },|}
+  in
+  let build =
+    fixture
+      ~keywords
+      {|proto: left '}' | nested;
+left: head proto_name '{' | left shared ';';
+head: proto_start versions;
+versions: FIRST | FIRST V3;
+nested: start proto_name '{' items '}';
+start: proto_start OTHER;
+items: | items shared ';';
+shared: choice | RETRY expr ',' expr | channel;
+choice: shared | RETRY;
+channel: channel_start channel_opt_list channel_end;
+channel_start: net_type_base;
+net_type_base: IP8;
+channel_opt_list: | '{' channel_opts '}';
+channel_opts: | channel_opts channel_item ';';
+channel_end: ;|}
+  in
+  let headers = Protocols.headers build in
+  Alcotest.(check (list string))
+    "header names"
+    [ "new"; "newv3"; "item" ]
+    (List.map (fun (h : Protocols.t) -> h.id) headers);
+  let integer ranges = Schema.Integer ranges, [] in
+  let fields = Protocols.body build test_lexer ~integer in
+  List.iter
+    (fun (h : Protocols.t) ->
+       match fields h.sequence with
+       | [ flag; pair; channel ] ->
+         Alcotest.(check string) "channel family" "ipv8" channel.name;
+         assert (channel.args = [ "value", Block "channel" ]);
+         Alcotest.(check string) "overload" "retry-default" flag.name;
+         Alcotest.(check string) "two arguments" "retry" pair.name;
+         assert (
+           pair.emit
+           = [ Literal "retry"
+             ; Literal " "
+             ; Argument "value"
+             ; Literal ","
+             ; Literal " "
+             ; Argument "value2"
+             ; Literal ";"
+             ])
+       | _ -> Alcotest.fail "expected two retry forms and one channel")
+    headers
 ;;
 
 let documentation () =
@@ -390,6 +449,17 @@ let evidence () =
 let write path text =
   Out_channel.with_open_bin (Filename.concat "fixture" path) (fun ch ->
     output_string ch text)
+;;
+
+let copy_hook () =
+  let derive line =
+    let text = "struct protocol proto_static = {\n  " ^ line ^ "\n};\n" in
+    write "proto/static/static.c" text;
+    Protocols.copy (Source.create "fixture") "static"
+  in
+  assert (derive ".start = start," = None);
+  assert (Option.is_some (derive ".copy_config = static_copy_config,"));
+  rejects [ "unexpected"; "copy callback" ] (fun () -> derive ".copy_config = pick(),")
 ;;
 
 let initializer_action () =
@@ -523,6 +593,8 @@ let () =
     [ ( "build"
       , [ case "actions and directives" scanner
         ; case "configured report" configured
+        ; case "protocol variants" protocols
+        ; case "protocol copy hook" copy_hook
         ; case "shared release evidence" evidence
         ; case "MED evidence" capabilities
         ; case "filter initialization" initializer_action

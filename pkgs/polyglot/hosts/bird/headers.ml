@@ -149,7 +149,7 @@ let copy_evidence source =
   ]
 ;;
 
-let derive source build (evidence : Evidence.t) ~manual ~root =
+let derive source build (evidence : Evidence.t) ~manual ~root ~integer =
   let max_length = evidence.max_length in
   let rule = Build.rule build in
   let keyword = Build.keyword build in
@@ -163,94 +163,113 @@ let derive source build (evidence : Evidence.t) ~manual ~root =
       17
       "312d44027b7c46a9e42ed4a8d965aa7426e8be1e3bc80d0ff582e5faaf1eaa3c"
   in
-  let variants make =
-    List.concat_map
-      (fun named -> List.map (make named) [ Template; Protocol ])
-      [ true; false ]
-  in
-  let header named kind protocol lhs ~cardinality ~origins ~review args body =
-    let token, action =
-      match kind with
-      | Protocol -> "PROTOCOL", "$$ = SYM_PROTO;"
-      | Template -> "TEMPLATE", "$$ = SYM_TEMPLATE;"
+  let declarations (proto : Protocols.t) =
+    let id = proto.id in
+    let word = List.hd proto.words in
+    let docs = Manual.protocol manual word in
+    let cardinality, extra, inherited, review =
+      match id with
+      | "device" ->
+        ( Optional
+        , [ evidence.device ]
+        , None
+        , "BIRD accepts at most one device declaration, including templates." )
+      | "bgp" ->
+        ( Many
+        , []
+        , (match Protocols.copy source word with
+           | Some at -> Some (at :: copy)
+           | None -> Source.fail "missing BGP configuration copy callback")
+        , "Copy a named BGP protocol or template before applying the body. Protocols \
+           include the results of BIRD postconfiguration." )
+      | _ ->
+        ( Many
+        , []
+        , Option.map (fun at -> [ at ]) (Protocols.copy source word)
+        , "Selected protocol options are printed in grammar order. BIRD checks the \
+           required companions, ranges and protocol context." )
     in
-    let class_, class_word = keyword token in
-    let word, proto_word = keyword protocol in
-    let name = (if named then "" else "anonymous-") ^ class_ ^ "-" ^ word in
-    let start = lhs ^ "_start" in
-    let binding, _ = name_rule build named in
-    let origins =
-      [ rule "proto" (lhs ^ " '}'")
-      ; rule lhs (start ^ " proto_name '{'")
-      ; rule start ("proto_start " ^ protocol)
-      ; rule "conf" "proto" ~action:"proto_postconfig();"
-      ; rule "proto_start" token ~action
-      ; binding
-      ; class_word
-      ; proto_word
-      ]
-      @ origins
-      @ evidence.word
-      @ root
-    in
-    let identity, args, body, origins =
-      if named
-      then
-        ( Some "name"
-        , ("name", Identifier { max_length }) :: args
-        , Literal " " :: Argument "name" :: body
-        , (rule "symbol" "CF_SYM_UNDEFINED" :: evidence.bounds) @ origins )
-      else (
-        let file =
-          if protocol = "DEVICE" then "sysdep/unix/krt.c" else "proto/bgp/bgp.c"
-        in
-        let pattern =
-          Evidence.excerpt source file (Printf.sprintf {|.template = "%s%%d",|} word)
-        in
-        None, args, body, generated_name :: pattern :: origins)
-    in
-    form
-      ?identity
-      ~cardinality
-      ~origins
-      ~review
-      ~docs:(manual word)
-      name
-      args
-      (Literal (class_ ^ " " ^ word) :: body)
-  in
-  let devices =
-    variants (fun named kind ->
-      header
-        named
-        kind
-        "DEVICE"
-        "kif_proto"
-        ~cardinality:Optional
-        ~origins:[ evidence.device ]
-        ~review:"BIRD accepts at most one device declaration, including templates."
-        []
-        [ Literal " { }" ])
-  in
-  let peers =
-    variants (fun named kind ->
-      let _, inherited = name_rule build named in
-      let targets = [ "root.template-bgp"; "root.protocol-bgp" ] in
-      let parent =
-        Schema.optional ~prefix:(" " ^ from ^ " ") (Symbol { max_length; targets })
+    let header named kind =
+      let token, action =
+        match kind with
+        | Protocol -> "PROTOCOL", "$$ = SYM_PROTO;"
+        | Template -> "TEMPLATE", "$$ = SYM_TEMPLATE;"
       in
-      header
-        named
-        kind
-        "BGP"
-        "bgp_proto"
-        ~cardinality:Many
-        ~origins:((inherited () :: spelling :: copy) @ evidence.bounds)
-        ~review:
-          "Copy a named BGP protocol or template before applying the body. Protocols \
-           include the results of BIRD postconfiguration."
-        [ "from", parent; "body", Block "bgp" ]
-        [ Argument "from"; Literal " {\n"; Argument "body"; Literal "\n}" ])
+      let class_, class_word = keyword token in
+      let name = (if named then "" else "anonymous-") ^ class_ ^ "-" ^ id in
+      let binding, parent = name_rule build named in
+      let origins =
+        proto.origins
+        @ [ rule "conf" "proto" ~action:"proto_postconfig();"
+          ; rule "proto_start" token ~action
+          ; binding
+          ; class_word
+          ]
+        @ extra
+        @ evidence.word
+        @ root
+      in
+      let args, body, origins =
+        let args = [ "body", Block id ] in
+        let body = [ Literal " {\n"; Argument "body"; Literal "\n}" ] in
+        match inherited with
+        | None -> args, body, origins
+        | Some hooks ->
+          let targets = [ "root.template-" ^ id; "root.protocol-" ^ id ] in
+          let item = Symbol { max_length; targets } in
+          let arg = optional ~prefix:(" " ^ from ^ " ") item in
+          ( ("from", arg) :: args
+          , Argument "from" :: body
+          , (parent () :: spelling :: hooks) @ evidence.bounds @ origins )
+      in
+      let identity, args, body, origins =
+        if named
+        then
+          ( Some "name"
+          , ("name", Identifier { max_length }) :: args
+          , Literal " " :: Argument "name" :: body
+          , (rule "symbol" "CF_SYM_UNDEFINED" :: evidence.bounds) @ origins )
+        else (
+          let file = if id = "device" then "sysdep/unix/krt.c" else "proto/bgp/bgp.c" in
+          let pattern =
+            Evidence.excerpt source file (Printf.sprintf {|.template = "%s%%d",|} word)
+          in
+          None, args, body, generated_name :: pattern :: origins)
+      in
+      form
+        ?identity
+        ~cardinality
+        ~origins
+        ~review
+        ~docs
+        name
+        args
+        (Literal (String.concat " " (class_ :: proto.words)) :: body)
+    in
+    let variants named = List.map (header named) [ Template; Protocol ] in
+    match id with
+    | "device" | "bgp" -> variants true @ variants false
+    | _ -> variants true
   in
-  devices, peers
+  let headers = Protocols.headers build in
+  let body = Protocols.body build evidence ~integer in
+  let scopes =
+    List.filter_map
+      (fun (proto : Protocols.t) ->
+         if proto.id = "bgp"
+         then None
+         else Some { id = proto.id; forms = body proto.sequence })
+      headers
+  in
+  let selected name =
+    List.filter (fun (p : Protocols.t) -> p.id = name) headers
+    |> Build.unique ("header " ^ name)
+    |> declarations
+  in
+  let other =
+    headers
+    |> List.filter (fun (p : Protocols.t) -> p.id <> "bgp" && p.id <> "device")
+    |> List.concat_map declarations
+  in
+  selected "device", selected "bgp", other, scopes
 ;;
