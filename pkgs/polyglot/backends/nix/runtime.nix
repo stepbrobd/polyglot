@@ -675,8 +675,11 @@ let
   # options that shape the stock file have no effect once the settings own it
   owns = options: names: value:
     let
-      defined = option:
-        option.highestPrio != (lib.mkOptionDefault null).priority || builtins.length option.definitions != 1;
+      # the stock file has nothing from an option that is reset to an empty default
+      empty = value: builtins.elem value [ null "" [ ] { } ];
+      reset = option: lib.all empty option.definitions && empty option.default;
+      defined = option: !reset option
+        && (option.highestPrio != (lib.mkOptionDefault null).priority || builtins.length option.definitions != 1);
       ignored = map (name: lib.showOption options.${name}.loc) (builtins.filter (name: defined options.${name}) names);
     in
     if ignored == [ ] then value

@@ -13,14 +13,15 @@ let
 
   # the ports of the service also open the firewall
   ports = { http_port = "httpPort"; https_port = "httpsPort"; };
-  changed = lib.filterAttrs (_: name: !builtins.elem cfg.${name} [ null stock.${name}.default ]) ports;
-  opened = if cfg.openFirewall then lib.filterAttrs (_: name: cfg.${name} != null) ports else changed;
+  known = lib.filterAttrs (_: name: cfg.${name} != null) ports;
+  changed = lib.filterAttrs (_: name: stock.${name}.highestPrio < (lib.mkOptionDefault null).priority) known;
+  opened = if cfg.openFirewall then known else changed;
   mismatched = builtins.attrNames (lib.filterAttrs (key: name: declared ? ${key} && declared.${key} != cfg.${name}) opened);
   missing = lib.filterAttrs (key: _: !declared ? ${key}) changed;
 
   # the stock module defines globalConfig itself
-  extended = builtins.length stock.globalConfig.definitions != 1
-    || stock.globalConfig.highestPrio < lib.modules.defaultOverridePriority;
+  extended = builtins.length (builtins.filter (text: text != "") stock.globalConfig.definitions)
+    > (if stock.globalConfig.highestPrio < lib.modules.defaultOverridePriority then 0 else 1);
   addresses = lib.concatMap (host: [ host.hostName ] ++ host.serverAliases) (builtins.attrValues cfg.virtualHosts);
   repeated = builtins.filter (name: sites.declared ? site.${name}) addresses;
   check =
@@ -41,7 +42,7 @@ assert schema.host.name == "caddy" && schema.root == "root";
       description = root.settings.description + "\n\n" + ''
         These settings are the Caddyfile, apart from the `virtualHosts` of the service, which follow them because other modules declare their sites there. The options for JSON settings, another file, global or extra text, the email address, the ACME CA and the default logger cannot be set as well.
 
-        The stock module limits the default logger to errors. With these settings it keeps the level of Caddy unless `global.log` changes it. The file contains `httpPort` and `httpsPort` when they differ from their defaults and `global` does not set them.
+        The stock module limits the default logger to errors. With these settings it keeps the level of Caddy unless `global.log` changes it. The file contains `httpPort` and `httpsPort` when they are defined and `global` does not set them.
 
         Caddy sorts handlers outside routes. Keep secrets out of the Nix store.
       '';

@@ -116,17 +116,17 @@ let
   handwritten = { extraOptions = "version none;"; zones."public.test" = { master = true; file = "db.public"; }; };
   stock = {
     configFile = lib.mkForce "/other.conf";
-    extraOptions = "";
-    extraConfig = "";
-    zones = { };
+    extraOptions = "version none;";
+    extraConfig = "acl staff { none; };";
+    zones."public.test" = { master = true; file = "db.public"; };
     listenOn = [ "any" ];
     listenOnPort = 53;
     listenOnIpv6 = [ "any" ];
     listenOnIpv6Port = 53;
     cacheNetworks = lib.mkDefault [ ];
-    blockedNetworks = [ ];
+    blockedNetworks = [ "192.0.2.0/24" ];
     forward = "first";
-    forwarders = [ ];
+    forwarders = [ "192.0.2.53" ];
   };
   unit = system: system.config.systemd.services.bind;
 in
@@ -136,6 +136,8 @@ assert (get [{ configFile = "/etc/custom-named.conf"; }]).configFile == "/etc/cu
 assert (get [{ extraArgs = [ "-c" "/etc/second.conf" ]; }]).extraArgs == [ "-c" "/etc/second.conf" ];
 # an option of the stock file would have no effect
 assert lib.all (name: rejects (text [ staff { ${name} = stock.${name}; } ])) (builtins.attrNames stock);
+# an option that is reset has no text to lose
+assert text [ staff handwritten { extraOptions = lib.mkForce ""; zones = lib.mkForce { }; forwarders = [ ]; } ] == text [ staff ];
 assert lib.all (extraArgs: rejects (text [ common { inherit extraArgs; } ])) [
   [ "-c" "/etc/second.conf" ]
   [ "-4c/etc/second.conf" ]

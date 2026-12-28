@@ -12,16 +12,17 @@ let
   conflicts = [
     { settings.apps.http = { }; }
     { configFile = "/etc/caddy/alternate"; }
-    { extraConfig = ""; }
+    { extraConfig = "http://localhost"; }
     { globalConfig = "debug"; }
-    { globalConfig = lib.mkForce ""; }
+    { globalConfig = lib.mkForce "debug"; }
     { logFormat = "level INFO"; }
     { email = "a@example.test"; }
-    { acmeCA = null; }
+    { acmeCA = "https://acme.example.test"; }
     { adapter = null; }
     { adapter = "json"; }
     { resume = true; }
     { httpPort = 8081; caddyfile.global.http_port = 8080; }
+    { httpPort = 80; caddyfile.global.http_port = 8080; }
     { httpsPort = 444; caddyfile.global.https_port = 8443; }
     { openFirewall = true; caddyfile.global.https_port = 8443; }
     { openFirewall = true; caddyfile.global.http_port = 8080; }
@@ -34,6 +35,8 @@ let
   accepted = [
     { }
     { adapter = "caddyfile"; resume = false; }
+    { settings = { }; extraConfig = ""; globalConfig = ""; acmeCA = null; }
+    { globalConfig = lib.mkForce ""; }
     { openFirewall = true; caddyfile.global.http_port = 80; }
     { openFirewall = true; httpPort = null; caddyfile.global.http_port = 8080; }
     { openFirewall = true; httpPort = 8080; caddyfile.global.http_port = 8080; }
@@ -46,6 +49,8 @@ let
 in
 assert lib.all (other: rejects (file [ edge other ])) conflicts;
 assert lib.all (other: !rejects (file [ edge other ])) accepted;
+# an option that is reset has no text to lose
+assert file [ edge { email = "a@example.test"; } { email = lib.mkForce null; } ] == file [ edge ];
 # without settings the stock module keeps its file
 assert raw.extraConfig == "localhost" && lib.hasInfix "email a@example.test" raw.globalConfig;
 assert json.adapter == null && lib.hasSuffix "caddy.json" (toString json.configFile);
