@@ -48,7 +48,6 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     runHook preInstall
     polyglot generate ${source "."} --target nixos --out "$TMPDIR/module"
     mv "$TMPDIR/module" "$out"
-    polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$out/${scope}"
     polyglot generate --schema "$out/schema.json" --target docs --out "$out/docs"
     polyglot inspect ${source "."} > "$out/inventory.json"
     cp ${evidence} "$out/evidence.json"
@@ -63,9 +62,11 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     diff -u ${checked} "$out/schema.json"
     diff -u ${plan} "$out/nix.json"
     polyglot generate --schema "$out/schema.json" --target nixos --out "$TMPDIR/reloaded"
-    polyglot generate ${source "."} --scope ${scope} --target nix --out "$TMPDIR/reloaded/${scope}"
     polyglot generate ${source "."} --target docs --out "$TMPDIR/reloaded/docs"
     diff -r --exclude=evidence.json --exclude=inventory.json --exclude=descriptors.json "$out" "$TMPDIR/reloaded"
+    polyglot generate --schema "$out/schema.json" --scope ${scope} --target nix --out "$TMPDIR/selected"
+    polyglot generate ${source "."} --scope ${scope} --target nix --out "$TMPDIR/direct"
+    diff -r "$TMPDIR/selected" "$TMPDIR/direct"
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
     ${lib.optionalString (host == "bird") ''
       diff -u ${../backends/nix/presentations/bird/default.nix} "$out/bird.nix"

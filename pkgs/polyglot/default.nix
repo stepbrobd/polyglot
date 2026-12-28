@@ -25,7 +25,7 @@ buildDunePackage {
 
   src =
     let
-      duneFiles = lib.fileset.fileFilter (f: !(lib.any f.hasExt [ "nix" "c" "sh" ]));
+      duneFiles = lib.fileset.fileFilter (f: !(lib.any f.hasExt [ "nix" "c" "sh" "jq" ]));
     in
     lib.fileset.toSource {
       root = ../../.;
