@@ -5199,14 +5199,24 @@
           { "path": "obj/conf/keywords.h", "line": 156 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 501,
+            "last": 509,
+            "column": 1
+          },
+          { "path": "nest/config.Y", "line": 379, "last": 386, "column": 4 },
+          { "path": "nest/protocol.h", "line": 714 },
+          { "path": "nest/proto.c", "line": 1401 }
         ],
         "docs": {
           "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters. It is also called Adj-RIB-In in BGP terminology. BIRD BGP by default operates without import tables, in which case received routes are just processed by import filters, accepted ones are stored in the master table, and the rest is forgotten. Enabling import table allows to store unprocessed routes, which can be examined later by show route, and can be used to reconfigure import filters without full route refresh. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-import-table",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 4102, "last": 4110 }
-        }
+        },
+        "review": "Enabling the import table implies import keep filtered when the channel closes. Turning off an inherited import table leaves this flag set. BIRD rejects an attempt to clear it."
       },
       {
         "name": "export-table",
@@ -6419,14 +6429,24 @@
           { "path": "obj/conf/keywords.h", "line": 156 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          {
+            "path": "proto/bgp/config.Y",
+            "line": 501,
+            "last": 509,
+            "column": 1
+          },
+          { "path": "nest/config.Y", "line": 379, "last": 386, "column": 4 },
+          { "path": "nest/protocol.h", "line": 714 },
+          { "path": "nest/proto.c", "line": 1401 }
         ],
         "docs": {
           "text": "A BGP import table contains all received routes from given BGP neighbor, before application of import filters. It is also called Adj-RIB-In in BGP terminology. BIRD BGP by default operates without import tables, in which case received routes are just processed by import filters, accepted ones are stored in the master table, and the rest is forgotten. Enabling import table allows to store unprocessed routes, which can be examined later by show route, and can be used to reconfigure import filters without full route refresh. Default: off.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#bgp-import-table",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 4102, "last": 4110 }
-        }
+        },
+        "review": "Enabling the import table implies import keep filtered when the channel closes. Turning off an inherited import table leaves this flag set. BIRD rejects an attempt to clear it."
       },
       {
         "name": "export-table",
@@ -16506,14 +16526,17 @@
           { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "nest/rt-table.c", "line": 5035 },
+          { "path": "nest/rt-table.c", "line": 5036 }
         ],
         "docs": {
           "text": "Too many pending exports may lead to memory bloating. In such cases, BIRD tries to relieve the memory pressure by pausing some routines until the queue sizes get low enough. This option allows the user to set the thresholds; first value is the low threshold (when to resume), the second one is the high threshold (when to pause). The higher is the threshold, the more memory can get used. In most cases, the defaults should work for you but if you experience memory bloating on import surges, this knob is the first to turn down. Default: 333300 1011010.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-cork-threshold",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 955, "last": 963 }
-        }
+        },
+        "review": "This source initializes the low and high thresholds to 32768 and 98304. BIRD checks that low is at most high."
       },
       {
         "name": "statements",
@@ -16793,14 +16816,17 @@
           { "path": "conf/cf-lex.l", "line": 270 },
           { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
           { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
-          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 },
+          { "path": "nest/rt-table.c", "line": 5035 },
+          { "path": "nest/rt-table.c", "line": 5036 }
         ],
         "docs": {
           "text": "Too many pending exports may lead to memory bloating. In such cases, BIRD tries to relieve the memory pressure by pausing some routines until the queue sizes get low enough. This option allows the user to set the thresholds; first value is the low threshold (when to resume), the second one is the high threshold (when to pause). The higher is the threshold, the more memory can get used. In most cases, the defaults should work for you but if you experience memory bloating on import surges, this knob is the first to turn down. Default: 333300 1011010.",
           "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#rtable-cork-threshold",
           "relation": "direct",
           "origin": { "path": "doc/bird.sgml", "line": 955, "last": 963 }
-        }
+        },
+        "review": "This source initializes the low and high thresholds to 32768 and 98304. BIRD checks that low is at most high."
       },
       {
         "name": "statements",

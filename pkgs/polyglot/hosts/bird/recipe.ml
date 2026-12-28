@@ -350,7 +350,7 @@ let project source build docs (evidence : Evidence.t) grammar =
   let peers, peer_defaults = named peers in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
   let tables_body, table_rules =
-    Channels.tables build evidence read docs grammar auxiliary
+    Channels.tables source build evidence read docs grammar auxiliary
   in
   let policy, read = Channels.policies build evidence read in
   let channel prefix ids =
@@ -364,6 +364,11 @@ let project source build docs (evidence : Evidence.t) grammar =
           ~manual:docs
           ~flow:(id = "bgp.flow")
           (prefix ^ "channel_item")
+      in
+      let fields =
+        if prefix = ""
+        then fields
+        else List.map (Channels.import_table source build) fields
       in
       { id; forms = fields @ [ statements ] }
     in

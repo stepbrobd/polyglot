@@ -18,6 +18,28 @@ expectFailure "requires sorted table" bird -p -c "$PWD/unsorted.conf"
 sed 's/trie on;/trie off;/' tables.conf > plain.conf
 expectFailure "with trie" bird -p -c "$PWD/plain.conf"
 
+# these relations depend on the complete native configuration
+echo 'ipv4 table backup { gc period 3601 s; };' > invalid-period.conf
+expectFailure "GC period must be at most 3600 s" bird -p -c "$PWD/invalid-period.conf"
+cat > inherited.conf <<'EOF'
+protocol device links {}
+template bgp base_peer { ipv4 { import table on; }; }
+template bgp overlay_peer from base_peer {
+  ipv4 { import table off; import keep filtered off; };
+}
+EOF
+if [[ $profile == bird3 ]]; then
+  jq -e '(.scopes.table[] | select(.name == "cork-threshold") | .review | contains("32768 and 98304")) and
+         (.scopes["bgp.channel"][] | select(.name == "import-table") | .review | contains("inherited"))' "$out/schema.json"
+  expectFailure "Import keep filtered is implied" bird -p -c "$PWD/inherited.conf"
+  echo 'protocol device links {} define LOW = 100; ipv4 table backup { cork threshold LOW 100; };' > equal.conf
+  bird -p -c "$PWD/equal.conf"
+  sed 's/LOW 100/LOW 99/' equal.conf > reversed.conf
+  expectFailure "Cork low threshold" bird -p -c "$PWD/reversed.conf"
+else
+  bird -p -c "$PWD/inherited.conf"
+fi
+
 # disabling a compiled protocol must change discovery even with its grammar present
 test -s "$staticSource/proto/bgp/config.Y"
 polyglot inventory --host "$profile" --source "$staticSource" > static.json

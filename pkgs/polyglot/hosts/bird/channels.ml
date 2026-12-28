@@ -206,6 +206,9 @@ let fields build (evidence : Evidence.t) ~read ~manual ~flow start =
         if List.exists (fun (f : form) -> f.assigns = Some "out_filter") products
         then make ~assigns:"out_filter" kind
         else make kind
+      | [ "IMPORT"; "TABLE" ], Boolean _ ->
+        require "BGP_CC->import_table = $3;";
+        make kind
       | [ "IGP"; "TABLE" ], Symbol _ ->
         canonical ();
         require
@@ -308,21 +311,86 @@ let policies build (evidence : Evidence.t) read =
   { id = "policy"; forms = [ filter; inline; where ] }, operand
 ;;
 
-let tables build evidence read manual grammar auxiliary =
+let note (f : form) at text = { f with origins = f.origins @ at; review = Some text }
+
+let import_table source build (f : form) =
+  if f.name <> "import-table"
+  then f
+  else (
+    let finish = Build.find build "bgp_channel_end" "" in
+    if not (Re.execp (Re.compile (Re.str "in_keep")) (Build.code finish))
+    then f
+    else (
+      require
+        finish
+        {|if (!this_channel->table) cf_error();
+          if (BGP_CC->import_table) this_channel->in_keep |= RIK_PREFILTER;
+          this_channel = NULL;|};
+      let keep = Build.find build "channel_item_" "IMPORT KEEP FILTERED bool" in
+      require
+        keep
+        {|if ($4) this_channel->in_keep |= RIK_REJECTED;
+          else if ((this_channel->in_keep & RIK_PREFILTER) == RIK_PREFILTER) cf_error();
+          else this_channel->in_keep &= ~RIK_REJECTED;|};
+      note
+        f
+        [ finish.origin
+        ; keep.origin
+        ; Evidence.excerpt
+            source
+            "nest/protocol.h"
+            "#define RIK_PREFILTER (2 | RIK_REJECTED)"
+        ; Evidence.excerpt
+            source
+            "nest/proto.c"
+            "memcpy(dst, src, src->class->config_size);"
+        ]
+        "Enabling the import table implies import keep filtered when the channel closes. \
+         Turning off an inherited import table leaves this flag set. BIRD rejects an \
+         attempt to clear it."))
+;;
+
+let thresholds source f =
+  let path = "nest/rt-table.c" in
+  let lines = Source.read source path |> Polyglot_c.active |> Build.lines in
+  let setting field =
+    let pattern =
+      Re.Perl.compile_pat ("^c->cork_threshold\\." ^ field ^ "=(0|[1-9][0-9]*);$")
+    in
+    List.filter_mapi
+      (fun i line ->
+         Option.map
+           (fun m -> Re.Group.get m 1, origin path (i + 1))
+           (Re.exec_opt pattern (Build.compact line)))
+      lines
+    |> Build.unique ("initial cork threshold " ^ field)
+  in
+  let low, a = setting "low"
+  and high, b = setting "high" in
+  note
+    f
+    [ a; b ]
+    (Printf.sprintf
+       "This source initializes the low and high thresholds to %s and %s. BIRD checks \
+        that low is at most high."
+       low
+       high)
+;;
+
+let tables source build evidence read manual grammar auxiliary =
   let statements, extra = Language.statements grammar "table_opts" in
   let common = fields build evidence ~read ~manual ~flow:false "table_opt" in
   let options = common @ [ statements ] in
   let review (f : form) =
-    if f.name <> "trie" || auxiliary = []
-    then f
-    else
-      { f with
-        origins = f.origins @ auxiliary
-      ; review =
-          Some
-            "For ROA tables BIRD ignores this switch. It always indexes the auxiliary \
-             table and leaves the base table without a trie."
-      }
+    match f.name with
+    | "cork-threshold" -> thresholds source f
+    | "trie" when auxiliary <> [] ->
+      note
+        f
+        auxiliary
+        "For ROA tables BIRD ignores this switch. It always indexes the auxiliary table \
+         and leaves the base table without a trie."
+    | _ -> f
   in
   let options = List.map review options in
   let plain = List.filter (fun (f : form) -> f.name <> "trie") options in
