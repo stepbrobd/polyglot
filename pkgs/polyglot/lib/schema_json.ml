@@ -1,6 +1,6 @@
 open Schema
 
-let format = 5
+let format = 6
 
 module Encode = struct
   let string s = `String s
@@ -72,7 +72,10 @@ module Encode = struct
       | Escaped bare -> "escaped", optional "bare" string bare
       | Braced -> "braced", []
       | Lexeme pattern -> "lexeme", [ token "pattern" pattern ]
-      | Identifier -> "identifier", []
+      | Identifier { max_length; except } ->
+        ( "identifier"
+        , Option.to_list (Option.map length max_length) @ optional "except" string except
+        )
       | Symbol targets -> "symbol", [ "targets", list string targets ]
       | Ip { family; prefix; zone } ->
         let family =
@@ -311,7 +314,15 @@ module Decode = struct
          | None -> [], Escaped None)
       | "braced" -> [], Braced
       | "lexeme" -> [ "pattern" ], Lexeme (text r "pattern")
-      | "identifier" -> [], Identifier
+      | "identifier" ->
+        let max_length =
+          match List.assoc_opt "length" fields with
+          | None -> None
+          | Some v -> Some (int at (record at [ "max" ] v "max"))
+        in
+        let except = Option.map (string at) (List.assoc_opt "except" fields) in
+        ( List.filter (fun k -> List.mem_assoc k fields) [ "length"; "except" ]
+        , Identifier { max_length; except } )
       | "symbol" -> [ "targets" ], Symbol (items at (string at) (r "targets"))
       | "ip" ->
         let family =

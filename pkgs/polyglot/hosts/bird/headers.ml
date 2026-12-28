@@ -162,7 +162,7 @@ let layout ~named ~from ~id ~prefix ~scope =
   if named
   then
     ( Some "name"
-    , ("name", Identifier) :: args
+    , ("name", Schema.identifier ()) :: args
     , Literal prefix :: Literal " " :: Argument "name" :: body )
   else None, args, Literal prefix :: body
 ;;

@@ -62,6 +62,45 @@ let branch tag xs = `Assoc [ tag, `List xs ]
 let empty = branch "" []
 let delay before value unit = branch "delay" [ before; `String value; `String unit ]
 
+let identifiers () =
+  let names grammar except =
+    let label = Schema.identifier ~max_length:5 ~except () in
+    let field = form ~origins:[ origin ] "name" [ "value", label ] [ Argument "value" ] in
+    let scope = List.hd candidate.scopes in
+    let identifier = Some { pattern = "[a-z]+"; quote = None } in
+    check
+      { candidate with
+        grammar = Some grammar
+      ; identifier
+      ; scopes = [ { scope with forms = field :: scope.forms } ]
+      }
+  in
+  let with_rule symbols =
+    { grammar with rules = ("words", [ production symbols ]) :: rules }
+  in
+  let valid =
+    names (with_rule [ "WAIT" ]) "words"
+    |> ok
+    |> Schema_json.encode
+    |> Schema_json.decode
+    |> ok
+  in
+  let accepted name =
+    let item =
+      `Assoc [ "form", `String "file.name"; "args", `Assoc [ "value", `String name ] ]
+    in
+    Result.is_ok
+      (Document.decode
+         valid
+         (`Assoc [ "scope", `String "file"; "items", `List [ item ] ]))
+  in
+  assert (accepted "short" && not (accepted "longer" || accepted "wait"));
+  assert (Result.is_error (names grammar "missing"));
+  List.iter
+    (fun rhs -> assert (Result.is_error (names (with_rule rhs) "words")))
+    [ []; [ "$@" ]; [ "NUMBER" ]; [ "stmts" ]; [ "WAIT"; "WAIT" ] ]
+;;
+
 let invalid () =
   let one = delay empty "5" "ms" in
   List.iter
@@ -181,6 +220,7 @@ let () =
     "derivations"
     [ ( "grammar"
       , [ Alcotest.test_case "bad trees and unreachable grammars" `Quick invalid
+        ; Alcotest.test_case "reserved words and length limits" `Quick identifiers
         ; Alcotest.test_case "rooted occurrences in 4096 grammars" `Quick pruning
         ; QCheck_alcotest.to_alcotest ~rand:(Random.State.make [| 42 |]) yields
         ] )

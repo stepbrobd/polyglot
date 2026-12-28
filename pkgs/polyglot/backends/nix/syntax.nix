@@ -68,6 +68,17 @@ let
 in
 {
   inherit render;
+  reserved = lib.mapAttrs
+    (id: alternatives:
+      let
+        word = p:
+          let token = tokens.${builtins.head p.symbols} or null; in
+          assert length p.symbols == 1 && isString token && token != ""
+            || throw "Expected one fixed token per alternative in ${id}";
+          lib.nameValuePair token true;
+      in
+      builtins.listToAttrs (map word alternatives))
+    grammar.rules;
   fixed = name: tree: words name tree (step: step.fixed);
   valid = lib.all validToken (builtins.attrValues tokens) && lib.all
     (name:

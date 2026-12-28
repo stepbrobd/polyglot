@@ -59,7 +59,7 @@ let program ~bgp =
 
 let project source build docs (evidence : Evidence.t) grammar =
   let manual = Manual.lookup docs in
-  let identifier = Identifier in
+  let identifier = Schema.identifier () in
   let bgp = Build.has_bgp build.Build.rules in
   let program = program ~bgp in
   let rule = Build.rule build in
@@ -174,7 +174,9 @@ let project source build docs (evidence : Evidence.t) grammar =
   in
   let networks = Registration.networks source build in
   let table_profile = Families.table_profiles build networks in
+  let table_name, auxiliary, lookup = Families.table_symbols source build evidence in
   let table (name, tokens, origins) =
+    let symbol, declaration = table_name tokens in
     let id, evidence_mask = table_profile tokens in
     make
       ~identity:"name"
@@ -197,17 +199,18 @@ let project source build docs (evidence : Evidence.t) grammar =
        ; Build.plain build "table_opts" ""
        ; Build.plain build "table_opts" "table_opts table_opt ';'"
        ]
+       @ declaration
        @ evidence_mask
        @ origins
        @ evidence.bounds
        @ root)
-      [ "name", identifier; "value", Block id ]
+      [ "name", symbol; "value", Block id ]
       [ Argument "name"; Literal " {\n"; Argument "value"; Literal "\n};" ]
   in
   let tables = List.map table (Families.tables build) in
   let targets = List.map (fun (t : form) -> "root." ^ t.name) tables in
   let reference = Symbol targets in
-  let lookup = Families.table_reference source build @ evidence.bounds in
+  let lookup = lookup @ evidence.bounds in
   let table_ref =
     scalar
       ~review:"BIRD checks the table type against the channel."
@@ -356,7 +359,9 @@ let project source build docs (evidence : Evidence.t) grammar =
   let peers, peer_defaults = named peers in
   let policy, policies = Channels.policies build evidence docs in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
-  let tables_body, table_rules = Channels.tables build evidence read docs grammar in
+  let tables_body, table_rules =
+    Channels.tables build evidence read docs grammar auxiliary
+  in
   let known = table_ref :: policies in
   let channel prefix ids =
     let statements, extra = Language.statements grammar (prefix ^ "channel_opts") in

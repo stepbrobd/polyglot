@@ -40,11 +40,12 @@ let data t = t.data
 
 let render_syntax t ~at ~start value =
   match t.syntax with
-  | Some render -> render ~at ~start value
+  | Some syntax -> syntax.render ~at ~start value
   | None -> Source.fail "%s: missing grammar for %s" at start
 ;;
 
 let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
+let identifier ?max_length ?except () = Identifier { max_length; except }
 let address ?(family = Both) ?prefix ?(zone = false) () = Ip { family; prefix; zone }
 let form_id scope (form : form) = scope.id ^ "." ^ form.name
 
@@ -80,7 +81,13 @@ let text what s =
 ;;
 
 let word = Lexical.word
-let spell t = t.spell
+
+let spell ?except t name =
+  match except, t.syntax with
+  | Some id, Some syntax when syntax.reserved id name -> None
+  | Some _, None -> None
+  | _ -> t.spell name
+;;
 
 let spelling { pattern; quote } =
   let matches = Lexical.compile pattern in
@@ -170,7 +177,9 @@ let rec check_kind at = function
   | Symbol targets ->
     if targets = [] then fail "%s has no symbol targets" at;
     distinct (at ^ " symbol target") targets
-  | Identifier -> ()
+  | Identifier { max_length = Some n; _ } when n < 1 ->
+    fail "%s has an invalid identifier limit" at
+  | Identifier _ -> ()
   | Quoted { min_length; max_length; forbid } ->
     if min_length < 0 || max_length < min_length then fail "%s has invalid text bounds" at;
     if not (String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '"') forbid)
@@ -280,7 +289,7 @@ let check_form t scope (f : form) =
   Option.iter
     (fun key ->
        match List.assoc_opt key f.args with
-       | Some (Identifier | Word | Escaped _) -> ()
+       | Some (Identifier _ | Word | Escaped _) -> ()
        | _ -> fail "%s identity %s must name an identifier, word or escaped string" id key)
     f.identity;
   let roles =
@@ -406,7 +415,7 @@ let check t =
     check_scopes t;
     let rec uses_identifier = function
       | Optional_arg { item; _ } -> uses_identifier item
-      | Identifier | Symbol _ | Integer_expr _ -> true
+      | Identifier _ | Symbol _ | Integer_expr _ -> true
       | _ -> false
     in
     let needs_names =
@@ -437,24 +446,28 @@ let check t =
          check_origin t e.name e.origin)
       t.excluded;
     let rec start = function
-      | Syntax id -> Some id
+      | Syntax id -> Some (Either.Left id)
+      | Identifier { except = Some id; _ } -> Some (Either.Right id)
       | Optional_arg { item; _ } -> start item
       | _ -> None
     in
-    let starts =
+    let starts, reserved =
       List.concat_map
         (fun s ->
            List.concat_map
              (fun (f : form) -> List.filter_map (fun (_, kind) -> start kind) f.args)
              s.forms)
         t.scopes
+      |> List.partition_map Fun.id
     in
+    let reserved = List.sort_uniq String.compare reserved in
+    let starts = reserved @ starts in
     let syntax =
       match starts, t.grammar with
       | [], None -> None
       | _, None -> fail "missing grammar for syntax arguments"
       | [], Some _ -> fail "unused grammar"
-      | _, Some g -> Some (Syntax.compile ~check:(check_origin t) ~starts g)
+      | _, Some g -> Some (Syntax.compile ~check:(check_origin t) ~starts ~reserved g)
     in
     let data =
       { t with

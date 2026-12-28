@@ -3,7 +3,10 @@ module D = Polyglot_extracted.Derivation
 module Index = Map.Make (String)
 module Names = Set.Make (String)
 
-type renderer = at:string -> start:string -> Json.t -> lexeme list
+type renderer =
+  { render : at:string -> start:string -> Json.t -> lexeme list
+  ; reserved : string -> string -> bool
+  }
 
 let valid s = String.is_valid_utf_8 s && not (String.contains s '\000')
 
@@ -51,7 +54,7 @@ let check_graph starts tokens rules table matchers =
     Source.fail "unreachable or unproductive production %s -> %s" p.lhs p.tag)
 ;;
 
-let compile ~check ~starts grammar : renderer =
+let compile ~check ~starts ~reserved grammar : renderer =
   let tokens = index "terminal" grammar.tokens in
   let rules = index "nonterminal" grammar.rules in
   Index.iter
@@ -101,8 +104,24 @@ let compile ~check ~starts grammar : renderer =
       ~some:(fun test -> test value.spelling)
       (Index.find_opt k matchers)
   in
-  fun ~at ~start value ->
+  let literals id =
+    let add _ parts set =
+      match parts with
+      | [ D.Fixed word ] -> Names.add word.spelling set
+      | _ -> Source.fail "expected one fixed token per alternative in %s" id
+    in
+    Index.fold add (Index.find id table) Names.empty
+  in
+  let sets = List.map (fun id -> id, literals id) reserved in
+  let reserved id word =
+    match List.assoc_opt id sets with
+    | Some words -> Names.mem word words
+    | None -> Source.fail "unknown reserved word group %s" id
+  in
+  let render ~at ~start value =
     match D.render lookup accept start (decode at value) with
     | Some words -> words
     | None -> Source.fail "%s: invalid derivation for %s" at start
+  in
+  { render; reserved }
 ;;

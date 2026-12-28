@@ -101,7 +101,9 @@ let
     arg.ranges);
   canQuote = x: builtins.match "([^\\\\]|\\\\[^\"])*" x != null;
   kinds = visited: {
-    identifier = _: identifier;
+    identifier = arg: types.addCheck identifier (name:
+      (!(arg ? length) || builtins.stringLength name <= arg.length.max)
+        && (!(arg ? except) || !(syntax.reserved.${arg.except} ? ${name})));
     symbol = _: identifier;
     boolean = _: types.bool;
     inherit integer;
@@ -249,6 +251,12 @@ let
     && lib.all (arg: (kinds [ ]) ? ${arg.kind} && (!builtins.elem arg.kind [ "block" "variant" "series" ] || schema.scopes ? ${arg.scope})) form.args
     && lib.all (arg: !(arg ? alternatives) || builtins.elem arg.kind [ "boolean" "ip" "integer" "lexeme" "variant" ]) form.args
     && (names != null || lib.all (arg: !builtins.elem arg.kind [ "identifier" "symbol" "integer_expr" ]) form.args)
+    && lib.all
+      (arg: arg.kind != "identifier" || (
+        (!(arg ? length) || (builtins.attrNames arg.length == [ "max" ] && builtins.isInt arg.length.max && arg.length.max > 0))
+        && (!(arg ? except) || (syntax != null && builtins.isString arg.except && syntax ? reserved.${arg.except} && syntax.reserved.${arg.except} != { }))
+      ))
+      form.args
     && lib.all (arg: arg.kind != "syntax" || (builtins.isString (arg.start or null) && schema.grammar.rules ? ${arg.start})) form.args
     && lib.all
       (arg: !builtins.elem arg.kind [ "variant" "series" ] || (
@@ -563,7 +571,7 @@ let
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
-assert builtins.isInt schema.format && schema.format == 5 || throw "Polyglot requires schema format 5";
+assert builtins.isInt schema.format && schema.format == 6 || throw "Polyglot requires schema format 6";
 assert (if names == null then program == null else
 builtins.match names.pattern "" == null &&
   (!(names ? quote) || builtins.match "[!-~]" names.quote != null))

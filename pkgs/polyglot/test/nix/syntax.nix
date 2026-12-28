@@ -21,9 +21,22 @@ let
     inherit grammar;
     host.name = "test";
     root = "file";
-    format = 5;
+    format = 6;
     scopes.file = [ declaration ];
   };
+  names = extra:
+    let
+      label = { name = "value"; kind = "identifier"; except = "words"; length.max = 4; } // extra;
+      named = form "name" "optional" [ label ] [ (slot "value") ];
+    in
+    runtime {
+      inherit lib;
+      schema = schema // {
+        scopes.file = [ declaration named ];
+        identifier.pattern = "[a-z]+";
+        grammar = grammar // { rules = grammar.rules // { words = [ (rule [ "LET" ]) ]; }; };
+      };
+    };
   api = runtime { inherit lib schema; };
   docs = lib.optionAttrSetToDocList (lib.evalModules {
     modules = [{ options.settings = api.settings; }];
@@ -56,6 +69,15 @@ assert merged.text == "let x ; let y on ;\nlet y on ;";
 assert api.render { declarations = [ deep ]; } == "let y on ;" + lib.concatStrings (lib.replicate 2048 " let x ;");
 assert api.render { inherit declarations; } == merged.text;
 assert api.render { declarations = [ ]; } == "";
+assert (names { }).render { name = "city"; } == "city";
+assert rejects ((names { }).render { name = "let"; });
+assert rejects ((names { }).render { name = "state"; });
+assert lib.all (extra: rejects (names extra).settings.description) [
+  { except = "missing"; }
+  { except = "conf"; }
+  { except = "mode"; }
+  { length.max = 0; }
+];
 assert invalid { grammar = null; };
 assert lib.all (rules: invalid { grammar = grammar // { rules = grammar.rules // rules; }; }) [
   { mode = [ ]; }

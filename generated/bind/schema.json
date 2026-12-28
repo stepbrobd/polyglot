@@ -1,5 +1,5 @@
 {
-  "format": 5,
+  "format": 6,
   "compiler": "2026.1227.0",
   "host": { "name": "bind", "version": "9.20.32" },
   "source": {

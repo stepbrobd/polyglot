@@ -568,6 +568,10 @@ let () =
       [ "name", `String "validation"; "body", `List [ statement ] ]
   in
   let distance metric = template "ripng" (value "ripng.infinity" metric) in
+  let table_limit = [ table "ipv4" "local"; table "roa6" (String.make 61 'r') ] in
+  if Yojson.Safe.Util.(member "restricted" renders |> to_bool)
+  then List.iter (fun entry -> invalid (doc "root" [ entry ])) table_limit
+  else accepted table_limit;
   accepted [ table "ipv4" "master4"; table "ipv6" "master6" ];
   accepted [ explicit; implicit ];
   accepted [ implicit; prior ];

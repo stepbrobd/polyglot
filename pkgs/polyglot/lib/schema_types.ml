@@ -44,7 +44,10 @@ type kind =
   | Lexeme of string
   | Escaped of string option
   | Braced
-  | Identifier
+  | Identifier of
+      { max_length : int option
+      ; except : string option
+      }
   | Symbol of string list
   | Ip of
       { family : family

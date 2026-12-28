@@ -2,6 +2,7 @@ include module type of Schema_types
 
 type t
 
+val identifier : ?max_length:int -> ?except:string -> unit -> kind
 val address : ?family:family -> ?prefix:prefix -> ?zone:bool -> unit -> kind
 val optional : ?prefix:string -> ?suffix:string -> kind -> kind
 val origin : ?column:int -> ?last:int -> string -> int -> origin
@@ -28,4 +29,4 @@ val form_id : scope -> form -> string
 val word : string -> bool
 
 (** Source spelling of a logical identifier, including delimiters when necessary. *)
-val spell : t -> string -> string option
+val spell : ?except:string -> t -> string -> string option

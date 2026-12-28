@@ -78,7 +78,7 @@ let rec codec program = function
     choice ~extra:("value", t, f ^ " x") tokens
   | Variant id -> ty id, "Builder.encode"
   | Series { scope; _ } | Block scope -> ty scope ^ " list", "Builder.block"
-  | Word | Lexeme _ | Quoted _ | Identifier | Symbol _ | Ip _ | Escaped _ | Braced ->
+  | Word | Lexeme _ | Quoted _ | Identifier _ | Symbol _ | Ip _ | Escaped _ | Braced ->
     "string", "(fun x -> `String x)"
   | Syntax _ -> "Builder.tree", "Builder.tree"
   | Parameters | Locals ->

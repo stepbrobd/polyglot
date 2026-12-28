@@ -51,7 +51,7 @@ let
     host.name = "test";
     identifier.pattern = "[a-zA-Z_][a-zA-Z0-9_]{0,3}";
     root = "file";
-    format = 5;
+    format = 6;
     scopes.file = [ function rule choice ];
     scopes.policy = [
       (form "use" "optional" [{ name = "value"; kind = "identifier"; }] [ "apply " (slot "value") ])

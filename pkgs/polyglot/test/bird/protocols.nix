@@ -2,6 +2,8 @@
 let
   evaluate = settings: inspect [{ settings = { router-id = "192.0.2.10"; } // settings; }];
   empty = { "" = [ ]; };
+  restricted = lib.versions.major schema.host.version == "3";
+  repeat = n: lib.concatStrings (lib.replicate n "r");
   domain = [
     {
       mpls_domain = [{
@@ -166,6 +168,13 @@ assert lib.all (v: rejects (root.render v)) [
 ];
 (import ./fields.nix { inherit lib schema plan evaluate network template; })
 // (import ./channels.nix { inherit lib schema plan evaluate; }) // {
+  fields-names = evaluate {
+    protocol.device.links = { };
+    table = {
+      ipv4.${repeat 64} = { };
+      roa4.${repeat (if restricted then 60 else 63)}.trie = true;
+    } // lib.optionalAttrs (!restricted) { ipv6.local = { }; };
+  };
   families = evaluate (network // { inherit template; });
   interfaces = inspect [
     {

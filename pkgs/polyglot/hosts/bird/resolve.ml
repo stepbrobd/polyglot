@@ -37,7 +37,7 @@ let supported schema =
     && matches
          "define"
          ( Some "name"
-         , [ "name", Identifier; "value", Integer Scalars.uint32 ]
+         , [ "name", Schema.identifier (); "value", Integer Scalars.uint32 ]
          , [ Literal "define "
            ; Argument "name"
            ; Literal " = "

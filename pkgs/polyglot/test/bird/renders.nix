@@ -288,8 +288,8 @@ assert lib.all (v: rejects (root.render (v.settings // { order = v.order; }))) [
     order = [{ protocol.bgp = "edge"; } { filter = "discard"; }];
   }
   {
-    settings = { table.ipv4.routes = { }; protocol.bgp.edge.ipv4.table = "routes"; };
-    order = [{ protocol.bgp = "edge"; } { table.ipv4 = "routes"; }];
+    settings = { table.ipv4.edge_routes = { }; protocol.bgp.edge.ipv4.table = "edge_routes"; };
+    order = [{ protocol.bgp = "edge"; } { table.ipv4 = "edge_routes"; }];
   }
   {
     settings = { anonymous.template.bgp = [{ }]; protocol.bgp.campus.from = "bgp1"; };
@@ -394,6 +394,7 @@ assert lib.all invalid [
 {
   inherit named dependencies inherited queries;
   syntax = derivation.text;
+  restricted = lib.versions.major schema.host.version == "3";
   input = derivation.document;
   prelude = evaluate root [
     { settings = base; }

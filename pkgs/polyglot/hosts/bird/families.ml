@@ -223,26 +223,83 @@ let channels source build allowed =
   List.filter_map lookup (alternatives build "bgp_afi" ~symbol)
 ;;
 
-let table_reference source build =
+let table_symbols source build (evidence : Evidence.t) =
+  let path = "nest/rt-table.c" in
+  let code = Source.read source path in
+  let check = Evidence.excerpt source path in
   let ref_rule = Build.find build "rtable" "CF_SYM_KNOWN" in
-  let masters =
-    let check = Evidence.excerpt source "nest/rt-table.c" in
+  let masters, except, check_name =
     match ref_rule.action with
     | Some "cf_assert_symbol($1, SYM_TABLE); $$ = $1->table;" ->
-      check
-        {|rt_new_table(cf_get_symbol(c, "master4"), NET_IP4);
+      ( check
+          {|rt_new_table(cf_get_symbol(c, "master4"), NET_IP4);
 rt_new_table(cf_get_symbol(c, "master6"), NET_IP6);|}
+      , None
+      , check
+          {|if ((s->class == SYM_TABLE) &&
+      (s->table == new_config->def_tables[addr_type]) &&
+      ((addr_type == NET_IP4) || (addr_type == NET_IP6)))
+    return s->table;|}
+      )
     | Some
         {|cf_assert_symbol($1, SYM_TABLE);
   if (!$1->table) rt_new_default_table($1);
   $$ = $1->table;|}
       ->
-      check
-        {|c->def_tables[NET_IP4] = cf_implicit_symbol(c, "master4", SYM_TABLE, table, NULL);
+      ( check
+          {|c->def_tables[NET_IP4] = cf_implicit_symbol(c, "master4", SYM_TABLE, table, NULL);
 c->def_tables[NET_IP6] = cf_implicit_symbol(c, "master6", SYM_TABLE, table, NULL);|}
+      , Some "KEYWORD"
+      , check
+          {|rt_new_table(struct symbol *s, uint addr_type)
+{
+  if (s->table)
+    cf_error("Duplicate configuration of table %s", s->name);|}
+      )
     | _ -> Source.fail "unreviewed table lookup in %s" (Grammar.describe ref_rule)
   in
-  [ ref_rule.origin; masters ]
+  (* the auxiliary table shares the global symbol length limit *)
+  let auxiliary =
+    if Re.execp (Re.compile (Re.str "roa_aux_table")) (Polyglot_c.active code)
+    then
+      [ check
+          {|uint sza = strlen(c->name), szb = strlen("!aux");
+  char *auxname = alloca(sza + szb + 2);
+  memcpy(auxname, c->name, sza);
+  memcpy(auxname + sza, "!aux", szb);
+  auxname[sza+szb] = 0;
+
+  struct symbol *saux = cf_get_symbol(new_config, auxname);|}
+      ; check
+          {|if (rc->roa_aux_table)
+    {
+      rc->trie_used = 0;|}
+      ]
+    else []
+  in
+  let name tokens =
+    let common = [ check_name; Build.plain build "symbol" "KEYWORD" ] in
+    match tokens, auxiliary with
+    | [ (("ROA4" | "ROA6") as family) ], _ :: _ ->
+      let bit = network [ family ] in
+      let version = String.sub family 3 1 in
+      let setup =
+        check
+          (Printf.sprintf
+             "case %s:\n\
+              c->roa_aux_table = rt_new_aux_table(c, NET_IP%s);\n\
+              c->roa_aux_table->trie_used = 1;"
+             bit
+             version)
+      in
+      ( Schema.identifier
+          ?except
+          ~max_length:(evidence.max_length - String.length "!aux")
+          ()
+      , (setup :: auxiliary) @ common )
+    | _ -> Schema.identifier ?except (), common
+  in
+  name, auxiliary, [ ref_rule.origin; masters ]
 ;;
 
 let channel_table build =

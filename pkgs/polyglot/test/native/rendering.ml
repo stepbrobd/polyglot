@@ -15,7 +15,7 @@ let schema =
     form
       ~cardinality:Many
       "member"
-      [ "label", Identifier; "fields", Block "fields" ]
+      [ "label", Schema.identifier (); "fields", Block "fields" ]
       [ Literal "member "
       ; Argument "label"
       ; Literal " {"
@@ -87,7 +87,10 @@ let schema =
         [ variants
         ; { id = "policy"
           ; forms =
-              [ form "filter" [ "ref", Identifier ] [ Literal "filter "; Argument "ref" ]
+              [ form
+                  "filter"
+                  [ "ref", Schema.identifier () ]
+                  [ Literal "filter "; Argument "ref" ]
               ]
           }
         ; { id = "root"; forms = [ member ] }

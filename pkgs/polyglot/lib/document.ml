@@ -44,8 +44,10 @@ let token at expected valid value =
   s
 ;;
 
-let identifier schema at =
-  token at "an identifier" (fun s -> Option.is_some (Schema.spell schema s))
+let identifier ?max_length ?except schema at =
+  token at "an identifier" (fun s ->
+    Option.fold ~none:true ~some:(fun limit -> String.length s <= limit) max_length
+    && Option.is_some (Schema.spell ?except schema s))
 ;;
 
 let integer at ranges value =
@@ -106,7 +108,9 @@ let rec argument schema program at (kind : Schema.kind) value =
   | Braced ->
     Token ("{" ^ token at "text with balanced braces" Lexical.balanced value ^ "}")
   | Word -> Token (token at "an unquoted word" Schema.word value)
-  | Identifier | Symbol _ -> Identifier (identifier schema at value)
+  | Identifier { max_length; except } ->
+    Identifier (identifier ?max_length ?except schema at value)
+  | Symbol _ -> Identifier (identifier schema at value)
   | Parameters -> Parameters (Lazy.force program)
   | Locals -> Locals (Lazy.force program)
   | Commands _ -> Commands (Lazy.force program)

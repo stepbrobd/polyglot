@@ -123,7 +123,8 @@ let test_candidate () =
   kind "token alternatives" (alternative Word [ "different" ]);
   kind "reversed" (Integer [ 3L, 1L ]);
   kind "overlapping" (Integer [ 1L, 5L; 5L, 7L ]);
-  kind "missing identifier syntax" Identifier;
+  kind "invalid identifier limit" (Schema.identifier ~max_length:0 ());
+  kind "missing identifier syntax" (Schema.identifier ());
   let symbol targets = Symbol targets in
   kind "no symbol targets" (symbol []);
   kind "missing declaration" (optional (symbol [ "config.limits" ]));

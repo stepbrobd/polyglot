@@ -294,7 +294,7 @@ let policies build (evidence : Evidence.t) manual =
   { id = "policy"; forms = [ filter; inline; where ] }, import :: export :: subnet
 ;;
 
-let tables build evidence read manual grammar =
+let tables build evidence read manual grammar auxiliary =
   let statements, extra = Language.statements grammar "table_opts" in
   let common = fields build evidence ~read ~manual ~known:[] ~flow:false "table_opt" in
   let more = Scalars.field build evidence read in
@@ -315,6 +315,19 @@ let tables build evidence read manual grammar =
   let options =
     common @ List.filter_map pair (Build.branches build "table_opt") @ [ statements ]
   in
+  let review (f : form) =
+    if f.name <> "trie" || auxiliary = []
+    then f
+    else
+      { f with
+        origins = f.origins @ auxiliary
+      ; review =
+          Some
+            "For ROA tables BIRD ignores this switch. It always indexes the auxiliary \
+             table and leaves the base table without a trie."
+      }
+  in
+  let options = List.map review options in
   let plain = List.filter (fun (f : form) -> f.name <> "trie") options in
   [ { id = "table"; forms = plain }; { id = "table.prefix"; forms = options } ], extra
 ;;
