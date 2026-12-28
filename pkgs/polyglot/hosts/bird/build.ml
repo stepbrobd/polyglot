@@ -16,7 +16,9 @@ let join (report : Report.t) rules =
   if report.start <> "config" || report.filename <> grammar_path
   then Source.fail "expected a BIRD report for %s starting at config" grammar_path;
   let keep (p : Report.production) =
-    p.lhs <> "config" || p.rhs = [ "conf_entries"; "END" ]
+    match p.lhs, p.rhs with
+    | "config", "CLI_MARKER" :: _ -> false
+    | _ -> true
   in
   let rules = Grammar.join ~keep report rules in
   if

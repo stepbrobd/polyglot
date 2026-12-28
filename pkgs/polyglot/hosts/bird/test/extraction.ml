@@ -96,6 +96,17 @@ let configured () =
     "configuration only"
     [ true; false; true; true ]
     (List.map snd rules);
+  let extra =
+    fixture "config: conf_entries END | CLI_MARKER cli_cmd | NUM conf_entries END;"
+  in
+  let more = report (root @ [ "config", [ "NUM"; "conf_entries"; "END" ] ]) in
+  let roots = Build.join more (List.map fst extra.rules) in
+  Alcotest.(check (list bool))
+    "new entry point"
+    [ true; false; true ]
+    (List.map snd roots);
+  rejects [ "unexpected BIRD root"; "NUM" ] (fun () ->
+    Language.project { extra with rules = roots } (fun _ -> Schema.Fixed ""));
   rejects [ "Bison report"; "bgp_proto" ] (fun () -> Build.join (build "OSPF") grammar);
   let reordered =
     parse
