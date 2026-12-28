@@ -113,6 +113,7 @@ let
     "root.anonymous-template-bgp"
   ];
   closed = form: bgp form
+    || lib.hasPrefix "root.global-" form
     || lib.hasPrefix "root.table-" form
     || lib.hasPrefix "root.protocol-" form
     || lib.hasPrefix "root.template-" form

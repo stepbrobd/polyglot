@@ -338,11 +338,23 @@ let flags build (evidence : Evidence.t) manual scalars directives =
     directives
 ;;
 
+(* a leading assignment identifies one shared destination *)
+let write =
+  let assignment = Re.Perl.compile_pat {|^(\w+)->(\w+)=([^=;]+);(.*)$|} in
+  fun rule ->
+    Re.exec_opt assignment (Build.code rule)
+    |> Option.map (fun m ->
+      Re.Group.get m 1, Re.Group.get m 2, Re.Group.get m 3, Re.Group.get m 4)
+;;
+
 let field build (evidence : Evidence.t) operand =
   let keyword = Build.is_keyword build in
-  (* a leading assignment identifies one shared destination *)
-  let assignment = Re.Perl.compile_pat {|^(\w+)->(\w+)\s*=\s*[^=;]+;|} in
-  fun ?(labels = []) (rule : Grammar.rule) origins tokens ->
+  fun ?(labels = [])
+    ?(silent = [])
+    ?(terminated = false)
+    (rule : Grammar.rule)
+    origins
+    tokens ->
     let arg rest token =
       let last = List.length rule.rhs - if rule.rhs = tokens then 0 else 1 in
       let slot = last - List.length rest in
@@ -352,11 +364,9 @@ let field build (evidence : Evidence.t) operand =
       | [] when names <> [] ->
         let name = String.concat "-" (List.rev names) in
         let assigns =
-          Option.bind rule.Grammar.action (fun code ->
-            Re.exec_opt assignment (String.trim (Polyglot_c.active code)))
-          |> Option.map (fun m -> Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
+          Option.map (fun (base, field, _, _) -> base ^ "_" ^ field) (write rule)
         in
-        let emit = List.rev (Literal ";" :: emit) in
+        let emit = List.rev (if terminated then emit else Literal ";" :: emit) in
         let review = Limits.description (rule.lhs, name) in
         Some
           (form
@@ -367,6 +377,7 @@ let field build (evidence : Evidence.t) operand =
              (List.rev args)
              emit)
       | [] -> None
+      | token :: rest when List.mem token silent -> parts names args emit sources rest
       | token :: rest ->
         let sep = if emit = [] || token = "','" then emit else Literal " " :: emit in
         if keyword token

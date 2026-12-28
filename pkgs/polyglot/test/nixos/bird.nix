@@ -9,6 +9,7 @@ let
   channel = eval [
     transit6
     upstream
+    (import ../../../../examples/bird/defaults.nix).services.bird
     {
       settings = {
         table.ipv6.selected_routes.sorted = true;
@@ -89,6 +90,10 @@ assert inherited.config.services.bird.config == lib.concatStringsSep "\n" [
 ];
 assert rejects (get [ transit6 upstream { settings.template.bgp.upstream.from = "transit6"; } ]);
 assert lib.hasInfix "next hop self on;" channel.config.services.bird.config;
+assert lib.hasInfix "graceful restart wait RESTART_WAIT;" channel.config.services.bird.config;
+assert channel.config.services.bird.resolved.membership.value == [ "transit6" ];
+assert documents channel "log" "root.global-log" "sysdep/unix/config.Y:";
+assert documents channel "debug.protocols" "root.global-debug-protocols" "nest/config.Y:";
 assert documents channel "table.ipv6.<name>.sorted" "table.prefix.sorted" "nest/config.Y:";
 assert documents channel "protocol.bgp.<name>.ipv6.next-hop-self" "bgp.channel.next-hop-self" "proto/bgp/config.Y:";
 assert documents inherited "template.bgp.<name>.hold-time" "bgp.hold-time" "proto/bgp/config.Y:";

@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <fcntl.h>
+#include <sys/un.h>
 #include <unistd.h>
 #include "test/birdtest.h"
 #include "test/bt-utils.h"
@@ -7,6 +8,8 @@
 #include "filter/filter.h"
 #include "proto/bgp/bgp.h"
 #include "sysdep/unix/unix.h"
+
+_Static_assert(sizeof(((struct sockaddr_un *)0)->sun_path) == 108, "unexpected CLI path limit");
 
 static int read_config(byte *buf, uint max, int fd)
 {
@@ -133,6 +136,11 @@ int main(int argc, char **argv)
   }
 
   if (argc == 4) {
+    if (!strcmp(argv[3], "--defaults")) {
+      printf("%s %u %d\n", cfg->hostname ? cfg->hostname : "-", (uint) cfg->gr_wait,
+             sym->proto->debug != 0);
+      return 0;
+    }
     struct bgp_channel_config *ch = (struct bgp_channel_config *) proto_cf_find_channel(sym->proto, NET_IP4);
     if (!ch)
       return 1;

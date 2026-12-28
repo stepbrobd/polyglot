@@ -89,7 +89,13 @@ let restrict ?complete source slot action =
   let unknown acc =
     match complete with
     | None -> acc
-    | Some rule -> Source.fail "unrecognized channel bound in %s" (Grammar.describe rule)
+    | Some rule ->
+      let context =
+        if String.starts_with ~prefix:"new_config->" (Build.code rule)
+        then "global"
+        else "channel"
+      in
+      Source.fail "unrecognized %s bound in %s" context (Grammar.describe rule)
   in
   let test ((lo, hi, origins) as acc) statement =
     if statement = ""
@@ -131,6 +137,29 @@ let storage source (rule : Grammar.rule) family declaration =
          (String.uppercase_ascii family)
          config)
   ]
+;;
+
+(* only unqualified integer fields, including comma-separated declarations *)
+let capacity source ~path ~structure field =
+  let declaration = Re.Perl.compile_pat {|^(int|uint|u8|u16|u32) (\w+(?:, *\w+)*);$|} in
+  let select line =
+    if String.starts_with ~prefix:"#" line
+    then Source.fail "conditional integer declaration in %s struct %s" path structure;
+    Option.bind (Re.exec_opt declaration line) (fun m ->
+      let names = String.split_on_char ',' (Re.Group.get m 2) |> List.map String.trim in
+      if List.mem field names then Some (Re.Group.get m 1) else None)
+  in
+  let kind, at =
+    Polyglot_c.select_member ~path (Source.read source path) structure field select
+  in
+  let unsigned n typedef = n, [ at; Evidence.excerpt source "sysdep/config.h" typedef ] in
+  match kind with
+  | "int" -> 2147483647L, [ at ]
+  | "uint" -> unsigned 4294967295L "typedef unsigned int uint;"
+  | "u8" -> unsigned 255L "typedef uint8_t u8;"
+  | "u16" -> unsigned 65535L "typedef uint16_t u16;"
+  | "u32" -> unsigned 4294967295L "typedef uint32_t u32;"
+  | _ -> Source.fail "unknown BIRD integer storage %s" kind
 ;;
 
 let integer source (rule : Grammar.rule) slot =
@@ -230,6 +259,10 @@ let integer source (rule : Grammar.rule) slot =
 ;;
 
 let description = function
+  | "cli", "cli" ->
+    Some
+      "Use a dedicated socket path. BIRD removes the previous path before opening the \
+       listener. Linux allows 107 bytes plus the terminator."
   | "bmp_proto", "tx-buffer-limit" ->
     Some
       "MiB. Limit the page count to 32 bits for all supported page sizes, including 1 \
@@ -269,6 +302,32 @@ let text source build (evidence : Evidence.t) (rule : Grammar.rule) =
       ]
   in
   match rule.lhs, rule.rhs with
+  | "cli", [ "CLI"; "text"; "cli_opts" ] ->
+    check
+      [ "this_cli_config->name=$2;cli_config_add_tail(&new_config->cli,this_cli_config);this_cli_config=NULL;"
+      ];
+    let path = "sysdep/unix/main.c" in
+    let call =
+      Evidence.uncomment path (Source.read source path)
+      |> Build.lines
+      |> List.filter_mapi (fun n line ->
+        match Build.compact line with
+        | "if(sk_open_unix(s,cf->name)<0)"
+        | "if(sk_open_unix(s,&main_birdloop,cf->name)<0)" ->
+          Some (Schema.origin path (n + 1))
+        | _ -> None)
+      |> Build.unique "CLI listener"
+    in
+    make
+      ~min_length:1
+      107
+      [ call
+      ; Evidence.excerpt source path "unlink(cf->name);"
+      ; Evidence.excerpt
+          source
+          "sysdep/unix/io.c"
+          "ASSERT_DIE(strlen(name) < sizeof(sa.sun_path));"
+      ]
   | "bgp_proto", [ "bgp_proto"; "DYNAMIC"; "NAME"; "text"; "';'" ] ->
     make ~forbid:"%" (evidence.max_length - 16) evidence.bounds
   | ( "bmp_proto"

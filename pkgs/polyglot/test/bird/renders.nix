@@ -167,7 +167,10 @@ let
   boolean = { name = "true"; type.BOOL = [ ]; };
   literal = { constant = [{ TRUE = [ ]; }]; };
   readTrue.command."RETURN term ';'" = [ literal ];
-  queries = import ./queries.nix { inherit lib root query copyAs upstream transit6 base session; };
+  globals = import ./globals.nix { inherit base lib query rejects root schema session; };
+  queries = (import ./queries.nix { inherit lib root query copyAs upstream transit6 base session; }) // {
+    inherit (globals) global;
+  };
   changes = [
     { hold-time = 31; }
     { hold-time = 32; }
@@ -447,7 +450,7 @@ assert lib.all invalid [
     { settings.include = [ "peers.conf" ]; }
     { settings.include = lib.mkBefore [ "templates.conf" ]; }
   ];
-  documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // {
+  documents = (import ./protocols.nix { inherit lib root schema plan inspect rejects; }) // globals // {
     inherit splice placed;
     conditional = { inherit (conditional) text document resolved; };
     limit = inspect [ ({ config, ... }: (limit { config.services.bird = config; }).services.bird) ];

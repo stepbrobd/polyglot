@@ -211,6 +211,12 @@ withoutQuery parent '(.scopes.root[] | select(.name == "anonymous-template-bgp")
 withoutQuery constant '(.scopes.root[] | select(.name == "define")).emit[4] = " + 1;"'
 withoutQuery term '(.scopes.root[] | select(.name == "syntax-define")).emit[4] = " + 1;"'
 withoutQuery command '.scopes.instruction[0].emit += [" reject;"]'
+withoutQuery global '(.scopes.root[] | select(.name == "global-log")).emit[0] = "protocol"'
+withoutQuery envelope '(.scopes.root[] | select(.name == "global-log")).args[0].start = "conf"'
+withoutQuery hidden '(.scopes.root[] | select(.name == "global-log")) |=
+  (.name = "global-protocol-bgp-from" |
+   .args = [{name:"parent",kind:"syntax",start:"symbol_known"}, {name:"options",kind:"syntax",start:"bgp_channel_opt_list"}] |
+   .emit = ["protocol"," ","bgp"," ","from"," ",{arg:"parent"}," ",{arg:"options"}])'
 invalidPlan '(.scopes.bgp[] | select(.name == "neighbor")).cardinality = "many"' \
   'expected a single BIRD setting at bgp.neighbor'
 expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema invalid.json --values empty.json
@@ -298,7 +304,16 @@ rejectAction() {
 }
 if [[ $profile == bird3 ]]; then
   rejectAction nest/config.Y 'this_table->cork_threshold.low = $3;' 'unexpected channel action' 'this_table->cork_threshold.low = $4;'
+  rejectAction filter/config.Y 'new_config->filter_vstk = $3;' 'unexpected global action for conf' 'new_config->filter_vstk = $4;'
+  rejectAction sysdep/unix/config.Y 'if ($2 < 1) cf_error("Number of threads' \
+    'unexpected global action for conf' 'if (!$2) cf_error("Number of threads'
 fi
+rejectAction nest/config.Y 'new_config->cli_debug = $3;' 'unrecognized global bound' 'new_config->cli_debug = $3; changed();'
+rejectReplacement conf/conf.h 'int cli_debug;' $'#if 0\nint cli_debug;\n#else\nunsigned char cli_debug;\n#endif' \
+  'conditional integer declaration'
+substituteInPlace conf/conf.h --replace-fail 'int cli_debug;' 'u8 cli_debug;'
+polyglot inspect --host "$profile" --source . | jq -e '.trace["root.global-debug-commands"].args[0].ranges == [[0,255]]'
+substituteInPlace conf/conf.h --replace-fail 'u8 cli_debug;' 'int cli_debug;'
 rejectAction proto/bmp/config.Y 'BMP_CFG->sys_name = $4;' 'unknown text assignment'
 rejectAction nest/config.Y 'this_proto->vrf = if_get_by_name($2);' 'unknown text assignment'
 rejectAction proto/bgp/config.Y 'BGP_CC->afi = $1;' 'unknown channel lookup'

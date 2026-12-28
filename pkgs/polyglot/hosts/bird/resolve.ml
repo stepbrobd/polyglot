@@ -31,6 +31,10 @@ let supported schema =
            ~scope:"bgp")
     in
     scope.id = "root"
+    && Option.fold
+         ~none:false
+         ~some:(fun grammar -> Globals.compatible grammar scope.forms)
+         data.grammar
     && List.for_all
          (fun kind -> header true kind && header false kind)
          [ "template"; "protocol" ]
@@ -455,6 +459,7 @@ let resolve declarations =
         | "anonymous-protocol-device" )
       , _ ) -> None
     | kind, _ when String.starts_with ~prefix:"table-" kind -> None
+    | kind, _ when String.starts_with ~prefix:Globals.prefix kind -> None
     | kind, Some _
       when (String.starts_with ~prefix:"protocol-" kind
             || String.starts_with ~prefix:"template-" kind)

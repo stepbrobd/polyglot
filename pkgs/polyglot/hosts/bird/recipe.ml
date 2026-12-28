@@ -349,6 +349,9 @@ let project source build docs (evidence : Evidence.t) grammar =
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
   let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
+  let globals =
+    Globals.derive source build evidence ~read ~manual:docs ~root ~integer ~grammar
+  in
   let tables_body, table_rules =
     Channels.tables source build evidence read docs grammar auxiliary
   in
@@ -427,7 +430,9 @@ let project source build docs (evidence : Evidence.t) grammar =
   , program
   , [ { id = "root"
       ; forms =
-          [ include_file; router; define; constant; declarations; splice ]
+          [ include_file; router; define; constant ]
+          @ globals
+          @ [ declarations; splice ]
           @ tables
           @ devices
           @ [ fn; function_syntax; filter; filter_syntax ]

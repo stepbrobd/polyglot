@@ -78,6 +78,8 @@ let read ?major dir =
         ; "lib/ip.c"
         ; "lib/net.h"
         ; "sysdep/cf/linux.h"
+        ; "sysdep/unix/io.c"
+        ; "sysdep/unix/main.c"
         ; "nest/iface.c"
         ; "nest/iface.h"
         ; "nest/proto.c"

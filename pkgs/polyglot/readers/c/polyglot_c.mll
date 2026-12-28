@@ -82,20 +82,19 @@ let active ?(keep_literals = false) ?(path = "") text =
   mask keep_literals buffer input;
   Bytes.to_string buffer
 
-(* a simple declaration belongs to one named struct, never to its neighbor *)
-let member ~path text =
-  let normalize s =
+let normalize s =
     String.map (function '\t' -> ' ' | c -> c) s
     |> String.split_on_char ' ' |> List.filter (( <> ) "") |> String.concat " "
-  in
+
+(* a simple declaration belongs to one named struct, never to its neighbor *)
+let select_member ~path text =
   let lines = active ~path text |> String.split_on_char '\n' |> List.map normalize in
   let unique label = function
     | [ index ] -> index
     | [] -> Polyglot.Source.fail "missing declaration in %s %s" path label
     | _ -> Polyglot.Source.fail "ambiguous declaration in %s %s" path label
   in
-  fun structure declaration ->
-    let declaration = normalize declaration in
+  fun structure label select ->
     let name = "struct " ^ structure in
     let start =
       List.filter_mapi
@@ -107,11 +106,22 @@ let member ~path text =
     let rec fields line depth found = function
       | [] -> Polyglot.Source.fail "unterminated %s in %s" name path
       | s :: tail ->
-        let found = if depth = 1 && s = declaration then line :: found else found in
+        let found =
+          if depth <> 1 then found
+          else match select s with
+            | None -> found
+            | Some value -> (value, line) :: found
+        in
         let level = String.fold_left step depth s in
-        if depth > 0 && level = 0 then unique (name ^ " " ^ declaration) found
+        if depth > 0 && level = 0 then unique (name ^ " " ^ label) found
         else fields (line + 1) level found tail
     in
-    let last = fields (start + 1) 0 [] (List.drop start lines) in
-    Polyglot.Schema.origin path (start + 1) ~last
+    let value, last = fields (start + 1) 0 [] (List.drop start lines) in
+    value, Polyglot.Schema.origin path (start + 1) ~last
+
+let member ~path text =
+  let select = select_member ~path text in
+  fun structure declaration ->
+    let declaration = normalize declaration in
+    snd (select structure declaration (fun s -> if s = declaration then Some () else None))
 }

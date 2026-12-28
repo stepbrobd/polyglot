@@ -503,6 +503,11 @@ let () =
     Yojson.Safe.Util.(
       renders |> member "documents" |> member name |> member "text" |> to_string)
   in
+  let global = rendered "global" in
+  native global;
+  observe ~args:[ "--defaults" ] "monitored" "edge-paris 90 1" global;
+  observe ~args:[ "--defaults" ] "normal" "edge-paris 90 0" global;
+  native (rendered "additional");
   let limit = rendered "limit" in
   native limit;
   observe
@@ -692,24 +697,22 @@ let () =
   in
   let writes name updates state =
     let body, text = List.split updates in
-    let fields = [ local; neighbor; channel ~import:"all" "ipv4" ] @ body in
+    let fields = body @ [ local; neighbor; channel ~import:"all" "ipv4" ] in
     let input =
       doc "root" [ router; device "links"; bgp ~name:"transit4" "protocol" fields ]
     in
     let expected =
       lines
-        ([ header
-         ; links
-         ; "protocol bgp transit4 {"
-         ; "local as 64512;"
-         ; remote
-         ; "ipv4 {"
-         ; "import all;"
-         ; "export none;"
-         ; "};"
-         ]
+        ([ header; links; "protocol bgp transit4 {" ]
          @ text
-         @ [ "}" ])
+         @ [ "local as 64512;"
+           ; remote
+           ; "ipv4 {"
+           ; "import all;"
+           ; "export none;"
+           ; "};"
+           ; "}"
+           ])
     in
     check name input expected;
     observe "transit4" ("- 64512 192.0.2.11 64513 " ^ state ^ " all/none -") expected

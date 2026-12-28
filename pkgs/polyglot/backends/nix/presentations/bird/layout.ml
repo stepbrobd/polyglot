@@ -3,6 +3,9 @@ open Schema
 
 let path scope (form : form) =
   match scope.id, String.split_on_char '-' form.name with
+  | "root", "global" :: (("debug" | "watchdog") as group) :: (_ :: _ as parts) ->
+    [ group; String.concat "-" parts ]
+  | "root", "global" :: (_ :: _ as parts) -> [ String.concat "-" parts ]
   | "root", (("protocol" | "template" | "anonymous" | "syntax") :: _ :: _ as parts) ->
     parts
   | "root", "table" :: (_ :: _ as family) -> [ "table"; String.concat "-" family ]
@@ -21,7 +24,7 @@ let notice = function
 
 let sequence scope (form : form) =
   match scope.id, form.cardinality, form.assigns with
-  | "bgp", Many, Some _ -> Some "updates"
+  | ("bgp" | "root"), Many, Some _ -> Some "updates"
   | _ -> None
 ;;
 
@@ -125,7 +128,10 @@ let check_scheduler schema =
                     key
                 | _ -> ())
               f.args;
-            if uses_constant f && not (List.mem scope.id blocks)
+            if
+              uses_constant f
+              && (not (List.mem scope.id blocks))
+              && not (scope.id = "root" && String.starts_with ~prefix:"global-" f.name)
             then Source.fail "unsupported BIRD integer reference in %s" (form_id scope f))
          scope.forms)
     (data schema).scopes;

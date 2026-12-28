@@ -74,8 +74,10 @@
       "sysdep/linux/netlink.Y": "58219cb7b3f3f7acb0f3f8330fd3cbb77cba339b84754901e174aac2d654af3b",
       "sysdep/unix/alloc.c": "67e6b8bb1c35f58000cd401e6212cc184efae4e22cd1facaea513a0da507f5d2",
       "sysdep/unix/config.Y": "03c4a5fa148d8c3fb5cbe4f0b65011b5bc92d6c46ec9ab984bbe79a8259c1919",
+      "sysdep/unix/io.c": "2f229d848c8130f60f00830780e3b25689c5fbc144f0ad15c825cdfa000ea9db",
       "sysdep/unix/krt.Y": "c0b7757f18bb58c565bfef7e0e5f39ddde6c66c17e8979132cadd47ae34d6e7d",
-      "sysdep/unix/krt.c": "206675af4f0a156dd0085a06704f43fa519bb51b7d96062aceff09ac15d3ef59"
+      "sysdep/unix/krt.c": "206675af4f0a156dd0085a06704f43fa519bb51b7d96062aceff09ac15d3ef59",
+      "sysdep/unix/main.c": "7fb0e5baf9e3f1dcebff480336f62135cbad85213bb904cc1af526a5870d9788"
     }
   },
   "root": "root",
@@ -11834,6 +11836,775 @@
           "origin": { "path": "doc/bird.sgml", "line": 761, "last": 762 }
         },
         "review": "BIRD evaluates this term. Use define for a checked integer reference."
+      },
+      {
+        "name": "global-filter-stacks",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "values",
+            "kind": "integer_expr",
+            "ranges": [ [ 16, 65535 ] ]
+          },
+          {
+            "name": "execution",
+            "kind": "integer_expr",
+            "ranges": [ [ 16, 65535 ] ]
+          }
+        ],
+        "emit": [
+          "filter",
+          " ",
+          "stacks",
+          " ",
+          { "arg": "values" },
+          " ",
+          { "arg": "execution" },
+          ";"
+        ],
+        "origins": [
+          {
+            "path": "filter/config.Y",
+            "line": 414,
+            "last": 420,
+            "column": 7
+          },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 362 },
+          { "path": "obj/conf/keywords.h", "line": 382 },
+          { "path": "conf/conf.h", "line": 21, "last": 44 },
+          { "path": "sysdep/config.h", "line": 39 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ]
+      },
+      {
+        "name": "global-eval",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "syntax", "start": "term" } ],
+        "emit": [ "eval", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "filter/config.Y", "line": 442, "column": 4 },
+          { "path": "filter/config.Y", "line": 440, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 366 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Evaluates given filter expression. It is used by the developers for testing of filters.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-eval",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 832, "last": 833 }
+        }
+      },
+      {
+        "name": "global-router-id-from",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "syntax", "start": "iface_patt" }
+        ],
+        "emit": [
+          "router", " ", "id", " ", "from", " ", { "arg": "value" }, ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 210, "column": 4 },
+          { "path": "nest/config.Y", "line": 206, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 384 },
+          { "path": "obj/conf/keywords.h", "line": 386 },
+          { "path": "obj/conf/keywords.h", "line": 178 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_router_id_from",
+        "docs": {
+          "text": "Set BIRD's router ID based on an IPv4 address of an interface specified by an interface pattern. See interface section for detailed description of interface patterns with extended clauses.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-router-id-from",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 777, "last": 781 }
+        }
+      },
+      {
+        "name": "global-hostname",
+        "cardinality": "many",
+        "args": [
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+        ],
+        "emit": [ "hostname", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 215, "column": 20 },
+          { "path": "nest/config.Y", "line": 213, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 388 },
+          { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
+          { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
+          { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_hostname",
+        "docs": {
+          "text": "Set hostname. Default: node name as returned by `uname -n'.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-hostname",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 783, "last": 784 }
+        }
+      },
+      {
+        "name": "global-graceful-restart-wait",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          "graceful",
+          " ",
+          "restart",
+          " ",
+          "wait",
+          " ",
+          { "arg": "value" },
+          ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 219, "column": 10 },
+          { "path": "nest/config.Y", "line": 217, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 560 },
+          { "path": "obj/conf/keywords.h", "line": 456 },
+          { "path": "obj/conf/keywords.h", "line": 562 },
+          { "path": "conf/conf.h", "line": 21, "last": 49 },
+          { "path": "sysdep/config.h", "line": 41 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_gr_wait",
+        "docs": {
+          "text": "During graceful restart recovery, BIRD waits for convergence of routing protocols. This option allows to specify a timeout for the recovery to prevent waiting indefinitely if some protocols cannot converge. Default: 240 seconds.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-graceful-restart",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 786, "last": 790 }
+        }
+      },
+      {
+        "name": "global-debug-protocols",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "syntax",
+            "alternatives": [ "all", "off" ],
+            "start": "debug_mask"
+          }
+        ],
+        "emit": [ "debug", " ", "protocols", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 453, "column": 4 },
+          { "path": "nest/config.Y", "line": 450, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "obj/conf/keywords.h", "line": 478 },
+          { "path": "nest/config.Y", "line": 585, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "nest/config.Y", "line": 586, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_proto_default_debug",
+        "docs": {
+          "text": "Set global defaults of protocol debugging options. See debug in the following section. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-debug-protocols",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 690, "last": 693 }
+        }
+      },
+      {
+        "name": "global-debug-channels",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "syntax",
+            "alternatives": [ "all", "off" ],
+            "start": "debug_mask"
+          }
+        ],
+        "emit": [ "debug", " ", "channels", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 454, "column": 4 },
+          { "path": "nest/config.Y", "line": 450, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "obj/conf/keywords.h", "line": 480 },
+          { "path": "nest/config.Y", "line": 585, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "nest/config.Y", "line": 586, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_channel_default_debug",
+        "docs": {
+          "text": "Set global defaults of channel debugging options. See debug in the channel section. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-debug-channels",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 695, "last": 698 }
+        }
+      },
+      {
+        "name": "global-debug-tables",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "syntax",
+            "alternatives": [ "all", "off" ],
+            "start": "debug_mask"
+          }
+        ],
+        "emit": [ "debug", " ", "tables", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 455, "column": 4 },
+          { "path": "nest/config.Y", "line": 450, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "obj/conf/keywords.h", "line": 420 },
+          { "path": "nest/config.Y", "line": 585, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "nest/config.Y", "line": 586, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_table_default_debug",
+        "docs": {
+          "text": "Set global defaults of table debugging options. See debug in the table section. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-debug-tables",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 700, "last": 703 }
+        }
+      },
+      {
+        "name": "global-debug-commands",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 0, 2147483647 ] ]
+          }
+        ],
+        "emit": [ "debug", " ", "commands", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 456, "column": 4 },
+          { "path": "nest/config.Y", "line": 450, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "obj/conf/keywords.h", "line": 514 },
+          { "path": "conf/conf.h", "line": 21, "last": 51 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_cli_debug",
+        "docs": {
+          "text": "Control logging of client connections (0 for no logging, 1 for logging of connects and disconnects, 2 and higher for logging of all client commands). Default: 0.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-debug-commands",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 705, "last": 708 }
+        }
+      },
+      {
+        "name": "global-debug-show-route",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "syntax",
+            "alternatives": [ "all", "off" ],
+            "start": "debug_mask"
+          }
+        ],
+        "emit": [
+          "debug", " ", "show", " ", "route", " ", { "arg": "value" }, ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 457, "column": 4 },
+          { "path": "nest/config.Y", "line": 450, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "obj/conf/keywords.h", "line": 748 },
+          { "path": "obj/conf/keywords.h", "line": 554 },
+          { "path": "nest/config.Y", "line": 585, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "nest/config.Y", "line": 586, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_show_route_debug"
+      },
+      {
+        "name": "global-timeformat",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "target",
+            "kind": "enum",
+            "tokens": [ "base", "log", "protocol", "route" ]
+          },
+          { "name": "format", "kind": "syntax", "start": "timeformat_spec" }
+        ],
+        "emit": [
+          "timeformat",
+          " ",
+          { "arg": "target" },
+          " ",
+          { "arg": "format" },
+          ";"
+        ],
+        "origins": [
+          { "path": "nest/config.Y", "line": 465, "column": 4 },
+          { "path": "nest/config.Y", "line": 462, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 546 },
+          { "path": "nest/config.Y", "line": 469, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 554 },
+          { "path": "nest/config.Y", "line": 470, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 390 },
+          { "path": "nest/config.Y", "line": 471, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 556 },
+          { "path": "nest/config.Y", "line": 472, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 558 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "This option allows to specify a format of date/time used by BIRD. The first argument specifies for which purpose such format is used. route is a format used in 'show route' command output, protocol is used in 'show protocols' command output, base is used for other commands and log is used in a log file.\n\n\"format1\" is a format string using strftime(3) notation (see man strftime for details). It is extended to support sub-second time part with variable precision (up to microseconds) using \"%f\" conversion code (e.g., \"%T.%3f\" is hh:mm:ss.sss time). limit and \"format2\" allow to specify the second format string for times in past deeper than limit seconds.\n\nThere are several shorthands: iso long is a ISO 8601 date/time format (YYYY-MM-DD hh:mm:ss) that can be also specified using \"%F %T\". Similarly, iso long ms and iso long us are ISO 8601 date/time formats with millisecond or microsecond precision. iso short is a variant of ISO 8601 that uses just the time format (hh:mm:ss) for near times (up to 20 hours in the past) and the date format (YYYY-MM-DD) for far times. This is a shorthand for \"%T\" 72000 \"%F\". And there are also iso short ms and iso short us high-precision variants of that.\n\nBy default, BIRD uses the iso short ms format for route and protocol times, and the iso long ms format for base and log times.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-timeformat",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 792, "last": 818 }
+        }
+      },
+      {
+        "name": "global-log",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "destination",
+            "kind": "syntax",
+            "alternatives": [ "stderr", "syslog" ],
+            "start": "log_file"
+          },
+          {
+            "name": "mask",
+            "kind": "syntax",
+            "alternatives": [ "all" ],
+            "start": "log_mask"
+          }
+        ],
+        "emit": [
+          "log", " ", { "arg": "destination" }, " ", { "arg": "mask" }, ";"
+        ],
+        "origins": [
+          {
+            "path": "sysdep/unix/config.Y",
+            "line": 38,
+            "last": 41,
+            "column": 13
+          },
+          { "path": "sysdep/unix/config.Y", "line": 34, "column": 7 },
+          { "path": "sysdep/unix/config.Y", "line": 36, "column": 12 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 558 },
+          { "path": "sysdep/unix/config.Y", "line": 77, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1380 },
+          { "path": "sysdep/unix/config.Y", "line": 46, "column": 4 },
+          { "path": "sysdep/unix/config.Y", "line": 78, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1392 },
+          { "path": "sysdep/unix/config.Y", "line": 97, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Set logging of messages having the given class (either all or { error|trace [, ...] } etc.) into selected destination - a file specified as a filename string (with optional log rotation information), syslog (with optional name argument), the stderr output, or as a UDP message (in RFC 3164 syslog format).\n\nClasses are: info, warning, error and fatal for messages about local problems, debug for debugging messages, trace when you want to know what happens in the network, remote for messages about misbehavior of remote machines, auth about authentication failures, bug for internal BIRD bugs.\n\nLogging directly to file supports basic log rotation -- there is an optional log file limit and a backup filename, when log file reaches the limit, the current log file is renamed to the backup filename and a new log file is created. It's also possible to log to a single file behaving as a ring buffer with a fixed size.\n\nYou may specify more than one log line to establish logging to multiple destinations. Default: log everything to the system log, or to the debug output if debugging is enabled by -d/-D command-line option.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-log",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 664, "last": 688 }
+        }
+      },
+      {
+        "name": "global-mrtdump-protocols",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "syntax",
+            "alternatives": [ "all", "off" ],
+            "start": "mrtdump_mask"
+          }
+        ],
+        "emit": [ "mrtdump", " ", "protocols", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "sysdep/unix/config.Y", "line": 122, "column": 4 },
+          { "path": "sysdep/unix/config.Y", "line": 119, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 534 },
+          { "path": "obj/conf/keywords.h", "line": 478 },
+          { "path": "nest/config.Y", "line": 607, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "nest/config.Y", "line": 608, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_proto_default_mrtdump",
+        "docs": {
+          "text": "Set global defaults of MRTdump options. See mrtdump in the following section. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-mrtdump-protocols",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 732, "last": 734 }
+        }
+      },
+      {
+        "name": "global-mrtdump",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "quoted", "length": { "max": 4095 } }
+        ],
+        "emit": [ "mrtdump", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          {
+            "path": "sysdep/unix/config.Y",
+            "line": 123,
+            "last": 130,
+            "column": 4
+          },
+          { "path": "sysdep/unix/config.Y", "line": 119, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 534 },
+          { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
+          { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
+          { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "Set MRTdump file name. This option must be specified to allow MRTdump feature. Default: no dump file.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-mrtdump",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 728, "last": 730 }
+        }
+      },
+      {
+        "name": "global-cli",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "socket",
+            "kind": "quoted",
+            "length": { "min": 1, "max": 107 }
+          },
+          { "name": "options", "kind": "syntax", "start": "cli_opts" }
+        ],
+        "emit": [
+          "cli", " ", { "arg": "socket" }, " ", { "arg": "options" }
+        ],
+        "origins": [
+          {
+            "path": "sysdep/unix/config.Y",
+            "line": 135,
+            "last": 139,
+            "column": 6
+          },
+          { "path": "sysdep/unix/config.Y", "line": 133, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1398 },
+          { "path": "conf/confbase.Y", "line": 559, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 95 },
+          { "path": "conf/cf-lex.l", "line": 97, "last": 102 },
+          { "path": "conf/cf-lex.l", "line": 355, "last": 369 },
+          { "path": "sysdep/unix/main.c", "line": 601 },
+          { "path": "sysdep/unix/main.c", "line": 599 },
+          { "path": "sysdep/unix/io.c", "line": 1942 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "It's also possible to configure additional remote control sockets in the configuration file by cli \"name\" { options }; and you can open how many sockets you wish. There are no checks whether the user configured the same socket multiple times and BIRD may behave weirdly if this happens. On shutdown, the additional sockets get removed immediately and only the main socket stays until the very end. If there are no options, the braces may be omitted.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#remote-control-configuration",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 1482, "last": 1487 }
+        },
+        "review": "Use a dedicated socket path. BIRD removes the previous path before opening the listener. Linux allows 107 bytes plus the terminator."
+      },
+      {
+        "name": "global-threads",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "integer_expr",
+            "ranges": [ [ 1, 2147483647 ] ]
+          }
+        ],
+        "emit": [ "threads", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          {
+            "path": "sysdep/unix/config.Y",
+            "line": 157,
+            "last": 167,
+            "column": 7
+          },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1422 },
+          { "path": "conf/conf.h", "line": 21, "last": 70 },
+          { "path": "conf/confbase.Y", "line": 255, "column": 4 },
+          { "path": "conf/cf-lex.l", "line": 307, "last": 316 },
+          { "path": "conf/confbase.Y", "line": 256, "column": 4 },
+          {
+            "path": "conf/confbase.Y",
+            "line": 241,
+            "last": 244,
+            "column": 4
+          },
+          { "path": "conf/confbase.Y", "line": 249, "column": 15 },
+          { "path": "conf/cf-lex.l", "line": 592, "last": 594 },
+          { "path": "conf/conf.h", "line": 218 },
+          { "path": "conf/cf-lex.l", "line": 323, "last": 336 },
+          { "path": "conf/cf-lex.l", "line": 270 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "docs": {
+          "text": "There is also a \"simple\" thread group setting. If you write threads number on top level, it is equivalent to setting the worker group thread count to that number, and the express group thread count to one. This setting is deprecated and may disappear in some future version.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#global-thread-setup",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 896, "last": 899 }
+        }
+      },
+      {
+        "name": "global-debug-latency",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "syntax",
+            "alternatives": [ "all", "off" ],
+            "start": "latency_debug_mask"
+          }
+        ],
+        "emit": [ "debug", " ", "latency", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "sysdep/unix/config.Y", "line": 232, "column": 4 },
+          { "path": "sysdep/unix/config.Y", "line": 229, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "obj/conf/keywords.h", "line": 1404 },
+          { "path": "sysdep/unix/config.Y", "line": 239, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 400 },
+          { "path": "sysdep/unix/config.Y", "line": 240, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 156 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_latency_debug",
+        "docs": {
+          "text": "Activate tracking of internal scheduler actions. This is a developer and technical support tool for cases when internal events are missed. You should keep this off unless you know what you are doing. Default: off.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-debug-latency",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 710, "last": 713 }
+        }
+      },
+      {
+        "name": "global-debug-latency-limit",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [
+          "debug", " ", "latency", " ", "limit", " ", { "arg": "value" }, ";"
+        ],
+        "origins": [
+          { "path": "sysdep/unix/config.Y", "line": 233, "column": 4 },
+          { "path": "sysdep/unix/config.Y", "line": 229, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 398 },
+          { "path": "obj/conf/keywords.h", "line": 1404 },
+          { "path": "obj/conf/keywords.h", "line": 448 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_latency_limit",
+        "docs": {
+          "text": "If debug latency is enabled, this option allows to specify a limit for elapsed time. Events exceeding the limit are logged. Default: 1 s.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-debug-latency-limit",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 715, "last": 717 }
+        }
+      },
+      {
+        "name": "global-watchdog-warning",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [ "watchdog", " ", "warning", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "sysdep/unix/config.Y", "line": 234, "column": 4 },
+          { "path": "sysdep/unix/config.Y", "line": 229, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1406 },
+          { "path": "obj/conf/keywords.h", "line": 1022 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_watchdog_warning",
+        "docs": {
+          "text": "Set time limit for I/O loop cycle. If one iteration took more time to complete, a warning is logged. Default: 5 s.",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-watchdog-warn",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 719, "last": 721 }
+        }
+      },
+      {
+        "name": "global-watchdog-timeout",
+        "cardinality": "many",
+        "args": [ { "name": "value", "kind": "syntax", "start": "expr_us" } ],
+        "emit": [ "watchdog", " ", "timeout", " ", { "arg": "value" }, ";" ],
+        "origins": [
+          { "path": "sysdep/unix/config.Y", "line": 235, "column": 4 },
+          { "path": "sysdep/unix/config.Y", "line": 229, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 226, "column": 7 },
+          { "path": "conf/confbase.Y", "line": 217, "column": 9 },
+          { "path": "conf/confbase.Y", "line": 221, "column": 1 },
+          { "path": "conf/confbase.Y", "line": 223, "column": 4 },
+          { "path": "obj/conf/keywords.h", "line": 1406 },
+          { "path": "obj/conf/keywords.h", "line": 1294 },
+          { "path": "conf/cf-lex.l", "line": 125, "last": 128 },
+          { "path": "conf/cf-lex.l", "line": 338, "last": 340 },
+          { "path": "conf/cf-lex.l", "line": 724, "last": 745 }
+        ],
+        "assigns": "new_config_watchdog_timeout",
+        "docs": {
+          "text": "Set time limit for I/O loop cycle. If the limit is breached, BIRD is killed by abort signal. The timeout has effective granularity of seconds, zero means disabled. Default: disabled (0).",
+          "anchor": "https://bird.nic.cz/doc/bird-3.4.1.html#opt-watchdog-timeout",
+          "relation": "direct",
+          "origin": { "path": "doc/bird.sgml", "line": 723, "last": 726 }
+        }
       },
       {
         "name": "declarations",

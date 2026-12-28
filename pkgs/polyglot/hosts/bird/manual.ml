@@ -9,6 +9,7 @@ type t =
   { version : string
   ; lines : (int * string) list
   ; labels : label list
+  ; globals : label list
   ; tables : label list
   ; common : label list
   ; channel : label list
@@ -36,6 +37,7 @@ let parse ~version text =
   { version
   ; lines
   ; labels = section "bgp-proto-config"
+  ; globals = section "global-opts"
   ; tables = section "rtable-opts"
   ; common = section "channel-opts"
   ; channel = section "bgp-channel-config"
@@ -50,12 +52,13 @@ let plain text =
   text
   |> Re.replace_string (Re.Perl.compile_pat "</?(p|cf)>") ~by:""
   |> Re.replace_string (Re.Perl.compile_pat "&nbsp;") ~by:" "
-  |> replace {|<(?:cf|m|it|em)/([^/]+)/|} content
+  |> replace {|<m/([^/]+)/|} content
+  |> replace {|<(?:cf|it|em)/([^/]+)/|} content
   |> replace {|<ref id="[^"]+" name="([^"]+)">|} content
   |> replace {|<rfc id="([0-9]+)">|} (fun m -> "RFC " ^ content m)
 ;;
 
-let lookup ?at ?(whole = false) { version; lines; _ } anchor =
+let lookup ?at ?paragraph ?(whole = false) { version; lines; _ } anchor =
   let label = Re.compile (Re.str (Printf.sprintf {|<label id="%s">|} anchor)) in
   let matches = List.filter (fun (_, line) -> Re.execp label line) lines in
   let first, link =
@@ -95,6 +98,24 @@ let lookup ?at ?(whole = false) { version; lines; _ } anchor =
          { Schema.text; anchor = link; relation; origin = Schema.origin path first ~last })
   in
   let body = lines |> List.drop first |> List.drop_while (fun (_, line) -> line = "") in
+  let first, body =
+    match paragraph with
+    | None -> first, body
+    | Some phrase ->
+      let section =
+        List.take_while (fun (_, s) -> not (String.starts_with ~prefix:"<sect" s)) body
+      in
+      let line, _ =
+        List.filter
+          (fun (_, s) ->
+             String.starts_with ~prefix:"<p>" s && String.includes ~affix:phrase s)
+          section
+        |> Build.unique ("manual paragraph in " ^ anchor)
+      in
+      ( line
+      , List.drop_while (fun (n, _) -> n < line) section
+        |> List.take_while (fun (_, s) -> s <> "") )
+  in
   if not whole
   then excerpt [] body
   else (
@@ -143,6 +164,14 @@ let entry ?whole manual labels words =
   | ids ->
     let id, at = Build.unique ("manual entry for " ^ words) ids in
     Some (lookup ~at ?whole manual id)
+;;
+
+let global manual words ~active =
+  let paragraph id phrase = Some (lookup ~paragraph:phrase ~whole:true manual id) in
+  match words with
+  | "cli" -> paragraph "remote-control-configuration" "additional remote control sockets"
+  | "threads" when active -> paragraph "global-thread-setup" "thread group setting"
+  | _ -> entry ~whole:true manual manual.globals words
 ;;
 
 let option manual lhs words =

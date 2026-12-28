@@ -561,6 +561,78 @@
       "router-id": { "inline": "value" },
       "define": { "inline": "value" },
       "syntax-define": { "path": [ "syntax", "define" ], "inline": "value" },
+      "global-filter-stacks": { "path": [ "filter-stacks" ] },
+      "global-eval": { "path": [ "eval" ], "inline": "value" },
+      "global-router-id-from": {
+        "path": [ "router-id-from" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-hostname": {
+        "path": [ "hostname" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-graceful-restart-wait": {
+        "path": [ "graceful-restart-wait" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-debug-protocols": {
+        "path": [ "debug", "protocols" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-debug-channels": {
+        "path": [ "debug", "channels" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-debug-tables": {
+        "path": [ "debug", "tables" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-debug-commands": {
+        "path": [ "debug", "commands" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-debug-show-route": {
+        "path": [ "debug", "show-route" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-timeformat": { "path": [ "timeformat" ] },
+      "global-log": { "path": [ "log" ] },
+      "global-mrtdump-protocols": {
+        "path": [ "mrtdump-protocols" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-mrtdump": { "path": [ "mrtdump" ], "inline": "value" },
+      "global-cli": { "path": [ "cli" ] },
+      "global-threads": { "path": [ "threads" ], "inline": "value" },
+      "global-debug-latency": {
+        "path": [ "debug", "latency" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-debug-latency-limit": {
+        "path": [ "debug", "latency-limit" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-watchdog-warning": {
+        "path": [ "watchdog", "warning" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
+      "global-watchdog-timeout": {
+        "path": [ "watchdog", "timeout" ],
+        "inline": "value",
+        "sequence": "updates"
+      },
       "declarations": { "inline": "value" },
       "splice": {},
       "table-ipv4": { "path": [ "table", "ipv4" ], "inline": "value" },
