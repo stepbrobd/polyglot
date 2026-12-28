@@ -28,13 +28,14 @@ let service api =
 let files ?binding ~peers plan schema =
   let open Polyglot in
   let data = Schema.data schema in
-  let scheduler, assets =
+  let scheduler, assets, query =
     match data.language, data.root with
     | "bird", "root" when peers ->
-      ( "presentation = import ./bird.nix; resolver = import ./resolve.nix; "
-      , [ "bird.nix", bird; "resolve.nix", resolve ] )
-    | "bird", "root" -> "presentation = import ./bird.nix; ", [ "bird.nix", bird ]
-    | _ -> "", []
+      ( "presentation = import ./bird.nix; resolvers.bgp = import ./resolve.nix; "
+      , [ "bird.nix", bird; "resolve.nix", resolve ]
+      , Some "bgp" )
+    | "bird", "root" -> "presentation = import ./bird.nix; ", [ "bird.nix", bird ], None
+    | _ -> "", [], None
   in
   let api =
     Printf.sprintf
@@ -57,7 +58,7 @@ let files ?binding ~peers plan schema =
     | Some _ -> ("syntax.nix", syntax) :: assets
   in
   ("schema.json", Json.encode (Schema_json.encode schema))
-  :: ("nix.json", Json.encode (Plan.encode schema plan))
+  :: ("nix.json", Json.encode (Plan.encode ~resolve:query schema plan))
   :: ("runtime.nix", runtime)
   :: (entry @ assets)
 ;;

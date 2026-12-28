@@ -1,4 +1,4 @@
-{ lib, schema, plan, scope ? schema.root, presentation ? null, resolver ? null, service ? false }:
+{ lib, schema, plan, scope ? schema.root, presentation ? null, resolvers ? { }, service ? false }:
 let
   inherit (lib) mkOption types;
 
@@ -15,6 +15,7 @@ let
     builtins.isList parts && lib.all piece parts && lib.allUnique names
     && builtins.sort builtins.lessThan names == builtins.sort builtins.lessThan slots;
 
+  resolver = if plan.${scope} ? resolve then resolvers.${plan.${scope}.resolve} else null;
   program =
     if (schema.program or null) == null then null
     else import ./program.nix { inherit lib identifier spell template validTemplate; spec = schema.program; };
@@ -213,7 +214,8 @@ let
           } // form // field // { id = "${scope}.${form.name}"; };
       in
       assert layout ? fields && builtins.isAttrs decisions
-        && lib.all (k: builtins.elem k [ "fields" "order" ]) (builtins.attrNames layout)
+        && lib.all (k: builtins.elem k [ "fields" "order" "resolve" ]) (builtins.attrNames layout)
+        && (!(layout ? resolve) || (scope == schema.root && builtins.isString layout.resolve && resolvers ? ${layout.resolve}))
         && builtins.sort builtins.lessThan (map (f: f.name) forms) == builtins.attrNames decisions
         || throw "Nix plan disagrees with scope ${scope}";
       map bind forms)

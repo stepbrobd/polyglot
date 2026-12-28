@@ -124,9 +124,12 @@ invalidPlan '(.scopes.bgp[] | select(.name == "neighbor") | .args[0]) +=
 jq '(.scopes.bgp[] | select(.name == "disabled")).assigns = "other"' "$out/schema.json" > changed.json
 polyglot generate --schema changed.json --target nix --out "$TMPDIR/changed"
 test ! -e "$TMPDIR/changed/resolve.nix"
+jq -e '.root.resolve == "bgp"' "$out/nix.json"
+jq -e '.root | has("resolve") | not' "$TMPDIR/changed/nix.json"
 jq '(.scopes.bgp[] | select(.name == "statements")).assigns = "other"' "$out/schema.json" > stale.json
 polyglot generate --schema stale.json --target nix --out "$TMPDIR/stale"
 test ! -e "$TMPDIR/stale/resolve.nix"
+jq -e '.root | has("resolve") | not' "$TMPDIR/stale/nix.json"
 echo '{"scope":"root","items":[]}' > empty.json
 expectFailure 'unsupported BIRD peer query schema' polyglot resolve --schema changed.json --values empty.json
 

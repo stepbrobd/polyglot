@@ -594,7 +594,8 @@
         "inline": "body"
       }
     },
-    "order": "order"
+    "order": "order",
+    "resolve": "bgp"
   },
   "rpki": {
     "fields": {

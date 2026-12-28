@@ -15,4 +15,4 @@ type t
 val make : Polyglot.Schema.t -> (t, string) result
 val find : t -> string -> field
 val service_owner : Polyglot.Schema.t -> string -> string list option
-val encode : Polyglot.Schema.t -> t -> Polyglot.Json.t
+val encode : resolve:string option -> Polyglot.Schema.t -> t -> Polyglot.Json.t

@@ -41,7 +41,7 @@ assert lib.all (name: !(builtins.hasAttr name (global.type.getSubOptions [ ]))) 
 {
   options.services.bind = {
     settings = named.settings // {
-      description = named.settings.description + ''
+      description = named.settings.description + "\n\n" + ''
         At the top level, `order` schedules the extra declarations. Omit `options` from it since the service supplies that block separately. Use `options.order` inside the block.
         The service keeps its standard controls, directory and check phase. Use read-only zone files or the service's writable directory. Generated zones do not grant the daemon write access to additional files or journals.
       '';

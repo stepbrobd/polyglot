@@ -112,6 +112,8 @@ assert lib.all
   }).settings.description) [
   { obsolete = { }; }
   { file.stale = { }; }
+  { file.resolve = "unknown"; }
+  { body.resolve = "bgp"; }
   { file.fields.stale = { }; }
   { file.order = "peer"; }
   { file.order = false; }

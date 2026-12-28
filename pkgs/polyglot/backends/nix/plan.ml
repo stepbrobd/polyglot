@@ -421,7 +421,7 @@ let make schema =
     walk [] fields [] true (scope schema t.root))
 ;;
 
-let encode schema plan : Json.t =
+let encode ~resolve schema plan : Json.t =
   let optional key f value = Option.fold ~none:[] ~some:(fun v -> [ key, f v ]) value in
   let text v = `String v in
   let path xs = `List (List.map text xs) in
@@ -438,8 +438,9 @@ let encode schema plan : Json.t =
     in
     ( s.id
     , `Assoc
-        (("fields", `Assoc (List.map field s.forms))
-         :: optional "order" text (order (data schema).language s)) )
+        ((("fields", `Assoc (List.map field s.forms))
+          :: optional "order" text (order (data schema).language s))
+         @ if s.id = (data schema).root then optional "resolve" text resolve else []) )
   in
   `Assoc (List.map scope (data schema).scopes)
 ;;

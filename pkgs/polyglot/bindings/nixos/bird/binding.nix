@@ -12,9 +12,9 @@ assert schema.host.name == "bird" && schema.root == "root" && builtins.elem majo
 {
   options.services.bird = {
     settings = api.settings // {
-      description = api.settings.description + ''
+      description = api.settings.description + "\n\n" + ''
         Includes precede other declarations by default. Use `order` to place them explicitly.
-        Supply its files at check time and at runtime.
+        Supply included files at check time and at runtime.
       '';
     };
     config = lib.mkOption {
