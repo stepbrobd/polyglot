@@ -98,6 +98,13 @@ let check (build : Build.t) t =
   let symbols = List.map (fun (s : Report.symbol) -> s.name, s.tag) in
   let typed = List.filter (fun (_, tag) -> Option.is_some tag) in
   let declarations = declarations build.parser.prelude in
+  let start =
+    match declarations "%start", build.parser.rules with
+    | [], r :: _ -> r.lhs = build.report.start
+    | [ (name, None) ], _ -> name = build.report.start
+    | _ -> false
+  in
+  if not start then Source.fail "OpenNTPD start symbol disagrees with Bison report";
   let same a b = List.sort compare a = List.sort compare b in
   if
     not

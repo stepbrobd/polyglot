@@ -34,6 +34,8 @@ assert rejects (file (eval [ peers { servers = [ "192.0.2.15" ]; } ])).text;
 assert rejects (file (eval [ peers { extraConfig = "listen on ::1"; } ])).text;
 assert lib.all (arg: rejects (check arg)) [ "-f /tmp/test" "-v -sf/etc/ntpd.conf" ''"-f" /tmp/test'' ];
 assert lib.hasSuffix " -v" (check "-v");
+assert documents sys "directives.*.server" "directive.server" "uses the first address";
+assert documents sys "directives.*.servers" "directive.servers" "synchronize to all of them";
 assert documents sys "directives.*.server.options.*.weight" "server.weight" "src/parse.y";
 [
   (sys.pkgs.runCommand "openntpd-service.conf" { } ''

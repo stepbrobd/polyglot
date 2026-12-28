@@ -5,6 +5,8 @@
   "source": {
     "files": {
       "VERSION": "2b152250e19008dd100df1c62cb77c54c88078f7be6f25b5532c6d7eb742e39d",
+      "src/ntpd.conf.5.in": "ea51b8d98c43c155101fbe9f83969608962f4e8eae1319a3cc8d53aecfd42705",
+      "src/ntpd.h": "c3014c257b2889aecdb427830ed75cf85c3b1191df5ef03b99dda0c6f58d7850",
       "src/parse.y": "fe62a22ceff6959a1404c451434f7a107be0d079112e1c715f796715d010d906"
     }
   },
@@ -42,6 +44,12 @@
           { "path": "src/parse.y", "line": 544 },
           { "path": "src/parse.y", "line": 529, "last": 783 }
         ],
+        "docs": {
+          "text": "ntpd(8) has the ability to sync the local clock to remote NTP servers and, if this directive is specified, can act as NTP server itself, redistributing the local clock.",
+          "anchor": "https://man.openbsd.org/ntpd.conf.5#listen",
+          "relation": "direct",
+          "origin": { "path": "src/ntpd.conf.5.in", "line": 38, "last": 44 }
+        },
         "review": "Routing tables require operating system support. The host checks any platform-specific limit."
       },
       {
@@ -55,6 +63,12 @@
           { "path": "src/parse.y", "line": 542 },
           { "path": "src/parse.y", "line": 529, "last": 783 }
         ],
+        "docs": {
+          "text": "Specify a local IP address the ntpd(8) daemon should use for outgoing queries to subsequently specified servers, which is useful on machines with multiple interfaces.",
+          "anchor": "https://man.openbsd.org/ntpd.conf.5#query",
+          "relation": "direct",
+          "origin": { "path": "src/ntpd.conf.5.in", "line": 76, "last": 80 }
+        },
         "review": "Select the source address for subsequent servers of this address family."
       },
       {
@@ -86,7 +100,17 @@
           { "path": "src/parse.y", "line": 420, "column": 17 },
           { "path": "src/parse.y", "line": 550 },
           { "path": "src/parse.y", "line": 529, "last": 783 }
-        ]
+        ],
+        "docs": {
+          "text": "As with `server`, specify the IP address or hostname of an NTP server to synchronize to. If it appears multiple times, ntpd(8) will try to synchronize to all of the servers specified. Should the hostname resolve to multiple IP addresses, ntpd(8) will try to synchronize to all of them.",
+          "anchor": "https://man.openbsd.org/ntpd.conf.5#servers",
+          "relation": "direct",
+          "origin": {
+            "path": "src/ntpd.conf.5.in",
+            "line": 190,
+            "last": 202
+          }
+        }
       },
       {
         "name": "server",
@@ -117,7 +141,17 @@
           { "path": "src/parse.y", "line": 420, "column": 17 },
           { "path": "src/parse.y", "line": 549 },
           { "path": "src/parse.y", "line": 529, "last": 783 }
-        ]
+        ],
+        "docs": {
+          "text": "Specify the IP address or the hostname of an NTP server to synchronize to. If it appears multiple times, ntpd(8) will try to synchronize to all of the servers specified. If a hostname resolves to multiple IPv4 and/or IPv6 addresses, ntpd(8) uses the first address. If it does not get a reply, ntpd(8) retries with the next address and continues to do so until a working address is found.",
+          "anchor": "https://man.openbsd.org/ntpd.conf.5#server",
+          "relation": "direct",
+          "origin": {
+            "path": "src/ntpd.conf.5.in",
+            "line": 165,
+            "last": 180
+          }
+        }
       },
       {
         "name": "constraints",
@@ -137,7 +171,18 @@
           { "path": "src/parse.y", "line": 540 },
           { "path": "src/parse.y", "line": 542 },
           { "path": "src/parse.y", "line": 529, "last": 783 }
-        ]
+        ],
+        "docs": {
+          "text": "As with `constraint from`, specify the URL, IP address or the hostname of an HTTPS server to provide a constraint. Should the hostname resolve to multiple IP addresses, ntpd(8) will calculate a median constraint from all of them.",
+          "anchor": "https://man.openbsd.org/ntpd.conf.5#constraints",
+          "relation": "direct",
+          "origin": {
+            "path": "src/ntpd.conf.5.in",
+            "line": 246,
+            "last": 253
+          }
+        },
+        "review": "Constraint checks require a build with TLS support."
       },
       {
         "name": "constraint",
@@ -169,7 +214,18 @@
           { "path": "src/parse.y", "line": 539 },
           { "path": "src/parse.y", "line": 542 },
           { "path": "src/parse.y", "line": 529, "last": 783 }
-        ]
+        ],
+        "docs": {
+          "text": "Specify the URL, IP address or the hostname of an HTTPS server to provide a constraint. If the url is followed by one or more addresses, the url and addresses will be tried until a working one is found. The url path and expected certificate name is always taken from the url specified. If `constraint from` is used more than once, ntpd(8) will calculate a median constraint from all the servers specified.",
+          "anchor": "https://man.openbsd.org/ntpd.conf.5#constraint",
+          "relation": "direct",
+          "origin": {
+            "path": "src/ntpd.conf.5.in",
+            "line": 229,
+            "last": 240
+          }
+        },
+        "review": "Constraint checks require a build with TLS support."
       },
       {
         "name": "sensor",
@@ -200,6 +256,12 @@
           { "path": "src/parse.y", "line": 548 },
           { "path": "src/parse.y", "line": 529, "last": 783 }
         ],
+        "docs": {
+          "text": "Specify a timedelta sensor device ntpd(8) should use, if the operating system supports sensors. The sensor can be specified multiple times: ntpd(8) will use each given sensor that actually exists. Non-existent sensors are ignored. If `*` is given as device name, ntpd(8) will use all timedelta sensors it finds. ntpd(8) does not use any timedelta sensor by default.",
+          "anchor": "https://man.openbsd.org/ntpd.conf.5#sensor",
+          "relation": "direct",
+          "origin": { "path": "src/ntpd.conf.5.in", "line": 86, "last": 106 }
+        },
         "review": "Sensor support depends on the operating system."
       },
       {
@@ -236,7 +298,9 @@
           { "path": "src/parse.y", "line": 481, "last": 490, "column": 11 },
           { "path": "src/parse.y", "line": 412, "column": 14 },
           { "path": "src/parse.y", "line": 547 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 68 },
+          { "path": "src/ntpd.h", "line": 117, "last": 121 }
         ]
       }
     ],
@@ -290,7 +354,9 @@
           { "path": "src/parse.y", "line": 442, "last": 449, "column": 14 },
           { "path": "src/parse.y", "line": 435, "column": 14 },
           { "path": "src/parse.y", "line": 541 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 66 },
+          { "path": "src/ntpd.h", "line": 219, "last": 223 }
         ]
       },
       {
@@ -309,7 +375,9 @@
           { "path": "src/parse.y", "line": 452, "last": 461, "column": 10 },
           { "path": "src/parse.y", "line": 436, "column": 5 },
           { "path": "src/parse.y", "line": 546 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 70 },
+          { "path": "src/ntpd.h", "line": 219, "last": 222 }
         ]
       },
       {
@@ -323,7 +391,9 @@
           { "path": "src/parse.y", "line": 464, "last": 471, "column": 12 },
           { "path": "src/parse.y", "line": 437, "column": 5 },
           { "path": "src/parse.y", "line": 551 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 67 },
+          { "path": "src/ntpd.h", "line": 219, "last": 224 }
         ]
       },
       {
@@ -337,7 +407,9 @@
           { "path": "src/parse.y", "line": 474, "last": 480, "column": 11 },
           { "path": "src/parse.y", "line": 438, "column": 5 },
           { "path": "src/parse.y", "line": 553 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 65 },
+          { "path": "src/ntpd.h", "line": 219, "last": 225 }
         ]
       },
       {
@@ -349,7 +421,9 @@
           { "path": "src/parse.y", "line": 493, "last": 495, "column": 12 },
           { "path": "src/parse.y", "line": 439, "column": 5 },
           { "path": "src/parse.y", "line": 552 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 69 },
+          { "path": "src/ntpd.h", "line": 219, "last": 226 }
         ]
       }
     ],
@@ -365,7 +439,9 @@
           { "path": "src/parse.y", "line": 474, "last": 480, "column": 11 },
           { "path": "src/parse.y", "line": 423, "column": 14 },
           { "path": "src/parse.y", "line": 553 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 65 },
+          { "path": "src/ntpd.h", "line": 166, "last": 182 }
         ]
       },
       {
@@ -377,7 +453,9 @@
           { "path": "src/parse.y", "line": 493, "last": 495, "column": 12 },
           { "path": "src/parse.y", "line": 424, "column": 5 },
           { "path": "src/parse.y", "line": 552 },
-          { "path": "src/parse.y", "line": 529, "last": 783 }
+          { "path": "src/parse.y", "line": 529, "last": 783 },
+          { "path": "src/parse.y", "line": 64, "last": 69 },
+          { "path": "src/ntpd.h", "line": 166, "last": 183 }
         ]
       }
     ],

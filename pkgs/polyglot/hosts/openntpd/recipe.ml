@@ -73,22 +73,39 @@ let field (r : Grammar.rule) =
   match r.lhs, r.rhs with
   | "trusted", [ token ] ->
     require "opts.trusted = 1;";
-    token, None
+    Some (token, None)
   | "refid", [ token; "STRING" ] ->
     require
       "size_t l = strlen($2); if (l < 1 || l > 4) { yyerror(); free($2); YYERROR; } \
        opts.refstr = $2;";
-    token, Some (quoted 4)
+    Some (token, Some (quoted 4))
   | "rtable", [ token; "NUMBER" ] ->
     require
       "#ifdef RT_TABLEID_MAX if ($2 < 0 || $2 > RT_TABLEID_MAX) { yyerror(); YYERROR; } \
        #endif opts.rtable = $2;";
-    token, Some (Integer [ 0L, Int64.of_int32 Int32.max_int ])
-  | ("correction" | "stratum" | "weight"), [ token; "NUMBER" ] -> token, Some (bounds r)
-  | _ -> Source.fail "unexpected OpenNTPD option %s" (Grammar.describe r)
+    Some (token, Some (Integer [ 0L, Int64.of_int32 Int32.max_int ]))
+  | ("correction" | "stratum" | "weight"), [ token; "NUMBER" ] ->
+    Some (token, Some (bounds r))
+  | _ -> None
 ;;
 
-let options build lexer id =
+(* project an option only where the enclosing action copies its value *)
+let storage (build : Build.t) =
+  let opts = Polyglot_c.member ~path:Build.path build.parser.prelude "opts" in
+  let header =
+    Polyglot_c.member ~path:Build.header (Source.read build.source Build.header)
+  in
+  fun target key ->
+    let declaration field =
+      match key with
+      | "refstr" -> "char *refstr;"
+      | "correction" | "rtable" -> "int " ^ key ^ ";"
+      | _ -> field ^ " " ^ key ^ ";"
+    in
+    [ opts (declaration "int"); header target (declaration "u_int8_t") ]
+;;
+
+let options build lexer storage id target dest slot fields =
   let one = id ^ "_opt"
   and opts = id ^ "_opts"
   and many = id ^ "_opts_l" in
@@ -105,33 +122,53 @@ let options build lexer id =
     ]
   in
   let member (parent : Grammar.rule) =
-    let name =
-      match parent.rhs with
-      | [ name ] when parent.action = None -> name
-      | _ -> Source.fail "unexpected OpenNTPD option group %s" one
-    in
     let choice (r : Grammar.rule) =
-      let token, kind = field r in
-      let word, location = Lexer.keyword lexer token in
-      let args, emit =
-        match kind with
-        | None -> [], [ Literal word ]
-        | Some kind -> [ "value", kind ], [ Literal (word ^ " "); Argument "value" ]
-      in
-      let origins = [ r.physical; parent.physical; location; lexer.scanner ] in
-      form ~origins (String.lowercase_ascii token) args emit
+      let key = if r.lhs = "refid" then "refstr" else r.lhs in
+      if not (List.mem key fields)
+      then None
+      else
+        Option.map
+          (fun (token, kind) ->
+             let word, location = Lexer.keyword lexer token in
+             let args, emit =
+               match kind with
+               | None -> [], [ Literal word ]
+               | Some kind ->
+                 [ "value", kind ], [ Literal (word ^ " "); Argument "value" ]
+             in
+             let origins =
+               [ r.physical; parent.physical; location; lexer.scanner ]
+               @ storage target key
+             in
+             form ~origins (String.lowercase_ascii token) args emit)
+          (field r)
     in
-    List.map choice (branches build name)
+    match parent.rhs, parent.action with
+    | [ name ], None -> List.filter_map choice (branches build name)
+    | _ -> []
   in
   let forms = List.concat_map member (branches build one) in
-  { id; forms }, origins
+  let copy key = Printf.sprintf "%s->%s=$%d.%s;" dest key slot key in
+  { id; forms }, origins, List.map copy fields
 ;;
 
 let project build lexer =
   let lookup = rule build in
-  let server, server_opts = options build lexer "server" in
-  let sensor, sensor_opts = options build lexer "sensor" in
-  let listen, listen_opts = options build lexer "listen" in
+  let options = options build lexer (storage build) in
+  let server, server_opts, peers =
+    options "server" "ntp_peer" "p" 3 [ "weight"; "trusted" ]
+  in
+  let sensor, sensor_opts, sensors =
+    options
+      "sensor"
+      "ntp_conf_sensor"
+      "s"
+      3
+      [ "weight"; "correction"; "refstr"; "stratum"; "trusted" ]
+  in
+  let listen, listen_opts, listeners =
+    options "listen" "listen_addr" "la" 4 [ "rtable" ]
+  in
   let address_rule = (lookup "address" [ "STRING" ]).physical in
   let url = (lookup "url" [ "STRING" ]).physical in
   let urllist = lookup "urllist" [ "urllist"; "address" ] in
@@ -163,7 +200,13 @@ let project build lexer =
     let words, locations = List.split (List.map (Lexer.keyword lexer) tokens) in
     let origins = (r.physical :: origins) @ locations @ [ lexer.scanner ] in
     let prefix = Literal (String.concat " " words ^ " ") in
-    form ?review ~origins (String.lowercase_ascii (List.hd rhs)) args (prefix :: pieces)
+    form
+      ?review
+      ?docs:(Manual.lookup build.manual words)
+      ~origins
+      (String.lowercase_ascii (List.hd rhs))
+      args
+      (prefix :: pieces)
   in
   let with_opts ?review ?checks rhs origins first options scope =
     main
@@ -176,12 +219,7 @@ let project build lexer =
   in
   let peer token =
     with_opts
-      ~checks:
-        [ "p->query_addr4=query_addr4;"
-        ; "p->query_addr6=query_addr6;"
-        ; "p->weight=$3.weight;"
-        ; "p->trusted=$3.trusted;"
-        ]
+      ~checks:("p->query_addr4=query_addr4;" :: "p->query_addr6=query_addr6;" :: peers)
       [ token; "address"; "server_opts" ]
       (address_rule :: server_opts)
       "address"
@@ -193,7 +231,7 @@ let project build lexer =
       ~review:
         "Routing tables require operating system support. The host checks any \
          platform-specific limit."
-      ~checks:[ "la->rtable=$4.rtable;" ]
+      ~checks:listeners
       [ "LISTEN"; "ON"; "address"; "listen_opts" ]
       (address_rule :: listen_opts)
       "address"
@@ -201,10 +239,9 @@ let project build lexer =
       listen.id
   in
   let device =
-    let copy field = "s->" ^ field ^ "=$3." ^ field ^ ";" in
     with_opts
       ~review:"Sensor support depends on the operating system."
-      ~checks:(List.map copy [ "weight"; "correction"; "refstr"; "stratum"; "trusted" ])
+      ~checks:sensors
       [ "SENSOR"; "STRING"; "sensor_opts" ]
       sensor_opts
       "device"
@@ -215,8 +252,8 @@ let project build lexer =
     main
       ~review:"Select the source address for subsequent servers of this address family."
       ~checks:
-        [ "if(inet_pton(AF_INET,$3,&sin4.sin_addr)==1)memcpy(&query_addr4,&sin4,"
-        ; "elseif(inet_pton(AF_INET6,$3,&sin6.sin6_addr)==1)memcpy(&query_addr6,&sin6,"
+        [ "if(inet_pton(AF_INET,$3,&sin4.sin_addr)==1)memcpy(&query_addr4,&sin4,sizeof(structsockaddr_in));"
+        ; "elseif(inet_pton(AF_INET6,$3,&sin6.sin6_addr)==1)memcpy(&query_addr6,&sin6,sizeof(structsockaddr_in6));"
         ; "YYERROR;"
         ]
       [ "QUERY"; "FROM"; "STRING" ]
@@ -224,12 +261,19 @@ let project build lexer =
       [ "value", address () ]
       ip
   in
+  let review = "Constraint checks require a build with TLS support." in
   let constraints =
-    main [ "CONSTRAINTS"; "FROM"; "url" ] [ url ] [ "value", text ] [ Argument "value" ]
+    main
+      ~review
+      [ "CONSTRAINTS"; "FROM"; "url" ]
+      [ url ]
+      [ "value", text ]
+      [ Argument "value" ]
   in
   let constraint_ =
     let start = lookup "urllist" [ "url" ] in
     with_opts
+      ~review
       [ "CONSTRAINT"; "FROM"; "urllist" ]
       [ start.physical; urllist.physical; url ]
       "url"

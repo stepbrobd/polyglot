@@ -82,4 +82,36 @@ let active ?(keep_literals = false) ?(path = "") text =
   mask keep_literals buffer input;
   Bytes.to_string buffer
 
+(* a simple declaration belongs to one named struct, never to its neighbor *)
+let member ~path text =
+  let normalize s =
+    String.map (function '\t' -> ' ' | c -> c) s
+    |> String.split_on_char ' ' |> List.filter (( <> ) "") |> String.concat " "
+  in
+  let lines = active ~path text |> String.split_on_char '\n' |> List.map normalize in
+  let unique label = function
+    | [ index ] -> index
+    | [] -> Polyglot.Source.fail "missing declaration in %s %s" path label
+    | _ -> Polyglot.Source.fail "ambiguous declaration in %s %s" path label
+  in
+  fun structure declaration ->
+    let declaration = normalize declaration in
+    let name = "struct " ^ structure in
+    let start =
+      List.filter_mapi
+        (fun i s -> if s = name || s = name ^ " {" then Some i else None)
+        lines
+      |> unique name
+    in
+    let step n = function '{' -> n + 1 | '}' -> n - 1 | _ -> n in
+    let rec fields line depth found = function
+      | [] -> Polyglot.Source.fail "unterminated %s in %s" name path
+      | s :: tail ->
+        let found = if depth = 1 && s = declaration then line :: found else found in
+        let level = String.fold_left step depth s in
+        if depth > 0 && level = 0 then unique (name ^ " " ^ declaration) found
+        else fields (line + 1) level found tail
+    in
+    let last = fields (start + 1) 0 [] (List.drop start lines) in
+    Polyglot.Schema.origin path (start + 1) ~last
 }

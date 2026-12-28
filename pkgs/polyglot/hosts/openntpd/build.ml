@@ -2,6 +2,7 @@ open Polyglot
 open Polyglot_bison
 
 let path = "src/parse.y"
+let header = "src/ntpd.h"
 
 type t =
   { source : Source.t
@@ -9,6 +10,7 @@ type t =
   ; report : Report.t
   ; parser : Grammar.t
   ; rules : (Grammar.rule * bool) list
+  ; manual : (string * string) option
   ; first : int
   }
 
@@ -34,11 +36,20 @@ let read dir =
   in
   if report.filename <> path || report.start <> "grammar"
   then Source.fail "expected an OpenNTPD report for %s starting at grammar" path;
+  if Sys.file_exists (Filename.concat dir header) then ignore (Source.read source header);
+  let manual =
+    List.find_map
+      (fun p ->
+         if Sys.file_exists (Filename.concat dir p)
+         then Some (p, Source.read source p)
+         else None)
+      [ "src/ntpd.conf.5.in"; "src/ntpd.conf.5" ]
+  in
   let text = Source.read source path in
   let parser = Grammar.read ~require_epilogue:true ~filename:path text in
   let keep (p : Report.production) = not (recovery p.rhs) in
   let rules = Grammar.join ~keep report parser.rules in
   let prefix = String.sub text 0 (String.length text - String.length parser.epilogue) in
   let first = List.length (String.split_on_char '\n' prefix) in
-  { source; version; report; parser; rules; first }
+  { source; version; report; parser; rules; manual; first }
 ;;

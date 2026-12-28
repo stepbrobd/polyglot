@@ -10,3 +10,6 @@ val code : region -> Lexing.lexbuf -> int
 val comment : Lexing.lexbuf -> unit
 val advance : Lexing.lexbuf -> unit
 val fail : Lexing.lexbuf -> string -> 'a
+
+(** Locate a single-line member declaration inside a named C struct. *)
+val member : path:string -> string -> string -> string -> Polyglot.Schema.origin

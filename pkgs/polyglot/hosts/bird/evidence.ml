@@ -74,25 +74,7 @@ let lexer_section (lexer : Lexer.t) =
 ;;
 
 let lexer_excerpt (lexer : Lexer.t) = fragment Build.lexer_path lexer.source.active
-
-let member source path structure declaration =
-  let lines =
-    Source.read source path |> Polyglot_c.active |> Build.lines |> List.map String.trim
-  in
-  let name = "struct " ^ structure in
-  let start =
-    List.filter_mapi
-      (fun i s -> if s = name || s = name ^ " {" then Some i else None)
-      lines
-    |> Build.unique (path ^ " " ^ name)
-  in
-  let fields = List.drop start lines |> List.take_while (fun s -> s <> "};") in
-  let offset =
-    List.filter_mapi (fun n s -> if s = declaration then Some n else None) fields
-    |> Build.unique (path ^ " " ^ name ^ " " ^ declaration)
-  in
-  origin path (start + 1) ~last:(start + offset + 1)
-;;
+let member source path = Polyglot_c.member ~path (Source.read source path)
 
 let limit path text name =
   let pattern =
