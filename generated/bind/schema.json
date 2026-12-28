@@ -91,6 +91,96 @@
         }
       }
     ],
+    "fields.default-masters": [
+      {
+        "name": "entry",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }"
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 93 },
+          { "path": "doc/misc/options", "line": 404 }
+        ]
+      }
+    ],
+    "fields.default-primaries": [
+      {
+        "name": "entry",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "port",
+            "kind": "integer",
+            "optional": { "prefix": " port " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "source",
+            "kind": "ipv4",
+            "optional": { "prefix": " source " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "source-v6",
+            "kind": "ipv6",
+            "optional": { "prefix": " source-v6 " },
+            "alternatives": [ "*" ]
+          },
+          {
+            "name": "addresses",
+            "kind": "series",
+            "scope": "remote",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          { "arg": "port" },
+          { "arg": "source" },
+          { "arg": "source-v6" },
+          " { ",
+          { "arg": "addresses" },
+          " }"
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 93 },
+          { "path": "doc/misc/options", "line": 404 }
+        ]
+      }
+    ],
     "forwarder": [
       {
         "name": "server",
@@ -125,6 +215,445 @@
             "last": 2806
           }
         }
+      }
+    ],
+    "grant": [
+      {
+        "name": "deny",
+        "cardinality": "optional",
+        "args": [
+          { "name": "identity", "kind": "escaped" },
+          {
+            "name": "match",
+            "kind": "enum",
+            "tokens": [
+              "6to4-self", "external", "krb5-self", "krb5-selfsub",
+              "krb5-subdomain", "krb5-subdomain-self-rhs", "ms-self",
+              "ms-selfsub", "ms-subdomain", "ms-subdomain-self-rhs", "name",
+              "self", "selfsub", "selfwild", "subdomain", "tcp-self",
+              "wildcard", "zonesub"
+            ]
+          },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "optional": { "prefix": " " }
+          },
+          {
+            "name": "types",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "rrtype",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "deny ",
+          { "arg": "identity" },
+          " ",
+          { "arg": "match" },
+          { "arg": "name" },
+          { "arg": "types" }
+        ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ],
+        "review": "Omit the name with zonesub. Other match types require a name."
+      },
+      {
+        "name": "grant",
+        "cardinality": "optional",
+        "args": [
+          { "name": "identity", "kind": "escaped" },
+          {
+            "name": "match",
+            "kind": "enum",
+            "tokens": [
+              "6to4-self", "external", "krb5-self", "krb5-selfsub",
+              "krb5-subdomain", "krb5-subdomain-self-rhs", "ms-self",
+              "ms-selfsub", "ms-subdomain", "ms-subdomain-self-rhs", "name",
+              "self", "selfsub", "selfwild", "subdomain", "tcp-self",
+              "wildcard", "zonesub"
+            ]
+          },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "optional": { "prefix": " " }
+          },
+          {
+            "name": "types",
+            "kind": "series",
+            "optional": { "prefix": " " },
+            "scope": "rrtype",
+            "separator": " ",
+            "terminator": ""
+          }
+        ],
+        "emit": [
+          "grant ",
+          { "arg": "identity" },
+          " ",
+          { "arg": "match" },
+          { "arg": "name" },
+          { "arg": "types" }
+        ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ],
+        "review": "Omit the name with zonesub. Other match types require a name."
+      }
+    ],
+    "items.catz-tuple": [
+      {
+        "name": "zone",
+        "cardinality": "optional",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          {
+            "name": "default-masters",
+            "kind": "variant",
+            "optional": { "prefix": " default-masters " },
+            "scope": "fields.default-masters"
+          },
+          {
+            "name": "default-primaries",
+            "kind": "variant",
+            "optional": { "prefix": " default-primaries " },
+            "scope": "fields.default-primaries"
+          },
+          {
+            "name": "zone-directory",
+            "kind": "escaped",
+            "optional": { "prefix": " zone-directory " }
+          },
+          {
+            "name": "in-memory",
+            "kind": "boolean",
+            "optional": { "prefix": " in-memory " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "min-update-interval",
+            "kind": "word",
+            "optional": { "prefix": " min-update-interval " }
+          }
+        ],
+        "emit": [
+          "zone ",
+          { "arg": "name" },
+          { "arg": "default-masters" },
+          { "arg": "default-primaries" },
+          { "arg": "zone-directory" },
+          { "arg": "in-memory" },
+          { "arg": "min-update-interval" }
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 93 },
+          { "path": "doc/misc/options", "line": 404 }
+        ]
+      }
+    ],
+    "items.dnsseckey": [
+      {
+        "name": "entry",
+        "cardinality": "optional",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          {
+            "name": "rdata1",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "rdata2",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "rdata3",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          { "name": "data", "kind": "escaped" }
+        ],
+        "emit": [
+          { "arg": "name" },
+          " ",
+          { "arg": "rdata1" },
+          " ",
+          { "arg": "rdata2" },
+          " ",
+          { "arg": "rdata3" },
+          " ",
+          { "arg": "data" }
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 385 },
+          { "path": "doc/misc/options", "line": 605 }
+        ]
+      }
+    ],
+    "items.dnstap_value": [
+      {
+        "name": "entry",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "type",
+            "kind": "enum",
+            "tokens": [
+              "all", "auth", "client", "forwarder", "resolver", "update"
+            ]
+          },
+          {
+            "name": "mode",
+            "kind": "enum",
+            "optional": { "prefix": " " },
+            "tokens": [ "query", "response" ]
+          }
+        ],
+        "emit": [ { "arg": "type" }, { "arg": "mode" } ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 136 },
+          { "path": "doc/misc/options", "line": 447 }
+        ]
+      }
+    ],
+    "items.kaspkey": [
+      {
+        "name": "entry",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "role",
+            "kind": "enum",
+            "tokens": [ "csk", "ksk", "zsk" ]
+          },
+          {
+            "name": "storage",
+            "kind": "variant",
+            "optional": { "prefix": " " },
+            "scope": "storage"
+          },
+          { "name": "lifetime", "kind": "word" },
+          {
+            "name": "algorithm",
+            "kind": "lexeme",
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          },
+          {
+            "name": "tags",
+            "kind": "variant",
+            "optional": { "prefix": " tag-range " },
+            "scope": "tags"
+          },
+          {
+            "name": "length",
+            "kind": "integer",
+            "optional": { "prefix": " " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [
+          { "arg": "role" },
+          { "arg": "storage" },
+          " lifetime ",
+          { "arg": "lifetime" },
+          " algorithm ",
+          { "arg": "algorithm" },
+          { "arg": "tags" },
+          { "arg": "length" }
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 18 } ]
+      }
+    ],
+    "items.managedkey": [
+      {
+        "name": "entry",
+        "cardinality": "optional",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          {
+            "name": "anchortype",
+            "kind": "enum",
+            "tokens": [
+              "static-key", "initial-key", "static-ds", "initial-ds"
+            ]
+          },
+          {
+            "name": "rdata1",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "rdata2",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "rdata3",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          { "name": "data", "kind": "escaped" }
+        ],
+        "emit": [
+          { "arg": "name" },
+          " ",
+          { "arg": "anchortype" },
+          " ",
+          { "arg": "rdata1" },
+          " ",
+          { "arg": "rdata2" },
+          " ",
+          { "arg": "rdata3" },
+          " ",
+          { "arg": "data" }
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 68 },
+          { "path": "doc/misc/options", "line": 383 },
+          { "path": "doc/misc/options", "line": 470 },
+          { "path": "doc/misc/options", "line": 604 }
+        ]
+      }
+    ],
+    "items.rpz-tuple": [
+      {
+        "name": "zone",
+        "cardinality": "optional",
+        "args": [
+          { "name": "name", "kind": "escaped" },
+          {
+            "name": "add-soa",
+            "kind": "boolean",
+            "optional": { "prefix": " add-soa " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "log",
+            "kind": "boolean",
+            "optional": { "prefix": " log " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "max-policy-ttl",
+            "kind": "word",
+            "optional": { "prefix": " max-policy-ttl " }
+          },
+          {
+            "name": "min-update-interval",
+            "kind": "word",
+            "optional": { "prefix": " min-update-interval " }
+          },
+          {
+            "name": "policy",
+            "kind": "variant",
+            "optional": { "prefix": " policy " },
+            "scope": "policy"
+          },
+          {
+            "name": "recursive-only",
+            "kind": "boolean",
+            "optional": { "prefix": " recursive-only " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsip-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " nsip-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsdname-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " nsdname-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "ede",
+            "kind": "lexeme",
+            "optional": { "prefix": " ede " },
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [
+          "zone ",
+          { "arg": "name" },
+          { "arg": "add-soa" },
+          { "arg": "log" },
+          { "arg": "max-policy-ttl" },
+          { "arg": "min-update-interval" },
+          { "arg": "policy" },
+          { "arg": "recursive-only" },
+          { "arg": "nsip-enable" },
+          { "arg": "nsdname-enable" },
+          { "arg": "ede" }
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 269 },
+          { "path": "doc/misc/options", "line": 556 }
+        ]
+      }
+    ],
+    "items.rrsetorderingelement": [
+      {
+        "name": "entry",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "class",
+            "kind": "lexeme",
+            "optional": { "prefix": " class " },
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          },
+          {
+            "name": "type",
+            "kind": "lexeme",
+            "optional": { "prefix": " type " },
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          },
+          {
+            "name": "name",
+            "kind": "escaped",
+            "optional": { "prefix": " name " }
+          },
+          {
+            "name": "order",
+            "kind": "lexeme",
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          },
+          {
+            "name": "ordering",
+            "kind": "lexeme",
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [
+          { "arg": "class" },
+          { "arg": "type" },
+          { "arg": "name" },
+          " ",
+          { "arg": "order" },
+          " ",
+          { "arg": "ordering" }
+        ],
+        "origins": [
+          { "path": "doc/misc/options", "line": 273 },
+          { "path": "doc/misc/options", "line": 558 }
+        ]
       }
     ],
     "match": [
@@ -476,6 +1005,22 @@
         }
       },
       {
+        "name": "managed-keys",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.managedkey",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "managed-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 68 } ],
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "masters",
         "cardinality": "many",
         "args": [
@@ -823,6 +1368,47 @@
             "last": 6036
           }
         }
+      },
+      {
+        "name": "trust-anchors",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.managedkey",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "trust-anchors ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 383 } ],
+        "docs": {
+          "text": "Defines `DNSSEC` trust anchors.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-trust-anchors",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 6327,
+            "last": 6329
+          }
+        }
+      },
+      {
+        "name": "trusted-keys",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.dnsseckey",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "trusted-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 385 } ],
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "view",
@@ -1362,6 +1948,31 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "keys",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.kaspkey",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 18 } ],
+        "docs": {
+          "text": "Specifies one or more `server_key` s to be used with a remote server.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-keys",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5912,
+            "last": 5914
+          }
+        }
+      },
+      {
         "name": "manual-mode",
         "cardinality": "optional",
         "args": [
@@ -1869,6 +2480,53 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "file",
+        "cardinality": "optional",
+        "args": [
+          { "name": "path", "kind": "escaped" },
+          {
+            "name": "versions",
+            "kind": "integer",
+            "optional": { "prefix": " versions " },
+            "alternatives": [ "unlimited" ],
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "size",
+            "kind": "lexeme",
+            "optional": { "prefix": " size " },
+            "alternatives": [ "default", "unlimited" ],
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+          },
+          {
+            "name": "suffix",
+            "kind": "enum",
+            "optional": { "prefix": " suffix " },
+            "tokens": [ "increment", "timestamp" ]
+          }
+        ],
+        "emit": [
+          "file",
+          " ",
+          { "arg": "path" },
+          { "arg": "versions" },
+          { "arg": "size" },
+          { "arg": "suffix" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 57 } ],
+        "docs": {
+          "text": "Specifies the zone's filename.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-file",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7478,
+            "last": 7480
+          }
+        }
+      },
+      {
         "name": "null",
         "cardinality": "optional",
         "args": [],
@@ -1953,8 +2611,16 @@
       {
         "name": "severity",
         "cardinality": "optional",
-        "args": [ { "name": "value", "kind": "word" } ],
-        "emit": [ "severity ", { "arg": "value" }, ";" ],
+        "args": [
+          { "name": "mode", "kind": "word" },
+          {
+            "name": "level",
+            "kind": "integer",
+            "optional": { "prefix": " " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "severity ", { "arg": "mode" }, { "arg": "level" }, ";" ],
         "origins": [ { "path": "doc/misc/options", "line": 62 } ],
         "docs": {
           "text": "Defines the priority level of log messages.",
@@ -1966,7 +2632,7 @@
             "last": 757
           }
         },
-        "review": "The optional debug level is unavailable."
+        "review": "Only debug accepts an optional numeric level."
       },
       {
         "name": "stderr",
@@ -1982,6 +2648,29 @@
             "path": "doc/arm/reference.rst",
             "line": 773,
             "last": 775
+          }
+        }
+      },
+      {
+        "name": "syslog",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "facility",
+            "kind": "escaped",
+            "optional": { "prefix": " " }
+          }
+        ],
+        "emit": [ "syslog", { "arg": "facility" }, ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 64 } ],
+        "docs": {
+          "text": "Directs the logging channel to the system log.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-syslog",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 739,
+            "last": 741
           }
         }
       }
@@ -3188,6 +3877,62 @@
         "review": "Use yes and no as canonical Boolean spellings."
       },
       {
+        "name": "avoid-v4-udp-ports",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "ports",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "avoid-v4-udp-ports ", "{ ", { "arg": "value" }, " }", ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 89 } ],
+        "docs": {
+          "text": "Specifies the range(s) of ports to be excluded from use as sources for UDP/IPv4 messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-avoid-v4-udp-ports",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3364,
+            "last": 3366
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
+        "name": "avoid-v6-udp-ports",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "ports",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [
+          "avoid-v6-udp-ports ", "{ ", { "arg": "value" }, " }", ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 90 } ],
+        "docs": {
+          "text": "Specifies the range(s) of ports to be excluded from use as sources for UDP/IPv6 messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-avoid-v6-udp-ports",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3368,
+            "last": 3370
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "bindkeys-file",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "escaped" } ],
@@ -3229,6 +3974,21 @@
             "last": 3070
           }
         }
+      },
+      {
+        "name": "catalog-zones",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "zones",
+            "kind": "series",
+            "scope": "items.catz-tuple",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "catalog-zones", " { ", { "arg": "zones" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 93 } ]
       },
       {
         "name": "check-dup-records",
@@ -3950,6 +4710,31 @@
         }
       },
       {
+        "name": "dnstap",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.dnstap_value",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "dnstap ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 136 } ],
+        "docs": {
+          "text": "Enables logging of `dnstap` messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnstap",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1176,
+            "last": 1178
+          }
+        }
+      },
+      {
         "name": "dnstap-identity",
         "cardinality": "optional",
         "args": [
@@ -3969,6 +4754,56 @@
             "path": "doc/arm/reference.rst",
             "line": 1325,
             "last": 1327
+          }
+        }
+      },
+      {
+        "name": "dnstap-output",
+        "cardinality": "optional",
+        "args": [
+          { "name": "mode", "kind": "enum", "tokens": [ "file", "unix" ] },
+          { "name": "path", "kind": "escaped" },
+          {
+            "name": "size",
+            "kind": "lexeme",
+            "optional": { "prefix": " size " },
+            "alternatives": [ "unlimited" ],
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
+          },
+          {
+            "name": "versions",
+            "kind": "integer",
+            "optional": { "prefix": " versions " },
+            "alternatives": [ "unlimited" ],
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "suffix",
+            "kind": "enum",
+            "optional": { "prefix": " suffix " },
+            "tokens": [ "increment", "timestamp" ]
+          }
+        ],
+        "emit": [
+          "dnstap-output",
+          " ",
+          { "arg": "mode" },
+          " ",
+          { "arg": "path" },
+          { "arg": "size" },
+          { "arg": "versions" },
+          { "arg": "suffix" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 138 } ],
+        "docs": {
+          "text": "Configures the path to which the `dnstap` frame stream is sent.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnstap-output",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1296,
+            "last": 1298
           }
         }
       },
@@ -4989,7 +5824,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[0-9]+[a-zA-Z%]?"
+            "pattern": "[+-]?[0-9]+[kKmMgG%]?"
           }
         ],
         "emit": [ "max-cache-size ", { "arg": "value" }, ";" ],
@@ -5054,7 +5889,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[0-9]+%"
+            "pattern": "[+-]?[0-9]+%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -5078,7 +5913,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[0-9]+[a-zA-Z]?"
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -6557,6 +7392,142 @@
         }
       },
       {
+        "name": "response-policy",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "zones",
+            "kind": "series",
+            "scope": "items.rpz-tuple",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "add-soa",
+            "kind": "boolean",
+            "optional": { "prefix": " add-soa " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "break-dnssec",
+            "kind": "boolean",
+            "optional": { "prefix": " break-dnssec " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "max-policy-ttl",
+            "kind": "word",
+            "optional": { "prefix": " max-policy-ttl " }
+          },
+          {
+            "name": "min-update-interval",
+            "kind": "word",
+            "optional": { "prefix": " min-update-interval " }
+          },
+          {
+            "name": "min-ns-dots",
+            "kind": "integer",
+            "optional": { "prefix": " min-ns-dots " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "nsip-wait-recurse",
+            "kind": "boolean",
+            "optional": { "prefix": " nsip-wait-recurse " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsdname-wait-recurse",
+            "kind": "boolean",
+            "optional": { "prefix": " nsdname-wait-recurse " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "qname-wait-recurse",
+            "kind": "boolean",
+            "optional": { "prefix": " qname-wait-recurse " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "recursive-only",
+            "kind": "boolean",
+            "optional": { "prefix": " recursive-only " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "servfail-until-ready",
+            "kind": "boolean",
+            "optional": { "prefix": " servfail-until-ready " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsip-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " nsip-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsdname-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " nsdname-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "dnsrps-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " dnsrps-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "dnsrps-options",
+            "kind": "braced",
+            "optional": { "prefix": " dnsrps-options " }
+          }
+        ],
+        "emit": [
+          "response-policy",
+          " { ",
+          { "arg": "zones" },
+          " }",
+          { "arg": "add-soa" },
+          { "arg": "break-dnssec" },
+          { "arg": "max-policy-ttl" },
+          { "arg": "min-update-interval" },
+          { "arg": "min-ns-dots" },
+          { "arg": "nsip-wait-recurse" },
+          { "arg": "nsdname-wait-recurse" },
+          { "arg": "qname-wait-recurse" },
+          { "arg": "recursive-only" },
+          { "arg": "servfail-until-ready" },
+          { "arg": "nsip-enable" },
+          { "arg": "nsdname-enable" },
+          { "arg": "dnsrps-enable" },
+          { "arg": "dnsrps-options" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 269 } ],
+        "docs": {
+          "text": "Specifies response policy zones for the view or among global options.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-response-policy",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5159,
+            "last": 5161
+          }
+        }
+      },
+      {
         "name": "responselog",
         "cardinality": "optional",
         "args": [
@@ -6615,6 +7586,31 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "rrset-order",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.rrsetorderingelement",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "rrset-order ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 273 } ],
+        "docs": {
+          "text": "Defines the order in which equal RRs (RRsets) are returned.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-rrset-order",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4255,
+            "last": 4257
+          }
+        }
       },
       {
         "name": "secroots-file",
@@ -7725,6 +8721,58 @@
         }
       },
       {
+        "name": "use-v4-udp-ports",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "ports",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "use-v4-udp-ports ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 326 } ],
+        "docs": {
+          "text": "Specifies a list of ports that are valid sources for UDP/IPv4 messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-use-v4-udp-ports",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3336,
+            "last": 3338
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
+        "name": "use-v6-udp-ports",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "ports",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "use-v6-udp-ports ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 327 } ],
+        "docs": {
+          "text": "Specifies a list of ports that are valid sources for UDP/IPv6 messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-use-v6-udp-ports",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 3340,
+            "last": 3342
+          }
+        },
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "v6-bias",
         "cardinality": "optional",
         "args": [
@@ -8337,6 +9385,61 @@
         }
       }
     ],
+    "policy": [
+      {
+        "name": "action",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "enum",
+            "tokens": [
+              "disabled", "drop", "given", "no-op", "nodata", "nxdomain",
+              "passthru", "tcp-only"
+            ]
+          }
+        ],
+        "emit": [ "", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 1784, "last": 1811 }
+        ]
+      },
+      {
+        "name": "cname",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "cname ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 1784, "last": 1811 }
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "name": "port",
+        "cardinality": "optional",
+        "args": [
+          { "name": "value", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 1139, "last": 1180 },
+          { "path": "lib/isccfg/namedconf.c", "line": 1124, "last": 1137 }
+        ]
+      },
+      {
+        "name": "range",
+        "cardinality": "optional",
+        "args": [
+          { "name": "lower", "kind": "integer", "ranges": [ [ 0, 65535 ] ] },
+          { "name": "upper", "kind": "integer", "ranges": [ [ 0, 65535 ] ] }
+        ],
+        "emit": [ "range ", { "arg": "lower" }, " ", { "arg": "upper" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 1139, "last": 1180 }
+        ]
+      }
+    ],
     "remote": [
       {
         "name": "server",
@@ -8416,6 +9519,45 @@
         }
       }
     ],
+    "rrtype": [
+      {
+        "name": "type",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "lexeme",
+            "pattern": "[^ \t\r\n{};/\"!#]+"
+          }
+        ],
+        "emit": [ { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 },
+          { "path": "lib/isccfg/namedconf.c", "line": 303, "last": 317 },
+          { "path": "lib/isccfg/namedconf.c", "line": 319, "last": 334 }
+        ]
+      }
+    ],
+    "storage": [
+      {
+        "name": "directory",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "key-directory" ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 584, "last": 607 }
+        ]
+      },
+      {
+        "name": "store",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "escaped" } ],
+        "emit": [ "key-store ", { "arg": "value" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 584, "last": 607 }
+        ]
+      }
+    ],
     "strings": [
       {
         "name": "text",
@@ -8425,6 +9567,28 @@
         "origins": [
           { "path": "lib/isccfg/parser.c", "line": 2048, "last": 2062 },
           { "path": "lib/isccfg/parser.c", "line": 1284, "last": 1301 }
+        ]
+      }
+    ],
+    "tags": [
+      {
+        "name": "range",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "lower",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "upper",
+            "kind": "integer",
+            "ranges": [ [ 0, 4294967295 ] ]
+          }
+        ],
+        "emit": [ "", { "arg": "lower" }, " ", { "arg": "upper" } ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 679, "last": 700 }
         ]
       }
     ],
@@ -8481,6 +9645,34 @@
         "origins": [
           { "path": "doc/misc/options", "line": 137 },
           { "path": "doc/misc/options", "line": 278 }
+        ]
+      }
+    ],
+    "update": [
+      {
+        "name": "local",
+        "cardinality": "optional",
+        "args": [],
+        "emit": [ "local" ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 }
+        ]
+      },
+      {
+        "name": "rules",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "grant",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "{ ", { "arg": "value" }, " }" ],
+        "origins": [
+          { "path": "lib/isccfg/namedconf.c", "line": 392, "last": 423 }
         ]
       }
     ],
@@ -8923,6 +10115,21 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "catalog-zones",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "zones",
+            "kind": "series",
+            "scope": "items.catz-tuple",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "catalog-zones", " { ", { "arg": "zones" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 404 } ]
       },
       {
         "name": "check-dup-records",
@@ -9617,6 +10824,31 @@
         }
       },
       {
+        "name": "dnstap",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.dnstap_value",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "dnstap ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 447 } ],
+        "docs": {
+          "text": "Enables logging of `dnstap` messages.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-dnstap",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 1176,
+            "last": 1178
+          }
+        }
+      },
+      {
         "name": "dual-stack-servers",
         "cardinality": "optional",
         "args": [
@@ -10085,6 +11317,22 @@
         "review": "BIND checks the duration or TTL literal."
       },
       {
+        "name": "managed-keys",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.managedkey",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "managed-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 470 } ],
+        "review": "BIND flags this declaration as deprecated."
+      },
+      {
         "name": "masterfile-format",
         "cardinality": "optional",
         "args": [
@@ -10206,7 +11454,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[0-9]+[a-zA-Z%]?"
+            "pattern": "[+-]?[0-9]+[kKmMgG%]?"
           }
         ],
         "emit": [ "max-cache-size ", { "arg": "value" }, ";" ],
@@ -10271,7 +11519,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[0-9]+%"
+            "pattern": "[+-]?[0-9]+%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -10295,7 +11543,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[0-9]+[a-zA-Z]?"
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -11605,6 +12853,142 @@
         }
       },
       {
+        "name": "response-policy",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "zones",
+            "kind": "series",
+            "scope": "items.rpz-tuple",
+            "separator": " ",
+            "terminator": ";"
+          },
+          {
+            "name": "add-soa",
+            "kind": "boolean",
+            "optional": { "prefix": " add-soa " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "break-dnssec",
+            "kind": "boolean",
+            "optional": { "prefix": " break-dnssec " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "max-policy-ttl",
+            "kind": "word",
+            "optional": { "prefix": " max-policy-ttl " }
+          },
+          {
+            "name": "min-update-interval",
+            "kind": "word",
+            "optional": { "prefix": " min-update-interval " }
+          },
+          {
+            "name": "min-ns-dots",
+            "kind": "integer",
+            "optional": { "prefix": " min-ns-dots " },
+            "ranges": [ [ 0, 4294967295 ] ]
+          },
+          {
+            "name": "nsip-wait-recurse",
+            "kind": "boolean",
+            "optional": { "prefix": " nsip-wait-recurse " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsdname-wait-recurse",
+            "kind": "boolean",
+            "optional": { "prefix": " nsdname-wait-recurse " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "qname-wait-recurse",
+            "kind": "boolean",
+            "optional": { "prefix": " qname-wait-recurse " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "recursive-only",
+            "kind": "boolean",
+            "optional": { "prefix": " recursive-only " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "servfail-until-ready",
+            "kind": "boolean",
+            "optional": { "prefix": " servfail-until-ready " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsip-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " nsip-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "nsdname-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " nsdname-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "dnsrps-enable",
+            "kind": "boolean",
+            "optional": { "prefix": " dnsrps-enable " },
+            "yes": "yes",
+            "no": "no"
+          },
+          {
+            "name": "dnsrps-options",
+            "kind": "braced",
+            "optional": { "prefix": " dnsrps-options " }
+          }
+        ],
+        "emit": [
+          "response-policy",
+          " { ",
+          { "arg": "zones" },
+          " }",
+          { "arg": "add-soa" },
+          { "arg": "break-dnssec" },
+          { "arg": "max-policy-ttl" },
+          { "arg": "min-update-interval" },
+          { "arg": "min-ns-dots" },
+          { "arg": "nsip-wait-recurse" },
+          { "arg": "nsdname-wait-recurse" },
+          { "arg": "qname-wait-recurse" },
+          { "arg": "recursive-only" },
+          { "arg": "servfail-until-ready" },
+          { "arg": "nsip-enable" },
+          { "arg": "nsdname-enable" },
+          { "arg": "dnsrps-enable" },
+          { "arg": "dnsrps-options" },
+          ";"
+        ],
+        "origins": [ { "path": "doc/misc/options", "line": 556 } ],
+        "docs": {
+          "text": "Specifies response policy zones for the view or among global options.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-response-policy",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 5159,
+            "last": 5161
+          }
+        }
+      },
+      {
         "name": "root-key-sentinel",
         "cardinality": "optional",
         "args": [
@@ -11623,6 +13007,31 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "rrset-order",
+        "cardinality": "optional",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.rrsetorderingelement",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "rrset-order ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 558 } ],
+        "docs": {
+          "text": "Defines the order in which equal RRs (RRsets) are returned.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-rrset-order",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 4255,
+            "last": 4257
+          }
+        }
       },
       {
         "name": "send-cookie",
@@ -12082,6 +13491,47 @@
           }
         },
         "review": "Use yes and no as canonical Boolean spellings."
+      },
+      {
+        "name": "trust-anchors",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.managedkey",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "trust-anchors ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 604 } ],
+        "docs": {
+          "text": "Defines `DNSSEC` trust anchors.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-trust-anchors",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 6327,
+            "last": 6329
+          }
+        }
+      },
+      {
+        "name": "trusted-keys",
+        "cardinality": "many",
+        "args": [
+          {
+            "name": "value",
+            "kind": "series",
+            "scope": "items.dnsseckey",
+            "separator": " ",
+            "terminator": ";"
+          }
+        ],
+        "emit": [ "trusted-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "origins": [ { "path": "doc/misc/options", "line": 605 } ],
+        "review": "BIND flags this declaration as deprecated."
       },
       {
         "name": "try-tcp-refresh",
@@ -14049,7 +15499,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[0-9]+%"
+            "pattern": "[+-]?[0-9]+%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -14073,7 +15523,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[0-9]+[a-zA-Z]?"
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -15469,7 +16919,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[0-9]+%"
+            "pattern": "[+-]?[0-9]+%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -15493,7 +16943,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[0-9]+[a-zA-Z]?"
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -15998,6 +17448,23 @@
         "emit": [ "update-check-ksk ", { "arg": "value" }, ";" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 60 } ],
         "review": "Use yes and no as canonical Boolean spellings. BIND flags this declaration as obsolete."
+      },
+      {
+        "name": "update-policy",
+        "cardinality": "optional",
+        "args": [ { "name": "value", "kind": "variant", "scope": "update" } ],
+        "emit": [ "update-policy ", { "arg": "value" }, ";" ],
+        "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 61 } ],
+        "docs": {
+          "text": "Sets fine-grained rules to allow or deny dynamic updates (DDNS), based on requester identity, updated content, etc.",
+          "anchor": "https://bind9.readthedocs.io/en/v9.20.32/reference.html#namedconf-statement-update-policy",
+          "relation": "direct",
+          "origin": {
+            "path": "doc/arm/reference.rst",
+            "line": 7688,
+            "last": 7690
+          }
+        }
       },
       {
         "name": "zero-no-soa-ttl",
@@ -17019,7 +18486,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "unlimited" ],
-            "pattern": "[0-9]+%"
+            "pattern": "[+-]?[0-9]+%"
           }
         ],
         "emit": [ "max-ixfr-ratio ", { "arg": "value" }, ";" ],
@@ -17043,7 +18510,7 @@
             "name": "value",
             "kind": "lexeme",
             "alternatives": [ "default", "unlimited" ],
-            "pattern": "[0-9]+[a-zA-Z]?"
+            "pattern": "[+-]?[0-9]+[kKmMgG]?"
           }
         ],
         "emit": [ "max-journal-size ", { "arg": "value" }, ";" ],
@@ -18841,24 +20308,6 @@
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
-      "scope": "named",
-      "name": "managed-keys",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 68 }
-    },
-    {
-      "scope": "named",
-      "name": "trust-anchors",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 383 }
-    },
-    {
-      "scope": "named",
-      "name": "trusted-keys",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 385 }
-    },
-    {
       "scope": "options",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
@@ -18908,27 +20357,9 @@
     },
     {
       "scope": "options",
-      "name": "avoid-v4-udp-ports",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 89 }
-    },
-    {
-      "scope": "options",
-      "name": "avoid-v6-udp-ports",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 90 }
-    },
-    {
-      "scope": "options",
       "name": "cache-file",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "options",
-      "name": "catalog-zones",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 93 }
     },
     {
       "scope": "options",
@@ -18983,18 +20414,6 @@
       "name": "dnssec-lookaside",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "options",
-      "name": "dnstap",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 136 }
-    },
-    {
-      "scope": "options",
-      "name": "dnstap-output",
-      "reason": "unsupported syntax",
-      "origin": { "path": "doc/misc/options", "line": 138 }
     },
     {
       "scope": "options",
@@ -19172,12 +20591,6 @@
     },
     {
       "scope": "options",
-      "name": "response-policy",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 269 }
-    },
-    {
-      "scope": "options",
       "name": "rfc2308-type1",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -19187,12 +20600,6 @@
       "name": "root-delegation-only",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "options",
-      "name": "rrset-order",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 273 }
     },
     {
       "scope": "options",
@@ -19267,18 +20674,6 @@
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
     },
     {
-      "scope": "options",
-      "name": "use-v4-udp-ports",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 326 }
-    },
-    {
-      "scope": "options",
-      "name": "use-v6-udp-ports",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 327 }
-    },
-    {
       "scope": "view",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
@@ -19334,12 +20729,6 @@
     },
     {
       "scope": "view",
-      "name": "catalog-zones",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 404 }
-    },
-    {
-      "scope": "view",
       "name": "cleaning-interval",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -19367,12 +20756,6 @@
       "name": "dnssec-lookaside",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "view",
-      "name": "dnstap",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 447 }
     },
     {
       "scope": "view",
@@ -19415,12 +20798,6 @@
       "name": "maintain-ixfr-base",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "view",
-      "name": "managed-keys",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 470 }
     },
     {
       "scope": "view",
@@ -19478,12 +20855,6 @@
     },
     {
       "scope": "view",
-      "name": "response-policy",
-      "reason": "unsupported descriptor",
-      "origin": { "path": "doc/misc/options", "line": 556 }
-    },
-    {
-      "scope": "view",
       "name": "rfc2308-type1",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -19496,12 +20867,6 @@
     },
     {
       "scope": "view",
-      "name": "rrset-order",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 558 }
-    },
-    {
-      "scope": "view",
       "name": "suppress-initial-notify",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
@@ -19511,18 +20876,6 @@
       "name": "topology",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "view",
-      "name": "trust-anchors",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 604 }
-    },
-    {
-      "scope": "view",
-      "name": "trusted-keys",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 605 }
     },
     {
       "scope": "view",
@@ -19615,12 +20968,6 @@
       "origin": { "path": "doc/misc/primary.zoneopt", "line": 2 }
     },
     {
-      "scope": "zone.primary",
-      "name": "update-policy",
-      "reason": "unsupported syntax",
-      "origin": { "path": "doc/misc/primary.zoneopt", "line": 61 }
-    },
-    {
       "scope": "zone.redirect",
       "name": "type",
       "reason": "scope discriminator",
@@ -19682,27 +21029,9 @@
     },
     {
       "scope": "named.dnssec-policy",
-      "name": "keys",
-      "reason": "unsupported list element",
-      "origin": { "path": "doc/misc/options", "line": 18 }
-    },
-    {
-      "scope": "named.dnssec-policy",
       "name": "parent-registration-delay",
       "reason": "ancient",
       "origin": { "path": "descriptors.json", "line": 1, "last": 17386 }
-    },
-    {
-      "scope": "named.logging.channel",
-      "name": "file",
-      "reason": "unsupported syntax",
-      "origin": { "path": "doc/misc/options", "line": 57 }
-    },
-    {
-      "scope": "named.logging.channel",
-      "name": "syslog",
-      "reason": "unsupported syntax",
-      "origin": { "path": "doc/misc/options", "line": 64 }
     },
     {
       "scope": "named.server",

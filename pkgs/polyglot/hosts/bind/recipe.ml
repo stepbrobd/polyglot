@@ -156,8 +156,8 @@ let select
         | Aml, [ Address_match_list ] -> collection Matches.list
         | (String | Sensitive), [ Atom "<string>" ] | Quoted, [ Atom "<quoted_string>" ]
           -> scalar Matches.quoted
-        | List item, [ Complex ] ->
-          (match Fields.list_item item with
+        | List (label, item), [ Complex ] ->
+          (match Fields.list_item ~label item with
            | Some name -> collection (Matches.series name)
            | None -> exclude "unsupported list element")
         | Map, [ Complex ] ->
@@ -177,6 +177,10 @@ let select
         | Enum values, [ Choices choices ]
           when List.sort compare values = List.sort compare choices ->
           scalar (Enum values)
+        | Keyed _, _ ->
+          (match Fields.field ("value", codec) with
+           | Some (args, pieces) -> make ~space:"" args pieces
+           | None -> exclude "unsupported keyed tuple")
         | Tuple fields, _ ->
           let identity, prefix, fields =
             match fields with
@@ -202,8 +206,20 @@ let select
         | Other ("duration", "<duration>"), _ ->
           scalar ~review:"BIND checks the duration or TTL literal." Word
         | Other ("netaddr6", "<ipv6_address>"), _ -> scalar Ipv6
+        | Other ("update_policy", _), _ -> scalar (Variant "update")
+        | Other (("dnstapoutput" | "log_file"), syntax), _ ->
+          let args, emit = Callbacks.file syntax in
+          make ~space:"" args emit
+        | Other ("optional_facility", "[ <syslog_facility> ]"), _ ->
+          make
+            ~space:""
+            [ "facility", Schema.optional ~prefix:" " Escaped ]
+            [ Argument "facility" ]
         | Other ("log_severity", "<log_severity>"), _ ->
-          scalar ~review:"The optional debug level is unavailable." Word
+          make
+            ~review:"Only debug accepts an optional numeric level."
+            [ "mode", Word; "level", Schema.optional ~prefix:" " Fields.uint32 ]
+            [ Argument "mode"; Argument "level" ]
         | Other _, [ Choices tokens ] ->
           (match Fields.text_keywords row descriptor with
            | Some words -> scalar (Variant (Fields.text_id words))
@@ -212,8 +228,8 @@ let select
           when String.starts_with ~prefix:"[ address ] " syntax -> alternatives tokens
         | Other _, _ when List.mem Export.Complex body -> exclude "unsupported syntax"
         | (Other _ | String | Quoted), _ -> exclude "unsupported descriptor"
-        | (Keyed _ | Keyword _ | Sensitive | Bracketed | Optional_bracketed | Unquoted), _
-          -> exclude "unsupported descriptor"
+        | (Keyword _ | Sensitive | Bracketed | Optional_bracketed | Unquoted), _ ->
+          exclude "unsupported descriptor"
         | _ -> stale "to match its configured scalar descriptor"))
 ;;
 

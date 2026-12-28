@@ -115,11 +115,33 @@ let check_documents schema nix =
       | Error (out, err) -> failwith (out ^ err))
   in
   let documents = Yojson.Safe.Util.member "documents" nix in
+  let products =
+    {|
+remote-servers "192.0.2.1" { 192.0.2.2; };
+zone "policy.test" {
+  type primary;
+  file "db";
+  update-policy { grant client. zonesub A(2) AAAA; deny client. self .; };
+};
+zone "catalog.test" { type secondary; primaries { "192.0.2.1"; 192.0.2.1 port 5353; }; };
+options {
+  catalog-zones { zone catalog.test in-memory yes default-masters { 192.0.2.3; }; };
+  response-policy { zone policy.test nsip-enable 1 policy cname alias.test.; } nsip-enable 0;
+  dnstap { client response; };
+  dnstap-output file "tap" versions 2 size 1m;
+  rrset-order { type AAAA order cyclic; };
+};
+logging { channel example { file "test.log" suffix increment size default versions 2; severity debug 3; }; };
+dnssec-policy example { keys { csk key-directory lifetime P365D algorithm RSASHA256 tag-range 100 65000 2048; }; };
+|}
+  in
   let check_document (name, sample) =
     let text = Yojson.Safe.Util.(member "text" sample |> to_string) in
     with_file text (fun path ->
       match run "named-checkconf" [ "-c"; "-p"; "-x"; path ] with
-      | Ok _ -> ()
+      | Ok output ->
+        if name = "products" && output <> native "-p" products
+        then failwith ("nested tuple values differ\n" ^ output)
       | Error (_, err) -> failwith (name ^ " was rejected\n" ^ err))
   in
   List.iter check_document (Yojson.Safe.Util.to_assoc documents);

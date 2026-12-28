@@ -55,7 +55,7 @@ type codec =
       ; name : string
       ; item : codec
       }
-  | List of codec
+  | List of string * codec
   | Enum of string list
   | Other of string * string
 
@@ -175,7 +175,8 @@ let rec decode ?(ancient = false) ?(allow_map = true) path get =
     ( (if keyed then Keyed codecs else Tuple codecs)
     , String.concat " " (first :: List.filter_map field rest) )
   | "list", [], [ ("item", _, (item, syntax)) ], "" ->
-    List item, "{ " ^ syntax ^ "; ... }"
+    let field = Json.get path (Json.fields path (List.hd children)) "type" in
+    List (Json.string path field, item), "{ " ^ syntax ^ "; ... }"
   | ( "aml"
     , []
     , [ ("item", _, (Other ("address_match_element", _), "<address_match_element>")) ]

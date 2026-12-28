@@ -3,6 +3,7 @@ open Schema
 
 let bare = Lexeme "[^ \t\r\n{};/\"!#]+"
 let boolean = Boolean { yes = "yes"; no = "no" }
+let size = Lexeme "[+-]?[0-9]+[kKmMgG]?"
 let uint32 = Integer [ 0L, 4294967295L ]
 let port = Integer [ 0L, 65535L ]
 let wildcard item = Or_token { item; tokens = [ "*" ] }
@@ -38,7 +39,7 @@ let text_scopes rows =
   List.map fst choices |> List.sort_uniq compare |> List.map scope
 ;;
 
-(* A printed alternation can supply keywords around one known scalar parser. *)
+(* a printed alternation can supply keywords around one known scalar parser *)
 let alternatives choices =
   let literal s = word s || s = "*" in
   let tokens, parsers = List.partition literal choices in
@@ -46,9 +47,9 @@ let alternatives choices =
   match parsers, tokens with
   | [ "<boolean>" ], _ -> domain boolean
   | [ "<integer>" ], _ -> domain uint32
-  | [ "<sizeval>" ], _ -> domain (Lexeme "[0-9]+[a-zA-Z]?")
-  | [ "<percentage>" ], _ -> domain (Lexeme "[0-9]+%")
-  | [ "<sizeval>"; "<percentage>" ], _ -> domain (Lexeme "[0-9]+[a-zA-Z%]?")
+  | [ "<size>" ], _ | [ "<sizeval>" ], _ -> domain size
+  | [ "<percentage>" ], _ -> domain (Lexeme "[+-]?[0-9]+%")
+  | [ "<sizeval>"; "<percentage>" ], _ -> domain (Lexeme "[+-]?[0-9]+[kKmMgG%]?")
   | [ "<duration>" ], _ -> domain (Lexeme "[Pp0-9][a-zA-Z0-9.]*")
   | [ "<ipv4_address>" ], _ -> domain Ipv4
   | [ "<ipv6_address>" ], _ -> domain Ipv6
@@ -57,9 +58,21 @@ let alternatives choices =
   | _ -> None
 ;;
 
-let list_item (codec : Discovery.codec) =
+let product label =
+  "items."
+  ^ String.map
+      (function
+        | ' ' -> '-'
+        | c -> c)
+      label
+;;
+
+let record name = "fields." ^ name
+
+let list_item ~label (codec : Discovery.codec) =
   match codec with
   | String | Quoted -> Some "strings"
+  | Other ("portrange", "<portrange>") -> Some "ports"
   | Other ("netaddr", "( <ipv4_address> | <ipv6_address> )") -> Some "netaddr"
   | Other
       ( "sockaddrtls"
@@ -78,6 +91,7 @@ let list_item (codec : Discovery.codec) =
       ; ("key", Keyword { optional = true; name = "key"; item = String })
       ; ("tls", Keyword { optional = true; name = "tls"; item = String })
       ] -> Some "remote"
+  | Tuple _ | Keyed _ -> Some (product label)
   | _ -> None
 ;;
 
@@ -91,6 +105,12 @@ let join parts =
 ;;
 
 let rec field (name, (codec : Discovery.codec)) =
+  let name =
+    match name with
+    | "zone list" -> "zones"
+    | "zone name" -> "name"
+    | n -> n
+  in
   let value ?(prefix = " ") ?(omit = false) item =
     let slot ?(left = "") ?(right = "") kind =
       let before = prefix ^ left in
@@ -115,7 +135,10 @@ let rec field (name, (codec : Discovery.codec)) =
     | Uint32 -> slot uint32
     | Enum choices -> slot (Enum choices)
     | Aml -> list Matches.list
-    | List elem -> Option.bind (list_item elem) (fun id -> list (Matches.series id))
+    | Tuple _ -> slot (Variant (record name))
+    | Other ("policy tuple", _) -> slot (Variant "policy")
+    | List (label, elem) ->
+      Option.bind (list_item ~label elem) (fun id -> list (Matches.series id))
     | Other ("sockaddr4wild", "( <ipv4_address> | * )") -> slot (wildcard Ipv4)
     | Other ("v6addrportwild", "( <ipv6_address> | * )") -> slot (wildcard Ipv6)
     | _ -> None
@@ -134,6 +157,13 @@ let rec field (name, (codec : Discovery.codec)) =
          [ [ name, wildcard Ip ], [ Literal " "; Argument name ]
          ; keyword "port" (wildcard port)
          ])
+  | Other ("void", "") -> Some ([], [])
+  | Other ("dnstap_mode", "[ ( query | response ) ]") ->
+    Some (optional name " " (Enum [ "query"; "response" ]))
+  | Other ("optionalkeystorage", "[ key-directory | key-store <string> ]") ->
+    Some (optional "storage" " " (Variant "storage"))
+  | Other ("optionaltagrange", "[ tag-range <integer> <integer> ]") ->
+    Some (optional "tags" " tag-range " (Variant "tags"))
   | Optional_bracketed -> Some (optional name " " Braced)
   | Other ("optional_uint32", "[ <integer> ]") -> Some (optional name " " uint32)
   | Other ("responsetype", "[ ( drop | fail ) ]") ->
@@ -146,6 +176,61 @@ and tuple fields =
     | item :: rest -> Option.bind (field item) (fun part -> derive (part :: acc) rest)
   in
   derive [] fields
+;;
+
+(* shared list elements retain every declaration that supplies the tuple *)
+let products rows =
+  let rec collect (name, (codec : Discovery.codec)) =
+    match codec with
+    | List (label, item) ->
+      let id = product label in
+      let nested = collect (label, item) in
+      if list_item ~label item = Some id then (id, item) :: nested else nested
+    | Keyed (head :: rest) ->
+      let key ((name, value) as field) =
+        match (value : Discovery.codec) with
+        | Tuple _ -> (record name, value) :: collect field
+        | _ -> collect field
+      in
+      collect head @ List.concat_map key rest
+    | Tuple fields -> List.concat_map collect fields
+    | Keyword { item; _ } -> collect (name, item)
+    | _ -> []
+  in
+  let row ((r : Export.shape Export.row), (d : Discovery.descriptor)) =
+    if Option.is_some (Discovery.unavailable d)
+    then []
+    else List.map (fun key -> key, r.origin) (collect (r.name, d.codec))
+  in
+  let definitions = List.concat_map row rows in
+  let define ((id, (item : Discovery.codec)) as key) =
+    let origins =
+      List.filter_map (fun (k, v) -> if k = key then Some v else None) definitions
+      |> List.sort_uniq compare
+    in
+    let fields =
+      match item with
+      | Tuple fields -> fields
+      | _ -> [ "value", item ]
+    in
+    match tuple fields with
+    | None -> Source.fail "unrepresented BIND tuple %s" id
+    | Some (args, pieces) ->
+      let emit =
+        match pieces with
+        | Literal " " :: xs -> xs
+        | Literal s :: xs when String.starts_with ~prefix:" " s ->
+          Literal (String.sub s 1 (String.length s - 1)) :: xs
+        | _ -> pieces
+      in
+      let tag =
+        match item with
+        | Keyed ((_, Keyword { name; _ }) :: _) -> name
+        | _ -> "entry"
+      in
+      { id; forms = [ form ~origins tag args emit ] }
+  in
+  List.map fst definitions |> List.sort_uniq compare |> List.map define
 ;;
 
 let scopes ~docs ~parser ~named =
@@ -165,7 +250,37 @@ let scopes ~docs ~parser ~named =
   let tls = keyword "tls" Matches.quoted in
   let key = keyword "key" Matches.quoted in
   let address = "address", Ip in
-  [ { id = "netaddr"
+  let bounds origin kind keyword =
+    form
+      ~origins:[ origin ]
+      "range"
+      [ "lower", kind; "upper", kind ]
+      [ Literal keyword; Argument "lower"; Literal " "; Argument "upper" ]
+  in
+  let storage = named "parse_keystore" in
+  let interval = named "parse_portrange" in
+  [ { id = "ports"
+    ; forms =
+        [ form
+            ~origins:[ interval; named "parse_port" ]
+            "port"
+            [ "value", Integer [ 0L, 65535L ] ]
+            [ Argument "value" ]
+        ; bounds interval (Integer [ 0L, 65535L ]) "range "
+        ]
+    }
+  ; { id = "tags"; forms = [ bounds (named "parse_optionaltagrange") uint32 "" ] }
+  ; { id = "storage"
+    ; forms =
+        [ form ~origins:[ storage ] "directory" [] [ Literal "key-directory" ]
+        ; form
+            ~origins:[ storage ]
+            "store"
+            [ "value", Escaped ]
+            [ Literal "key-store "; Argument "value" ]
+        ]
+    }
+  ; { id = "netaddr"
     ; forms = [ choice "server-addresses" netaddr "address" ("value", Ip) [] ]
     }
   ; { id = "remote"

@@ -108,7 +108,12 @@ let read ~descriptors root =
         Schema.{ s with forms = s.forms @ available }, List.map omit blocked @ excluded
       | _ -> Recipe.project ~docs ~ports scope (rows scope)
     in
-    let choices = Fields.text_scopes (List.concat_map rows scopes) in
+    let descriptors = List.concat_map rows scopes in
+    let choices =
+      Fields.text_scopes descriptors
+      @ Fields.products descriptors
+      @ Callbacks.scopes ~named descriptors
+    in
     let scopes, excluded = List.split (List.map project scopes) in
     let scopes = List.map (Port.header_limits source) scopes in
     let scopes =

@@ -70,15 +70,12 @@ let zones source =
 ;;
 
 let shape token =
-  let rec choices acc = function
-    | [ { kind = Text s; _ } ] when s <> "|" -> Choices (List.rev (s :: acc))
-    | { kind = Text s; _ } :: { kind = Text "|"; _ } :: rest when s <> "|" ->
-      choices (s :: acc) rest
-    | _ -> Complex
-  in
   match token.kind with
   | Text s -> Atom s
-  | Group ('(', body) -> choices [] body
+  | Group ('(', body) ->
+    (match choices body with
+     | Some keys -> Choices keys
+     | None -> Complex)
   | Group
       ( '{'
       , [ { kind = Text "<address_match_element>"; _ }

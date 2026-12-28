@@ -19,7 +19,9 @@ let section path lines ?(last = String.equal "}") name =
   let rec signature i =
     let s = line i in
     if String.ends_with ~suffix:") {" s
-    then i
+    then Some i
+    else if String.ends_with ~suffix:");" s
+    then None
     else if String.ends_with ~suffix:"," s
     then signature (i + 1)
     else invalid ()
@@ -39,11 +41,14 @@ let section path lines ?(last = String.equal "}") name =
   let rec stop i = if last (line i) then i else stop (i + 1) in
   let starts =
     Array.to_list lines
-    |> List.filter_mapi (fun i s -> if String.starts_with ~prefix s then Some i else None)
+    |> List.filter_mapi (fun i s ->
+      if String.starts_with ~prefix s
+      then Option.map (fun last -> i, last) (signature i)
+      else None)
   in
   match starts with
-  | [ i ] when i > 0 ->
-    let finish = stop (body (signature i + 1)) in
+  | [ (i, signature) ] when i > 0 ->
+    let finish = stop (body (signature + 1)) in
     let body = Array.sub lines (i - 1) (finish - i + 2) |> Array.to_list in
     Schema.origin path i ~last:(finish + 1), body
   | _ -> invalid ()

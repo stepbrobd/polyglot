@@ -20,7 +20,7 @@ type codec =
       ; name : string
       ; item : codec
       }
-  | List of codec
+  | List of string * codec
   | Enum of string list
   | Other of string * string
 

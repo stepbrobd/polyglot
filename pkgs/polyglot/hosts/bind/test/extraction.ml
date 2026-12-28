@@ -219,13 +219,28 @@ let discovery source =
     true
     (routes.codec
      = List
-         (Keyed
-            [ "zone name", Keyword { optional = false; name = "zone"; item = String }
-            ; "old-size", Uint32
-            ; "size", Uint32
-            ; "data", Bracketed
-            ; "kind", Unquoted
-            ]));
+         ( "t"
+         , Keyed
+             [ "zone name", Keyword { optional = false; name = "zone"; item = String }
+             ; "old-size", Uint32
+             ; "size", Uint32
+             ; "data", Bracketed
+             ; "kind", Unquoted
+             ] ));
+  let items = Fields.products (rows Named) in
+  (match items with
+   | [ { id = "items.t"; forms = [ { name = "zone"; args; _ } ] } ] ->
+     check
+       (list string)
+       "new list arguments"
+       [ "name"; "old-size"; "size"; "data"; "kind" ]
+       (List.map fst args);
+     check
+       bool
+       "keyed integer"
+       true
+       (List.assoc "size" args = Schema.optional ~prefix:" size " Fields.uint32)
+   | _ -> fail "missing list element");
   let _, more = get Named "extra" in
   check
     bool
@@ -540,6 +555,7 @@ let tuples () =
      = Some (Or_token { item = Fields.boolean; tokens = [ "explicit" ] }));
   let endpoint ty =
     Fields.list_item
+      ~label:"entry"
       (Other
          ( "sockaddrtls"
          , "( <ipv4_address> | <ipv6_address> ) [ port <integer> ] [ tls " ^ ty ^ " ]" ))
@@ -561,6 +577,7 @@ let evidence () =
       (Source.digest "static int\ncheck(int level) {\nreturn level == 0;\n}")
     |> fst
   in
+  check int "skip a prototype" 3 (read ("static int\ncheck(int level);\n" ^ body)).line;
   let next = "\nstatic int\nnext(void) {\n  return 0;\n}" in
   List.iter
     (fun text ->
@@ -578,6 +595,20 @@ let evidence () =
     ]
 ;;
 
+let sections () =
+  let read source =
+    C_source.section "test.c" (Array.of_list (String.split_on_char '\n' source)) "parse"
+    |> fst
+  in
+  let prototype = "void\nparse(int a,\n      int b);\n" in
+  let body = "void\nparse(int a, int b) {\n  use(a, b);\n}" in
+  let origin = read (prototype ^ body) in
+  check (pair int int) "definition" (4, 7) (origin.line, origin.last);
+  List.iter
+    (fun s -> reject "test.c: expected one complete definition" (fun () -> read s))
+    [ prototype; prototype ^ "void\nparse(int a) {\n"; body ^ "\n" ^ body ]
+;;
+
 let () =
   run
     "BIND"
@@ -591,6 +622,7 @@ let () =
         ; test_case "primary zone" `Quick zone
         ; test_case "configured scalars" `Quick scalars
         ; test_case "tuple fields and alternatives" `Quick tuples
+        ; test_case "source definitions" `Quick sections
         ; test_case "port evidence" `Quick evidence
         ] )
     ]

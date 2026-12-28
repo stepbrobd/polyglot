@@ -31,6 +31,8 @@ jq -e '
     .alternatives[] | select(.scope == $scope and .name == $name) | .facts.projection.forms;
   def zones($scope):
     [.trace | to_entries[] | select(.value.scope == $scope and .value.identity == "name" and (.value.name | startswith("zone-"))) | .key] | sort;
+  (.alternatives | length) == 918 and
+  (all(.alternatives[].facts.projection; (.status == "constructor" and (.forms | length) > 0) or .status == "outside")) and
   forms("named";"zone") == zones("named") and forms("view";"zone") == zones("view") and
   forms("view";"zone-statistics") == ["view.zone-statistics"]
 ' "$out/inventory.json"
@@ -91,7 +93,7 @@ jq -e '
   .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
   $o.docs.anchor == $z.docs.anchor and $o.source != $z.source and
   ($o.args | length) == 2 and ($z.args | length) == 1 and
-  .coverage.options.direct == 217 and .coverage["zone.primary"].direct == 51 and
+  .coverage.options.direct == 225 and .coverage["zone.primary"].direct == 52 and
   .options["options.forward"].trace.nixos.status == "delegated" and
   .options["zone.primary.check-names"].trace.nixos.status == "generated" and
   (.options["zone.primary.file"].trace.nixos.paths | length) == 2 and

@@ -12,6 +12,16 @@ and kind =
   | Group of char * token list
   | End of string list
 
+let choices tokens =
+  let rec parse acc = function
+    | [ { kind = Text s; _ } ] when s <> "|" -> Some (List.rev (s :: acc))
+    | { kind = Text s; _ } :: { kind = Text "|"; _ } :: rest when s <> "|" ->
+      parse (s :: acc) rest
+    | _ -> None
+  in
+  parse [] tokens
+;;
+
 let token start lexbuf kind = { kind; start; stop = lexeme_end_p lexbuf }
 
 let error lexbuf message =
