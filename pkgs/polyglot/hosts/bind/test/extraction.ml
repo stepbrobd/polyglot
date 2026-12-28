@@ -189,7 +189,7 @@ let discovery source =
       @ if registration then [ register "view" inner ] else []
     in
     Discovery.configured
-      ~origin:(Schema.origin "descriptors.json" 1)
+      ~origin:(fun _ _ -> Schema.origin "descriptors.json" 1)
       source
       (`Assoc [ "version", `String "9.20.32"; "clauses", `List clauses; "source", `Null ])
   in
@@ -591,6 +591,33 @@ let sections () =
     ]
 ;;
 
+let clauses () =
+  let lines =
+    [ "static cfg_clausedef_t top_clauses[] = {"
+    ; "\t{ \"masters\", &top, 0 },"
+    ; "\t{ NULL, NULL, 0 }"
+    ; "};"
+    ; "static cfg_clausedef_t zone_only_clauses[] = {"
+    ; "\t{ \"file\", &string, 0 },"
+    ; "\t{ \"masters\", &zone,"
+    ; "\t  FLAG },"
+    ; "\t{ NULL, NULL, 0 }"
+    ; "};"
+    ; "static cfg_clausedef_t *zone_clausesets[] = { shared_clauses,"
+    ; "\t\t\t\t\t      zone_only_clauses, NULL };"
+    ; "static cfg_clausedef_t *top_clausesets[] = { top_clauses, NULL };"
+    ]
+  in
+  let file = { C_source.path = "test.c"; lines = Array.of_list lines } in
+  let line scope name =
+    C_source.clause file scope name |> Option.map (fun (o : Schema.origin) -> o.line)
+  in
+  check (option int) "table of the scope" (Some 7) (line "zone" "masters");
+  check (option int) "same name in another table" (Some 2) (line "top" "masters");
+  check (option int) "clause without a row" None (line "top" "file");
+  check (option int) "unknown scope" None (line "view" "masters")
+;;
+
 let () =
   run
     "BIND"
@@ -605,6 +632,7 @@ let () =
         ; test_case "configured scalars" `Quick scalars
         ; test_case "tuple fields and alternatives" `Quick tuples
         ; test_case "source definitions" `Quick sections
+        ; test_case "clause tables" `Quick clauses
         ; test_case "release series" `Quick versions
         ] )
     ]

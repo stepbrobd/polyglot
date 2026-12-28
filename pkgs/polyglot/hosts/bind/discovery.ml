@@ -414,7 +414,12 @@ let configured ~origin source json =
         let row =
           match maybe_export with
           | Some row -> row
-          | None -> Export.described ~origin ~name ~flags:d.exported ~syntax:d.syntax
+          | None ->
+            Export.described
+              ~origin:(origin scope name)
+              ~name
+              ~flags:d.exported
+              ~syntax:d.syntax
         in
         Some (row, d.descriptor)
       | _ -> None

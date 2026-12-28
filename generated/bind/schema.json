@@ -1110,9 +1110,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 1252 } ],
         "identity": "name",
         "review": "BIND flags this declaration as nodoc."
       },
@@ -1180,9 +1178,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 1255 } ],
         "identity": "name",
         "review": "BIND flags this declaration as nodoc."
       },
@@ -1257,9 +1253,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 1257 } ],
         "identity": "name",
         "docs": {
           "text": "Defines one or more servers that zone transfer can be requested from.",
@@ -18068,9 +18062,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 2585 } ],
         "review": "BIND flags this declaration as nodoc."
       },
       {
@@ -19954,9 +19946,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 2585 } ],
         "review": "BIND flags this declaration as nodoc."
       },
       {
@@ -22246,9 +22236,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 2585 } ],
         "review": "BIND flags this declaration as nodoc."
       },
       {
@@ -23102,9 +23090,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 2585 } ],
         "review": "BIND flags this declaration as nodoc."
       },
       {
@@ -24630,9 +24616,7 @@
           { "arg": "addresses" },
           " };"
         ],
-        "origins": [
-          { "path": "descriptors.json", "line": 1, "last": 17396 }
-        ],
+        "origins": [ { "path": "lib/isccfg/namedconf.c", "line": 2585 } ],
         "review": "BIND flags this declaration as nodoc."
       },
       {
@@ -25076,85 +25060,85 @@
       "scope": "named",
       "name": "lwres",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1251 }
     },
     {
       "scope": "options",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2143 }
     },
     {
       "scope": "options",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2144 }
     },
     {
       "scope": "options",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2145 }
     },
     {
       "scope": "options",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2146 }
     },
     {
       "scope": "options",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2155 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2412 }
     },
     {
       "scope": "options",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2415 }
     },
     {
       "scope": "options",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2418 }
     },
     {
       "scope": "options",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2158 }
     },
     {
       "scope": "options",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2161 }
     },
     {
       "scope": "options",
       "name": "coresize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1323 }
     },
     {
       "scope": "options",
       "name": "datasize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1324 }
     },
     {
       "scope": "options",
       "name": "deallocate-on-exit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1325 }
     },
     {
       "scope": "options",
@@ -25178,55 +25162,55 @@
       "scope": "options",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2182 }
     },
     {
       "scope": "options",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2183 }
     },
     {
       "scope": "options",
       "name": "dscp",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1343 }
     },
     {
       "scope": "options",
       "name": "fake-iquery",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1345 }
     },
     {
       "scope": "options",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2198 }
     },
     {
       "scope": "options",
       "name": "files",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1346 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2202 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2203 }
     },
     {
       "scope": "options",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2204 }
     },
     {
       "scope": "options",
@@ -25238,31 +25222,31 @@
       "scope": "options",
       "name": "geoip-use-ecs",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1378 }
     },
     {
       "scope": "options",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2205 }
     },
     {
       "scope": "options",
       "name": "has-old-clients",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1379 }
     },
     {
       "scope": "options",
       "name": "host-statistics",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1381 }
     },
     {
       "scope": "options",
       "name": "host-statistics-max",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1382 }
     },
     {
       "scope": "options",
@@ -25274,175 +25258,175 @@
       "scope": "options",
       "name": "lock-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1389 }
     },
     {
       "scope": "options",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2450 }
     },
     {
       "scope": "options",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2216 }
     },
     {
       "scope": "options",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2457 }
     },
     {
       "scope": "options",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2234 }
     },
     {
       "scope": "options",
       "name": "multiple-cnames",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1395 }
     },
     {
       "scope": "options",
       "name": "named-xfer",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1396 }
     },
     {
       "scope": "options",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2240 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2254 }
     },
     {
       "scope": "options",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2255 }
     },
     {
       "scope": "options",
       "name": "random-device",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1415 }
     },
     {
       "scope": "options",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2259 }
     },
     {
       "scope": "options",
       "name": "reserved-sockets",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1419 }
     },
     {
       "scope": "options",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2261 }
     },
     {
       "scope": "options",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2264 }
     },
     {
       "scope": "options",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2267 }
     },
     {
       "scope": "options",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2268 }
     },
     {
       "scope": "options",
       "name": "serial-queries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1422 }
     },
     {
       "scope": "options",
       "name": "sit-secret",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1431 }
     },
     {
       "scope": "options",
       "name": "stacksize",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1432 }
     },
     {
       "scope": "options",
       "name": "statistics-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1435 }
     },
     {
       "scope": "options",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2283 }
     },
     {
       "scope": "options",
       "name": "tkey-dhkey",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1445 }
     },
     {
       "scope": "options",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2286 }
     },
     {
       "scope": "options",
       "name": "treat-cr-as-space",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1454 }
     },
     {
       "scope": "options",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2534 }
     },
     {
       "scope": "options",
       "name": "use-id-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1458 }
     },
     {
       "scope": "options",
       "name": "use-ixfr",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 1459 }
     },
     {
       "scope": "options",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2290 }
     },
     {
       "scope": "options",
@@ -25460,61 +25444,61 @@
       "scope": "view",
       "name": "acache-cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2143 }
     },
     {
       "scope": "view",
       "name": "acache-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2144 }
     },
     {
       "scope": "view",
       "name": "additional-from-auth",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2145 }
     },
     {
       "scope": "view",
       "name": "additional-from-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2146 }
     },
     {
       "scope": "view",
       "name": "allow-v6-synthesis",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2155 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2412 }
     },
     {
       "scope": "view",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2415 }
     },
     {
       "scope": "view",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2418 }
     },
     {
       "scope": "view",
       "name": "cache-file",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2158 }
     },
     {
       "scope": "view",
       "name": "cleaning-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2161 }
     },
     {
       "scope": "view",
@@ -25532,43 +25516,43 @@
       "scope": "view",
       "name": "dnssec-enable",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2182 }
     },
     {
       "scope": "view",
       "name": "dnssec-lookaside",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2183 }
     },
     {
       "scope": "view",
       "name": "fetch-glue",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2198 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2202 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v4",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2203 }
     },
     {
       "scope": "view",
       "name": "filter-aaaa-on-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2204 }
     },
     {
       "scope": "view",
       "name": "glue-cache",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2205 }
     },
     {
       "scope": "view",
@@ -25580,97 +25564,97 @@
       "scope": "view",
       "name": "maintain-ixfr-base",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2450 }
     },
     {
       "scope": "view",
       "name": "max-acache-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2216 }
     },
     {
       "scope": "view",
       "name": "max-ixfr-log-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2457 }
     },
     {
       "scope": "view",
       "name": "min-roots",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2234 }
     },
     {
       "scope": "view",
       "name": "nosit-udp-size",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2240 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-ports",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2254 }
     },
     {
       "scope": "view",
       "name": "queryport-pool-updateinterval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2255 }
     },
     {
       "scope": "view",
       "name": "request-sit",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2259 }
     },
     {
       "scope": "view",
       "name": "resolver-nonbackoff-tries",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2261 }
     },
     {
       "scope": "view",
       "name": "resolver-retry-interval",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2264 }
     },
     {
       "scope": "view",
       "name": "rfc2308-type1",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2267 }
     },
     {
       "scope": "view",
       "name": "root-delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2268 }
     },
     {
       "scope": "view",
       "name": "suppress-initial-notify",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2283 }
     },
     {
       "scope": "view",
       "name": "topology",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2286 }
     },
     {
       "scope": "view",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2534 }
     },
     {
       "scope": "view",
       "name": "use-queryport-pool",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2290 }
     },
     {
       "scope": "view",
@@ -25688,7 +25672,7 @@
       "scope": "zone.forward",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2568 }
     },
     {
       "scope": "zone.forward",
@@ -25700,7 +25684,7 @@
       "scope": "zone.hint",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2568 }
     },
     {
       "scope": "zone.hint",
@@ -25718,13 +25702,13 @@
       "scope": "zone.mirror",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2412 }
     },
     {
       "scope": "zone.mirror",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2415 }
     },
     {
       "scope": "zone.mirror",
@@ -25736,25 +25720,25 @@
       "scope": "zone.mirror",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2534 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2412 }
     },
     {
       "scope": "zone.primary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2415 }
     },
     {
       "scope": "zone.primary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2418 }
     },
     {
       "scope": "zone.primary",
@@ -25772,19 +25756,19 @@
       "scope": "zone.secondary",
       "name": "alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2412 }
     },
     {
       "scope": "zone.secondary",
       "name": "alt-transfer-source-v6",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2415 }
     },
     {
       "scope": "zone.secondary",
       "name": "auto-dnssec",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2418 }
     },
     {
       "scope": "zone.secondary",
@@ -25796,7 +25780,7 @@
       "scope": "zone.secondary",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2534 }
     },
     {
       "scope": "zone.static-stub",
@@ -25808,7 +25792,7 @@
       "scope": "zone.stub",
       "name": "delegation-only",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2568 }
     },
     {
       "scope": "zone.stub",
@@ -25820,7 +25804,7 @@
       "scope": "zone.stub",
       "name": "use-alt-transfer-source",
       "reason": "ancient",
-      "origin": { "path": "descriptors.json", "line": 1, "last": 17396 }
+      "origin": { "path": "lib/isccfg/namedconf.c", "line": 2534 }
     },
     {
       "scope": "named.dnssec-policy",

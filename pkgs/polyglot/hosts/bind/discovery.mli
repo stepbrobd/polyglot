@@ -41,6 +41,12 @@ type configured =
   ; registrations : ((string * string) * descriptor * Inventory.entry) list Lazy.t
   }
 
-val configured : origin:Schema.origin -> Source.t -> Json.t -> configured
+(* [origin] locates a clause that the grammar files omit *)
+val configured
+  :  origin:(Export.scope -> string -> Schema.origin)
+  -> Source.t
+  -> Json.t
+  -> configured
+
 val verify : Source.t -> Json.t -> unit
 val read : ?configured:Json.t -> string -> (Inventory.t, string) result

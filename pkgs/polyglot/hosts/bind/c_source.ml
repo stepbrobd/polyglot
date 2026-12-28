@@ -88,3 +88,36 @@ let block file name test =
     , List.take (n + 1) lines )
   | _ -> fail ()
 ;;
+
+(* the row of a clause in the tables that a scope lists in its set *)
+let clause file scope name =
+  let array name =
+    let prefix = "static cfg_clausedef_t " ^ name ^ "[] = {" in
+    let rec rows i =
+      if i = Array.length file.lines
+      then []
+      else
+        (i + 1, file.lines.(i))
+        :: (if String.ends_with ~suffix:"};" file.lines.(i) then [] else rows (i + 1))
+    in
+    Array.find_index (String.starts_with ~prefix) file.lines
+    |> Option.fold ~none:[] ~some:rows
+  in
+  let words s =
+    String.split_on_char
+      ' '
+      (String.map
+         (function
+           | ',' | '\t' -> ' '
+           | c -> c)
+         s)
+  in
+  array ("*" ^ scope ^ "_clausesets")
+  |> List.concat_map (fun (_, s) -> words s)
+  |> List.filter (String.ends_with ~suffix:"_clauses")
+  |> List.concat_map array
+  |> List.find_map (fun (line, s) ->
+    if String.includes ~affix:(Printf.sprintf "{ %S," name) s
+    then Some (Schema.origin file.path line)
+    else None)
+;;

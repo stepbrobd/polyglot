@@ -116,12 +116,23 @@ let read ~descriptors root =
       in
       Schema.origin "descriptors.json" ~last 1
     in
+    let named = C_source.read source "lib/isccfg/namedconf.c" in
+    (* the grammar files omit some clauses. The probe is the only evidence without a table row *)
+    let origin scope name =
+      (match (scope : Export.scope) with
+       | Named -> Some "namedconf"
+       | Options -> Some "options"
+       | View -> Some "view"
+       | Zone _ -> Some "zone"
+       | Nested _ -> None)
+      |> Fun.flip Option.bind (fun set -> C_source.clause named set name)
+      |> Option.value ~default:descriptor_origin
+    in
     let Discovery.{ version; scopes; rows; headers; registrations } =
-      Discovery.configured ~origin:descriptor_origin source configured
+      Discovery.configured ~origin source configured
     in
     Recipe.check_version version;
     let parser = C_source.read source "lib/isccfg/parser.c" in
-    let named = C_source.read source "lib/isccfg/namedconf.c" in
     let network = Matches.networks source parser in
     let docs = Manual.read ~version source in
     (* the name alone does not distinguish hint and redirect zones *)
