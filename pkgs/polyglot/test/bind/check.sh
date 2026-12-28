@@ -138,7 +138,8 @@ jq -e '
   (zones("named")|length) == 8 and (zones("view")|length) == 9 and
   ([.excluded[] | select(.reason == "not configured")] | length) == 12 and
   ([.excluded[] | select(.reason == "ancient")] | length) == 109 and
-  ([.scopes[][] | select(.origins[0].path == "descriptors.json")] | length) == 8
+  all(.scopes[][]; .origins[0].path != "descriptors.json") and
+  ([.excluded[] | select(.origin.path == "descriptors.json")] | length) == 5
 ' "$out/schema.json"
 jq -e '
   .options["options.check-names"] as $o | .options["zone.primary.check-names"] as $z |
