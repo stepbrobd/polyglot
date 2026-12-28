@@ -4,21 +4,21 @@
 , host
 , name ? host
 , package
-, scope
 , src
 , descriptors ? null
-, nativeInstallCheckInputs
-, postInstallCheck
 }:
 
 let
+  fixture = import (./. + "/${host}") { inherit pkgsFinal name package src; };
+  inherit (fixture) scope;
   source = dir: "--host ${name} --source ${dir}" + lib.optionalString (descriptors != null) " --descriptors ${descriptors}";
   # keep the pre-generation inventory available when a candidate fails review
   evidence = pkgsFinal.runCommand "polyglot-${name}-evidence-${package.version}" { nativeBuildInputs = [ polyglot ]; } ''
     polyglot inventory ${source src} > "$out"
   '';
-  plan = ../../../generated + "/${name}/nix.json";
-  runtime = args: import ../backends/nix (args // { plan = lib.importJSON plan; });
+  planFile = ../../../generated + "/${name}/nix.json";
+  plan = lib.importJSON planFile;
+  runtime = args: import ../backends/nix (args // { inherit plan; });
   checked = ../../../generated + "/${name}/schema.json";
   schema = lib.importJSON checked;
   families = import ./families { inherit lib runtime schema name; };
@@ -32,13 +32,14 @@ let
   files = import ./nixos {
     nixpkgs = pkgsFinal.path;
     system = platform.system;
-    modules = (import ../../../modules/flake/modules.nix { inherit lib; }).flake.nixosModules;
+    inherit host name;
+    module = (import ../../../modules/flake/modules.nix { inherit lib; }).flake.nixosModules.${name};
   };
 in
 pkgsFinal.stdenvNoCC.mkDerivation {
   pname = "polyglot-${name}";
   inherit (package) version;
-  inherit src postInstallCheck;
+  inherit src;
   passthru = { inherit evidence; } // lib.optionalAttrs (descriptors != null) { inherit descriptors; };
   dontUpdateAutotoolsGnuConfigScripts = true;
   dontConfigure = true;
@@ -56,11 +57,11 @@ pkgsFinal.stdenvNoCC.mkDerivation {
   '';
 
   doInstallCheck = true;
-  nativeInstallCheckInputs = [ polyglot.tests pkgsFinal.jq package ] ++ nativeInstallCheckInputs;
-  installCheckPhase = assert import ./nix { inherit lib; }; ''
+  nativeInstallCheckInputs = [ polyglot.tests pkgsFinal.jq package ] ++ fixture.inputs;
+  installCheckPhase = assert schema.host.name == host; assert import ./nix { inherit lib; }; ''
     runHook preInstallCheck
     diff -u ${checked} "$out/schema.json"
-    diff -u ${plan} "$out/nix.json"
+    diff -u ${planFile} "$out/nix.json"
     # object key order has no meaning in the saved schema
     jq -S . "$out/schema.json" > "$TMPDIR/sorted.json"
     polyglot generate --schema "$TMPDIR/sorted.json" --target nixos --out "$TMPDIR/reloaded"
@@ -70,10 +71,8 @@ pkgsFinal.stdenvNoCC.mkDerivation {
     polyglot generate ${source "."} --scope ${scope} --target nix --out "$TMPDIR/direct"
     diff -r "$TMPDIR/selected" "$TMPDIR/direct"
     diff -u ${../backends/nix/runtime.nix} "$out/runtime.nix"
-    ${lib.optionalString (host == "bird") ''
-      diff -u ${../backends/nix/presentations/bird/default.nix} "$out/bird.nix"
-      diff -u ${../backends/nix/presentations/bird/names.nix} "$out/names.nix"
-      diff -u ${../backends/nix/presentations/bird/resolve.nix} "$out/resolve.nix"
+    ${lib.optionalString (plan.${schema.root} ? resolve) ''
+      diff -u ${../backends/nix/presentations + "/${host}/resolve.nix"} "$out/resolve.nix"
     ''}
     ${lib.optionalString (schema ? program) ''
       diff -u ${../backends/nix/program.nix} "$out/program.nix"
@@ -126,11 +125,13 @@ pkgsFinal.stdenvNoCC.mkDerivation {
         else .nixos.paths == [] end)
     ' "$out/inventory.json"
 
-    check_families "$out/schema.json" ${name} ${pkgsFinal.writeText "${name}-families.json" (builtins.toJSON families)} > "$out/families.tsv"
+    ${lib.optionalString (fixture.families or false) ''
+      check_families "$out/schema.json" ${name} ${pkgsFinal.writeText "${name}-families.json" (builtins.toJSON families)} > "$out/families.tsv"
+    ''}
     renders=${pkgsFinal.writeText "${host}-renders.json" (builtins.toJSON renders)}
     check_${host} "$out/schema.json" "$renders"
     ${lib.optionalString platform.isLinux ''
-      ${lib.concatMapStringsSep "\n" (file: "test -s ${file}") (lib.toList files.${name})}
+      ${lib.concatMapStringsSep "\n" (file: "test -s ${file}") (lib.toList files)}
     ''}
 
     expectFailure() {
@@ -152,6 +153,11 @@ pkgsFinal.stdenvNoCC.mkDerivation {
       mv "$TMPDIR/original" "$1"
     }
     runHook postInstallCheck
+  '';
+
+  postInstallCheck = ''
+    ${fixture.setup or ""}
+    source ${./. + "/${host}/check.sh"}
   '';
 
   meta = {

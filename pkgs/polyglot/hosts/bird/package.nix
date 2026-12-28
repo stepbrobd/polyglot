@@ -4,7 +4,7 @@ let
   name = "bird${lib.versions.major bird.version}";
 
   # inventory and generation read the same configured grammar
-  prepared = bird.overrideAttrs (old: {
+  src = bird.overrideAttrs (old: {
     pname = "polyglot-${name}-source";
     # keep configure logs and their build dependencies out of the source tree
     postPatch = (old.postPatch or "") + ''
@@ -22,42 +22,9 @@ let
     dontFixup = true;
     doCheck = false;
   });
-  withoutBgp = prepared.overrideAttrs (old: {
-    configureFlags = old.configureFlags ++ [ "--with-protocols=static" ];
-  });
-
-  observer = bird.overrideAttrs (_: {
-    pname = "polyglot-${name}-observer";
-    buildPhase = ''
-      runHook preBuild
-      cp ${../../test/bird/observe.c} test/observe.c
-      cat ${../../test/bird/trace.c} >> conf/cf-lex.l
-      make prepare
-      substituteInPlace obj/conf/cf-parse.tab.c \
-        --replace-fail 'YY_SYMBOL_PRINT ("Shifting", yytoken,' \
-          'extern int trace; extern void trace_shift(int); if (trace) trace_shift(yychar); YY_SYMBOL_PRINT ("Shifting", yytoken,' \
-        --replace-fail 'YY_REDUCE_PRINT (yyn);' \
-          'YY_REDUCE_PRINT (yyn); if (trace) printf("r%d\n", yyn - 1);'
-      make -j"$NIX_BUILD_CORES" tests_targets=obj/test/observe obj/test/observe
-      runHook postBuild
-    '';
-    doCheck = false;
-    installPhase = ''
-      install -Dm755 obj/test/observe "$out/bin/bird-observe"
-    '';
-  });
 in
 import ../../test/integration.nix {
-  inherit lib pkgsFinal polyglot name;
+  inherit lib pkgsFinal polyglot name src;
   host = "bird";
   package = bird;
-  scope = "bgp";
-  src = prepared;
-  nativeInstallCheckInputs = [ observer pkgsFinal.bison ];
-  postInstallCheck = ''
-    profile=${name}
-    staticSource=${withoutBgp}
-    medExample=${../../../../examples/bird/import-med.json}
-    source ${../../test/bird/check.sh}
-  '';
 }

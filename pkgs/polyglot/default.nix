@@ -63,10 +63,10 @@ buildDunePackage {
   ];
 
   postInstall = ''
-    for host in bind bird families; do
-      driver="pkgs/polyglot/test/$host/check_$host.exe"
-      dune build -p polyglot "$driver"
-      install -Dm755 "_build/default/$driver" "$tests/bin/check_$host"
+    for path in pkgs/polyglot/test/*/check_*.ml; do
+      driver="''${path%.ml}"
+      dune build -p polyglot "$driver.exe"
+      install -Dm755 "_build/default/$driver.exe" "$tests/bin/''${driver##*/}"
     done
   '';
 

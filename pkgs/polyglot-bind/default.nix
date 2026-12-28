@@ -32,9 +32,4 @@ import ../polyglot/test/integration.nix {
   inherit lib pkgsFinal polyglot descriptors src;
   host = "bind";
   package = bind;
-  scope = "zone.primary";
-  nativeInstallCheckInputs = [ pkgsFinal.python3 ];
-  postInstallCheck = ''
-    source ${../polyglot/test/bind/check.sh}
-  '';
 }
