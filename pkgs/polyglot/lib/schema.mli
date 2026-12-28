@@ -7,6 +7,9 @@ val address : ?family:family -> ?prefix:prefix -> ?zone:bool -> unit -> kind
 val optional : ?prefix:string -> ?suffix:string -> kind -> kind
 val origin : ?column:int -> ?last:int -> string -> int -> origin
 
+(** Merge adjacent literals. [form] applies this to its pieces. *)
+val join : piece list -> piece list
+
 val form
   :  ?identity:string
   -> ?assigns:string

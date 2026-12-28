@@ -67,6 +67,9 @@ let operands source build evidence ~integer ~table =
   | "rtable" -> Some (fun _ _ -> table)
   | "text" -> Some (fun rule _ -> Limits.text source build evidence rule)
   | "expr" -> Some (number source build ~integer)
+  | "idval" ->
+    let origins = [ Build.rule build "idval" "IP4"; evidence.Evidence.address ] in
+    Some (fun _ _ -> address ~family:V4 (), origins)
   | _ -> None
 ;;
 
@@ -74,11 +77,11 @@ let assignment =
   Re.Perl.compile_pat {|^BGP_CFG->[A-Za-z_][A-Za-z0-9_]*[ \t]*=[ \t]*\$([0-9]+);$|}
 ;;
 
-let destination = Re.Perl.compile_pat {|BGP_CFG->([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[^=]|}
+let peer_store = Re.Perl.compile_pat {|BGP_CFG->([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[^=]|}
 
 (* Only read destinations after checking the whole action. *)
 let assigns (rule : Grammar.rule) =
-  match Re.all destination (Option.value ~default:"" rule.action) with
+  match Re.all peer_store (Option.value ~default:"" rule.action) with
   | [ group ] -> Re.Group.get group 1
   | _ -> Source.fail "expected one BIRD assignment for %s" (Grammar.describe rule)
 ;;
@@ -257,13 +260,18 @@ let flags build (evidence : Evidence.t) manual scalars directives =
     directives
 ;;
 
-(* a leading assignment identifies one shared destination *)
-let write =
-  let assignment = Re.Perl.compile_pat {|^(\w+)->(\w+)=([^=;]+);(.*)$|} in
+(* the first unconditional store identifies a shared destination, unless another
+   operand has its own *)
+let destination =
+  let store =
+    Re.Perl.compile_pat {|^(?:if\([^;]*\)cf_error\([^;]*\);)*(\w+)->(\w+)=[^=;]+;(.*)$|}
+  in
+  let operand = Re.Perl.compile_pat {|->\w+=[^=;]*\$|} in
   fun rule ->
-    Re.exec_opt assignment (Build.code rule)
-    |> Option.map (fun m ->
-      Re.Group.get m 1, Re.Group.get m 2, Re.Group.get m 3, Re.Group.get m 4)
+    match Re.exec_opt store (Build.code rule) with
+    | Some m when not (Re.execp operand (Re.Group.get m 3)) ->
+      Some (Re.Group.get m 1 ^ "_" ^ Re.Group.get m 2)
+    | _ -> None
 ;;
 
 let field build (evidence : Evidence.t) operand =
@@ -282,14 +290,11 @@ let field build (evidence : Evidence.t) operand =
     let rec parts names args emit sources = function
       | [] when names <> [] ->
         let name = String.concat "-" (List.rev names) in
-        let assigns =
-          Option.map (fun (base, field, _, _) -> base ^ "_" ^ field) (write rule)
-        in
         let emit = List.rev (if terminated then emit else Literal ";" :: emit) in
         let review = Limits.description rule name in
         Some
           (form
-             ?assigns
+             ?assigns:(destination rule)
              ?review
              ~origins:(sources @ evidence.word)
              name

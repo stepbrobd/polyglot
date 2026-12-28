@@ -844,7 +844,7 @@
           }
         ],
         "emit": [
-          "acl ", { "arg": "name" }, " { ", { "arg": "value" }, " }", ";"
+          "acl ", { "arg": "name" }, " { ", { "arg": "value" }, " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 1 } ],
         "identity": "name",
@@ -865,7 +865,7 @@
         "args": [
           { "name": "value", "kind": "block", "scope": "named.controls" }
         ],
-        "emit": [ "controls ", "{\n", { "arg": "value" }, "\n}", ";" ],
+        "emit": [ "controls {\n", { "arg": "value" }, "\n};" ],
         "origins": [ { "path": "doc/misc/options", "line": 3, "last": 6 } ],
         "docs": {
           "text": "Specifies control channels to be used to manage the name server.",
@@ -890,13 +890,7 @@
           { "name": "body", "kind": "block", "scope": "named.dlz" }
         ],
         "emit": [
-          "dlz ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "dlz ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 8, "last": 11 } ],
         "docs": {
@@ -921,11 +915,9 @@
         "emit": [
           "dnssec-policy ",
           { "arg": "name" },
-          " ",
-          "{\n",
+          " {\n",
           { "arg": "body" },
-          "\n}",
-          ";"
+          "\n};"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 13, "last": 33 } ],
         "identity": "name",
@@ -953,8 +945,7 @@
           { "name": "parameters", "kind": "braced" }
         ],
         "emit": [
-          "dyndb",
-          " ",
+          "dyndb ",
           { "arg": "name" },
           " ",
           { "arg": "library" },
@@ -976,13 +967,7 @@
           { "name": "body", "kind": "block", "scope": "named.http" }
         ],
         "emit": [
-          "http ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "http ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 37, "last": 41 } ],
         "identity": "name",
@@ -1009,13 +994,7 @@
           { "name": "body", "kind": "block", "scope": "named.key" }
         ],
         "emit": [
-          "key ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "key ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 43, "last": 46 } ],
         "identity": "name",
@@ -1042,13 +1021,7 @@
           { "name": "body", "kind": "block", "scope": "named.key-store" }
         ],
         "emit": [
-          "key-store ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "key-store ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 48, "last": 51 } ],
         "identity": "name",
@@ -1069,7 +1042,7 @@
         "args": [
           { "name": "value", "kind": "block", "scope": "named.logging" }
         ],
-        "emit": [ "logging ", "{\n", { "arg": "value" }, "\n}", ";" ],
+        "emit": [ "logging {\n", { "arg": "value" }, "\n};" ],
         "origins": [ { "path": "doc/misc/options", "line": 53, "last": 66 } ],
         "docs": {
           "text": "Configures logging options for the name server.",
@@ -1094,7 +1067,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "managed-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "managed-keys { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 68 } ],
         "review": "BIND flags this declaration as deprecated."
       },
@@ -1134,16 +1107,14 @@
           }
         ],
         "emit": [
-          "masters",
-          " ",
+          "masters ",
           { "arg": "name" },
           { "arg": "port" },
           { "arg": "source" },
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "descriptors.json", "line": 1, "last": 17443 },
@@ -1156,7 +1127,7 @@
         "name": "options",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "block", "scope": "options" } ],
-        "emit": [ "options ", "{\n", { "arg": "value" }, "\n}", ";" ],
+        "emit": [ "options {\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "doc/misc/options", "line": 70, "last": 334 }
         ],
@@ -1207,16 +1178,14 @@
           }
         ],
         "emit": [
-          "parental-agents",
-          " ",
+          "parental-agents ",
           { "arg": "name" },
           { "arg": "port" },
           { "arg": "source" },
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "descriptors.json", "line": 1, "last": 17443 },
@@ -1242,8 +1211,7 @@
           }
         ],
         "emit": [
-          "plugin",
-          " ",
+          "plugin ",
           { "arg": "type" },
           " ",
           { "arg": "library" },
@@ -1288,16 +1256,14 @@
           }
         ],
         "emit": [
-          "primaries",
-          " ",
+          "primaries ",
           { "arg": "name" },
           { "arg": "port" },
           { "arg": "source" },
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "descriptors.json", "line": 1, "last": 17443 },
@@ -1352,16 +1318,14 @@
           }
         ],
         "emit": [
-          "remote-servers",
-          " ",
+          "remote-servers ",
           { "arg": "name" },
           { "arg": "port" },
           { "arg": "source" },
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 338 },
@@ -1392,13 +1356,7 @@
           { "name": "body", "kind": "block", "scope": "named.server" }
         ],
         "emit": [
-          "server ",
-          { "arg": "prefix" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "server ", { "arg": "prefix" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 340, "last": 364 },
@@ -1428,9 +1386,7 @@
             "scope": "named.statistics-channels"
           }
         ],
-        "emit": [
-          "statistics-channels ", "{\n", { "arg": "value" }, "\n}", ";"
-        ],
+        "emit": [ "statistics-channels {\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "doc/misc/options", "line": 366, "last": 368 }
         ],
@@ -1457,13 +1413,7 @@
           { "name": "body", "kind": "block", "scope": "named.tls" }
         ],
         "emit": [
-          "tls ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "tls ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 370, "last": 381 }
@@ -1492,7 +1442,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "trust-anchors ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "trust-anchors { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 383 } ],
         "docs": {
           "text": "Defines `DNSSEC` trust anchors.",
@@ -1517,7 +1467,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "trusted-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "trusted-keys { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 385 } ],
         "review": "BIND flags this declaration as deprecated."
       },
@@ -1537,11 +1487,9 @@
           "view ",
           { "arg": "name" },
           { "arg": "class" },
-          " ",
-          "{\n",
+          " {\n",
           { "arg": "body" },
-          "\n}",
-          ";"
+          "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 387, "last": 613 }
@@ -1574,8 +1522,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type primary;\n",
+          " {\ntype primary;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1611,8 +1558,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type secondary;\n",
+          " {\ntype secondary;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1648,8 +1594,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type mirror;\n",
+          " {\ntype mirror;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1685,8 +1630,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type forward;\n",
+          " {\ntype forward;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1722,8 +1666,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type hint;\n",
+          " {\ntype hint;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1759,8 +1702,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type stub;\n",
+          " {\ntype stub;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1796,8 +1738,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type static-stub;\n",
+          " {\ntype static-stub;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1833,8 +1774,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type redirect;\n",
+          " {\ntype redirect;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -1985,8 +1925,7 @@
           }
         ],
         "emit": [
-          "inet",
-          " ",
+          "inet ",
           { "arg": "address" },
           { "arg": "port" },
           " allow { ",
@@ -2045,8 +1984,7 @@
           }
         ],
         "emit": [
-          "unix",
-          " ",
+          "unix ",
           { "arg": "path" },
           " perm ",
           { "arg": "perm" },
@@ -2248,7 +2186,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "cds-digest-types ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "cds-digest-types { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 15 } ],
         "docs": {
           "text": "Specifies the digest types to use for CDS resource records.",
@@ -2311,7 +2249,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "keys { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 18 } ],
         "docs": {
           "text": "Specifies one or more `server_key` s to be used with a remote server.",
@@ -2672,7 +2610,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "endpoints ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "endpoints { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 38 } ],
         "docs": {
           "text": "Specifies a list of HTTP query paths on which to listen.",
@@ -2990,13 +2928,11 @@
           }
         ],
         "emit": [
-          "category",
-          " ",
+          "category ",
           { "arg": "name" },
           " { ",
           { "arg": "destinations" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 54 } ],
         "docs": {
@@ -3026,13 +2962,7 @@
           }
         ],
         "emit": [
-          "channel ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "channel ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 55, "last": 65 } ],
         "docs": {
@@ -3149,8 +3079,7 @@
           }
         ],
         "emit": [
-          "file",
-          " ",
+          "file ",
           { "arg": "path" },
           { "arg": "versions" },
           { "arg": "size" },
@@ -3173,7 +3102,7 @@
         "name": "null",
         "cardinality": "optional",
         "args": [],
-        "emit": [ "null", ";" ],
+        "emit": [ "null;" ],
         "origins": [ { "path": "doc/misc/options", "line": 58 } ],
         "docs": {
           "text": "Causes all messages sent to the logging channel to be discarded.",
@@ -3281,7 +3210,7 @@
         "name": "stderr",
         "cardinality": "optional",
         "args": [],
-        "emit": [ "stderr", ";" ],
+        "emit": [ "stderr;" ],
         "origins": [ { "path": "doc/misc/options", "line": 63 } ],
         "docs": {
           "text": "Directs the logging channel output to the server's standard error stream.",
@@ -3938,8 +3867,7 @@
           }
         ],
         "emit": [
-          "inet",
-          " ",
+          "inet ",
           { "arg": "address" },
           { "arg": "port" },
           { "arg": "allow" },
@@ -4158,7 +4086,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "protocols ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "protocols { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 378 } ],
         "docs": {
           "text": "Specifies the allowed versions of the TLS protocol.",
@@ -4347,7 +4275,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-notify { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 72 } ],
         "docs": {
           "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
@@ -4372,7 +4300,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-proxy ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-proxy { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 73 } ],
         "docs": {
           "text": "Defines an `address_match_list` for the client addresses allowed to send PROXYv2 headers.",
@@ -4398,7 +4326,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-proxy-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-proxy-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 74 } ],
         "docs": {
           "text": "Defines an `address_match_list` for the interface addresses allowed to accept PROXYv2 headers. The option is mostly intended for multi-homed configurations.",
@@ -4424,7 +4352,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 75 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -4449,7 +4377,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-cache ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-cache { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 76 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) can access this server's cache and thus effectively controls recursion.",
@@ -4474,9 +4402,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-query-cache-on ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-query-cache-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 77 } ],
         "docs": {
           "text": "Specifies which hosts (from an IP address list) can access this server's cache. It is used on servers with multiple interfaces.",
@@ -4501,7 +4427,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 78 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -4526,7 +4452,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-recursion ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-recursion { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 79 } ],
         "docs": {
           "text": "Defines an `address_match_list` of clients that are allowed to perform recursive queries.",
@@ -4551,9 +4477,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-recursion-on ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-recursion-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 80 } ],
         "docs": {
           "text": "Specifies which local addresses can accept recursive queries.",
@@ -4596,8 +4520,7 @@
           { "arg": "transport" },
           " { ",
           { "arg": "aml" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 81 } ],
         "docs": {
@@ -4623,7 +4546,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-update { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 82 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
@@ -4648,9 +4571,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-update-forwarding { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 83 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
@@ -4700,8 +4621,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 84 },
@@ -4813,9 +4733,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "avoid-v4-udp-ports ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "avoid-v4-udp-ports { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 89 } ],
         "docs": {
           "text": "Specifies the range(s) of ports to be excluded from use as sources for UDP/IPv4 messages.",
@@ -4841,9 +4759,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "avoid-v6-udp-ports ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "avoid-v6-udp-ports { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 90 } ],
         "docs": {
           "text": "Specifies the range(s) of ports to be excluded from use as sources for UDP/IPv6 messages.",
@@ -4887,7 +4803,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "blackhole ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "blackhole { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 92 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts to ignore. The server will neither respond to queries from nor send queries to these addresses.",
@@ -4912,7 +4828,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "catalog-zones", " { ", { "arg": "zones" }, " }", ";" ],
+        "emit": [ "catalog-zones { ", { "arg": "zones" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 93 } ]
       },
       {
@@ -5225,8 +5141,7 @@
           }
         ],
         "emit": [
-          "deny-answer-addresses",
-          " { ",
+          "deny-answer-addresses { ",
           { "arg": "acl" },
           " }",
           { "arg": "except-from" },
@@ -5265,8 +5180,7 @@
           }
         ],
         "emit": [
-          "deny-answer-aliases",
-          " { ",
+          "deny-answer-aliases { ",
           { "arg": "name" },
           " }",
           { "arg": "except-from" },
@@ -5348,13 +5262,11 @@
           }
         ],
         "emit": [
-          "disable-algorithms",
-          " ",
+          "disable-algorithms ",
           { "arg": "name" },
           " { ",
           { "arg": "algorithms" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 111 } ],
         "docs": {
@@ -5386,13 +5298,11 @@
           }
         ],
         "emit": [
-          "disable-ds-digests",
-          " ",
+          "disable-ds-digests ",
           { "arg": "name" },
           " { ",
           { "arg": "digests" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 112 } ],
         "docs": {
@@ -5438,13 +5348,7 @@
           { "name": "body", "kind": "block", "scope": "options.dns64" }
         ],
         "emit": [
-          "dns64 ",
-          { "arg": "prefix" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "dns64 ", { "arg": "prefix" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 114, "last": 121 },
@@ -5590,8 +5494,7 @@
           { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
         ],
         "emit": [
-          "dnssec-must-be-secure",
-          " ",
+          "dnssec-must-be-secure ",
           { "arg": "name" },
           " ",
           { "arg": "value" },
@@ -5694,7 +5597,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "dnstap ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "dnstap { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 136 } ],
         "docs": {
           "text": "Enables logging of `dnstap` messages.",
@@ -5758,8 +5661,7 @@
           }
         ],
         "emit": [
-          "dnstap-output",
-          " ",
+          "dnstap-output ",
           { "arg": "mode" },
           " ",
           { "arg": "path" },
@@ -5822,8 +5724,7 @@
           { "arg": "port" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 140 },
@@ -5972,8 +5873,7 @@
           }
         ],
         "emit": [
-          "fetch-quota-params",
-          " ",
+          "fetch-quota-params ",
           { "arg": "frequency" },
           " ",
           { "arg": "low" },
@@ -6012,8 +5912,7 @@
           }
         ],
         "emit": [
-          "fetches-per-server",
-          " ",
+          "fetches-per-server ",
           { "arg": "fetches" },
           { "arg": "response" },
           ";"
@@ -6047,8 +5946,7 @@
           }
         ],
         "emit": [
-          "fetches-per-zone",
-          " ",
+          "fetches-per-zone ",
           { "arg": "fetches" },
           { "arg": "response" },
           ";"
@@ -6134,8 +6032,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 151 },
@@ -6576,9 +6473,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "keep-response-order ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "keep-response-order { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 171 } ],
         "review": "BIND flags this declaration as obsolete."
       },
@@ -6661,8 +6556,7 @@
           { "arg": "http" },
           " { ",
           { "arg": "acl" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 174 },
@@ -6723,8 +6617,7 @@
           { "arg": "http" },
           " { ",
           { "arg": "acl" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 175 },
@@ -7544,8 +7437,7 @@
           }
         ],
         "emit": [
-          "min-transfer-rate-in",
-          " ",
+          "min-transfer-rate-in ",
           { "arg": "traffic_bytes" },
           " ",
           { "arg": "time_minutes" },
@@ -7657,7 +7549,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "no-case-compress ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "no-case-compress { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 218 } ],
         "docs": {
           "text": "Specifies a list of addresses that require case-insensitive compression in responses.",
@@ -8042,7 +7934,7 @@
           }
         ],
         "emit": [
-          "prefetch", " ", { "arg": "trigger" }, { "arg": "eligible" }, ";"
+          "prefetch ", { "arg": "trigger" }, { "arg": "eligible" }, ";"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 236 } ],
         "docs": {
@@ -8163,7 +8055,7 @@
         "args": [
           { "name": "value", "kind": "block", "scope": "options.rate-limit" }
         ],
-        "emit": [ "rate-limit ", "{\n", { "arg": "value" }, "\n}", ";" ],
+        "emit": [ "rate-limit {\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "doc/misc/options", "line": 242, "last": 258 }
         ],
@@ -8379,11 +8271,9 @@
           }
         ],
         "emit": [
-          "response-padding",
-          " { ",
+          "response-padding { ",
           { "arg": "acl" },
-          " }",
-          " block-size ",
+          " } block-size ",
           { "arg": "block-size" },
           ";"
         ],
@@ -8503,8 +8393,7 @@
           }
         ],
         "emit": [
-          "response-policy",
-          " { ",
+          "response-policy { ",
           { "arg": "zones" },
           " }",
           { "arg": "add-soa" },
@@ -8607,7 +8496,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "rrset-order ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "rrset-order { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 273 } ],
         "docs": {
           "text": "Defines the order in which equal RRs (RRsets) are returned.",
@@ -8895,8 +8784,7 @@
           }
         ],
         "emit": [
-          "sig-validity-interval",
-          " ",
+          "sig-validity-interval ",
           { "arg": "validity" },
           { "arg": "re-sign" },
           ";"
@@ -8940,9 +8828,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "sig0checks-quota-exempt ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "sig0checks-quota-exempt { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 288 } ],
         "docs": {
           "text": "Exempts specific clients or client groups from SIG(0) signature checking quota.",
@@ -9014,7 +8900,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "sortlist ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "sortlist { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 291 } ],
         "docs": {
           "text": "Controls the ordering of RRs returned to the client, based on the client's IP address.",
@@ -9752,7 +9638,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "use-v4-udp-ports ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "use-v4-udp-ports { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 326 } ],
         "docs": {
           "text": "Specifies a list of ports that are valid sources for UDP/IPv4 messages.",
@@ -9778,7 +9664,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "use-v6-udp-ports ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "use-v6-udp-ports { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 327 } ],
         "docs": {
           "text": "Specifies a list of ports that are valid sources for UDP/IPv6 messages.",
@@ -9827,7 +9713,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "validate-except ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "validate-except { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 329 } ],
         "docs": {
           "text": "Specifies a list of domain names at and beneath which DNSSEC validation should not be performed.",
@@ -10011,7 +9897,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "clients ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "clients { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 116 } ],
         "docs": {
           "text": "Specifies an access control list (ACL) of clients that are affected by a given `dns64` directive.",
@@ -10036,7 +9922,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "exclude ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "exclude { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 117 } ],
         "docs": {
           "text": "Allows a list of IPv6 addresses to be ignored if they appear in a domain name's AAAA records in `dns64`.",
@@ -10061,7 +9947,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "mapped ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "mapped { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 118 } ],
         "docs": {
           "text": "Specifies an access control list (ACL) of IPv4 addresses that are to be mapped to the corresponding A RRset in `dns64`.",
@@ -10226,7 +10112,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "exempt-clients ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "exempt-clients { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 245 } ],
         "docs": {
           "text": "Exempts specific clients or client groups from rate limiting.",
@@ -11503,7 +11389,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-notify { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 389 } ],
         "docs": {
           "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
@@ -11528,7 +11414,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-proxy ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-proxy { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 390 } ],
         "docs": {
           "text": "Defines an `address_match_list` for the client addresses allowed to send PROXYv2 headers.",
@@ -11554,7 +11440,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-proxy-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-proxy-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 391 } ],
         "docs": {
           "text": "Defines an `address_match_list` for the interface addresses allowed to accept PROXYv2 headers. The option is mostly intended for multi-homed configurations.",
@@ -11580,7 +11466,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 392 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -11605,7 +11491,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-cache ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-cache { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 393 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) can access this server's cache and thus effectively controls recursion.",
@@ -11630,9 +11516,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-query-cache-on ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-query-cache-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 394 } ],
         "docs": {
           "text": "Specifies which hosts (from an IP address list) can access this server's cache. It is used on servers with multiple interfaces.",
@@ -11657,7 +11541,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 395 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -11682,7 +11566,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-recursion ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-recursion { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 396 } ],
         "docs": {
           "text": "Defines an `address_match_list` of clients that are allowed to perform recursive queries.",
@@ -11707,9 +11591,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-recursion-on ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-recursion-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 397 } ],
         "docs": {
           "text": "Specifies which local addresses can accept recursive queries.",
@@ -11752,8 +11634,7 @@
           { "arg": "transport" },
           " { ",
           { "arg": "aml" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 398 } ],
         "docs": {
@@ -11779,7 +11660,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-update { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 399 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
@@ -11804,9 +11685,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-update-forwarding { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 400 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
@@ -11856,8 +11735,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 401 },
@@ -11929,7 +11807,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "catalog-zones", " { ", { "arg": "zones" }, " }", ";" ],
+        "emit": [ "catalog-zones { ", { "arg": "zones" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 404 } ]
       },
       {
@@ -12200,8 +12078,7 @@
           }
         ],
         "emit": [
-          "deny-answer-addresses",
-          " { ",
+          "deny-answer-addresses { ",
           { "arg": "acl" },
           " }",
           { "arg": "except-from" },
@@ -12240,8 +12117,7 @@
           }
         ],
         "emit": [
-          "deny-answer-aliases",
-          " { ",
+          "deny-answer-aliases { ",
           { "arg": "name" },
           " }",
           { "arg": "except-from" },
@@ -12305,13 +12181,11 @@
           }
         ],
         "emit": [
-          "disable-algorithms",
-          " ",
+          "disable-algorithms ",
           { "arg": "name" },
           " { ",
           { "arg": "algorithms" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 419 } ],
         "docs": {
@@ -12343,13 +12217,11 @@
           }
         ],
         "emit": [
-          "disable-ds-digests",
-          " ",
+          "disable-ds-digests ",
           { "arg": "name" },
           " { ",
           { "arg": "digests" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 420 } ],
         "docs": {
@@ -12393,13 +12265,7 @@
           { "name": "body", "kind": "block", "scope": "view.dlz" }
         ],
         "emit": [
-          "dlz ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "dlz ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 422, "last": 425 }
@@ -12426,13 +12292,7 @@
           { "name": "body", "kind": "block", "scope": "view.dns64" }
         ],
         "emit": [
-          "dns64 ",
-          { "arg": "prefix" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "dns64 ", { "arg": "prefix" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 426, "last": 433 },
@@ -12578,8 +12438,7 @@
           { "name": "value", "kind": "boolean", "yes": "yes", "no": "no" }
         ],
         "emit": [
-          "dnssec-must-be-secure",
-          " ",
+          "dnssec-must-be-secure ",
           { "arg": "name" },
           " ",
           { "arg": "value" },
@@ -12682,7 +12541,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "dnstap ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "dnstap { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 447 } ],
         "docs": {
           "text": "Enables logging of `dnstap` messages.",
@@ -12718,8 +12577,7 @@
           { "arg": "port" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 448 },
@@ -12749,8 +12607,7 @@
           { "name": "parameters", "kind": "braced" }
         ],
         "emit": [
-          "dyndb",
-          " ",
+          "dyndb ",
           { "arg": "name" },
           " ",
           { "arg": "library" },
@@ -12875,8 +12732,7 @@
           }
         ],
         "emit": [
-          "fetch-quota-params",
-          " ",
+          "fetch-quota-params ",
           { "arg": "frequency" },
           " ",
           { "arg": "low" },
@@ -12915,8 +12771,7 @@
           }
         ],
         "emit": [
-          "fetches-per-server",
-          " ",
+          "fetches-per-server ",
           { "arg": "fetches" },
           { "arg": "response" },
           ";"
@@ -12950,8 +12805,7 @@
           }
         ],
         "emit": [
-          "fetches-per-zone",
-          " ",
+          "fetches-per-zone ",
           { "arg": "fetches" },
           { "arg": "response" },
           ";"
@@ -13017,8 +12871,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 458 },
@@ -13138,13 +12991,7 @@
           { "name": "body", "kind": "block", "scope": "view.key" }
         ],
         "emit": [
-          "key ",
-          { "arg": "name" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "key ", { "arg": "name" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 463, "last": 466 }
@@ -13208,7 +13055,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "managed-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "managed-keys { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 470 } ],
         "review": "BIND flags this declaration as deprecated."
       },
@@ -13266,7 +13113,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "match-clients ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "match-clients { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 473 } ],
         "docs": {
           "text": "Specifies a view of DNS namespace for a given subset of client IP addresses.",
@@ -13291,9 +13138,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "match-destinations ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "match-destinations { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 474 } ],
         "docs": {
           "text": "Specifies a view of DNS namespace for a given subset of destination IP addresses.",
@@ -13990,8 +13835,7 @@
           }
         ],
         "emit": [
-          "min-transfer-rate-in",
-          " ",
+          "min-transfer-rate-in ",
           { "arg": "traffic_bytes" },
           " ",
           { "arg": "time_minutes" },
@@ -14103,7 +13947,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "no-case-compress ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "no-case-compress { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 510 } ],
         "docs": {
           "text": "Specifies a list of addresses that require case-insensitive compression in responses.",
@@ -14393,8 +14237,7 @@
           }
         ],
         "emit": [
-          "plugin",
-          " ",
+          "plugin ",
           { "arg": "type" },
           " ",
           { "arg": "library" },
@@ -14443,7 +14286,7 @@
           }
         ],
         "emit": [
-          "prefetch", " ", { "arg": "trigger" }, { "arg": "eligible" }, ";"
+          "prefetch ", { "arg": "trigger" }, { "arg": "eligible" }, ";"
         ],
         "origins": [ { "path": "doc/misc/options", "line": 526 } ],
         "docs": {
@@ -14544,7 +14387,7 @@
         "args": [
           { "name": "value", "kind": "block", "scope": "view.rate-limit" }
         ],
-        "emit": [ "rate-limit ", "{\n", { "arg": "value" }, "\n}", ";" ],
+        "emit": [ "rate-limit {\n", { "arg": "value" }, "\n};" ],
         "origins": [
           { "path": "doc/misc/options", "line": 531, "last": 547 }
         ],
@@ -14720,11 +14563,9 @@
           }
         ],
         "emit": [
-          "response-padding",
-          " { ",
+          "response-padding { ",
           { "arg": "acl" },
-          " }",
-          " block-size ",
+          " } block-size ",
           { "arg": "block-size" },
           ";"
         ],
@@ -14844,8 +14685,7 @@
           }
         ],
         "emit": [
-          "response-policy",
-          " { ",
+          "response-policy { ",
           { "arg": "zones" },
           " }",
           { "arg": "add-soa" },
@@ -14908,7 +14748,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "rrset-order ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "rrset-order { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 558 } ],
         "docs": {
           "text": "Defines the order in which equal RRs (RRsets) are returned.",
@@ -14977,13 +14817,7 @@
           { "name": "body", "kind": "block", "scope": "view.server" }
         ],
         "emit": [
-          "server ",
-          { "arg": "prefix" },
-          " ",
-          "{\n",
-          { "arg": "body" },
-          "\n}",
-          ";"
+          "server ", { "arg": "prefix" }, " {\n", { "arg": "body" }, "\n};"
         ],
         "origins": [
           { "path": "doc/misc/options", "line": 561, "last": 585 },
@@ -15107,8 +14941,7 @@
           }
         ],
         "emit": [
-          "sig-validity-interval",
-          " ",
+          "sig-validity-interval ",
           { "arg": "validity" },
           { "arg": "re-sign" },
           ";"
@@ -15174,7 +15007,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "sortlist ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "sortlist { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 593 } ],
         "docs": {
           "text": "Controls the ordering of RRs returned to the client, based on the client's IP address.",
@@ -15401,7 +15234,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "trust-anchors ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "trust-anchors { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 604 } ],
         "docs": {
           "text": "Defines `DNSSEC` trust anchors.",
@@ -15426,7 +15259,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "trusted-keys ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "trusted-keys { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 605 } ],
         "review": "BIND flags this declaration as deprecated."
       },
@@ -15495,7 +15328,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "validate-except ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "validate-except { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 609 } ],
         "docs": {
           "text": "Specifies a list of domain names at and beneath which DNSSEC validation should not be performed.",
@@ -15589,8 +15422,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type primary;\n",
+          " {\ntype primary;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15626,8 +15458,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type secondary;\n",
+          " {\ntype secondary;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15663,8 +15494,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type mirror;\n",
+          " {\ntype mirror;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15700,8 +15530,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type forward;\n",
+          " {\ntype forward;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15737,8 +15566,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type hint;\n",
+          " {\ntype hint;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15774,8 +15602,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type stub;\n",
+          " {\ntype stub;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15811,8 +15638,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type static-stub;\n",
+          " {\ntype static-stub;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15848,8 +15674,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "type redirect;\n",
+          " {\ntype redirect;\n",
           { "arg": "body" },
           "\n};"
         ],
@@ -15890,8 +15715,7 @@
           "zone ",
           { "arg": "name" },
           { "arg": "class" },
-          " {\n",
-          "in-view ",
+          " {\nin-view ",
           { "arg": "view" },
           ";\n",
           { "arg": "body" },
@@ -16125,7 +15949,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "clients ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "clients { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 428 } ],
         "docs": {
           "text": "Specifies an access control list (ACL) of clients that are affected by a given `dns64` directive.",
@@ -16150,7 +15974,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "exclude ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "exclude { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 429 } ],
         "docs": {
           "text": "Allows a list of IPv6 addresses to be ignored if they appear in a domain name's AAAA records in `dns64`.",
@@ -16175,7 +15999,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "mapped ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "mapped { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 430 } ],
         "docs": {
           "text": "Specifies an access control list (ACL) of IPv4 addresses that are to be mapped to the corresponding A RRset in `dns64`.",
@@ -16441,7 +16265,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "exempt-clients ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "exempt-clients { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/options", "line": 534 } ],
         "docs": {
           "text": "Exempts specific clients or client groups from rate limiting.",
@@ -17332,7 +17156,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-notify { ", { "arg": "value" }, " };" ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 3 },
           { "path": "doc/misc/secondary.zoneopt", "line": 3 }
@@ -17360,7 +17184,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 4 },
           { "path": "doc/misc/primary.zoneopt", "line": 3 },
@@ -17392,7 +17216,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 5 },
           { "path": "doc/misc/primary.zoneopt", "line": 4 },
@@ -17442,8 +17266,7 @@
           { "arg": "transport" },
           " { ",
           { "arg": "aml" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 6 },
@@ -17474,7 +17297,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-update { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 6 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
@@ -17499,9 +17322,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-update-forwarding { ", { "arg": "value" }, " };" ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 7 },
           { "path": "doc/misc/secondary.zoneopt", "line": 7 }
@@ -17554,8 +17375,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "bin/named/config.c", "line": 624, "last": 637 },
@@ -18131,8 +17951,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "bin/named/server.c", "line": 6435, "last": 6442 },
@@ -18356,8 +18175,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "bin/named/config.c", "line": 624, "last": 637 },
@@ -18771,8 +18589,7 @@
           }
         ],
         "emit": [
-          "min-transfer-rate-in",
-          " ",
+          "min-transfer-rate-in ",
           { "arg": "traffic_bytes" },
           " ",
           { "arg": "time_minutes" },
@@ -19020,8 +18837,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "bin/named/config.c", "line": 624, "last": 637 },
@@ -19110,8 +18926,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "bin/named/config.c", "line": 624, "last": 637 },
@@ -19212,7 +19027,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "server-addresses ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "server-addresses { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 10 } ],
         "docs": {
           "text": "Specifies a list of IP addresses to which queries should be sent in recursive resolution for a static-stub zone.",
@@ -19237,7 +19052,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "server-names ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "server-names { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 11 } ],
         "docs": {
           "text": "Specifies a list of domain names of name servers that act as authoritative servers of a static-stub zone.",
@@ -19345,8 +19160,7 @@
           }
         ],
         "emit": [
-          "sig-validity-interval",
-          " ",
+          "sig-validity-interval ",
           { "arg": "validity" },
           { "arg": "re-sign" },
           ";"
@@ -19588,8 +19402,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/forward.zoneopt", "line": 4 },
@@ -19808,8 +19621,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "lib/isccfg/check.c", "line": 3605, "last": 3628 },
@@ -19894,7 +19706,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-notify { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 3 } ],
         "docs": {
           "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
@@ -19919,7 +19731,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 4 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -19944,7 +19756,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 5 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -19987,8 +19799,7 @@
           { "arg": "transport" },
           " { ",
           { "arg": "aml" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 6 },
@@ -20017,9 +19828,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-update-forwarding { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/mirror.zoneopt", "line": 7 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
@@ -20069,8 +19878,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 8 },
@@ -20266,8 +20074,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "descriptors.json", "line": 1, "last": 17443 },
@@ -20592,8 +20399,7 @@
           }
         ],
         "emit": [
-          "min-transfer-rate-in",
-          " ",
+          "min-transfer-rate-in ",
           { "arg": "traffic_bytes" },
           " ",
           { "arg": "time_minutes" },
@@ -20777,8 +20583,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/mirror.zoneopt", "line": 36 },
@@ -21005,7 +20810,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 3 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -21030,7 +20835,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 4 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -21073,8 +20878,7 @@
           { "arg": "transport" },
           " { ",
           { "arg": "aml" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/primary.zoneopt", "line": 5 },
@@ -21103,7 +20907,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-update ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-update { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/primary.zoneopt", "line": 6 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates for primary zones.",
@@ -21153,8 +20957,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/primary.zoneopt", "line": 7 },
@@ -21634,8 +21437,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/primary.zoneopt", "line": 30 },
@@ -22132,8 +21934,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/primary.zoneopt", "line": 52 },
@@ -22287,8 +22088,7 @@
           }
         ],
         "emit": [
-          "sig-validity-interval",
-          " ",
+          "sig-validity-interval ",
           { "arg": "validity" },
           { "arg": "re-sign" },
           ";"
@@ -22435,7 +22235,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/redirect.zoneopt", "line": 3 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -22460,7 +22260,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/redirect.zoneopt", "line": 4 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -22582,8 +22382,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "descriptors.json", "line": 1, "last": 17443 },
@@ -22722,8 +22521,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/redirect.zoneopt", "line": 13 },
@@ -22832,7 +22630,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-notify ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-notify { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 3 } ],
         "docs": {
           "text": "Defines an `address_match_list` that is allowed to send ``NOTIFY`` messages for the zone, in addition to addresses defined in the `primaries` option for the zone.",
@@ -22857,7 +22655,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 4 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -22882,7 +22680,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 5 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -22925,8 +22723,7 @@
           { "arg": "transport" },
           " { ",
           { "arg": "aml" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/secondary.zoneopt", "line": 6 },
@@ -22955,9 +22752,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [
-          "allow-update-forwarding ", "{ ", { "arg": "value" }, " }", ";"
-        ],
+        "emit": [ "allow-update-forwarding { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/secondary.zoneopt", "line": 7 } ],
         "docs": {
           "text": "Defines an `address_match_list` of hosts that are allowed to submit dynamic updates to a secondary server for transmission to a primary.",
@@ -23007,8 +22802,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/secondary.zoneopt", "line": 8 },
@@ -23287,8 +23081,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/secondary.zoneopt", "line": 21 },
@@ -23458,8 +23251,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "descriptors.json", "line": 1, "last": 17443 },
@@ -23784,8 +23576,7 @@
           }
         ],
         "emit": [
-          "min-transfer-rate-in",
-          " ",
+          "min-transfer-rate-in ",
           { "arg": "traffic_bytes" },
           " ",
           { "arg": "time_minutes" },
@@ -23999,8 +23790,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/secondary.zoneopt", "line": 50 },
@@ -24082,8 +23872,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/secondary.zoneopt", "line": 53 },
@@ -24226,8 +24015,7 @@
           }
         ],
         "emit": [
-          "sig-validity-interval",
-          " ",
+          "sig-validity-interval ",
           { "arg": "validity" },
           { "arg": "re-sign" },
           ";"
@@ -24415,7 +24203,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 3 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -24440,7 +24228,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 4 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -24502,8 +24290,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/static-stub.zoneopt", "line": 6 },
@@ -24601,7 +24388,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "server-addresses ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "server-addresses { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 10 } ],
         "docs": {
           "text": "Specifies a list of IP addresses to which queries should be sent in recursive resolution for a static-stub zone.",
@@ -24626,7 +24413,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "server-names ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "server-names { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/static-stub.zoneopt", "line": 11 } ],
         "docs": {
           "text": "Specifies a list of domain names of name servers that act as authoritative servers of a static-stub zone.",
@@ -24731,7 +24518,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 3 } ],
         "docs": {
           "text": "Specifies which hosts (an IP address list) are allowed to send queries to this resolver.",
@@ -24756,7 +24543,7 @@
             "terminator": ";"
           }
         ],
-        "emit": [ "allow-query-on ", "{ ", { "arg": "value" }, " }", ";" ],
+        "emit": [ "allow-query-on { ", { "arg": "value" }, " };" ],
         "origins": [ { "path": "doc/misc/stub.zoneopt", "line": 4 } ],
         "docs": {
           "text": "Specifies which local addresses (an IP address list) are allowed to send queries to this resolver. This option is used in multi-homed configurations.",
@@ -24909,8 +24696,7 @@
           { "arg": "tls" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/stub.zoneopt", "line": 10 },
@@ -25006,8 +24792,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "descriptors.json", "line": 1, "last": 17443 },
@@ -25238,8 +25023,7 @@
           }
         ],
         "emit": [
-          "min-transfer-rate-in",
-          " ",
+          "min-transfer-rate-in ",
           { "arg": "traffic_bytes" },
           " ",
           { "arg": "time_minutes" },
@@ -25314,8 +25098,7 @@
           { "arg": "source-v6" },
           " { ",
           { "arg": "addresses" },
-          " }",
-          ";"
+          " };"
         ],
         "origins": [
           { "path": "doc/misc/stub.zoneopt", "line": 24 },

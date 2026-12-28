@@ -65,6 +65,24 @@ let stored ?(payload = "uint") ?(most = uint) source build rule slot =
   action source build rule derive
 ;;
 
+(* whether an action only checks its operands and then sets one field *)
+let setting source build rule =
+  let open Polyglot_action.Ast in
+  let single (_ : R.context) statements =
+    let check = function
+      | If (_, [ Do (Call (Name "cf_error", _)) ], []) -> true
+      | _ -> false
+    in
+    match List.filter (Fun.negate check) statements with
+    | [ Do (Assign (Member _, value)) ] ->
+      (match value with
+       | Assign _ -> None
+       | _ -> Some ())
+    | _ -> None
+  in
+  Option.is_some (action source build rule single)
+;;
+
 (* the constant factor of an action that only multiplies its operand *)
 let scale source build rule =
   let factor context : Polyglot_action.Ast.statement list -> int64 option = function

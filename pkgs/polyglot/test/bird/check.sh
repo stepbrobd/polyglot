@@ -137,6 +137,15 @@ jq -e '
   .trace["bgp.hold-time"].typedness.value == "range_or_reference" and
   .trace["root.function"].verification.template == "Template.complete_spec"
 ' "$out/inventory.json"
+# every protocol offers each setting of the shared grammar rule
+jq -e '
+  .scopes as $scopes |
+  [.grammar.rules.proto_item[].symbols | select(length > 0)
+    | map(select(test("^[A-Z]+$")) | ascii_downcase) | join("-")] as $shared |
+  ($shared | length >= 8) and
+  all([.scopes.root[] | select(.name | startswith("template-")) | .args[] | select(.name == "body").scope] | unique[];
+    [$scopes[.][].name] as $names | $shared - $names == [])
+' "$out/schema.json"
 # require the definition only when the schema offers symbolic numbers
 jq 'del(.scopes.root[] | select(.name == "define"))' "$out/schema.json" > missing.json
 expectFailure 'missing BIRD scheduler input root.define' polyglot inspect --schema missing.json

@@ -574,6 +574,7 @@ let () =
     ("families"
      :: "interfaces"
      :: "copies"
+     :: "shared"
      :: "routes"
      :: "names"
      :: "locals"

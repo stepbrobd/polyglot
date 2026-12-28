@@ -86,18 +86,71 @@ let headers source build =
   List.concat_map header (Build.branches build "proto")
 ;;
 
-let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto : t) =
+(* a longer spelling can share its keywords with a shorter one *)
+let distinct forms =
+  let rename (f : form) =
+    let shorter (g : form) =
+      f.name = g.name
+      && g.args <> []
+      && (f.args = [] || List.compare_lengths g.args f.args < 0)
+    in
+    if List.exists shorter forms
+    then (
+      let suffix =
+        if f.args = [] then "default" else string_of_int (List.length f.args)
+      in
+      { f with name = f.name ^ "-" ^ suffix })
+    else f
+  in
+  List.map rename forms
+;;
+
+let common = "proto_item"
+
+(* a setting without a codec for its operand keeps the grammar tree *)
+let setting source build evidence ~read ~manual (rule : Grammar.rule) origins tokens =
+  let tree = lazy (Limits.setting source build rule) in
+  let operand name =
+    match read name with
+    | None when Build.branches build name <> [] && Lazy.force tree ->
+      Some (fun _ _ -> Globals.choices build name)
+    | codec -> codec
+  in
+  let document (f : form) =
+    let words = String.split_on_char '-' f.name in
+    let docs =
+      match rule.lhs with
+      | lhs when lhs = common -> Manual.shared manual words
+      | "channel_item" | "channel_item_" ->
+        Manual.option manual rule.lhs (String.concat " " words)
+      | _ -> None
+    in
+    { f with docs }
+  in
+  Scalars.field build evidence operand rule origins tokens |> Option.map document
+;;
+
+(* settings that every protocol accepts *)
+let shared source build evidence ~read ~manual parent =
+  let origin = Build.plain build parent (Printf.sprintf "%s %s ';'" parent common) in
+  let project (rule : Grammar.rule) =
+    let origins = [ Build.checked build rule; origin ] in
+    setting source build evidence ~read ~manual rule origins rule.rhs
+  in
+  Build.branches build common |> List.filter_map project |> distinct
+;;
+
+let body source build (evidence : Evidence.t) ~read ~manual ~channels (proto : t) =
   let channel = lazy (channels (List.hd proto.words)) in
-  let operand = Scalars.operands source build evidence ~integer ~table in
   let keyword = Build.is_keyword build in
-  let field = Scalars.field build evidence operand in
+  let field = setting source build evidence ~read ~manual in
   let rec expand seen parents (rule : Grammar.rule) tokens =
     let origins = Build.checked build rule :: parents in
     match tokens with
     | [ child ]
       when (not (List.mem child seen))
            && (not (keyword child))
-           && Option.is_none (operand child) ->
+           && Option.is_none (read child) ->
       Build.branches build child
       |> List.concat_map (fun (r : Grammar.rule) ->
         expand (child :: seen) origins r r.rhs)
@@ -198,20 +251,5 @@ let body source build (evidence : Evidence.t) ~integer ~table ~channels (proto :
        | _ -> [])
     | _ -> []
   in
-  let forms = List.concat_map statement (Build.branches build sequence) in
-  List.map
-    (fun (f : form) ->
-       let shorter (g : form) =
-         f.name = g.name
-         && g.args <> []
-         && (f.args = [] || List.compare_lengths g.args f.args < 0)
-       in
-       if List.exists shorter forms
-       then (
-         let suffix =
-           if f.args = [] then "default" else string_of_int (List.length f.args)
-         in
-         { f with name = f.name ^ "-" ^ suffix })
-       else f)
-    forms
+  List.concat_map statement (Build.branches build sequence) |> distinct
 ;;

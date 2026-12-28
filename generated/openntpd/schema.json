@@ -56,7 +56,7 @@
         "name": "query",
         "cardinality": "optional",
         "args": [ { "name": "value", "kind": "ip" } ],
-        "emit": [ "query from ", "\"", { "arg": "value" }, "\"" ],
+        "emit": [ "query from \"", { "arg": "value" }, "\"" ],
         "origins": [
           { "path": "src/parse.y", "line": 137, "last": 162, "column": 5 },
           { "path": "src/parse.y", "line": 545 },

@@ -1,5 +1,19 @@
 { lib, schema, plan, evaluate, network, template }:
 let
+  # one tree for each operand without a keyword alternative
+  empty = { "" = [ ]; };
+  number = { term = [{ constant = [{ NUM = [ "10" ]; }]; }]; };
+  target.ec_item = [{ "'(' ec_kind ',' cnum ',' cnum ')'" = [{ RT = [ ]; } number number]; }];
+  trees = {
+    evpn_targets = target;
+    filter."$@ filter_body" = [{ function_body = [{ "function_vars '{' cmds '}'" = [ empty empty ]; }]; }];
+    net_ip6.net_ip6_ = [
+      (if schema.grammar.rules ? net_ip6_slash
+      then { "net_ip6_slash NUM" = [{ "IP6 '/'" = [ "2001:db8::" ]; } "32"]; }
+      else { "IP6 '/' NUM" = [ "2001:db8::" "32" ]; })
+    ];
+    symbol.CF_SYM_KNOWN = [ "worker" ];
+  };
   # use one template per field so mutually exclusive alternatives are exercised
   headers = builtins.filter (h: lib.hasPrefix "template-" h.name && h.name != "template-bgp") schema.scopes.root;
   samples = header:
@@ -33,6 +47,8 @@ let
             symbol = if key == "peer-table" then "backup" else if key == "igp-table-ipv6" then "master6" else "master4";
             ip = "192.0.2.1";
             quoted = if arg.length.max <= 255 then lib.concatStrings (lib.replicate arg.length.max "x") else "testcase";
+            syntax = if arg ? alternatives then builtins.head arg.alternatives else trees.${arg.start};
+            variant.ms = 10;
           }.${arg.kind};
           value =
             if builtins.length f.args == 1 then argument (builtins.head f.args)

@@ -1098,7 +1098,7 @@
             "terminator": ""
           }
         ],
-        "emit": [ "route", " {\n", { "arg": "value" }, "\n}" ],
+        "emit": [ "route {\n", { "arg": "value" }, "\n}" ],
         "origins": [
           {
             "path": "caddyconfig/httpcaddyfile/builtins.go",

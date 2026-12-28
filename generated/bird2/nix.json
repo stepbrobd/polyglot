@@ -2,11 +2,19 @@
   "aggregator": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
       "vrf-default": {},
       "table": { "inline": "value" },
+      "import": { "inline": "value" },
+      "export": { "inline": "value" },
+      "receive-limit": { "inline": "value" },
+      "import-limit": { "inline": "value" },
+      "export-limit": { "inline": "value" },
       "preference": { "inline": "value" },
       "import-keep-filtered": { "inline": "value" },
       "rpki-reload": { "inline": "value" },
@@ -18,6 +26,9 @@
   "babel": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -33,6 +44,9 @@
   "bfd": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -62,6 +76,13 @@
       },
       "neighbor": {},
       "disabled": { "inline": "value", "sequence": "updates" },
+      "debug": { "inline": "value", "sequence": "updates" },
+      "mrtdump": { "inline": "value", "sequence": "updates" },
+      "router-id": { "inline": "value", "sequence": "updates" },
+      "hostname": { "inline": "value", "sequence": "updates" },
+      "description": { "inline": "value", "sequence": "updates" },
+      "vrf": { "inline": "value", "sequence": "updates" },
+      "vrf-default": { "sequence": "updates" },
       "interface": { "inline": "value", "sequence": "updates" },
       "onlink": { "inline": "value", "sequence": "updates" },
       "rr-client": { "inline": "value", "sequence": "updates" },
@@ -279,6 +300,9 @@
   "bmp": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -296,6 +320,9 @@
   "bridge": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -303,6 +330,7 @@
       "eth": { "inline": "value" },
       "bridge-device": { "inline": "value" },
       "vlan-filtering": { "inline": "value" },
+      "scan-time": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
@@ -326,6 +354,9 @@
   "device": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -338,6 +369,9 @@
   "direct": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -379,12 +413,17 @@
   "evpn": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
       "vrf-default": {},
       "eth": { "inline": "value" },
       "evpn": { "inline": "value" },
+      "import-target": { "inline": "value" },
+      "export-target": { "inline": "value" },
       "vni": { "inline": "value" },
       "vid": { "inline": "value" },
       "tag": { "inline": "value" },
@@ -407,6 +446,9 @@
       "metric": { "inline": "value" },
       "netlink-rx-buffer": { "inline": "value" },
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -424,6 +466,9 @@
   "l3vpn": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -433,6 +478,8 @@
       "vpn4": { "inline": "value" },
       "vpn6": { "inline": "value" },
       "import-target-all": {},
+      "import-target": { "inline": "value" },
+      "export-target": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
@@ -440,11 +487,15 @@
   "mrt": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
       "vrf-default": {},
       "table": { "inline": "value" },
+      "filter": { "inline": "value" },
       "filename": { "inline": "value" },
       "period": { "inline": "value" },
       "always-add-path": { "inline": "value" },
@@ -455,6 +506,9 @@
   "ospf": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -480,6 +534,9 @@
   "ospfv3": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -513,11 +570,16 @@
       "exp-from": { "inline": "value" },
       "exp-to": { "inline": "value" },
       "repeat": { "inline": "value" },
+      "threshold-min": { "inline": "value" },
+      "threshold-max": { "inline": "value" },
       "attributes": { "inline": "value" },
       "keep": { "inline": "value" },
       "mode-import": {},
       "mode-export": {},
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -529,11 +591,19 @@
   "pipe": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
       "vrf-default": {},
       "table": { "inline": "value" },
+      "import": { "inline": "value" },
+      "export": { "inline": "value" },
+      "receive-limit": { "inline": "value" },
+      "import-limit": { "inline": "value" },
+      "export-limit": { "inline": "value" },
       "preference": { "inline": "value" },
       "import-keep-filtered": { "inline": "value" },
       "rpki-reload": { "inline": "value" },
@@ -552,11 +622,15 @@
   "radv": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
       "vrf-default": {},
       "ipv6": { "inline": "value" },
+      "trigger": { "inline": "value" },
       "propagate-routes": { "inline": "value" },
       "statements": { "inline": "value" }
     },
@@ -565,6 +639,9 @@
   "rip": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -580,6 +657,9 @@
   "ripng": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -805,6 +885,9 @@
   "rpki": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },
@@ -824,6 +907,9 @@
   "static": {
     "fields": {
       "disabled": { "inline": "value" },
+      "debug": { "inline": "value" },
+      "mrtdump": { "inline": "value" },
+      "router-id": { "inline": "value" },
       "hostname": { "inline": "value" },
       "description": { "inline": "value" },
       "vrf": { "inline": "value" },

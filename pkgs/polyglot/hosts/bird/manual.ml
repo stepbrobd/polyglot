@@ -12,6 +12,7 @@ type t =
   ; globals : label list
   ; tables : label list
   ; common : label list
+  ; shared : label list
   ; channel : label list
   }
 
@@ -40,6 +41,7 @@ let parse ~version text =
   ; globals = section "global-opts"
   ; tables = section "rtable-opts"
   ; common = section "channel-opts"
+  ; shared = section "protocol-opts"
   ; channel = section "bgp-channel-config"
   }
 ;;
@@ -185,6 +187,14 @@ let option manual lhs words =
   | "channel_item_", ("import" | "export") ->
     Some (lookup ~whole:true manual ("proto-" ^ words))
   | _ -> entry ~whole:true manual labels words
+;;
+
+(* one entry can describe several alternatives of a setting *)
+let rec shared manual words =
+  match entry ~whole:true manual manual.shared (String.concat " " words) with
+  | None when List.compare_length_with words 1 > 0 ->
+    shared manual (List.take (List.length words - 1) words)
+  | doc -> doc
 ;;
 
 let bgp manual words =

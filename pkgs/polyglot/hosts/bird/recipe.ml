@@ -83,7 +83,7 @@ let project source build docs (evidence : Evidence.t) grammar =
       [ "value", kind ]
       [ Argument "value"; Literal ";" ]
   in
-  let bgp_fields allowed =
+  let bgp_fields read allowed =
     let bgp = bgp_rule build in
     ignore (bgp "HOLD TIME expr");
     ignore (bgp "PASSIVE bool" ~action:"BGP_CFG->passive = $3;");
@@ -119,23 +119,20 @@ let project source build docs (evidence : Evidence.t) grammar =
         (Directive.pieces build d ~name:(fun slot _ -> List.assoc slot slots))
     in
     let session = Peer.derive source build evidence ~manual ~integer in
-    let disabled =
-      let spelling, word = keyword "DISABLED" in
-      let kind, switches = Scalars.switch build in
-      let action =
-        rule "proto_item" "DISABLED bool" ~action:"this_proto->disabled = $2;"
+    (* peers order their writes, so an inherited setting can change again *)
+    let shared =
+      let ordered (f : form) =
+        let field id =
+          match String.split_first ~sep:"this_proto_" id with
+          | Some ("", name) -> name
+          | _ -> id
+        in
+        let assigns = Option.map field f.assigns in
+        let docs = Some (Option.value f.docs ~default:(manual "bgp")) in
+        { f with cardinality = Many; assigns; docs }
       in
-      form
-        ~docs:(manual "proto-disabled")
-        ~assigns:"disabled"
-        ~cardinality:Many
-        ~origins:
-          ([ Build.plain build "bgp_proto" "bgp_proto proto_item ';'"; action; word ]
-           @ switches
-           @ evidence.word)
-        "disabled"
-        [ "value", kind ]
-        [ Literal (spelling ^ " "); Argument "value"; Literal ";" ]
+      Protocols.shared source build evidence ~read ~manual:docs "bgp_proto"
+      |> List.map ordered
     in
     let channel (name, tokens, afi, scope, mapping) =
       let args, body = Families.bgp_body scope in
@@ -161,7 +158,7 @@ let project source build docs (evidence : Evidence.t) grammar =
         body
     in
     let channels = List.map channel (Families.channels source build allowed) in
-    session @ [ disabled ] @ scalars @ flags @ [ wait ] @ channels
+    session @ shared @ scalars @ flags @ [ wait ] @ channels
   in
   let root =
     [ rule "config" "conf_entries END"
@@ -219,6 +216,8 @@ let project source build docs (evidence : Evidence.t) grammar =
   let targets = List.map (fun (t : form) -> "root." ^ t.name) tables in
   let reference = Symbol targets in
   let lookup = lookup @ evidence.bounds in
+  let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
+  let durations, read = Duration.derive source build ~integer read in
   let define =
     make
       "define"
@@ -331,13 +330,8 @@ let project source build docs (evidence : Evidence.t) grammar =
   in
   let allowed = Registration.channels source networks in
   let body =
-    Protocols.body
-      source
-      build
-      evidence
-      ~integer
-      ~table:(reference, lookup)
-      ~channels:(fun word -> allowed (registration word))
+    Protocols.body source build evidence ~read ~manual:docs ~channels:(fun word ->
+      allowed (registration word))
   in
   let protocol (h : Protocols.t) =
     let id = h.id in
@@ -348,7 +342,7 @@ let project source build docs (evidence : Evidence.t) grammar =
         h.sequence
     in
     let fields =
-      if id = "bgp" then bgp_fields (allowed (registration "bgp")) else body h
+      if id = "bgp" then bgp_fields read (allowed (registration "bgp")) else body h
     in
     { id; forms = fields @ [ statements ] }, extra
   in
@@ -356,8 +350,6 @@ let project source build docs (evidence : Evidence.t) grammar =
   let named = List.partition (fun (f : form) -> Option.is_some f.identity) in
   let devices, device_defaults = named devices in
   let peers, peer_defaults = named peers in
-  let read = Scalars.operands source build evidence ~integer ~table:(reference, lookup) in
-  let durations, read = Duration.derive source build ~integer read in
   let globals = Globals.derive source build evidence ~read ~manual:docs ~root ~grammar in
   let tables_body, table_rules =
     Channels.tables source build evidence read docs grammar auxiliary

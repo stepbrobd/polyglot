@@ -10,6 +10,13 @@ let origin ?column ?last path line =
   { path; line; last = Option.value ~default:line last; column }
 ;;
 
+(* adjacent literals have a single spelling *)
+let rec join = function
+  | Literal a :: Literal b :: rest -> join (Literal (a ^ b) :: rest)
+  | piece :: rest -> piece :: join rest
+  | [] -> []
+;;
+
 let form
       ?identity
       ?assigns
@@ -33,7 +40,7 @@ let form
            true))
       origins
   in
-  { name; args; identity; assigns; cardinality; emit; origins; docs; review }
+  { name; args; identity; assigns; cardinality; emit = join emit; origins; docs; review }
 ;;
 
 let data t = t.data

@@ -75,8 +75,7 @@ let surface grammar symbols =
     | [] -> [], false
   in
   let args = List.drop (List.length words) tokens in
-  let parameter key = key <> "symbol" && key <> "idval" && branches grammar key <> [] in
-  if words = [] || args = [] || not (List.for_all parameter args)
+  if words = [] || args = [] || List.exists (fun key -> branches grammar key = []) args
   then None
   else (
     let empty key =
@@ -90,7 +89,7 @@ let surface grammar symbols =
 
 (* a peer query needs evidence of the directive itself, including its operands.
    A matching name alone could hide an include or a protocol declaration *)
-let compatible schema (grammar : grammar) forms =
+let compatible schema (grammar : grammar) start =
   let rec expand seen lhs =
     if lhs = "proto" || List.mem lhs seen
     then []
@@ -101,7 +100,7 @@ let compatible schema (grammar : grammar) forms =
         | [ child ] -> expand (lhs :: seen) child
         | symbols -> Option.to_list (surface grammar symbols))
   in
-  let directives = expand [] "conf" in
+  let directives = expand [] start in
   let duration (f : form) =
     match f.args with
     | [ (name, Syntax "expr_us") ] -> f.emit = [ Argument name ]
@@ -121,6 +120,7 @@ let compatible schema (grammar : grammar) forms =
     | Quoted _ -> key = "text"
     | Boolean _ -> key = "bool"
     | Integer_expr _ -> key = "expr"
+    | Ip { family = V4; _ } when key = "idval" -> true
     | Ip _ -> key = "ipa"
     | Variant id -> key = "expr_us" && List.for_all duration (scope schema id).forms
     | Enum tokens ->
@@ -143,16 +143,13 @@ let compatible schema (grammar : grammar) forms =
       |> List.concat_map (fun part -> [ Literal " "; part ])
       |> List.drop 1
     in
-    f.name = prefix ^ String.concat "-" words
+    f.name = String.concat "-" words
     && f.identity = None
-    && (f.emit = if s.terminated then pieces else pieces @ [ Literal ";" ])
+    && f.emit = Schema.join (if s.terminated then pieces else pieces @ [ Literal ";" ])
     && List.compare_lengths s.children f.args = 0
     && List.for_all2 (fun key (_, kind) -> accepts key kind) s.children f.args
   in
-  List.for_all
-    (fun (f : form) ->
-       (not (String.starts_with ~prefix f.name)) || List.exists (matches f) directives)
-    forms
+  fun form -> List.exists (matches form) directives
 ;;
 
 (* retain the syntax of structured arguments and exclude declarations with binders *)
@@ -163,9 +160,11 @@ let derive source build evidence ~read ~manual ~root ~grammar =
     | None -> Some (fun _ _ -> choices build name)
   in
   let field = Scalars.field build evidence operand in
+  let binder key = key = "symbol" || key = "idval" in
   let project ((r : Grammar.rule), origins) =
     match surface grammar r.rhs with
     | None -> None
+    | Some { children; _ } when List.exists binder children -> None
     | Some { words; tokens; children; silent; terminated } ->
       (* the labels name the destinations *)
       if

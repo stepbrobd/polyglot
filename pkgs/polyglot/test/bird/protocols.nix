@@ -164,6 +164,8 @@ assert lib.all (v: rejects (root.render v)) [
   { template.direct.campus.from = "branch"; protocol.direct.branch.from = "campus"; }
   { template.ospfv2.core_v4.from = "upstream"; }
   { protocol.static.fixed_routes = { vrf = "lab"; vrf-default = { }; }; }
+  { template.bgp.edge = { vrf = "lab"; vrf-default = { }; }; }
+  { template.direct.campus.router-id = "2001:db8::1"; }
   { protocol.static.fixed_routes.ipv6-sadr.table = "master6"; }
 ];
 (import ./fields.nix { inherit lib schema plan evaluate network template; })
@@ -212,6 +214,27 @@ assert lib.all (v: rejects (root.render v)) [
       ];
     };
   };
+  # peers share these settings and can change an inherited one
+  shared = evaluate (network // {
+    template.bgp.edge = {
+      debug = "all";
+      mrtdump.${"'{' mrtdump_list '}'"} = [{ mrtdump_flag = [{ MESSAGES = [ ]; }]; }];
+      router-id = "192.0.2.20";
+      hostname = "edge";
+      description = "Shared peer settings";
+      vrf = "blue";
+    } // lib.optionalAttrs restricted {
+      restart-time.s = 30;
+      thread-group.CF_SYM_KNOWN = [ "worker" ];
+    };
+    protocol.bgp.transit = {
+      from = "edge";
+      local.as = 64512;
+      neighbor = { address = "192.0.2.21"; as = 64513; };
+      debug = "off";
+      vrf-default = { };
+    };
+  });
   copies = evaluate {
     template.static.base_routes.ipv4 = { };
     protocol.static.fixed_routes = { from = "base_routes"; check-link = true; };

@@ -33,7 +33,14 @@ let supported schema =
     scope.id = "root"
     && Option.fold
          ~none:false
-         ~some:(fun grammar -> Globals.compatible schema grammar scope.forms)
+         ~some:(fun grammar ->
+           let directive = Globals.compatible schema grammar "conf" in
+           List.for_all
+             (fun (f : form) ->
+                match String.split_first ~sep:Globals.prefix f.name with
+                | Some ("", name) -> directive { f with name }
+                | _ -> true)
+             scope.forms)
          data.grammar
     && List.for_all
          (fun kind -> header true kind && header false kind)
@@ -103,6 +110,11 @@ let supported schema =
            @ [ Literal ";" ]
     | _ -> false
   in
+  let shared =
+    match data.grammar with
+    | None -> Fun.const false
+    | Some grammar -> Globals.compatible schema grammar Protocols.common
+  in
   let accepts (scope : scope) =
     let find = find scope in
     let matches (name, (dest, kind)) =
@@ -116,8 +128,9 @@ let supported schema =
       | Some key when List.exists (fun (_, (dest, _)) -> key = dest) writes ->
         List.mem_assoc f.name writes
       | Some _ ->
-        let kind = input f in
-        kind <> `Other && f.emit = spelling f.name kind
+        (match input f with
+         | `Other -> shared f
+         | kind -> f.emit = spelling f.name kind)
       | None ->
         (match f.name, f.args with
          | "neighbor", _ -> true
@@ -133,7 +146,7 @@ let supported schema =
          | _, [ ("value", Block (("bgp.channel" | "bgp.flow") as id)) ] ->
            let _, emit = Families.bgp_body id in
            let header = String.concat " " (String.split_on_char '-' f.name) ^ " " in
-           f.emit = Literal header :: emit
+           f.emit = join (Literal header :: emit)
          | _ -> false)
     in
     scope.id = "bgp"

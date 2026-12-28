@@ -399,13 +399,16 @@ channel_end: ;|}
     (List.map (fun (h : Protocols.t) -> h.id) headers);
   let integer ranges = Schema.Integer ranges, [] in
   let table = Schema.Symbol [ "root.table-ipv8" ], [] in
+  let read =
+    Scalars.operands (Source.create "fixture") build test_lexer ~integer ~table
+  in
   let fields =
     Protocols.body
       (Source.create "fixture")
       build
       test_lexer
-      ~integer
-      ~table
+      ~read
+      ~manual:(Manual.parse ~version:"test" "")
       ~channels:(fun _ _ -> Some [])
   in
   List.iter
@@ -419,11 +422,9 @@ channel_end: ;|}
          Alcotest.(check string) "two arguments" "retry-2" pair.name;
          assert (
            pair.emit
-           = [ Literal "retry"
-             ; Literal " "
+           = [ Literal "retry "
              ; Argument "value"
-             ; Literal ","
-             ; Literal " "
+             ; Literal ", "
              ; Argument "value2"
              ; Literal ";"
              ])

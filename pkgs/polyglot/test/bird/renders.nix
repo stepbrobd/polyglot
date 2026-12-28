@@ -388,7 +388,7 @@ assert lib.all (v: rejects (root.render v) || throw "Accepted invalid BIRD setti
   { template.bgp.upstream.ipv6.import.filter = "absent"; }
   { anonymous.protocol.bgp = [{ from = "unknown"; }]; }
   { anonymous.template.bgp = [{ ipv6.table = "missing"; }]; }
-  { protocol.bgp.transit4.router-id = "192.0.2.10"; }
+  { protocol.bgp.transit4.router-id = "2001:db8::10"; }
   { protocol.device."bad ;" = { }; }
   { protocol.device."'peer'" = { }; }
   { protocol.device."" = { }; }
