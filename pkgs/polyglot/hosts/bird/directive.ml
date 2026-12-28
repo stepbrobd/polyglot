@@ -28,7 +28,7 @@ let derive (build : Build.t) =
       Names.empty
       build.rules
   in
-  let keyword (_, name) = List.exists (fun (t, _, _) -> t = name) build.keywords in
+  let keyword (_, name) = Build.is_keyword build name in
   let rec body acc = function
     | [] -> Some (List.rev acc)
     | (slot, name) :: rest ->

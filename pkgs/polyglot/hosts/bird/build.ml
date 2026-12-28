@@ -104,6 +104,8 @@ let unique label = function
   | _ -> Source.fail "ambiguous BIRD evidence for %s" label
 ;;
 
+let is_keyword build token = List.exists (fun (t, _, _) -> token = t) build.keywords
+
 let keyword build token =
   let rows = List.filter (fun (name, _, _) -> token = name) build.keywords in
   let _, spelling, origin = unique token rows in
@@ -164,12 +166,22 @@ let check build ?action selected =
   then Source.fail "stale BIRD action for %s%s" (Grammar.describe selected) expectation
 ;;
 
+let branches build name =
+  List.filter_map
+    (fun ((r : Grammar.rule), active) -> if active && r.lhs = name then Some r else None)
+    build.rules
+;;
+
+let checked build rule =
+  check build rule;
+  rule.Grammar.origin
+;;
+
 let find build ?action lhs shape =
   let rhs = if shape = "" then [] else String.split_on_char ' ' shape in
   let selected =
-    build.rules
-    |> List.filter_map (fun ((r : Grammar.rule), active) ->
-      if active && r.lhs = lhs && r.rhs = rhs then Some r else None)
+    branches build lhs
+    |> List.filter (fun (r : Grammar.rule) -> r.rhs = rhs)
     |> unique (lhs ^ " -> " ^ shape)
   in
   check build ?action selected;

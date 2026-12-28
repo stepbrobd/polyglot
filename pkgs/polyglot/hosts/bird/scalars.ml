@@ -49,6 +49,23 @@ let switch build =
     ] )
 ;;
 
+let operands source build evidence ~integer ~table =
+  let boolean = lazy (switch build) in
+  let ip = lazy (Evidence.addresses build evidence) in
+  function
+  | "bool" -> Some (fun _ _ -> Lazy.force boolean)
+  | "ipa" -> Some (fun _ _ -> address (), Lazy.force ip)
+  | "rtable" -> Some (fun _ _ -> table)
+  | "text" -> Some (fun rule _ -> Limits.text source build evidence rule)
+  | "expr" ->
+    Some
+      (fun rule slot ->
+        let ranges, at = Limits.integer source rule slot in
+        let kind, origins = integer ranges in
+        kind, at @ origins)
+  | _ -> None
+;;
+
 let assignment =
   Re.Perl.compile_pat {|^BGP_CFG->[A-Za-z_][A-Za-z0-9_]*[ \t]*=[ \t]*\$([0-9]+);$|}
 ;;
