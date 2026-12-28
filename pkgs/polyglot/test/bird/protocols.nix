@@ -85,6 +85,19 @@ let
     static.fixed_routes.ipv4 = { };
     kernel.system_routes.disabled = true;
   } // lib.optionalAttrs (schema.scopes ? perf) { perf.measurement.disabled = true; };
+  network = {
+    declarations = domain;
+    protocol.static.baseline.ipv4 = { };
+    table = {
+      ipv4.backup = { };
+      eth.ethernet = { };
+      evpn.evpn_routes = { };
+      mpls.labels = { };
+      vpn4.vpn_routes = { };
+      vpn6.vpn_routes6 = { };
+      roa4.authorizations = { };
+    };
+  };
 in
 assert lib.all (v: rejects (root.render v)) [
   { protocol.device.links.scan-time = false; }
@@ -111,20 +124,8 @@ assert lib.all (v: rejects (root.render v)) [
   { protocol.static.fixed_routes = { vrf = "lab"; vrf-default = { }; }; }
   { protocol.static.fixed_routes.ipv6-sadr.table = "master6"; }
 ];
-{
-  families = evaluate {
-    inherit template;
-    declarations = domain;
-    protocol.static.baseline.ipv4 = { };
-    table = {
-      ipv4.backup = { };
-      eth.ethernet = { };
-      evpn.evpn_routes = { };
-      mpls.labels = { };
-      vpn4.vpn_routes = { };
-      roa4.authorizations = { };
-    };
-  };
+(import ./fields.nix { inherit lib schema evaluate network template; }) // {
+  families = evaluate (network // { inherit template; });
   interfaces = inspect [
     {
       settings = {

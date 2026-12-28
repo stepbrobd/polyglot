@@ -455,12 +455,16 @@ let () =
   check "chain" (doc "root" chain) chain_text;
   observe "backup" fields chain_text;
   Probe.check_documents schema renders;
+  let fields =
+    Yojson.Safe.Util.(renders |> member "documents" |> keys)
+    |> List.filter (String.starts_with ~prefix:"fields-")
+  in
   List.iter
     (fun name ->
        native
          Yojson.Safe.Util.(
            renders |> member "documents" |> member name |> member "text" |> to_string))
-    [ "families"; "interfaces"; "copies"; "routes" ];
+    ("families" :: "interfaces" :: "copies" :: "routes" :: fields);
   let output name = Yojson.Safe.Util.(member name renders |> to_string) in
   let headers =
     String.split_on_char '\n' (output "chain")

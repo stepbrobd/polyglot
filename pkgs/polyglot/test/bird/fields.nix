@@ -1,0 +1,48 @@
+{ lib, schema, evaluate, network, template }:
+let
+  # use one template per field so mutually exclusive alternatives are exercised
+  headers = builtins.filter (h: lib.hasPrefix "template-" h.name && h.name != "template-bgp") schema.scopes.root;
+  samples = header:
+    let
+      body = (lib.findFirst (a: a.name == "body") null header.args).scope;
+      fields = builtins.filter (f: f.name != "statements") schema.scopes.${body};
+      id = lib.removePrefix "template-" header.name;
+      defaults = builtins.head (builtins.attrValues template.${id});
+      sample = i: f:
+        let
+          key = f.name;
+          channel = lib.any (arg: arg.kind == "block") f.args;
+          target = "routes_${toString i}";
+          base =
+            if !channel then builtins.removeAttrs defaults (lib.optional (key == "ecmp") "ecmp-limit")
+            else if id == "l3vpn" && builtins.elem key [ "ipv6" "vpn6" ] then {
+              ipv6 = { };
+              vpn6.table = "vpn_routes6"; inherit (defaults) statements;
+            }
+            else if builtins.elem id [ "bridge" "evpn" "l3vpn" ] then defaults
+            else { };
+          argument = arg: {
+            block.table = target;
+            boolean = id != "pipe" || key != "import-keep-filtered";
+            integer = [ 0 ];
+            integer_expr = if lib.hasSuffix "version" key then 1 else 10;
+            symbol = if key == "peer-table" then "backup" else "master4";
+            ip = "192.0.2.1";
+            quoted = "testcase";
+          }.${arg.kind};
+          value =
+            if builtins.length f.args == 1 then argument (builtins.head f.args)
+            else builtins.listToAttrs (map (arg: lib.nameValuePair arg.name (argument arg)) f.args);
+        in
+        {
+          template.${id}."sample_${toString i}" = base // { ${key} = value; };
+        } // lib.optionalAttrs channel { table.${key}.${target} = { }; };
+      cases = lib.imap0 sample fields;
+      # device permits a single declaration per file
+      batches = if id == "device" then map lib.singleton cases else [ cases ];
+      render = i: batch: lib.nameValuePair "fields-${id}-${toString i}"
+        (evaluate (lib.foldl' lib.recursiveUpdate network batch));
+    in
+    lib.imap0 render batches;
+in
+builtins.listToAttrs (lib.concatMap samples headers)
