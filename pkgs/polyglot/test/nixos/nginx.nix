@@ -7,13 +7,16 @@ let
     locations."/".proxyPass = "http://app";
   };
   sys = eval [ edge traditional ];
+  dynamic = [{ additionalModules = [ sys.pkgs.nginxModules.brotli ]; settings.mail.auth_http = [ "127.0.0.1:1" ]; }];
   # the options outside the service that its file reads or defines
   outside = _: {
     options.environment.etc = lib.mkOption { type = lib.types.lazyAttrsOf lib.types.raw; };
     options.networking.enableIPv6 = lib.mkOption { type = lib.types.bool; default = true; };
+    options.security.pki.caBundle = lib.mkOption { type = lib.types.path; default = "/etc/ssl/certs/ca-bundle.crt"; };
   };
-  settings = defs: (evalOnly "services/web-servers/nginx/default.nix"
-    ([ outside { checkConfig.enable = lib.mkDefault false; } ] ++ defs)).config;
+  only = defs: evalOnly "services/web-servers/nginx/default.nix"
+    ([ outside { checkConfig.enable = lib.mkDefault false; } ] ++ defs);
+  settings = defs: (only defs).config;
   file = defs: (settings defs).environment.etc."nginx/nginx.conf".source;
   text = defs: (file defs).text;
   lines = defs: map lib.trim (lib.splitString "\n" (text defs));
@@ -31,60 +34,133 @@ let
       return = [ 200 "a  ;b { c }  # d ;" ];
     };
   }];
-  conflicts = [
-    { config = "events {}"; }
-    { httpConfig = "server_tokens on;"; }
-    { settings.daemon = true; }
-    { settings.pid = "/run/other.pid"; }
-    { settings.http.server_token = false; }
-    { settings.http.server.edge.location."/a b" = { }; }
+  # the settings have the place for what these options write
+  replaced = {
+    appendConfig = "worker_shutdown_timeout 5s;";
+    appendHttpConfig = "charset utf-8;";
+    clientMaxBodySize = "20m";
+    commonHttpConfig = "log_format json '{}';";
+    config = "events {}";
+    defaultMimeTypes = "/etc/mime.types";
+    eventsConfig = "multi_accept on;";
+    experimentalZstdSettings = true;
+    httpConfig = "server_tokens on;";
+    logError = "stderr debug";
+    lua.enable = true;
+    mapHashBucketSize = 128;
+    mapHashMaxSize = 4096;
+    prependConfig = "worker_priority 1;";
+    proxyCachePath.app.enable = true;
+    proxyTimeout = "20s";
+    recommendedBrotliSettings = true;
+    recommendedGzipSettings = true;
+    recommendedOptimisation = true;
+    recommendedProxySettings = true;
+    recommendedTlsSettings = lib.mkDefault true;
+    recommendedUwsgiSettings = true;
+    resolver.addresses = [ "127.0.0.1" ];
+    serverNamesHashBucketSize = 128;
+    serverNamesHashMaxSize = 4096;
+    serverTokens = true;
+    sslCiphers = null;
+    sslProtocols = "TLSv1.3";
+    streamConfig = "tcp_nodelay on;";
+    typesHashMaxSize = 4096;
+    upstreams.other.servers."127.0.0.1:1" = { };
+    uwsgiTimeout = "20s";
+    workerProcesses = 2;
+  };
+  # these belong to the service or to its virtual hosts, or are former names
+  kept = [
+    "additionalModules"
+    "checkConfig"
+    "enable"
+    "enableQuicBPF"
+    "enableReload"
+    "group"
+    "package"
+    "preStart"
+    "settings"
+    "user"
+    "defaultHTTPListenPort"
+    "defaultListen"
+    "defaultListenAddresses"
+    "defaultSSLListenPort"
+    "echConfigurations"
+    "proxyResolveWhileRunning"
+    "statusPage"
+    "uwsgiResolveWhileRunning"
+    "virtualHosts"
+    "encryptedClientHello"
+    "proxyCache"
+    "recommendedZstdSettings"
+    "sslDhparam"
+    "stateDir"
+    "validateConfigFile"
+  ];
+  conflicts = lib.mapAttrsToList (name: value: [{ ${name} = value; }]) replaced;
+  invalid = [
+    { daemon = true; }
+    { pid = "/run/other.pid"; }
+    { quic_bpf = true; }
+    { user = [ "other" ]; }
+    { http.server_token = false; }
+    { http.server.edge.location."/a b" = { }; }
   ];
   accepted = [
     { }
-    { config = ""; httpConfig = lib.mkForce ""; }
-    { recommendedOptimisation = true; recommendedGzipSettings = true; recommendedProxySettings = true; }
-    { enableReload = true; prependConfig = "# } note"; appendConfig = "worker_shutdown_timeout 5s;"; }
-    { upstreams.other.servers."127.0.0.1:1" = { }; upstreams.other.extraConfig = "keepalive_timeout 5s;"; }
+    { config = ""; httpConfig = lib.mkMerge [ "" "" ]; recommendedOptimisation = false; }
+    { enableReload = true; virtualHosts.other.default = true; }
   ];
-  # nginx refuses these in the text alone
+  # another module can define an option that the settings replace
+  reset = [
+    { recommendedTlsSettings = true; clientMaxBodySize = "1g"; upstreams.other.servers."127.0.0.1:1" = { }; }
+    { recommendedTlsSettings = lib.mkForce false; clientMaxBodySize = lib.mkForce "10m"; upstreams = lib.mkForce { }; }
+  ];
+  page = builtins.toFile "page.conf" "";
+  # nginx refuses these on every system
   broken = [
     { http.server.a = { listen = [ [ "127.0.0.1:18080" ] ]; access_log = [ [ "/dev/null" "missing" ] ]; }; }
     { http.statements = [ "no_such_directive on;" ]; }
+    { http.include = [ "${builtins.storeDir}/${lib.fixedWidthString 32 "0" ""}-missing.conf" ]; }
     { http.server.a = { listen = [ [ "127.0.0.1:18080" ] ]; return = [ 200 "$no_such_variable" ]; }; }
   ];
   checked = settings': file [{ checkConfig.enable = true; settings = settings'; }];
   gateway = eval [ (import ../../../../examples/nginx/gateway.nix) ];
 in
-assert lib.all (other: rejects (text [ edge other ])) conflicts;
+assert lib.all (other: rejects (text ([ edge ] ++ other)) && !rejects (text other)) conflicts;
+assert lib.all (settings: rejects (text [ edge { inherit settings; } ])) invalid;
+# a new option of the stock module has to be in one of the two lists
+assert lib.naturalSort (builtins.attrNames replaced ++ kept) == lib.naturalSort (builtins.attrNames (only [ ]).options.services.nginx);
 assert lib.all (other: !rejects (text [ edge other ])) accepted;
+assert !rejects (text ([ edge ] ++ reset)) && rejects (text ([ edge ] ++ lib.take 1 reset));
 # without settings the stock module keeps its file
 assert text [ traditional ] == text [ traditional { settings = null; } ] && !lib.hasInfix "log_format timed" (text [ traditional ]);
-# the stock file stays around the settings, and a directive replaces its line there
-assert lib.all (line: has line [ edge ]) [ "daemon off;" "pid /run/nginx/nginx.pid;" "default_type application/octet-stream;" ];
-assert has "server_tokens off;" [{ settings = { }; }];
-assert has "server_tokens on;" [{ settings.http.server_tokens = true; }] && count "server_tokens" [{ settings.http.server_tokens = true; }] == 1;
-assert count "worker_processes" [{ settings.worker_processes = 4; }] == 1 && has "worker_processes 4;" [{ settings.worker_processes = 4; }];
-assert count "gzip_types" [{ recommendedGzipSettings = true; settings.http.gzip_types = [ "text/css" ]; }] == 1;
-# a line of another block with the same name stays
-assert
-let defs = [{ upstreams.other = { servers."127.0.0.1:1" = { }; extraConfig = "keepalive_timeout 5s;"; }; settings.http.keepalive_timeout = 65; }]; in
-has "keepalive_timeout 5s;" defs && has "keepalive_timeout 65;" defs;
-# a definition of the administrator is no line of the stock module
-assert has "worker_rlimit_nofile 1000;" [{ prependConfig = "worker_rlimit_nofile 1000;"; settings.worker_rlimit_nofile = 2000; }];
-# the settings use what 'commonHttpConfig' defines, and virtual hosts what the settings define
-assert before "log_format json '{}';" "log_format timed x;" [{ commonHttpConfig = "log_format json '{}';"; settings.http.log_format = [ [ "timed" "x" ] ]; }];
-assert before "log_format timed x;" "server_name static.example.test ;" [ traditional { settings.http.log_format = [ [ "timed" "x" ] ]; } ];
-# the first map of the stock module already fixes these sizes
-assert before "map_hash_bucket_size 128;" "map $http_upgrade $connection_upgrade {" [{ settings.http.map_hash_bucket_size = 128; }]
-  && count "map_hash_bucket_size" [{ settings.http.map_hash_bucket_size = 128; }] == 1;
-# another block of the stock file or of the settings appears only if it is used
-assert count "stream" [{ appendConfig = "stream { }"; settings.http.gzip = true; }] == 1;
-assert before "http {" "mail {" [{ settings.mail.auth_http = [ "127.0.0.1:1" ]; }]
-  && before "worker_rlimit_nofile 2000;" "events {" [{ settings.worker_rlimit_nofile = 2000; settings.statements = [ "x { }" ]; }];
-# a directive that nginx accepts several times does not replace the stock line
-assert count "error_log" [{ settings.error_log = [ [ "/var/log/nginx/debug.log" "debug" ] ]; }] == 2;
-assert has "worker_connections 64;" [{ eventsConfig = "multi_accept on;"; settings.events.worker_connections = 64; }]
-  && has "multi_accept on;" [{ eventsConfig = "multi_accept on;"; settings.events.worker_connections = 64; }];
+# the file has only the settings and what the service needs
+assert text [{ settings = { }; }] == "daemon off;\npid /run/nginx/nginx.pid;\nerror_log stderr;\nworker_processes auto;\nevents { }\n";
+assert text [{ settings = { worker_processes = 2; error_log = [ [ "/dev/null" ] ]; events.worker_connections = 64; http.gzip = true; }; }]
+  == "daemon off;\npid /run/nginx/nginx.pid;\nworker_processes 2;\nerror_log /dev/null;\nevents {\nworker_connections 64;\n}\nhttp {\nserver_tokens off;\ngzip on;\n}\n";
+assert !has "server_tokens off;" [{ settings.http.server_tokens = true; }];
+assert has "quic_bpf on;" [{ enableQuicBPF = true; settings = { }; }];
+assert has "ssl_ech_file /run/ech.pem;" [{ echConfigurations = [{ configFile = "/run/ech.pem"; }]; settings = { }; }];
+# the virtual hosts of other modules follow the servers of the settings and can use what those define
+assert before "# edge" "server_name static.example.test ;" [ edge traditional ];
+assert before "http {" "server_name static.example.test ;" [ traditional { settings = { }; } ];
+assert count "map $http_upgrade $connection_upgrade" [ edge traditional ] == 1 && count "map" [ edge ] == 0;
+assert count "map" [ traditional { settings.http.map = [{ args = [ "$http_upgrade" "$connection_upgrade" ]; rows = [ [ "default" "upgrade" ] ]; }]; } ] == 1;
+assert count "map" [ traditional { settings.http.statements = [ "map $http_upgrade $connection_upgrade\n{ default upgrade; }" ]; } ] == 1;
+# their locations inherit the parameters that the stock file has
+assert lib.all (name: before "include ${(settings [ ]).services.nginx.package}/conf/${name};" "gzip on;" [ traditional { settings.http.gzip = true; } ])
+  [ "fastcgi.conf" "uwsgi_params" ];
+# the system needs the store paths in either part
+assert lib.all (defs: builtins.getContext (text defs) ? ${builtins.unsafeDiscardStringContext page}) [
+  [{ settings = { }; virtualHosts.a.locations."/".extraConfig = "include ${page};"; }]
+  [{ settings.http.include = [ page ]; }]
+  [{ settings.http.statements = [ "include ${page};" ]; }]
+];
+# modules load before any block
+assert before "include ${(settings dynamic).services.nginx.package}/etc/nginx/dynamic-modules.conf;" "mail {" dynamic;
+assert before "load_module /run/example.so;" "events { }" [{ settings.load_module = [ "/run/example.so" ]; }];
 assert documents sys "http.gzip" "http.gzip" "ngx_http_gzip_filter_module.c";
 assert documents sys "http.server.<name>.location.<name>.proxy_set_header" "http.location.proxy_set_header" "ngx_http_proxy_module.c";
 [

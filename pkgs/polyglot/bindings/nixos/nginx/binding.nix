@@ -3,65 +3,94 @@ let path = "services/web-servers/nginx/default.nix"; in
 { config, lib, options, modulesPath, pkgs, ... }:
 let
   cfg = config.services.nginx;
+  stock = options.services.nginx;
   input = cfg.settings;
   api = scope: runtime { inherit lib schema scope; service = true; };
   root = api "main";
-  # The stock module opens these blocks itself. It loads the modules of the package before
-  # any block, so other blocks and native text follow its file
-  blocks = [ "events" "http" "stream" ];
-  late = [ "mail" "statements" ];
-  outer = input // lib.genAttrs (blocks ++ late) (_: null);
-  rest = lib.mapAttrs (name: value: if builtins.elem name (late ++ [ "_replaced" ]) then value else null) input;
-  # its first map already fixes these sizes
-  sizes = { map_hash_bucket_size = "mapHashBucketSize"; map_hash_max_size = "mapHashMaxSize"; };
-  http = if input.http == null then null else input.http // lib.mapAttrs (_: _: null) sizes;
-  body = scope: values: "\n" + ((api scope).fromMerged values).text + "\n";
+  http = (api "http").fromMerged input.http;
 
-  # the directives of a scope that the settings define and nginx accepts once
-  once = scope: values: map (form: form.name) (builtins.filter
-    (form: form.cardinality == "optional" && values.${form.name} or null != null)
-    schema.scopes.${scope});
-  replaced = {
-    "" = once "main" outer;
-    http = lib.optionals (http != null) (once "http" http);
-  };
-  # Between two marks is what the stock module writes itself. Leave out its lines for these
-  # directives. The words of nginx can contain semicolons and braces
-  mark = "# services.nginx.settings\n";
-  strip = text:
+  # What these options write has its place in the settings
+  replaced = [
+    "appendConfig"
+    "appendHttpConfig"
+    "clientMaxBodySize"
+    "commonHttpConfig"
+    "config"
+    "defaultMimeTypes"
+    "eventsConfig"
+    "experimentalZstdSettings"
+    "httpConfig"
+    "logError"
+    "lua.enable"
+    "mapHashBucketSize"
+    "mapHashMaxSize"
+    "prependConfig"
+    "proxyCachePath"
+    "proxyTimeout"
+    "recommendedBrotliSettings"
+    "recommendedGzipSettings"
+    "recommendedOptimisation"
+    "recommendedProxySettings"
+    "recommendedTlsSettings"
+    "recommendedUwsgiSettings"
+    "resolver"
+    "serverNamesHashBucketSize"
+    "serverNamesHashMaxSize"
+    "serverTokens"
+    "sslCiphers"
+    "sslProtocols"
+    "streamConfig"
+    "typesHashMaxSize"
+    "upstreams"
+    "uwsgiTimeout"
+    "workerProcesses"
+  ];
+  shaping = stock // { "lua.enable" = stock.lua.enable; };
+  # some defaults are not empty, and a module that forces one only drops what others define
+  forced = option: option.highestPrio < lib.modules.defaultOverridePriority
+    && lib.all (value: value == option.default) option.definitions;
+  owned = lib.findFirst (name: input.${name} != null) null [ "daemon" "pid" "quic_bpf" "user" ];
+
+  # The stock module writes its virtual hosts between two marks. The rest of its file is not used
+  mark = "# services.nginx.virtualHosts\n";
+  merge = file:
     let
-      inherit (schema.grammar.text) string comment word;
-      parts = builtins.split "(${string}|${comment}|${word}|[;{}])" text;
-      step = { index, place, name, start, dropped }@state: part:
-        let
-          token = builtins.head part;
-          next = state // { index = index + 1; };
-        in
-        if builtins.isString part || builtins.match comment token != null then next
-        else if token == "{" then next // { place = place ++ [ name ]; name = null; }
-        else if token == "}" then next // { place = lib.init place; }
-        else if token == ";" then next // {
-          name = null;
-          dropped = dropped
-            ++ lib.optional (builtins.elem name (replaced.${lib.concatStringsSep "." place} or [ ])) { first = start; last = index; };
-        }
-        else if name == null then next // { name = token; start = index; }
-        else next;
-      inherit (builtins.foldl' step { index = 0; place = [ ]; name = null; start = 0; dropped = [ ]; } parts) dropped;
-      keep = index: part:
-        if lib.any (span: span.first <= index && index <= span.last) dropped then ""
-        else if builtins.isString part then part
-        else builtins.head part;
+      parts = lib.splitString mark file;
+      # a trimmed text would lose its references to the store
+      hosts = let text = builtins.elemAt parts 1; in lib.optionalString (lib.trim text != "") text;
+      lines = texts: lib.concatMapStrings (text: text + "\n") (builtins.filter (text: text != "") texts);
+      connection = "$connection_upgrade";
+      declared = lib.hasInfix "${connection}{" (lib.replaceStrings [ " " "\t" "\n" ] [ "" "" "" ] http.text);
+      # virtual hosts expect the parameters and the variable for `proxyWebsockets`. The map comes
+      # after the settings, which can only change the size of its tables before the first one
+      body = [
+        (lib.optionalString (hosts != "") "include ${cfg.package}/conf/fastcgi.conf;\ninclude ${cfg.package}/conf/uwsgi_params;")
+        http.text
+      ] ++ map (ech: "ssl_ech_file ${ech.configFile};") cfg.echConfigurations ++ [
+        (lib.optionalString (hosts != "" && !declared) "map $http_upgrade ${connection} { default upgrade; '' close; }")
+        hosts
+      ];
     in
-    lib.concatStrings (lib.imap0 keep parts);
-  merge = text:
-    let parts = lib.splitString mark text; in
-    assert builtins.length parts == 3 || throw "services.nginx.settings cannot find its place in the stock file";
-    (root.fromMerged outer).text + "\n" + builtins.head parts + strip (builtins.elemAt parts 1) + lib.last parts
-    + (root.fromMerged rest).text + "\n";
+    assert builtins.length parts == 3 || throw "services.nginx.settings cannot find the virtual hosts of the stock file";
+    # The service needs some of these, and gixy refuses a file without the number of workers or
+    # with the version in its answers. Modules load before any block
+    lines [
+      "daemon off;"
+      "pid /run/nginx/nginx.pid;"
+      (lib.optionalString ((cfg.package.dynamicModules or [ ]) != [ ]) "include ${cfg.package}/etc/nginx/dynamic-modules.conf;")
+      (lib.optionalString cfg.enableQuicBPF "quic_bpf on;")
+      (lib.optionalString (input.error_log == null) "error_log stderr;")
+      (lib.optionalString (input.worker_processes == null) "worker_processes auto;")
+      (root.fromMerged (input // { http = null; })).text
+      (lib.optionalString (input.events == null) "events { }")
+      (lib.optionalString (input.http != null || lines body != "") (
+        "http {\n" + lines ([ (lib.optionalString (input.http.server_tokens or null == null) "server_tokens off;") ] ++ body) + "}"
+      ))
+    ];
 
   # The formatter of the stock module can change words with quotes or braces. nginx stops at
-  # the first problem. The build accepts one that comes from a file, user or name of the target
+  # the first problem. The build accepts one that comes from a file, user or name of the target.
+  # The store is the same there, so a file that it lacks is an error
   check = flags: name: text:
     pkgs.runCommandLocal name
       {
@@ -78,32 +107,30 @@ let
         log=$TMPDIR/log
         if ! ${cfg.package}/bin/nginx -t -e stderr -p "$TMPDIR" -c "$out" 2> "$log" && ! grep -qF 'syntax is ok' "$log"; then
           cat "$log" >&2
-          if ! grep -vF '[warn]' "$log" | grep -qE '\([0-9]+: |No such file|cannot open shared object|host not found|(getpwnam|getgrnam|GeoIP_open|(xslt|xml)Parse[A-Za-z]*)\('; then
+          if ! grep -vE '\[warn\]|"${builtins.storeDir}/.*No such file' "$log" | grep -qE '\([0-9]+: |No such file|cannot open shared object|host not found|(getpwnam|getgrnam|GeoIP_open|(xslt|xml)Parse[A-Za-z]*)\('; then
             exit 1
           fi
           echo "nginx needs something that only the target has and did not check the rest of the file" >&2
         fi
       ''}
     '';
-  owned = lib.findFirst (name: input.${name} != null) null [ "daemon" "pid" ];
-  write = writer: name: text:
+  write = writer: name: file:
     assert owned == null || throw "services.nginx.settings.${owned} belongs to the systemd service";
-    root.owns options.services.nginx [ "config" "httpConfig" ] (writer name (merge text));
+    root.owns shaping (builtins.filter (name: !forced shaping.${name}) replaced) (writer name (merge file));
 
-  # the stock module with the blocks of the settings and a writer that keeps their words
+  # the stock module with a file that only serves for its virtual hosts
   module = { config, pkgs, ... }@args:
     let
       _file = "${modulesPath}/${path}";
-      stock = config.services.nginx;
-      set = stock.settings != null;
-      nginx = stock // lib.optionalAttrs set ({
-        prependConfig = stock.prependConfig + "\n" + mark;
-        eventsConfig = stock.eventsConfig + body "events" input.events;
-        commonHttpConfig = mark + stock.commonHttpConfig + body "http" http;
-        streamConfig = stock.streamConfig + lib.optionalString (input.stream != null) (body "stream" input.stream);
-      } // lib.optionalAttrs (input.http != null) (lib.concatMapAttrs
-        (name: option: lib.optionalAttrs (input.http.${name} != null) { ${option} = input.http.${name}; })
-        sizes));
+      service = config.services.nginx;
+      set = service.settings != null;
+      nginx = service // lib.optionalAttrs set {
+        commonHttpConfig = mark;
+        appendHttpConfig = mark;
+        # either text would replace the virtual hosts, even a blank one
+        config = "";
+        httpConfig = "";
+      };
       writers = pkgs.writers // {
         writeNginxConfig = flags: if set then write (check flags) else pkgs.writers.writeNginxConfig flags;
       };
@@ -121,13 +148,17 @@ assert schema.host.name == "nginx" && schema.root == "main";
   imports = [ module ];
   options.services.nginx.settings = root.settings // {
     description = root.settings.description + "\n\n" + ''
-      These settings go into the nginx.conf of the stock module, which keeps its MIME types, its defaults and the `virtualHosts` that other modules declare. A directive in `settings` or `settings.http` replaces the line that the stock module writes for it, including those of the `recommended` options. One that can be repeated, such as `proxy_set_header` or `error_log`, is added to them. `config` and `httpConfig` cannot be set as well. The service needs its own `daemon` and `pid`.
+      These settings are the complete nginx.conf, apart from the `virtualHosts` of the service, which follow them because other modules declare their sites there. The other options that write to the file cannot be set as well, including `upstreams`, `recommendedProxySettings` and the extra text. If another module defines one, reset the whole option with `lib.mkForce` and write what it needs here. nginx then uses its own defaults, such as its own TLS ciphers, bodies of at most 1 MB and no MIME types. For MIME types, include a file such as `''${pkgs.mailcap}/etc/nginx/mime.types`.
 
-      The servers in `settings.http` come before the virtual hosts, and named servers and locations are sorted by their names. nginx uses the first server of an address by default. Add `default_server` to a `listen` directive to choose another one.
+      A location that sets a header for its upstream loses all headers that `proxy_set_header` sets around it. If another module relies on `recommendedProxySettings`, set `virtualHosts.<name>.locations.<name>.recommendedProxySettings` on the locations of its site instead, which still works. The same holds for `recommendedUwsgiSettings`.
+
+      Unless the settings provide them, the file contains `worker_processes auto`, `server_tokens off`, an `events` block and an `error_log` to the journal. It also contains what the service needs: the PID path, the dynamic modules of the package, the files of `echConfigurations` and `quic_bpf` with `enableQuicBPF`. With virtual hosts, it contains the FastCGI and uWSGI parameters of the package and the variable for `proxyWebsockets`.
+
+      Named servers and locations are sorted by their names. nginx uses the first server of an address by default. Add `default_server` to a `listen` directive to choose another one.
 
       Values are plain text, which Polyglot quotes where nginx needs it. nginx still replaces variables such as `$host` in them. `rewrites` and `access` keep the order of directives that nginx runs or tests one after the other.
 
-      The settings do not pass through the formatter of the stock module. With `checkConfig.enable`, the build runs `gixy` and `nginx -t`. nginx stops at the first certificate, host name or file that only the target has, and the rest is then unchecked.
+      With `checkConfig.enable`, the build runs `gixy` and `nginx -t`. nginx stops at the first certificate, host name or file that only the target has, and the rest is then unchecked.
 
       Only `virtualHosts` connect nginx to `security.acme`. For a certificate that the settings use, set its `group` and `reloadServices` and let `nginx.service` start after it. Open the ports in the firewall yourself, and keep secrets out of the Nix store.
     '';

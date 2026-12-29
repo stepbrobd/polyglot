@@ -50,7 +50,10 @@ let
 
   native = {
     edge = sample (import ../../../../examples/nginx/edge.nix).services.nginx.settings;
-    gateway = sample (import ../../../../examples/nginx/gateway.nix { inherit lib; }).services.nginx.settings;
+    # nginx would stop at the file of another package
+    gateway = sample (lib.recursiveUpdate (import ../../../../examples/nginx/gateway.nix { inherit lib; pkgs.mailcap = ""; }).services.nginx.settings {
+      http.include = [ "/dev/null" ];
+    });
     minimal = sample { events = { }; };
     text = sample {
       events = { };

@@ -1,6 +1,6 @@
 # A gateway with TLS, a cache, limits and a TCP proxy. Modules of other services can still
 # declare their own `virtualHosts`, which share the http block.
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
   # one entry per service behind a login
   protected = {
@@ -35,9 +35,14 @@ in
       events = { worker_connections = 4096; multi_accept = true; };
 
       http = {
-        # these replace the values of the stock module
+        include = [ "${pkgs.mailcap}/etc/nginx/mime.types" ];
+        types_hash_max_size = 4096;
+        default_type = "application/octet-stream";
+
+        server_tokens = false;
         client_max_body_size = "64m";
         ssl_protocols = [ "TLSv1.3" ];
+        ssl_session_cache = [ [ "shared:tls:10m" ] ];
 
         sendfile = true;
         tcp_nopush = true;
