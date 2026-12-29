@@ -30,7 +30,6 @@ let
     "recommendedBrotliSettings"
     "recommendedGzipSettings"
     "recommendedOptimisation"
-    "recommendedProxySettings"
     "recommendedTlsSettings"
     "recommendedUwsgiSettings"
     "resolver"
@@ -41,7 +40,6 @@ let
     "sslProtocols"
     "streamConfig"
     "typesHashMaxSize"
-    "upstreams"
     "uwsgiTimeout"
     "workerProcesses"
   ];
@@ -50,6 +48,8 @@ let
   forced = option: option.highestPrio < lib.modules.defaultOverridePriority
     && lib.all (value: value == option.default) option.definitions;
   owned = lib.findFirst (name: input.${name} != null) null [ "daemon" "pid" "quic_bpf" "user" ];
+  # nginx can stop at a certificate of the target before it sees the second one
+  twice = builtins.filter (name: input.http.upstream.${name} or null != null) (builtins.attrNames cfg.upstreams);
 
   # The stock module writes its virtual hosts between two marks. The rest of its file is not used
   mark = "# services.nginx.virtualHosts\n";
@@ -59,6 +59,11 @@ let
       # a trimmed text would lose its references to the store
       hosts = let text = builtins.elemAt parts 1; in lib.optionalString (lib.trim text != "") text;
       lines = texts: lib.concatMapStrings (text: text + "\n") (builtins.filter (text: text != "") texts);
+      # virtual hosts of other modules refer to these, so the text is the one of the stock module
+      parameter = key: value: if builtins.isBool value then lib.optionalString value " ${key}" else " ${key}=${toString value}";
+      upstream = name: { servers, extraConfig, ... }: "upstream ${name} {\n"
+        + lines (lib.mapAttrsToList (address: parameters: "server ${address}${lib.concatStrings (lib.mapAttrsToList parameter parameters)};") servers ++ [ extraConfig ])
+        + "}";
       connection = "$connection_upgrade";
       declared = lib.hasInfix "${connection}{" (lib.replaceStrings [ " " "\t" "\n" ] [ "" "" "" ] http.text);
       # virtual hosts expect the parameters and the variable for `proxyWebsockets`. The map comes
@@ -66,7 +71,7 @@ let
       body = [
         (lib.optionalString (hosts != "") "include ${cfg.package}/conf/fastcgi.conf;\ninclude ${cfg.package}/conf/uwsgi_params;")
         http.text
-      ] ++ map (ech: "ssl_ech_file ${ech.configFile};") cfg.echConfigurations ++ [
+      ] ++ map (ech: "ssl_ech_file ${ech.configFile};") cfg.echConfigurations ++ lib.mapAttrsToList upstream cfg.upstreams ++ [
         (lib.optionalString (hosts != "" && !declared) "map $http_upgrade ${connection} { default upgrade; '' close; }")
         hosts
       ];
@@ -116,6 +121,7 @@ let
     '';
   write = writer: name: file:
     assert owned == null || throw "services.nginx.settings.${owned} belongs to the systemd service";
+    assert twice == [ ] || throw "services.nginx.settings.http.upstream and services.nginx.upstreams both define ${lib.concatStringsSep ", " twice}";
     root.owns shaping (builtins.filter (name: !forced shaping.${name}) replaced) (writer name (merge file));
 
   # the stock module with a file that only serves for its virtual hosts
@@ -148,9 +154,9 @@ assert schema.host.name == "nginx" && schema.root == "main";
   imports = [ module ];
   options.services.nginx.settings = root.settings // {
     description = root.settings.description + "\n\n" + ''
-      These settings are the complete nginx.conf, apart from the `virtualHosts` of the service, which follow them because other modules declare their sites there. The other options that write to the file cannot be set as well, including `upstreams`, `recommendedProxySettings` and the extra text. If another module defines one, reset the whole option with `lib.mkForce` and write what it needs here. nginx then uses its own defaults, such as its own TLS ciphers, bodies of at most 1 MB and no MIME types. For MIME types, include a file such as `''${pkgs.mailcap}/etc/nginx/mime.types`.
+      These settings are the complete nginx.conf, apart from the `virtualHosts` and `upstreams` of the service, which follow them because other modules declare their sites there. The other options that write to the file cannot be set as well, including `recommendedTlsSettings`, `clientMaxBodySize` and the extra text. If another module defines one, reset the whole option with `lib.mkForce` and write what it needs here. nginx then uses its own defaults, such as its own TLS ciphers, bodies of at most 1 MB and no MIME types. For MIME types, include a file such as `''${pkgs.mailcap}/etc/nginx/mime.types`.
 
-      A location that sets a header for its upstream loses all headers that `proxy_set_header` sets around it. If another module relies on `recommendedProxySettings`, set `virtualHosts.<name>.locations.<name>.recommendedProxySettings` on the locations of its site instead, which still works. The same holds for `recommendedUwsgiSettings`.
+      `recommendedProxySettings` only adds its headers to the locations of `virtualHosts` that have a `proxyPass`. It changes neither the servers of these settings nor a `proxy_pass` in extra text. Those locations then ignore a `proxy_set_header` of these settings, since nginx inherits headers only into a location without its own.
 
       Unless the settings provide them, the file contains `worker_processes auto`, `server_tokens off`, an `events` block and an `error_log` to the journal. It also contains what the service needs: the PID path, the dynamic modules of the package, the files of `echConfigurations` and `quic_bpf` with `enableQuicBPF`. With virtual hosts, it contains the FastCGI and uWSGI parameters of the package and the variable for `proxyWebsockets`.
 

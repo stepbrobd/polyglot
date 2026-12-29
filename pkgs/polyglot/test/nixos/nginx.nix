@@ -55,7 +55,6 @@ let
     recommendedBrotliSettings = true;
     recommendedGzipSettings = true;
     recommendedOptimisation = true;
-    recommendedProxySettings = true;
     recommendedTlsSettings = lib.mkDefault true;
     recommendedUwsgiSettings = true;
     resolver.addresses = [ "127.0.0.1" ];
@@ -66,7 +65,6 @@ let
     sslProtocols = "TLSv1.3";
     streamConfig = "tcp_nodelay on;";
     typesHashMaxSize = 4096;
-    upstreams.other.servers."127.0.0.1:1" = { };
     uwsgiTimeout = "20s";
     workerProcesses = 2;
   };
@@ -88,7 +86,9 @@ let
     "defaultSSLListenPort"
     "echConfigurations"
     "proxyResolveWhileRunning"
+    "recommendedProxySettings"
     "statusPage"
+    "upstreams"
     "uwsgiResolveWhileRunning"
     "virtualHosts"
     "encryptedClientHello"
@@ -114,9 +114,30 @@ let
   ];
   # another module can define an option that the settings replace
   reset = [
-    { recommendedTlsSettings = true; clientMaxBodySize = "1g"; upstreams.other.servers."127.0.0.1:1" = { }; }
-    { recommendedTlsSettings = lib.mkForce false; clientMaxBodySize = lib.mkForce "10m"; upstreams = lib.mkForce { }; }
+    { recommendedTlsSettings = true; clientMaxBodySize = "1g"; proxyTimeout = "20s"; }
+    { recommendedTlsSettings = lib.mkForce false; clientMaxBodySize = lib.mkForce "10m"; proxyTimeout = lib.mkForce "60s"; }
   ];
+  # what a site of another module needs beside its virtual host
+  site = {
+    recommendedProxySettings = true;
+    upstreams.app = {
+      servers."unix:/run/app.sock" = { };
+      servers."127.0.0.1:81" = { weight = 5; fail_timeout = "0"; backup = true; down = false; };
+      extraConfig = "least_conn;\nkeepalive 16;";
+    };
+    virtualHosts.site.locations = {
+      "/".proxyPass = "http://app";
+      "/".extraConfig = "proxy_set_header X-Site 1;";
+      "/plain".proxyPass = "http://app";
+      "/plain".recommendedProxySettings = false;
+    };
+  };
+  own.settings.http.server.own.location."/".proxy_pass = "http://app";
+  words = defs: lib.replaceStrings [ " ;" ] [ ";" ]
+    (lib.concatStringsSep " " (builtins.filter (word: builtins.isString word && word != "") (builtins.split "[ \n]+" (text defs))));
+  # from the start of a block to the next closing brace
+  block = start: defs: builtins.head (lib.splitString "}" (builtins.elemAt (lib.splitString start (words defs)) 1));
+  headers = defs: lib.count (lib.hasInfix "proxy_set_header-headers.conf") (lines defs);
   page = builtins.toFile "page.conf" "";
   # nginx refuses these on every system
   broken = [
@@ -152,6 +173,11 @@ assert count "map" [ traditional { settings.http.statements = [ "map $http_upgra
 # their locations inherit the parameters that the stock file has
 assert lib.all (name: before "include ${(settings [ ]).services.nginx.package}/conf/${name};" "gzip on;" [ traditional { settings.http.gzip = true; } ])
   [ "fastcgi.conf" "uwsgi_params" ];
+# their upstreams and proxied locations are those of the stock file
+assert lib.all (start: block start [ site own ] == block start [ site ]) [ "upstream app {" "location / { proxy_pass http://app; proxy_set_header" "location /plain {" ];
+assert headers [ site ] == 2 && headers [ site own ] == 1 && count "proxy_redirect" [ site own ] == 0;
+assert rejects (text [ site own { settings.http.upstream.app.server = [ [ "127.0.0.1:82" ] ]; } ]);
+assert !rejects (text [ site own { settings.http.upstream.other.server = [ [ "127.0.0.1:82" ] ]; } ]);
 # the system needs the store paths in either part
 assert lib.all (defs: builtins.getContext (text defs) ? ${builtins.unsafeDiscardStringContext page}) [
   [{ settings = { }; virtualHosts.a.locations."/".extraConfig = "include ${page};"; }]
