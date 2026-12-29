@@ -22,8 +22,7 @@ let
     X-Forwarded-For = "$proxy_add_x_forwarded_for";
     X-Forwarded-Proto = "$scheme";
     Upgrade = "$http_upgrade";
-    # the stock module defines this variable
-    Connection = "$connection_upgrade";
+    Connection = "$upstream_connection";
   };
 in
 {
@@ -51,10 +50,17 @@ in
         proxy_cache_path = [ [ "/var/cache/nginx/app" "keys_zone=app:10m" "levels=1:2" "inactive=1h" "max_size=1g" ] ];
 
         # regular expressions are tried in this order
-        map = [{
-          args = [ "$http_user_agent" "$robot" ];
-          rows = [ [ "default" 0 ] [ "~*(bot|crawler|spider)" 1 ] [ "~^curl/[0-9]{1,2}\\." 1 ] ];
-        }];
+        map = [
+          {
+            args = [ "$http_user_agent" "$robot" ];
+            rows = [ [ "default" 0 ] [ "~*(bot|crawler|spider)" 1 ] [ "~^curl/[0-9]{1,2}\\." 1 ] ];
+          }
+          # an empty header keeps connections to the upstream open
+          {
+            args = [ "$http_upgrade" "$upstream_connection" ];
+            rows = [ [ "default" "upgrade" ] [ "" "" ] ];
+          }
+        ];
 
         upstream.app = {
           least_conn = true;
@@ -84,6 +90,9 @@ in
                 proxy_set_header = forwarded;
                 proxy_cache = "app";
                 proxy_cache_valid = [ [ 200 302 "10m" ] [ 404 "1m" ] ];
+                # a page for one user never reaches another
+                proxy_cache_bypass = [ "$http_cookie" "$http_authorization" ];
+                proxy_no_cache = [ "$http_cookie" "$http_authorization" ];
                 proxy_cache_use_stale = [ "error" "timeout" "updating" ];
                 proxy_buffers = { number = 8; size = "16k"; };
               };
@@ -144,9 +153,22 @@ in
       };
     };
 
-    virtualHosts."metrics.example.test".locations."/" = {
-      proxyPass = "http://app";
-      proxyWebsockets = true;
+    virtualHosts."status.example.test".locations."/".root = "/srv/status";
+  };
+
+  # only `virtualHosts` do this for nginx
+  security.acme = {
+    acceptTerms = true;
+    certs."example.test" = {
+      extraDomainNames = lib.attrNames protected;
+      dnsProvider = "rfc2136";
+      environmentFile = "/run/secrets/acme";
+      group = "nginx";
+      reloadServices = [ "nginx.service" ];
     };
+  };
+  systemd.services."acme-example.test" = {
+    before = [ "nginx.service" ];
+    wantedBy = [ "nginx.service" ];
   };
 }

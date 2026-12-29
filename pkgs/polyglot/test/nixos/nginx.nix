@@ -16,9 +16,14 @@ let
     ([ outside { checkConfig.enable = lib.mkDefault false; } ] ++ defs)).config;
   file = defs: (settings defs).environment.etc."nginx/nginx.conf".source;
   text = defs: (file defs).text;
+  lines = defs: map lib.trim (lib.splitString "\n" (text defs));
   # a statement on a line of its own
-  has = line: defs: lib.any (l: lib.trim l == line) (lib.splitString "\n" (text defs));
-  count = name: defs: lib.count (l: lib.hasPrefix "${name} " (lib.trim l)) (lib.splitString "\n" (text defs));
+  has = line: defs: builtins.elem line (lines defs);
+  # the first line comes before the second one
+  before = first: second: defs:
+    let place = line: lib.lists.findFirstIndex (l: l == line) null (lines defs); in
+    place first != null && place second != null && place first < place second;
+  count = name: defs: lib.count (lib.hasPrefix "${name} ") (lines defs);
   # the formatter of the stock module would change this word
   literal = [{
     settings.http.server.literal = {
@@ -41,6 +46,13 @@ let
     { enableReload = true; prependConfig = "# } note"; appendConfig = "worker_shutdown_timeout 5s;"; }
     { upstreams.other.servers."127.0.0.1:1" = { }; upstreams.other.extraConfig = "keepalive_timeout 5s;"; }
   ];
+  # nginx refuses these in the text alone
+  broken = [
+    { http.server.a = { listen = [ [ "127.0.0.1:18080" ] ]; access_log = [ [ "/dev/null" "missing" ] ]; }; }
+    { http.statements = [ "no_such_directive on;" ]; }
+    { http.server.a = { listen = [ [ "127.0.0.1:18080" ] ]; return = [ 200 "$no_such_variable" ]; }; }
+  ];
+  checked = settings': file [{ checkConfig.enable = true; settings = settings'; }];
   gateway = eval [ (import ../../../../examples/nginx/gateway.nix) ];
 in
 assert lib.all (other: rejects (text [ edge other ])) conflicts;
@@ -57,6 +69,18 @@ assert count "gzip_types" [{ recommendedGzipSettings = true; settings.http.gzip_
 assert
 let defs = [{ upstreams.other = { servers."127.0.0.1:1" = { }; extraConfig = "keepalive_timeout 5s;"; }; settings.http.keepalive_timeout = 65; }]; in
 has "keepalive_timeout 5s;" defs && has "keepalive_timeout 65;" defs;
+# a definition of the administrator is no line of the stock module
+assert has "worker_rlimit_nofile 1000;" [{ prependConfig = "worker_rlimit_nofile 1000;"; settings.worker_rlimit_nofile = 2000; }];
+# the settings use what 'commonHttpConfig' defines, and virtual hosts what the settings define
+assert before "log_format json '{}';" "log_format timed x;" [{ commonHttpConfig = "log_format json '{}';"; settings.http.log_format = [ [ "timed" "x" ] ]; }];
+assert before "log_format timed x;" "server_name static.example.test ;" [ traditional { settings.http.log_format = [ [ "timed" "x" ] ]; } ];
+# the first map of the stock module already fixes these sizes
+assert before "map_hash_bucket_size 128;" "map $http_upgrade $connection_upgrade {" [{ settings.http.map_hash_bucket_size = 128; }]
+  && count "map_hash_bucket_size" [{ settings.http.map_hash_bucket_size = 128; }] == 1;
+# another block of the stock file or of the settings appears only if it is used
+assert count "stream" [{ appendConfig = "stream { }"; settings.http.gzip = true; }] == 1;
+assert before "http {" "mail {" [{ settings.mail.auth_http = [ "127.0.0.1:1" ]; }]
+  && before "worker_rlimit_nofile 2000;" "events {" [{ settings.worker_rlimit_nofile = 2000; settings.statements = [ "x { }" ]; }];
 # a directive that nginx accepts several times does not replace the stock line
 assert count "error_log" [{ settings.error_log = [ [ "/var/log/nginx/debug.log" "debug" ] ]; }] == 2;
 assert has "worker_connections 64;" [{ eventsConfig = "multi_accept on;"; settings.events.worker_connections = 64; }]
@@ -68,7 +92,7 @@ assert documents sys "http.server.<name>.location.<name>.proxy_set_header" "http
     cp ${file (literal ++ [{ checkConfig.enable = true; }])} "$out"
     grep -Fx 'return 200 "a  ;b { c }  # d ;";' "$out"
   '')
-] ++ map
+] ++ map (settings': sys.pkgs.testers.testBuildFailure (checked settings')) broken ++ map
   (system: system.pkgs.runCommand "nginx-service.conf"
     { nativeBuildInputs = [ system.config.services.nginx.package system.pkgs.openssl ]; } ''
     mkdir run cache
