@@ -128,6 +128,10 @@ let
     forward = "first";
     forwarders = [ "192.0.2.53" ];
   };
+  resolvers = _: {
+    networking.nameservers = [ "192.0.2.53" ];
+    services.bind.forwarders = lib.mkForce [ "192.0.2.53" ];
+  };
   unit = system: system.config.systemd.services.bind;
 in
 # without settings the stock module keeps its file
@@ -136,6 +140,8 @@ assert (get [{ configFile = "/etc/custom-named.conf"; }]).configFile == "/etc/cu
 assert (get [{ extraArgs = [ "-c" "/etc/second.conf" ]; }]).extraArgs == [ "-c" "/etc/second.conf" ];
 # an option of the stock file would have no effect
 assert lib.all (name: rejects (text [ staff { ${name} = stock.${name}; } ])) (builtins.attrNames stock);
+# a forced value is lost as well when it is the default that comes from another option
+assert rejects (text [ staff resolvers ]) && !rejects (text [ resolvers ]);
 # an option that is reset has no text to lose
 assert text [ staff handwritten { extraOptions = lib.mkForce ""; zones = lib.mkForce { }; forwarders = [ ]; } ] == text [ staff ];
 assert lib.all (extraArgs: rejects (text [ common { inherit extraArgs; } ])) [

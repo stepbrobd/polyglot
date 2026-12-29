@@ -746,14 +746,14 @@ let
     let
       # the stock file has nothing from an option that is reset to an empty default. Merged
       # lines are blank when every module defines an empty string
-      empty = value: builtins.elem (if builtins.isString value then lib.trim value else value) [ null "" [ ] { } ];
+      empty = value: builtins.elem (if builtins.isString value then lib.trim value else value) [ null "" [ ] { } false ];
       reset = option: lib.all empty option.definitions && empty option.default;
       defined = option: !reset option
         && (option.highestPrio != (lib.mkOptionDefault null).priority || builtins.length option.definitions != 1);
       ignored = map (name: lib.showOption options.${name}.loc) (builtins.filter (name: defined options.${name}) names);
     in
     if ignored == [ ] then value
-    else throw "The ${schema.host.name} settings replace the file that ${lib.concatStringsSep ", " ignored} would change";
+    else throw "The ${schema.host.name} settings replace the file that ${lib.concatStringsSep ", " ignored} would change. To drop what another module defines, reset the whole option with lib.mkForce";
   eval = modules:
     fromMerged (lib.evalModules { modules = [{ options.settings = settings; }] ++ modules; }).config.settings;
 in
