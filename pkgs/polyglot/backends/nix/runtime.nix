@@ -112,8 +112,8 @@ let
   # hosts write numbers as text
   number = types.coercedTo types.int toString;
   # The arguments of one statement. A statement that cannot be repeated takes one argument
-  # without a list. Definitions join only if any number of arguments is possible
-  arguments = { min ? 0, max ? null }: single: entry:
+  # without a list. Definitions join only if the host adds the arguments of a second one
+  arguments = { min ? 0, max ? null }: { single ? false, additive ? false, ... }: entry:
     let
       list = types.listOf entry;
       size =
@@ -124,7 +124,7 @@ let
         (xs: builtins.length xs >= min && (max == null || builtins.length xs <= max)) // {
         description = "list of ${size} arguments";
         descriptionClass = "noun";
-      } // lib.optionalAttrs (max != null || min > 1) {
+      } // lib.optionalAttrs (!additive) {
         merge = loc: defs: lib.mergeEqualOption loc (map (def: def // { value = list.merge loc [ def ]; }) defs);
       };
     in
@@ -191,7 +191,7 @@ let
           else entry
         );
       in
-      if arg ? length then arguments arg.length (arg.single or false) entry else list;
+      if arg ? length then arguments arg.length arg entry else list;
     block = arg: scopes.${arg.scope}.type;
   } // lib.optionalAttrs (syntax != null) { syntax = syntax.type; };
   constant = types.attrTag {
@@ -426,7 +426,8 @@ let
           names = builtins.attrNames instances;
           invalid = lib.findFirst (n: !(argType [ ] key).check n) null names;
         in
-        assert invalid == null || throw "Invalid ${form.id} name '${invalid}'";
+        assert invalid == null || throw ("Invalid ${form.id} name '${invalid}'"
+          + lib.optionalString (form ? review) "\n${form.review}");
         assert form.cardinality == "many" || builtins.length names <= 1
           || throw "Polyglot expected at most one ${form.id}";
         if calls ? ${form.id} then
@@ -705,7 +706,12 @@ let
             chosen == builtins.sort builtins.lessThan chosen;
         in
         assert conflicts == { } || throw "Conflicting writes in ${id}: ${lib.concatStringsSep ", "
-          (lib.mapAttrsToList (_: xs: lib.concatStringsSep " and " (lib.unique (map spelling xs))) conflicts)}";
+          (lib.mapAttrsToList
+            (_: xs:
+              let ordered = lib.findFirst (form: form ? sequence) null (map (item: item.form) xs); in
+              lib.concatStringsSep " and " (lib.unique (map spelling xs))
+              + lib.optionalString (ordered != null) " (`${ordered.sequence}` keeps an order between them)")
+            conflicts)}";
         assert builtins.isList order && builtins.sort builtins.lessThan order == indices
           && keeps (item: item.listed) && keeps (item: item.name == null)
           || throw "Invalid declaration order for ${id}";

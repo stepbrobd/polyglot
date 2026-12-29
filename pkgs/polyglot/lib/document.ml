@@ -129,7 +129,7 @@ let rec argument ?(whole = false) schema at (kind : Schema.kind) value =
        | _ -> address)
   | Syntax start -> Phrase (Schema.render_syntax schema ~whole ~at ~start value)
   | Variant scope -> Variant (select schema (Schema.scope schema scope) at value)
-  | Series { scope; separator; terminator; text; min; max } ->
+  | Series { scope; separator; terminator; text; min; max; _ } ->
     let scope = Schema.scope schema scope in
     let values = Json.list at value in
     let size = List.length values in

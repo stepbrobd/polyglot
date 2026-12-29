@@ -25,7 +25,7 @@ nginx.overrideAttrs (old: {
       list grep -rl --include='*.c' ngx_command_t src
       echo '],"manuals":['
       list find xml -name 'ngx_*_module.xml'
-      echo '],"modules":'
+      echo '],'
       objs/nginx
       echo '}'
     } > "$out/registry.json"

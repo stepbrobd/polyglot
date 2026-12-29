@@ -124,16 +124,19 @@ let read source path =
 let folder = "xml/en/docs"
 
 (* directives of one name can belong to several modules. The reference names them without
-   [filter] and describes some modules together *)
+   [filter] and describes some modules together. No context means any context *)
 let index source paths =
   let entries = List.concat_map (read source) paths in
   fun ~owner ~context name ->
     let family = List.nth (String.split_on_char '_' owner) 1 in
     let within part (key, e) = key = name && Filename.dirname e.path = folder ^ part in
     let named =
-      match List.filter (within ("/" ^ family)) entries with
-      | [] -> List.filter (within "") entries
-      | found -> found
+      [ within ("/" ^ family); within ""; (fun (key, _) -> key = name) ]
+      |> List.find_map (fun known ->
+        match List.filter known entries with
+        | [] -> None
+        | found -> Some found)
+      |> Option.value ~default:[]
     in
     let own (_, e) =
       let filter = Re.compile (Re.str "_filter_") in
@@ -141,7 +144,8 @@ let index source paths =
     in
     let candidates =
       match List.filter own named with
-      | [] -> List.filter (fun (_, e) -> List.mem context e.contexts) named
+      | [] ->
+        List.filter (fun (_, e) -> e.contexts = [] || List.mem context e.contexts) named
       | owned -> owned
     in
     match candidates with

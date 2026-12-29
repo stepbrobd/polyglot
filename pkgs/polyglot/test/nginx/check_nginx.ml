@@ -64,17 +64,40 @@ let arguments (form : form) =
     form.args
 ;;
 
-(* the claims of a form that nginx contradicts *)
-let contradictions scope (form : form) text =
+type verdict =
+  | Contradicted of string
+  | Unknown of string
+
+(* texts that some directive takes. The first one that nginx accepts shows what it does with
+   a second directive *)
+let samples =
+  [ "1"
+  ; "on"
+  ; "off"
+  ; "1k"
+  ; "1s"
+  ; "/dev/null"
+  ; "$uri"
+  ; "127.0.0.1:1"
+  ; "http://127.0.0.1:1"
+  ; "root"
+  ; "user:rw"
+  ; "epoll"
+  ]
+;;
+
+let judge_form scope (form : form) text =
+  let id = scope ^ "." ^ form.name in
   let error text = judge (enclose scope text) |> Option.value ~default:"" in
-  let unless valid message error =
-    if valid
-    then []
-    else [ sprintf "%s.%s %s\n%s\n%s" scope form.name message text error ]
+  let unless valid message text error =
+    if valid then [] else [ Contradicted (sprintf "%s %s\n%s\n%s" id message text error) ]
   in
-  let twice = error (text ^ "\n" ^ text) in
-  let once = form.cardinality = Optional in
-  let duplicate = contains "duplicate" twice in
+  let twice text = error (text ^ "\n" ^ text) in
+  let duplicate error =
+    contains "directive is duplicate" error || contains "directive duplicate" error
+  in
+  let statement words = String.concat " " (form.name :: words) ^ ";" in
+  let first = twice text in
   let placed =
     [ "unknown directive"
     ; "not allowed here"
@@ -82,22 +105,40 @@ let contradictions scope (form : form) text =
     ; "unexpected"
     ; "has no opening"
     ]
-    |> List.for_all (fun message -> not (contains message twice))
+    |> List.for_all (fun message -> not (contains message first))
   in
-  let single =
+  let texts =
     match form.args with
-    (* nginx reads the value first, so another refusal can hide the duplicate *)
-    | [ (_, Text _) ] -> twice <> ""
-    | [ (_, (Boolean _ | Integer _ | Enum _ | Lexeme _)) ] -> duplicate
-    (* one list can stand for several statements *)
-    | _ -> true
+    | [ (_, Text _) ] -> List.map (fun word -> statement [ word ]) samples
+    | [ (_, Series { min; text = false; _ }) ] ->
+      List.map (fun word -> statement (List.init (Int.max 1 min) (fun _ -> word))) samples
+    | _ -> []
+  in
+  let rec once = function
+    | [] -> [ Unknown id ]
+    | text :: rest ->
+      (match twice text with
+       (* without root nginx ignores this one *)
+       | "" when form.name = "user" -> [ Unknown id ]
+       | "" -> unless false "can be repeated" text ""
+       | error when duplicate error -> []
+       | _ -> once rest)
+  in
+  let repeats =
+    match form.cardinality, form.args with
+    | Many, _ | _, [ (_, Series { additive = true; _ }) ] ->
+      unless (not (duplicate first)) "cannot be repeated" text first
+    (* a second switch has no effect *)
+    | Optional, ([] | [ (_, Optional_arg _) ]) -> []
+    | Optional, _ -> once (text :: texts)
   in
   let refuse n =
-    let words = form.name :: List.init n (fun _ -> "x") in
-    let error = error (String.concat " " words ^ ";") in
+    let text = statement (List.init n (fun _ -> "x")) in
+    let error = error text in
     unless
       (contains "invalid number of arguments" error)
       (sprintf "takes %d arguments" n)
+      text
       error
   in
   let counts =
@@ -107,10 +148,7 @@ let contradictions scope (form : form) text =
       (if least > 0 then refuse (least - 1) else [])
       @ Option.fold ~none:[] ~some:(fun most -> refuse (most + 1)) most
   in
-  unless placed "is misplaced" twice
-  @ unless (once || not (contains "is duplicate" twice)) "cannot be repeated" twice
-  @ unless ((not once) || single) "can be repeated" twice
-  @ counts
+  unless placed "is misplaced" text first @ repeats @ counts
 ;;
 
 (* every run of nginx stands alone, so the cores of the build share them *)
@@ -151,8 +189,18 @@ let () =
       then None
       else Some (scope, form, Polyglot_native.Render.document document))
   in
-  let judge (scope, form, text) = contradictions scope form text in
-  match parallel judge (List.concat_map statements (names "statements")) with
-  | [] -> ()
-  | found -> failwith (String.concat "\n\n" found)
+  let found =
+    List.concat_map statements (names "statements")
+    |> parallel (fun (scope, form, text) -> judge_form scope form text)
+  in
+  let unknown, contradicted =
+    List.partition_map
+      (function
+        | Unknown id -> Left id
+        | Contradicted message -> Right message)
+      found
+  in
+  (* nginx refuses every sample, so it never reaches the second directive *)
+  if unknown <> [] then printf "no answer about a second %s\n" (String.concat " " unknown);
+  if contradicted <> [] then failwith (String.concat "\n\n" contradicted)
 ;;

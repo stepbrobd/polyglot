@@ -56,7 +56,8 @@ let
       (scalar "label" "optional" { kind = "escaped"; })
       (scalar "plugin" "optional" { kind = "braced"; })
       (scalar "title" "optional" { kind = "text"; bare = "[a-z0-9]+"; })
-      (scalar "words" "optional" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length.min = 1; })
+      (scalar "words" "optional" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length.min = 1; additive = true; })
+      (scalar "command" "optional" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length.min = 1; })
       (scalar "range" "many" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length = { min = 1; max = 2; }; })
       (scalar "limits" "optional" { kind = "series"; scope = "word"; separator = " "; terminator = ""; length = { min = 1; max = 2; }; })
       (form "nest" "many" [ (name // { kind = "text"; bare = "[a-z]+"; }) { name = "body"; kind = "block"; scope = "file"; } ]
@@ -269,7 +270,9 @@ assert file.render { title = 5; } == "title 5;";
 assert file.render { words = "a"; } == "words a;";
 assert evaluate file [{ settings.words = [ "a" ]; } { settings.words = lib.mkBefore [ 1 "" ]; }] == "words 1 \"\" a;";
 assert file.render { range = [ [ "a" ] [ 1 "b" ] ]; } == "range a;\nrange 1 b;";
-# a list with a limit does not join
+# lists join only if the host adds the entries of a second statement
+assert file.render { command = [ "a" "b" ]; } == "command a b;";
+assert rejects (evaluate file [{ settings.command = [ "a" ]; } { settings.command = [ "b" ]; }]);
 assert evaluate file [{ settings.limits = 1; } { settings.limits = [ "1" ]; }] == "limits 1;";
 assert rejects (evaluate file [{ settings.limits = "a"; } { settings.limits = "b"; }]);
 assert lib.all (v: rejects (file.render v)) [

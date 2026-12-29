@@ -12,6 +12,7 @@ val series
   -> ?text:bool
   -> ?min:int
   -> ?max:int
+  -> ?additive:bool
   -> string
   -> kind
 

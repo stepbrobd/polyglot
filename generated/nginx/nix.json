@@ -1,84 +1,7 @@
 {
   "argument": { "fields": { "argument": { "inline": "value" } } },
-  "argument.dav_methods": { "fields": { "word": { "inline": "value" } } },
-  "argument.fastcgi_cache_methods": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.fastcgi_cache_use_stale": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.fastcgi_ignore_headers": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.fastcgi_next_upstream": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.grpc_ignore_headers": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.grpc_next_upstream": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.grpc_ssl_protocols": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.gzip_proxied": { "fields": { "word": { "inline": "value" } } },
-  "argument.imap_auth": { "fields": { "word": { "inline": "value" } } },
-  "argument.keepalive_disable": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.memcached_next_upstream": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.pop3_auth": { "fields": { "word": { "inline": "value" } } },
-  "argument.proxy_cache_methods": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.proxy_cache_use_stale": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.proxy_ignore_headers": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.proxy_next_upstream": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.proxy_ssl_protocols": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.scgi_cache_methods": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.scgi_cache_use_stale": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.scgi_ignore_headers": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.scgi_next_upstream": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.smtp_auth": { "fields": { "word": { "inline": "value" } } },
-  "argument.ssl_protocols": { "fields": { "word": { "inline": "value" } } },
-  "argument.userid_flags": { "fields": { "word": { "inline": "value" } } },
-  "argument.uwsgi_cache_methods": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.uwsgi_cache_use_stale": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.uwsgi_ignore_headers": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.uwsgi_next_upstream": {
-    "fields": { "word": { "inline": "value" } }
-  },
-  "argument.uwsgi_ssl_protocols": {
-    "fields": { "word": { "inline": "value" } }
-  },
   "events": {
     "fields": {
-      "include": { "inline": "value" },
       "worker_connections": { "inline": "value" },
       "use": { "inline": "value" },
       "multi_accept": { "inline": "value" },
@@ -87,13 +10,13 @@
       "debug_connection": { "inline": "value" },
       "epoll_events": { "inline": "value" },
       "worker_aio_requests": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
   },
   "http": {
     "fields": {
-      "include": { "inline": "value" },
       "variables_hash_max_size": { "inline": "value" },
       "variables_hash_bucket_size": { "inline": "value" },
       "server_names_hash_max_size": { "inline": "value" },
@@ -598,6 +521,7 @@
       "add_trailer_inherit": { "inline": "value" },
       "output_buffers": {},
       "slice": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" },
       "types": { "inline": "value" },
       "geo": {},
@@ -611,7 +535,6 @@
   },
   "http.location": {
     "fields": {
-      "include": { "inline": "value" },
       "types_hash_max_size": { "inline": "value" },
       "types_hash_bucket_size": { "inline": "value" },
       "default_type": { "inline": "value" },
@@ -1058,6 +981,7 @@
       "add_trailer_inherit": { "inline": "value" },
       "output_buffers": {},
       "slice": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" },
       "types": { "inline": "value" },
       "location": { "inline": "value" },
@@ -1068,7 +992,6 @@
   },
   "http.location.if": {
     "fields": {
-      "include": { "inline": "value" },
       "root": { "inline": "value" },
       "sendfile": { "inline": "value" },
       "limit_rate": { "inline": "value" },
@@ -1098,13 +1021,13 @@
       "add_trailer": { "inline": "value" },
       "add_header_inherit": { "inline": "value" },
       "add_trailer_inherit": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
   },
   "http.location.limit_except": {
     "fields": {
-      "include": { "inline": "value" },
       "access_log": { "inline": "value" },
       "auth_basic": { "inline": "value" },
       "auth_basic_user_file": { "inline": "value" },
@@ -1112,13 +1035,13 @@
       "deny": { "inline": "value", "sequence": "access" },
       "proxy_pass": { "inline": "value" },
       "perl": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
   },
   "http.server": {
     "fields": {
-      "include": { "inline": "value" },
       "connection_pool_size": { "inline": "value" },
       "request_pool_size": { "inline": "value" },
       "client_header_timeout": { "inline": "value" },
@@ -1611,6 +1534,7 @@
       "add_trailer_inherit": { "inline": "value" },
       "output_buffers": {},
       "slice": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" },
       "types": { "inline": "value" },
       "location": { "inline": "value" },
@@ -1620,20 +1544,19 @@
   },
   "http.server.if": {
     "fields": {
-      "include": { "inline": "value" },
       "rewrite": { "inline": "value", "sequence": "rewrites" },
       "return": { "inline": "value", "sequence": "rewrites" },
       "break": { "sequence": "rewrites" },
       "set": { "inline": "value", "sequence": "rewrites" },
       "rewrite_log": { "inline": "value" },
       "uninitialized_variable_warn": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
   },
   "http.upstream": {
     "fields": {
-      "include": { "inline": "value" },
       "server": { "inline": "value" },
       "resolver": { "inline": "value" },
       "resolver_timeout": { "inline": "value" },
@@ -1647,13 +1570,13 @@
       "keepalive_requests": { "inline": "value" },
       "zone": { "inline": "value" },
       "sticky": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
   },
   "mail": {
     "fields": {
-      "include": { "inline": "value" },
       "timeout": { "inline": "value" },
       "server_name": { "inline": "value" },
       "error_log": { "inline": "value" },
@@ -1701,6 +1624,7 @@
       "proxy_smtp_auth": { "inline": "value" },
       "proxy_protocol": { "inline": "value" },
       "set_real_ip_from": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" },
       "server": { "inline": "value" }
     },
@@ -1708,7 +1632,6 @@
   },
   "mail.server": {
     "fields": {
-      "include": { "inline": "value" },
       "listen": { "inline": "value" },
       "protocol": { "inline": "value" },
       "timeout": { "inline": "value" },
@@ -1758,6 +1681,7 @@
       "proxy_smtp_auth": { "inline": "value" },
       "proxy_protocol": { "inline": "value" },
       "set_real_ip_from": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
@@ -1781,13 +1705,13 @@
       "env": { "inline": "value" },
       "load_module": { "inline": "value" },
       "error_log": { "inline": "value" },
-      "include": { "inline": "value" },
       "ssl_engine": { "inline": "value" },
       "ssl_object_cache_inheritable": { "inline": "value" },
       "quic_bpf": { "inline": "value" },
       "pcre_jit": { "inline": "value" },
       "thread_pool": { "inline": "value" },
       "google_perftools_profiles": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" },
       "events": { "inline": "value" },
       "http": { "inline": "value" },
@@ -1796,10 +1720,108 @@
     },
     "order": "order"
   },
+  "ngx_http_core_module.gzip_proxied": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_core_module.keepalive_disable": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_dav_module.dav_methods": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_fastcgi_module.fastcgi_cache_methods": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_fastcgi_module.fastcgi_cache_use_stale": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_fastcgi_module.fastcgi_ignore_headers": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_fastcgi_module.fastcgi_next_upstream": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_grpc_module.grpc_ignore_headers": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_grpc_module.grpc_next_upstream": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_grpc_module.grpc_ssl_protocols": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_memcached_module.memcached_next_upstream": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_proxy_module.proxy_cache_methods": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_proxy_module.proxy_cache_use_stale": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_proxy_module.proxy_ignore_headers": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_proxy_module.proxy_next_upstream": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_proxy_module.proxy_ssl_protocols": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_scgi_module.scgi_cache_methods": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_scgi_module.scgi_cache_use_stale": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_scgi_module.scgi_ignore_headers": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_scgi_module.scgi_next_upstream": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_ssl_module.ssl_protocols": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_userid_filter_module.userid_flags": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_uwsgi_module.uwsgi_cache_methods": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_uwsgi_module.uwsgi_cache_use_stale": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_uwsgi_module.uwsgi_ignore_headers": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_uwsgi_module.uwsgi_next_upstream": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_http_uwsgi_module.uwsgi_ssl_protocols": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_mail_imap_module.imap_auth": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_mail_pop3_module.pop3_auth": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_mail_smtp_module.smtp_auth": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_mail_ssl_module.ssl_protocols": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_stream_proxy_module.proxy_ssl_protocols": {
+    "fields": { "word": { "inline": "value" } }
+  },
+  "ngx_stream_ssl_module.ssl_protocols": {
+    "fields": { "word": { "inline": "value" } }
+  },
   "statement": { "fields": { "statement": { "inline": "value" } } },
   "stream": {
     "fields": {
-      "include": { "inline": "value" },
       "variables_hash_max_size": { "inline": "value" },
       "variables_hash_bucket_size": { "inline": "value" },
       "server_names_hash_max_size": { "inline": "value" },
@@ -1889,6 +1911,7 @@
       "map_hash_max_size": { "inline": "value" },
       "map_hash_bucket_size": { "inline": "value" },
       "ssl_preread": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" },
       "geo": {},
       "map": {},
@@ -1900,7 +1923,6 @@
   },
   "stream.server": {
     "fields": {
-      "include": { "inline": "value" },
       "listen": { "inline": "value" },
       "server_name": { "inline": "value" },
       "error_log": { "inline": "value" },
@@ -1985,13 +2007,13 @@
       "pass": { "inline": "value" },
       "set": { "inline": "value" },
       "ssl_preread": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"
   },
   "stream.upstream": {
     "fields": {
-      "include": { "inline": "value" },
       "server": { "inline": "value" },
       "resolver": { "inline": "value" },
       "resolver_timeout": { "inline": "value" },
@@ -1999,6 +2021,7 @@
       "least_conn": {},
       "random": { "inline": "value" },
       "zone": { "inline": "value" },
+      "include": { "inline": "value" },
       "statements": { "inline": "value" }
     },
     "order": "order"

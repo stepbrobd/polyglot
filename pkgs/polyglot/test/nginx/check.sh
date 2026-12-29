@@ -13,17 +13,26 @@ jq -e --slurpfile cases "$renders" '
 # only the event modules of other systems are missing
 jq -e '.excluded | length > 0 and all(.[]; .scope == "events" and (.origin.path | startswith("src/event/modules/")))' "$out/schema.json"
 
-# a source without the check for a duplicate gives no evidence that nginx refuses a second directive
-cardinality() {
+# each claim about a second directive follows from the setter
+repeats() {
+  local file="$1"
+  cp "$file" original.c
+  substituteInPlace "$file" --replace-fail "$2" "$3"
+  shift 3
   polyglot inspect --host nginx --source . > changed.json
-  jq -e --arg cardinality "$1" '.trace["http.location.try_files"].cardinality == $cardinality' changed.json
+  mv original.c "$file"
+  jq -e --slurpfile changed changed.json '
+    all($ARGS.positional[]; . as $form |
+      $inventory[0].trace[$form].cardinality == "optional" and $changed[0].trace[$form].cardinality == "many")
+  ' --slurpfile inventory "$out/inventory.json" -n --args "$@"
 }
 files=src/http/modules/ngx_http_try_files_module.c
-cp "$files" original.c
-cardinality optional
-substituteInPlace "$files" --replace-fail '"is duplicate"' 'NGX_CONF_OK'
-cardinality many
-mv original.c "$files"
+repeats "$files" '"is duplicate"' 'NGX_CONF_OK' http.location.try_files
+repeats "$files" '    if (tlcf->try_files) {' '    return ngx_http_try_more(cf, cmd, conf);
+    if (tlcf->try_files) {' http.location.try_files
+repeats src/core/ngx_conf_file.c '"is duplicate"' 'NGX_CONF_OK' \
+  http.{gzip,gzip_comp_level,gzip_buffers,sendfile_max_chunk,send_timeout,default_type}
+repeats src/http/modules/ngx_http_index_module.c 'ngx_array_push' 'ngx_array_replace' http.index
 
 rejectReplacement VERSION '1.' '2.' 'Expected an nginx 1 release'
 rejectReplacement "$files" 'ngx_string("try_files")' 'ngx_string("changed")' 'Stale nginx directive ngx_http_try_files_module.try_files'

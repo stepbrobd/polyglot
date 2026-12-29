@@ -33,7 +33,7 @@ let includes affix f = String.includes ~affix f.body
 
 (* The statement that refuses a second directive tests a field that the first one sets, and
    every path through it leaves the function. A test for equality looks for one value of the
-   field, such as off, and accepts others *)
+   field, such as off, and accepts others. No path before it can accept the directive *)
 let guards f =
   let rec header text = function
     | line :: rest ->
@@ -50,11 +50,18 @@ let guards f =
   let refuses line =
     List.mem (String.trim line) [ {|return "is duplicate";|}; {|return "duplicate";|} ]
   in
+  let accepts test line =
+    let line = String.trim line in
+    String.starts_with ~prefix:"return " line
+    && (not (String.starts_with ~prefix:"return \"" line))
+    && line <> "return NGX_CONF_ERROR;"
+    && not (String.includes ~affix:"!= NGX_CONF_OK" test)
+  in
   let rec scan = function
     (* the branch for another system can accept every use *)
     | "#if (NGX_WIN32)" :: rest ->
       scan (List.drop_while (fun line -> not (List.mem line [ "#else"; "#endif" ])) rest)
-    | line :: _ when String.trim line = "return NGX_CONF_OK;" -> false
+    | line :: _ when accepts "" line -> false
     | line :: _ as lines when String.starts_with ~prefix:"    if (" line ->
       let test, rest = header "" lines in
       (match block [] rest with
@@ -66,7 +73,7 @@ let guards f =
            | [] -> false
          in
          (leaves && List.exists refuses body && not (String.includes ~affix:"==" test))
-         || scan rest)
+         || ((not (List.exists (accepts test) body)) && scan rest))
     | _ :: rest -> scan rest
     | [] -> false
   in
@@ -87,12 +94,13 @@ let rec once find f =
   | None -> false
 ;;
 
-(* Whether every argument has the same meaning, so a second directive adds its own. Named
-   parameters belong to one directive *)
+(* Whether every argument has the same meaning and the setter adds each of them to an array
+   or a set. A second directive then adds its own. Named parameters belong to one directive *)
 let uniform =
   let loop = Re.Perl.compile_pat {|for \(i = 1; i < (cf->args->)?nelts; i\+\+\)|} in
-  let named = Re.Perl.compile_pat {|ngx_strncmp\([^"]*"[a-z_]+="|} in
-  fun f -> Re.execp loop f.body && not (Re.execp named f.body)
+  let named = Re.Perl.compile_pat {|ngx_strncmp\([^"]*"[a-z_]+[=:]"|} in
+  let adds = Re.Perl.compile_pat {|ngx_array_push\(|\|=|_add_[a-z_]+\(|} in
+  fun f -> Re.execp loop f.body && Re.execp adds f.body && not (Re.execp named f.body)
 ;;
 
 let obsolete = includes "directive is obsolete"

@@ -46,9 +46,14 @@ let text =
 
 let argument = Text bare
 let row = "statement"
-let statements = series ~separator:"\n" ~text:true row
-let words ?most least = series ~separator:" " ~min:least ?max:most "argument"
-let size = "[0-9]+[kKmM]?"
+let statements ?additive () = series ~separator:"\n" ~text:true ?additive row
+
+let words ?additive ?most least =
+  series ~separator:" " ~min:least ?max:most ?additive "argument"
+;;
+
+(* a number with one of these units or none *)
+let size units = Printf.sprintf "(%s)?" (String.concat "|" (List.map fst units))
 
 (* the units appear in descending order and a last number without one counts seconds *)
 let time units =
@@ -60,11 +65,10 @@ let time units =
     | [] -> []
     | u :: rest -> (optional before ^ number ^ u) :: ending (before @ [ u ]) rest
   in
+  let descending (_, a) (_, b) = Int64.compare b a in
+  let units = List.map fst (List.sort descending units) in
   String.concat "|" ((optional units ^ number) :: ending [] units)
 ;;
-
-let milliseconds = time [ "w"; "d"; "h"; "m"; "s"; "ms" ]
-let seconds = time [ "y"; "M"; "w"; "d"; "h"; "m"; "s" ]
 
 let choice tokens =
   match List.partition (fun t -> t = "on" || t = "off") tokens with
@@ -74,29 +78,30 @@ let choice tokens =
 ;;
 
 (* the scope that names the words of a set *)
-let mask (d : Discovery.directive) = "argument." ^ d.name
+let mask (d : Discovery.directive) = d.owner ^ "." ^ d.name
 
 (* the shape of a directive that ends with a semicolon *)
-let simple (d : Discovery.directive) =
-  let value ?(card = Optional) kind =
+let simple units (d : Discovery.directive) =
+  let units key = List.assoc key units in
+  (* one list stands for several directives that add up *)
+  let additive = Setter.uniform d.setter && not d.once in
+  let card = if d.once || additive then Optional else Many in
+  let value kind =
     ( card
     , None
     , [ "value", kind ]
     , [ Literal (d.name ^ " "); Argument "value"; Literal ";" ] )
   in
-  let repeated = if d.once then Optional else Many in
   match d.slot with
   | Flag -> value (choice [ "on"; "off" ])
   | Number (low, high) -> value (Integer [ low, high ])
-  | Size -> value (Lexeme size)
-  | Offset -> value (Lexeme "[0-9]+[kKmMgG]?")
-  | Milliseconds -> value (Lexeme milliseconds)
-  | Seconds -> value (Lexeme seconds)
-  | Text -> value argument
-  | Texts -> value ~card:Many argument
+  | Size -> value (Lexeme ("[0-9]+" ^ size (units "size")))
+  | Offset -> value (Lexeme ("[0-9]+" ^ size (units "off")))
+  | Milliseconds -> value (Lexeme (time (units "msec")))
+  | Seconds -> value (Lexeme (time (units "sec")))
+  | Text | Texts -> value argument
   | Choice tokens -> value (choice tokens)
-  (* a second directive adds to the set *)
-  | Mask _ -> value (series ~separator:" " ~min:d.least ?max:d.most (mask d))
+  | Mask _ -> value (series ~separator:" " ~min:d.least ?max:d.most ~additive (mask d))
   | Pair ->
     ( Many
     , Some "key"
@@ -108,9 +113,11 @@ let simple (d : Discovery.directive) =
       ; Literal ";"
       ] )
   | Custom when d.setter.name = "ngx_conf_set_bufs_slot" ->
-    ( Optional
+    ( card
     , None
-    , [ "number", Integer [ 1L, Int64.max_int ]; "size", Lexeme "0*[1-9][0-9]*[kKmM]?" ]
+    , [ "number", Integer [ 1L, Int64.max_int ]
+      ; "size", Lexeme ("0*[1-9][0-9]*" ^ size (units "size"))
+      ]
     , [ Literal (d.name ^ " ")
       ; Argument "number"
       ; Literal " "
@@ -119,16 +126,15 @@ let simple (d : Discovery.directive) =
       ] )
   | Custom ->
     (match d.least, d.most with
+     (* a second one has no effect *)
      | 0, Some 0 -> Optional, None, [], [ Literal (d.name ^ ";") ]
      | 0, Some 1 ->
        ( Optional
        , None
        , [ "value", optional ~prefix:" " argument ]
        , [ Literal d.name; Argument "value"; Literal ";" ] )
-     | 1, Some 1 -> value ~card:repeated argument
-     | least, most ->
-       let card = if Setter.uniform d.setter then Optional else repeated in
-       value ~card (words ?most least))
+     | 1, Some 1 -> value argument
+     | least, most -> value (words ~additive ?most least))
 ;;
 
 type block =
@@ -164,13 +170,13 @@ let braces head name = head @ [ Literal " {\n"; Argument name; Literal "\n}" ]
 let nested (d : Discovery.directive) block =
   let kind =
     match block with
-    | Rows -> statements
+    | Rows -> statements ~additive:(d.least = 0) ()
     | Scope id -> Block id
   in
   let open_ head name = braces (Literal d.name :: head) name in
   let card = if d.once then Optional else Many in
   match d.name, block, d.least, d.most with
-  (* the rows of several blocks add up *)
+  (* the rows of several blocks without arguments add up *)
   | _, Rows, 0, Some 0 -> Optional, None, [ "value", kind ], open_ [] "value", None
   | _, Rows, least, most ->
     ( Many
@@ -185,7 +191,9 @@ let nested (d : Discovery.directive) block =
     , Some "label"
     , [ "label", Lexeme "[ -~]+"; "value", kind ]
     , braces [ Literal "# "; Argument "label"; Literal ("\n" ^ d.name) ] "value"
-    , Some "The host has no name for this block. The label goes into a comment." )
+    , Some
+        "The host has no name for this block. The label goes into a comment. The first \
+         server of an address is its default unless another one has `default_server`." )
   | "location", _, _, _ ->
     ( Many
     , Some "match"
@@ -235,6 +243,7 @@ let destination peers (d : Discovery.directive) =
 ;;
 
 let ordered = [ "codes"; "rules" ]
+let includes (d : Discovery.directive) = d.setter.name = "ngx_conf_include"
 
 (* a switch of the build enables a module or its whole family *)
 let switch options =
@@ -242,22 +251,29 @@ let switch options =
   let known = Re.all pattern options |> List.map (fun m -> Re.Group.get m 1) in
   let filter = Re.compile (Re.str "_filter_") in
   fun owner ->
-    let name =
-      Re.replace_string filter ~by:"_" owner |> String.split_on_char '_' |> List.tl
-    in
-    let family = List.filteri (fun i _ -> i = 0) name in
-    List.find_opt
-      (fun option -> List.mem option known)
-      (List.map (fun part -> "--with-" ^ String.concat "_" part) [ name; family ])
+    let parts name = List.tl (String.split_on_char '_' name) in
+    let family = List.take 1 (parts owner) in
+    [ parts owner; parts (Re.replace_string filter ~by:"_" owner); family ]
+    |> List.map (fun name -> "--with-" ^ String.concat "_" name)
+    |> List.find_opt (fun option -> List.mem option known)
 ;;
 
-let hint (d : Discovery.directive) =
+let hint units (d : Discovery.directive) =
+  let sizes key =
+    let names = List.map (fun (unit, _) -> "`" ^ unit ^ "`") (List.assoc key units) in
+    Some ("A number of bytes, or of one of the units " ^ String.concat ", " names ^ ".")
+  in
   match d.slot with
-  | Size -> Some "A number of bytes, or of larger units with `k` or `m`."
-  | Offset -> Some "A number of bytes, or of larger units with `k`, `m` or `g`."
+  | Size -> sizes "size"
+  | Offset -> sizes "off"
   | Milliseconds ->
     Some "A time such as `1m30s` or `500ms`. A plain number counts seconds."
   | Seconds -> Some "A time such as `1h30m`. A plain number counts seconds."
+  | Pair -> Some "nginx also accepts a name several times. Use `statements` for that."
+  | Custom when includes d ->
+    Some
+      "nginx reads the files at this place, after the other directives of the block that \
+       have no block themselves."
   | _ -> None
 ;;
 
@@ -289,7 +305,7 @@ let read dir =
           "Any statements in file order, such as those of other modules. A list is the \
            name of one statement with its arguments."
         "statements"
-        [ "value", statements ]
+        [ "value", statements () ]
         [ Argument "value" ]
     in
     let visible id =
@@ -328,8 +344,8 @@ let read dir =
               in
               rank, child, nested d block)
             else (
-              let card, identity, args, emit = simple d in
-              0, None, (card, identity, args, emit, None))
+              let card, identity, args, emit = simple t.units d in
+              (if includes d then 1 else 0), None, (card, identity, args, emit, None))
           in
           (match d.slot with
            | Mask tokens -> Hashtbl.replace masks (mask d) (tokens, d)
@@ -340,7 +356,7 @@ let read dir =
             docs;
           let notes =
             [ note
-            ; hint d
+            ; hint t.units d
             ; Option.map
                 (Printf.sprintf
                    "nginx warns that this directive is deprecated. Use `%s`.")
@@ -372,6 +388,7 @@ let read dir =
         let rank n = List.filter_map (fun (r, _, f) -> if r = n then Some f else None) in
         let forms =
           rank 0 projected
+          @ rank 1 projected
           @ (other :: List.concat_map (fun n -> rank n projected) [ 2; 3; 4 ])
         in
         let children = List.filter_map (fun (_, child, _) -> child) projected in

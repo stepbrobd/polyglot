@@ -60,6 +60,7 @@ type kind =
       ; text : bool (** an entry can be native text *)
       ; min : int
       ; max : int option
+      ; additive : bool (** the host adds the entries of a second statement *)
       }
   | Block of string
 

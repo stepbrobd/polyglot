@@ -44,6 +44,8 @@ type t =
   { version : string
   ; source : Source.t
   ; constants : (string * int) list
+  ; units : (string * (string * int64) list) list
+    (** of the parsers for sizes and times *)
   ; directives : directive list
   ; absent : (string * row list) list (** the modules that the build leaves out *)
   ; manuals : string list
@@ -184,7 +186,9 @@ let discover dir =
   let source = Source.create dir in
   let version = String.trim (Source.read source "VERSION") in
   let registry = Yojson.Safe.from_string (Source.read source "registry.json") in
-  let get = Json.record "registry" [ "sources"; "manuals"; "modules" ] registry in
+  let get =
+    Json.record "registry" [ "sources"; "manuals"; "units"; "modules" ] registry
+  in
   let paths key = List.map (Json.string key) (Json.list key (get key)) in
   let files =
     List.map
@@ -194,6 +198,14 @@ let discover dir =
       (paths "sources")
   in
   let constants = constants source in
+  let units =
+    let unit = function
+      | `List [ name; value ] -> Json.string "unit" name, Json.int64 "unit" value
+      | v -> Json.mismatch "unit" "a name with its value" v
+    in
+    Json.fields "units" (get "units")
+    |> List.map (fun (key, values) -> key, List.map unit (Json.list key values))
+  in
   let functions =
     List.concat_map (fun f -> Setter.all ~path:f.path ~span:(span f) f.text) files
   in
@@ -317,7 +329,15 @@ let discover dir =
           @ List.map (fun d -> d.row) directives
           @ List.map Inventory.file files))
   in
-  { version; source; constants; directives; absent; manuals = paths "manuals"; inventory }
+  { version
+  ; source
+  ; constants
+  ; units
+  ; directives
+  ; absent
+  ; manuals = paths "manuals"
+  ; inventory
+  }
 ;;
 
 let read dir = Source.protect (fun () -> Lazy.force (discover dir).inventory)

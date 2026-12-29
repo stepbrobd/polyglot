@@ -1,6 +1,6 @@
 
-/* appended to nginx.c, where it replaces main. prints the directives that this build knows,
-   in the order in which nginx looks them up */
+/* appended to nginx.c, where it replaces main. prints the units that the shared parsers read
+   and the directives that this build knows, in the order in which nginx looks them up */
 
 typedef struct {
     const char  *name;
@@ -97,13 +97,84 @@ probe_command(ngx_command_t *first, ngx_command_t *cmd)
 }
 
 
+static off_t
+probe_size(ngx_str_t *text)
+{
+    return ngx_parse_size(text);
+}
+
+
+static off_t
+probe_msec(ngx_str_t *text)
+{
+    return ngx_parse_time(text, 0);
+}
+
+
+static off_t
+probe_sec(ngx_str_t *text)
+{
+    return ngx_parse_time(text, 1);
+}
+
+
+/* each unit of one or two letters after a number, with what it multiplies the number by.
+   ngx_parse_time also reads a second unit without a number, which adds nothing */
+static void
+probe_units(const char *name, off_t (*parse)(ngx_str_t *text))
+{
+    off_t        one, two;
+    u_char       word[] = "1xx";
+    ngx_str_t    text;
+    const char  *a, *b, *next;
+    const char  *letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+    printf("\"%s\":[", name);
+    next = "";
+    text.data = word;
+
+    for (a = letters; *a; a++) {
+        word[1] = *a;
+        text.len = 2;
+        one = parse(&text);
+
+        if (one != NGX_ERROR) {
+            printf("%s[\"%c\",%lld]", next, *a, (long long) one);
+            next = ",";
+        }
+
+        text.len = 3;
+
+        for (b = letters; *b; b++) {
+            word[2] = *b;
+            two = parse(&text);
+
+            if (two != NGX_ERROR && two != one) {
+                printf("%s[\"%c%c\",%lld]", next, *a, *b, (long long) two);
+                next = ",";
+            }
+        }
+    }
+
+    printf("]");
+}
+
+
 int
 main(void)
 {
     ngx_uint_t      i;
     ngx_command_t  *cmd;
 
-    printf("[");
+    printf("\"units\":{");
+    probe_units("size", probe_size);
+    printf(",");
+    probe_units("off", ngx_parse_offset);
+    printf(",");
+    probe_units("msec", probe_msec);
+    printf(",");
+    probe_units("sec", probe_sec);
+    printf("},\"modules\":[");
 
     for (i = 0; ngx_modules[i]; i++) {
         printf("%s\n{\"name\":\"%s\",\"type\":%lu,\"directives\":[",

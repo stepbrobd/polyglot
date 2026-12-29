@@ -54,6 +54,8 @@ module Encode = struct
        @ optional "text" text g.text)
   ;;
 
+  let flag name x = if x then [ name, `Bool true ] else []
+
   let length ?(min = 0) max =
     let lower = if min = 0 then [] else [ "min", `Int min ] in
     match lower @ optional "max" (fun n -> `Int n) max with
@@ -97,7 +99,6 @@ module Encode = struct
           | V4 -> [ "family", `Int 4 ]
           | V6 -> [ "family", `Int 6 ]
         in
-        let flag name x = if x then [ name, `Bool true ] else [] in
         let mode = function
           | Full -> string "full"
           | Compact -> string "compact"
@@ -105,14 +106,15 @@ module Encode = struct
         "ip", family @ optional "prefix" mode prefix @ flag "zone" zone
       | Syntax start -> "syntax", [ token "start" start ]
       | Variant scope -> "variant", [ token "scope" scope ]
-      | Series { scope; separator; terminator; text; min; max } ->
+      | Series { scope; separator; terminator; text; min; max; additive } ->
         ( "series"
         , [ token "scope" scope
           ; token "separator" separator
           ; token "terminator" terminator
           ]
           @ length ~min max
-          @ if text then [ "text", `Bool true ] else [] )
+          @ flag "text" text
+          @ flag "additive" additive )
       | Block scope -> "block", [ token "scope" scope ]
     in
     let tag, params = descriptor kind in
@@ -362,7 +364,9 @@ module Decode = struct
       | "syntax" -> [ "start" ], Syntax (text r "start")
       | "variant" -> [ "scope" ], Variant (text r "scope")
       | "series" ->
-        let extra = List.filter (fun k -> List.mem_assoc k fields) [ "text"; "length" ] in
+        let extra =
+          List.filter (fun k -> List.mem_assoc k fields) [ "text"; "length"; "additive" ]
+        in
         let field key default f =
           Option.fold ~none:default ~some:f (List.assoc_opt key fields)
         in
@@ -378,6 +382,7 @@ module Decode = struct
             ; text = field "text" false (bool at)
             ; min = Option.value ~default:0 (optional (int at) (bound "min"))
             ; max = optional (int at) (bound "max")
+            ; additive = field "additive" false (bool at)
             } )
       | "block" -> [ "scope" ], Block (text r "scope")
       | kind -> Source.fail "%s has unknown kind %S" at kind

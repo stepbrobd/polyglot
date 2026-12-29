@@ -54,8 +54,16 @@ let render_syntax ?(whole = false) t ~at ~start value =
 let lines t = Option.bind t.syntax (fun (syntax : Syntax.renderer) -> syntax.lines)
 let optional ?(prefix = "") ?(suffix = "") item = Optional_arg { prefix; suffix; item }
 
-let series ?(separator = "") ?(terminator = "") ?(text = false) ?(min = 0) ?max scope =
-  Series { scope; separator; terminator; text; min; max }
+let series
+      ?(separator = "")
+      ?(terminator = "")
+      ?(text = false)
+      ?(min = 0)
+      ?max
+      ?(additive = false)
+      scope
+  =
+  Series { scope; separator; terminator; text; min; max; additive }
 ;;
 
 let identifier ?max_length ?except () = Identifier { max_length; except }

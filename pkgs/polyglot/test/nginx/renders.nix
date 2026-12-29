@@ -108,6 +108,9 @@ let
   conflicts = [
     [{ http.keepalive_timeout = 65; } { http.keepalive_timeout = 75; }]
     [{ http.open_file_cache = [ "max=1" ]; } { http.open_file_cache = [ "inactive=20s" ]; }]
+    # these take any number of arguments, but nginx refuses or replaces a second directive
+    [{ http.resolver = [ "192.0.2.1" "valid=30s" ]; } { http.resolver = [ "192.0.2.2" ]; }]
+    [{ worker_cpu_affinity = "auto"; } { worker_cpu_affinity = [ "01" "10" ]; }]
   ];
   merged = defs: text "http" (lib.mkMerge defs);
 in
@@ -115,6 +118,7 @@ assert lib.all rejects invalid;
 assert lib.all (defs: rejects (lib.mkMerge defs)) conflicts;
 # words of any number join, and equal definitions of one statement agree
 assert merged [{ gzip_types = [ "text/css" ]; } { gzip_types = lib.mkAfter [ "text/csv" ]; }] == "gzip_types text/css text/csv;";
+assert merged [{ ssl_protocols = [ "TLSv1.2" ]; } { ssl_protocols = lib.mkAfter [ "TLSv1.3" ]; }] == "ssl_protocols TLSv1.2 TLSv1.3;";
 assert merged [{ keepalive_timeout = 65; } { keepalive_timeout = [ "65" ]; }] == "keepalive_timeout 65;";
 assert merged [{ keepalive_timeout = 65; } { keepalive_timeout = lib.mkForce [ 5 "10" ]; }] == "keepalive_timeout 5 10;";
 # a definition with priority also replaces the other directives of an ordered group
@@ -124,6 +128,9 @@ assert text "http.location"
     rewrites = [{ set = [ "$a" "" ]; } { "if" = { condition = [ "$a" "!=" "x y" ]; "break" = true; }; } { "break" = true; }];
     access = [{ deny = "10.0.0.1"; } { allow = "all"; }];
   } == "deny 10.0.0.1;\nallow all;\nset $a \"\";\nif ( $a != \"x y\" ) {\nbreak;\n}\nbreak;";
+# an included file can use what the block defines
+assert text "http" { include = [ "/etc/a.conf" ]; log_format = [ [ "a" "b" ] ]; statements = [ "gzip on;" ]; server.a = { }; }
+  == "log_format a b;\ninclude /etc/a.conf;\ngzip on;\n# a\nserver {\n\n}";
 assert text "http.server" { order = [ "server_name" "listen" ]; listen = [ [ 80 ] ]; server_name = "a"; } == "server_name a;\nlisten 80;";
 assert text "http"
   {
