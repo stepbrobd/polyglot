@@ -1,4 +1,4 @@
-{ lib, eval, evalOnly, rejects, documents, ... }:
+{ lib, eval, evalOnly, evalStock, rejects, documents, ... }:
 let
   edge = (import ../../../../examples/nginx/edge.nix).services.nginx;
   traditional.virtualHosts."static.example.test" = {
@@ -14,8 +14,9 @@ let
     options.networking.enableIPv6 = lib.mkOption { type = lib.types.bool; default = true; };
     options.security.pki.caBundle = lib.mkOption { type = lib.types.path; default = "/etc/ssl/certs/ca-bundle.crt"; };
   };
-  only = defs: evalOnly "services/web-servers/nginx/default.nix"
+  using = evaluate: defs: evaluate "services/web-servers/nginx/default.nix"
     ([ outside { checkConfig.enable = lib.mkDefault false; } ] ++ defs);
+  only = using evalOnly;
   settings = defs: (only defs).config;
   file = defs: (settings defs).environment.etc."nginx/nginx.conf".source;
   text = defs: (file defs).text;
@@ -109,7 +110,7 @@ let
   ];
   accepted = [
     { }
-    { config = ""; httpConfig = lib.mkMerge [ "" "" ]; recommendedOptimisation = false; }
+    { config = "\n"; httpConfig = lib.mkMerge [ "" "" ]; recommendedOptimisation = false; }
     { enableReload = true; virtualHosts.other.default = true; }
   ];
   # another module can define an option that the settings replace
@@ -138,6 +139,8 @@ let
   # from the start of a block to the next closing brace
   block = start: defs: builtins.head (lib.splitString "}" (builtins.elemAt (lib.splitString start (words defs)) 1));
   headers = defs: lib.count (lib.hasInfix "proxy_set_header-headers.conf") (lines defs);
+  upgrade = "map $http_upgrade $connection_upgrade { default upgrade; '' close; }";
+  tables.settings.http = { order = [ "gzip" "map_hash_max_size" ]; gzip = true; map_hash_max_size = 4096; };
   page = builtins.toFile "page.conf" "";
   # nginx refuses these on every system
   broken = [
@@ -145,8 +148,13 @@ let
     { http.statements = [ "no_such_directive on;" ]; }
     { http.include = [ "${builtins.storeDir}/${lib.fixedWidthString 32 "0" ""}-missing.conf" ]; }
     { http.server.a = { listen = [ [ "127.0.0.1:18080" ] ]; return = [ 200 "$no_such_variable" ]; }; }
+    # it reports these after "syntax is ok"
+    { http.server.a = { listen = [ [ "0.0.0.0:80" ] ]; limit_req = [ [ "zone=missing" ] ]; }; }
+    { http.server.a = { listen = [ [ "0.0.0.0:80" ] ]; access_log = [ [ "logs/a.log" ] ]; }; }
   ];
   checked = settings': file [{ checkConfig.enable = true; settings = settings'; }];
+  # the target can have the file beside its nginx.conf
+  beside = file [{ checkConfig.enable = true; enableReload = true; settings.http.include = [ "extra.conf" ]; }];
   gateway = eval [ (import ../../../../examples/nginx/gateway.nix) ];
 in
 assert lib.all (other: rejects (text ([ edge ] ++ other)) && !rejects (text other)) conflicts;
@@ -156,7 +164,8 @@ assert lib.naturalSort (builtins.attrNames replaced ++ kept) == lib.naturalSort 
 assert lib.all (other: !rejects (text [ edge other ])) accepted;
 assert !rejects (text ([ edge ] ++ reset)) && rejects (text ([ edge ] ++ lib.take 1 reset));
 # without settings the stock module keeps its file
-assert text [ traditional ] == text [ traditional { settings = null; } ] && !lib.hasInfix "log_format timed" (text [ traditional ]);
+assert lib.all (defs: text defs == (using evalStock defs).config.environment.etc."nginx/nginx.conf".source.text)
+  ([ [ traditional site ] [ (removeAttrs replaced [ "config" "httpConfig" ]) ] ] ++ conflicts);
 # the file has only the settings and what the service needs
 assert text [{ settings = { }; }] == "daemon off;\npid /run/nginx/nginx.pid;\nerror_log stderr;\nworker_processes auto;\nevents { }\n";
 assert text [{ settings = { worker_processes = 2; error_log = [ [ "/dev/null" ] ]; events.worker_connections = 64; http.gzip = true; }; }]
@@ -167,9 +176,10 @@ assert has "ssl_ech_file /run/ech.pem;" [{ echConfigurations = [{ configFile = "
 # the virtual hosts of other modules follow the servers of the settings and can use what those define
 assert before "# edge" "server_name static.example.test ;" [ edge traditional ];
 assert before "http {" "server_name static.example.test ;" [ traditional { settings = { }; } ];
-assert count "map $http_upgrade $connection_upgrade" [ edge traditional ] == 1 && count "map" [ edge ] == 0;
-assert count "map" [ traditional { settings.http.map = [{ args = [ "$http_upgrade" "$connection_upgrade" ]; rows = [ [ "default" "upgrade" ] ]; }]; } ] == 1;
-assert count "map" [ traditional { settings.http.statements = [ "map $http_upgrade $connection_upgrade\n{ default upgrade; }" ]; } ] == 1;
+assert count "map" [ edge traditional ] == 1 && count "map" [ edge ] == 0;
+# nginx uses the last map of a variable, and the first one fixes the size of the tables
+assert before upgrade "include /run/map.conf;" [ traditional { settings.http.include = [ "/run/map.conf" ]; } ];
+assert before "map_hash_max_size 4096;" upgrade [ traditional tables ] && before upgrade "gzip on;" [ traditional tables ];
 # their locations inherit the parameters that the stock file has
 assert lib.all (name: before "include ${(settings [ ]).services.nginx.package}/conf/${name};" "gzip on;" [ traditional { settings.http.gzip = true; } ])
   [ "fastcgi.conf" "uwsgi_params" ];
@@ -194,6 +204,7 @@ assert documents sys "http.server.<name>.location.<name>.proxy_set_header" "http
     cp ${file (literal ++ [{ checkConfig.enable = true; }])} "$out"
     grep -Fx 'return 200 "a  ;b { c }  # d ;";' "$out"
   '')
+  beside
 ] ++ map (settings': sys.pkgs.testers.testBuildFailure (checked settings')) broken ++ map
   (system: system.pkgs.runCommand "nginx-service.conf"
     { nativeBuildInputs = [ system.config.services.nginx.package system.pkgs.openssl ]; } ''

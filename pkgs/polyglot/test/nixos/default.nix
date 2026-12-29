@@ -10,11 +10,14 @@ let
   };
   # a complete system takes five times the memory, which CI limits. Cases that only read the
   # options of the service evaluate its stock module and ignore what that sets elsewhere
-  evalOnly = stock: definitions: lib.evalModules {
+  evalWith = modules: stock: definitions: lib.evalModules {
     specialArgs.modulesPath = nixpkgs + "/nixos/modules";
     modules = [ (nixpkgs + "/nixos/modules/${stock}") { _module = { args = { inherit pkgs; }; check = false; }; } ]
       ++ modules definitions;
   };
+  evalOnly = evalWith modules;
+  # the module of nixpkgs without the binding
+  evalStock = evalWith (definitions: builtins.tail (modules definitions));
   rejects = v: !(builtins.tryEval (builtins.deepSeq v true)).success;
   documents = sys: path: id: origin:
     let
@@ -26,5 +29,5 @@ let
     field != null && lib.hasInfix id field.description && lib.hasInfix origin field.description;
 in
 import (./. + "/${host}.nix") {
-  inherit lib name rejects eval evalOnly documents;
+  inherit lib name rejects eval evalOnly evalStock documents;
 }

@@ -7,7 +7,13 @@ let
   input = cfg.settings;
   api = scope: runtime { inherit lib schema scope; service = true; };
   root = api "main";
-  http = (api "http").fromMerged input.http;
+  http = api "http";
+  # the first map fixes these for all maps, and the file brings one before the other settings
+  sizes = [ "map_hash_bucket_size" "map_hash_max_size" ];
+  first = lib.optionalString (input.http != null) (http.render (lib.getAttrs sizes input.http));
+  rest = (http.fromMerged (lib.mapNullable
+    (fields: fields // lib.genAttrs sizes (_: null) // { order = lib.mapNullable (lib.subtractLists sizes) fields.order; })
+    input.http)).text;
 
   # What these options write has its place in the settings
   replaced = [
@@ -64,17 +70,16 @@ let
       upstream = name: { servers, extraConfig, ... }: "upstream ${name} {\n"
         + lines (lib.mapAttrsToList (address: parameters: "server ${address}${lib.concatStrings (lib.mapAttrsToList parameter parameters)};") servers ++ [ extraConfig ])
         + "}";
-      connection = "$connection_upgrade";
-      declared = lib.hasInfix "${connection}{" (lib.replaceStrings [ " " "\t" "\n" ] [ "" "" "" ] http.text);
-      # virtual hosts expect the parameters and the variable for `proxyWebsockets`. The map comes
-      # after the settings, which can only change the size of its tables before the first one
+      # Virtual hosts expect the parameters and the variable for `proxyWebsockets`. nginx uses the
+      # last map of a variable, so the settings can bring another one
       body = [
-        (lib.optionalString (hosts != "") "include ${cfg.package}/conf/fastcgi.conf;\ninclude ${cfg.package}/conf/uwsgi_params;")
-        http.text
-      ] ++ map (ech: "ssl_ech_file ${ech.configFile};") cfg.echConfigurations ++ lib.mapAttrsToList upstream cfg.upstreams ++ [
-        (lib.optionalString (hosts != "" && !declared) "map $http_upgrade ${connection} { default upgrade; '' close; }")
-        hosts
-      ];
+        first
+        (lib.optionalString (hosts != "") ''
+          include ${cfg.package}/conf/fastcgi.conf;
+          include ${cfg.package}/conf/uwsgi_params;
+          map $http_upgrade $connection_upgrade { default upgrade; ''' close; }'')
+        rest
+      ] ++ map (ech: "ssl_ech_file ${ech.configFile};") cfg.echConfigurations ++ lib.mapAttrsToList upstream cfg.upstreams ++ [ hosts ];
     in
     assert builtins.length parts == 3 || throw "services.nginx.settings cannot find the virtual hosts of the stock file";
     # The service needs some of these, and gixy refuses a file without the number of workers or
@@ -94,8 +99,8 @@ let
     ];
 
   # The formatter of the stock module can change words with quotes or braces. nginx stops at
-  # the first problem. The build accepts one that comes from a file, user or name of the target.
-  # The store is the same there, so a file that it lacks is an error
+  # the first problem. The build accepts one that comes from a file, address or name of the target.
+  # The store is the same there, so a problem with one of its files is an error
   check = flags: name: text:
     pkgs.runCommandLocal name
       {
@@ -109,12 +114,17 @@ let
         exit 1
       fi
       ${lib.optionalString (pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform) ''
-        log=$TMPDIR/log
-        if ! ${cfg.package}/bin/nginx -t -e stderr -p "$TMPDIR" -c "$out" 2> "$log" && ! grep -qF 'syntax is ok' "$log"; then
-          cat "$log" >&2
-          if ! grep -vE '\[warn\]|"${builtins.storeDir}/.*No such file' "$log" | grep -qE '\([0-9]+: |No such file|cannot open shared object|host not found|(getpwnam|getgrnam|GeoIP_open|(xslt|xml)Parse[A-Za-z]*)\('; then
-            exit 1
-          fi
+        # the directories that systemd creates, and the path that relative names start from
+        mkdir run log cache
+        redirects=/run/nginx=$PWD/run:/var/log/nginx=$PWD/log:/var/cache/nginx=$PWD/cache:/etc/nginx/nginx.conf=$out
+        status=0
+        NIX_REDIRECTS=$redirects LD_PRELOAD=${pkgs.libredirect}/lib/libredirect.so \
+          ${cfg.package}/bin/nginx -t -e stderr -c ${if cfg.enableReload then "/etc/nginx/nginx.conf" else ''"$out"''} 2> messages || status=$?
+        cat messages >&2
+        if [ "$status" != 0 ] && ! grep -vE '\[warn\]|"${builtins.storeDir}/' messages | grep -qE '\([0-9]+: |No such file|cannot open shared object|host not found|(GeoIP_open|MMDB_open|(xslt|xml)Parse[A-Za-z]*)\('; then
+          exit 1
+        fi
+        if ! grep -qF 'syntax is ok' messages; then
           echo "nginx needs something that only the target has and did not check the rest of the file" >&2
         fi
       ''}
@@ -154,17 +164,17 @@ assert schema.host.name == "nginx" && schema.root == "main";
   imports = [ module ];
   options.services.nginx.settings = root.settings // {
     description = root.settings.description + "\n\n" + ''
-      These settings are the complete nginx.conf, apart from the `virtualHosts` and `upstreams` of the service, which follow them because other modules declare their sites there. The other options that write to the file cannot be set as well, including `recommendedTlsSettings`, `clientMaxBodySize` and the extra text. If another module defines one, reset the whole option with `lib.mkForce` and write what it needs here. nginx then uses its own defaults, such as its own TLS ciphers, bodies of at most 1 MB and no MIME types. For MIME types, include a file such as `''${pkgs.mailcap}/etc/nginx/mime.types`.
+      These settings are the complete nginx.conf, apart from the `virtualHosts` and `upstreams` of the service, which follow them because other modules declare their sites there. The other options that write to the file cannot be set as well, including `recommendedTlsSettings`, `clientMaxBodySize` and the extra text. If another module defines one, reset the whole option with `lib.mkForce` and write what it needs here. nginx then uses its own defaults, such as its own TLS ciphers, bodies of at most 1 MB and the MIME types of `html`, `gif` and `jpg` files alone. For more types, include a file such as `''${pkgs.mailcap}/etc/nginx/mime.types`.
 
       `recommendedProxySettings` only adds its headers to the locations of `virtualHosts` that have a `proxyPass`. It changes neither the servers of these settings nor a `proxy_pass` in extra text. Those locations then ignore a `proxy_set_header` of these settings, since nginx inherits headers only into a location without its own.
 
-      Unless the settings provide them, the file contains `worker_processes auto`, `server_tokens off`, an `events` block and an `error_log` to the journal. It also contains what the service needs: the PID path, the dynamic modules of the package, the files of `echConfigurations` and `quic_bpf` with `enableQuicBPF`. With virtual hosts, it contains the FastCGI and uWSGI parameters of the package and the variable for `proxyWebsockets`.
+      Unless the settings provide them, the file contains `worker_processes auto`, `server_tokens off`, an `events` block and an `error_log` to the journal. It also contains what the service needs: the PID path, the dynamic modules of the package, the files of `echConfigurations` and `quic_bpf` with `enableQuicBPF`. With virtual hosts, it contains the FastCGI and uWSGI parameters of the package and the variable `$connection_upgrade` for `proxyWebsockets`, which a `map` in the settings can replace.
 
       Named servers and locations are sorted by their names. nginx uses the first server of an address by default. Add `default_server` to a `listen` directive to choose another one.
 
       Values are plain text, which Polyglot quotes where nginx needs it. nginx still replaces variables such as `$host` in them. `rewrites` and `access` keep the order of directives that nginx runs or tests one after the other.
 
-      With `checkConfig.enable`, the build runs `gixy` and `nginx -t`. nginx stops at the first certificate, host name or file that only the target has, and the rest is then unchecked.
+      With `checkConfig.enable`, the build runs `gixy` and `nginx -t`. nginx stops at the first certificate, host name or file that only the target has, and the rest is then unchecked. If a virtual host has the name and the address of a server in the settings, nginx ignores the virtual host and only writes a warning to the build log.
 
       Only `virtualHosts` connect nginx to `security.acme`. For a certificate that the settings use, set its `group` and `reloadServices` and let `nginx.service` start after it. Open the ports in the firewall yourself, and keep secrets out of the Nix store.
     '';

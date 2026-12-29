@@ -1,4 +1,4 @@
-{ lib, name, eval, evalOnly, rejects, documents }:
+{ lib, name, eval, evalOnly, rejects, documents, ... }:
 let
   routing = (import ../../../../examples/bird/routing.nix { inherit lib; }).services.bird;
   transit = (import ../../../../examples/bird/transit.nix).services.bird;
